@@ -164,10 +164,17 @@ Pushes to `main` are deployed automatically once section 5 is set up. To deploy 
 
 It pulls, runs `uv sync --frozen --no-dev` and the migrations, restarts the service, and waits up to 60 seconds for `/health/ready` (each check limited to 5 seconds).
 
-**Rollback.** If `uv sync`, the migrations, or the readiness check fails, `deploy.sh` prints the last 50 service log lines, moves the branch back to the commit that was running (`git reset --keep`, which leaves local changes alone), runs `uv sync` again, restarts, and checks `/health/ready` once more. It exits with an error either way, so the deploy job fails. The next deployment fast-forwards from there as usual.
+**Rollback.** If `uv sync`, the migrations, the restart, or the readiness check fails, `deploy.sh`:
+
+1. Prints the last 50 service log lines.
+2. Goes back to what was running. On the same branch, it moves the branch back to the previous commit (`git reset --keep`, which leaves local changes alone). If another branch was checked out (a branch deployed by hand), it checks that branch out again and leaves the deployed branch at origin's commit.
+3. Runs `uv sync` again, restarts, and checks `/health/ready` once more.
+
+It exits with an error either way, so the deploy job fails. The next deployment fast-forwards from there as usual. Each restart runs `systemctl reset-failed` first: code that dies at start-up is restarted every 3 seconds and soon hits the start limit, and systemd would then refuse the rollback's restart too.
 
 - `rolled back and ready`: the previous commit runs. Fix the problem on `main` (or `git revert` the commit) and push.
 - `the previous commit is not ready either`: the cause is probably outside the code, most often the database (`journalctl -u bottlemap-api`, the RDS console).
+- `systemctl refused to start the previous commit`: systemd refused the start even after `reset-failed`; `systemctl status bottlemap-api` and the logs above say why.
 - `no new commit to roll back from`: the pull brought nothing new, so there was nothing to undo; the same causes apply.
 - **Migrations are not rolled back.** A failed upgrade changes nothing (PostgreSQL runs it in one transaction), but when the upgrade succeeded and the API then failed, the database keeps the new schema and the previous code runs on it; the output then says `migrations are not rolled back: the database stays at <new>, <old> before`. That is fine for a migration that only adds; otherwise downgrade by hand with the failed commit's migrations, after reading their `downgrade()` (it may drop data). Use a separate worktree, so that the running service's directory keeps the previous code:
 

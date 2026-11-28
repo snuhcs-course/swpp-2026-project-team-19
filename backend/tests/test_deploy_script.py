@@ -26,10 +26,17 @@ esac
 exit 0
 """
 # `systemctl restart` starts the code checked out now: its `ready` file decides what curl sees.
+# `ready` = crash is code that dies at start-up until systemd hits the start limit and refuses
+# every start until `reset-failed`.
 FAKE_SUDO = r"""
 echo "sudo $*" >>"$CALLS"
 case "$*" in
-	"systemctl restart bottlemap-api") cp ready "$RUNNING_READY" ;;
+	"systemctl restart bottlemap-api")
+		[[ -f "$START_LIMIT_HIT" ]] && exit 1
+		cp ready "$RUNNING_READY"
+		[[ "$(cat ready)" == crash ]] && touch "$START_LIMIT_HIT"
+		exit 0 ;;
+	"systemctl reset-failed bottlemap-api") rm -f "$START_LIMIT_HIT" ;;
 	journalctl*) echo "fake service log" ;;
 esac
 """
@@ -60,10 +67,11 @@ class Server:
             "CALLS": str(self.calls),
             "DB_REVISION": str(tmp_path / "db-revision"),
             "RUNNING_READY": str(tmp_path / "running-ready"),
+            "START_LIMIT_HIT": str(tmp_path / "start-limit-hit"),
             "DEPLOY_LOCK_FILE": str(self.lock_file),
             "DEPLOY_READY_WAIT_SECONDS": "2",
         }
-        bin_dir = tmp_path / "bin"
+        bin_dir = self.bin = tmp_path / "bin"
         bin_dir.mkdir()
         for name, body in (("uv", FAKE_UV), ("sudo", FAKE_SUDO), ("curl", FAKE_CURL)):
             path = bin_dir / name
@@ -106,13 +114,19 @@ class Server:
         result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True, env=self.env)
         return result.stdout.strip()
 
+    def branch(self) -> str:
+        return self._git(self.clone, "symbolic-ref", "--short", "HEAD")
+
     def head(self) -> str:
         return self._git(self.clone, "rev-parse", "HEAD")
 
     def deploy(self, **env: str) -> subprocess.CompletedProcess[str]:
+        return self.deploy_branch("main", **env)
+
+    def deploy_branch(self, branch: str, **env: str) -> subprocess.CompletedProcess[str]:
         self.calls.write_text("")
         return subprocess.run(
-            ["bash", str(self.backend / "deploy" / "deploy.sh"), "main"],
+            ["bash", str(self.backend / "deploy" / "deploy.sh"), branch],
             env={**self.env, **env},
             capture_output=True,
             text=True,
@@ -157,12 +171,67 @@ def test_rolls_back_when_the_new_commit_is_not_ready(server):
     assert "deployment failed: readiness" in result.stderr
     assert "fake service log" in result.stderr
     assert "rolled back and ready" in result.stderr
-    assert server.head() == server.first
+    assert (server.branch(), server.head()) == ("main", server.first)
     # Restarted once with the new commit and once with the previous one, which is running now.
     assert server.restarts() == 2
     assert (server.tmp / "running-ready").read_text() == "yes"
     # No migration ran, so there is nothing to warn about.
     assert "migrations are not rolled back" not in result.stderr
+
+
+def test_rolls_back_after_the_new_commit_hit_the_start_limit(server):
+    server.commit("crashes at start-up", ready="crash", revision="r1")
+
+    result = server.deploy()
+
+    assert result.returncode == 1
+    assert "rolled back and ready" in result.stderr, result.stderr
+    assert server.head() == server.first
+    assert (server.tmp / "running-ready").read_text() == "yes"
+
+
+def test_a_deployment_starts_a_unit_that_hit_the_start_limit(server):
+    (server.tmp / "start-limit-hit").touch()
+    new = server.commit("good", ready="yes", revision="r1")
+
+    result = server.deploy()
+
+    assert result.returncode == 0, result.stderr
+    assert server.head() == new
+
+
+def test_says_so_when_systemd_refuses_the_restart(server):
+    server.commit("good", ready="yes", revision="r1")
+    # A refusal that reset-failed does not clear.
+    (server.bin / "sudo").write_text(
+        '#!/usr/bin/env bash\necho "sudo $*" >>"$CALLS"\n[[ "$*" == "systemctl restart bottlemap-api" ]] && exit 1\nexit 0\n'
+    )
+
+    result = server.deploy()
+
+    assert result.returncode == 1
+    assert "deployment failed: restart" in result.stderr
+    assert "systemctl refused to start the previous commit" in result.stderr
+    assert server.head() == server.first
+
+
+def test_a_rollback_from_another_branch_leaves_main_alone(server):
+    server._git(server.work, "checkout", "-q", "-b", "feature")
+    feature = server.commit("feature", ready="yes", revision="r1")
+    server._git(server.work, "push", "-q", "origin", "feature")
+    assert server.deploy_branch("feature").returncode == 0
+    server._git(server.work, "checkout", "-q", "main")
+    broken = server.commit("broken", ready="no", revision="r1")
+
+    result = server.deploy()
+
+    assert result.returncode == 1
+    assert (server.branch(), server.head()) == ("feature", feature)
+    # main stays at origin's commit, never at feature's, so the next deployment fast-forwards.
+    assert server._git(server.clone, "rev-parse", "main") == broken
+    fixed = server.commit("fixed", ready="yes", revision="r1")
+    assert server.deploy().returncode == 0
+    assert (server.branch(), server.head()) == ("main", fixed)
 
 
 def test_the_next_deployment_fast_forwards_after_a_rollback(server):
