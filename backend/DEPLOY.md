@@ -16,7 +16,7 @@ How the backend runs for the demo: one EC2 instance serving the API over HTTPS, 
 | EC2 instance / security group | `bottlemap-api` / `bottlemap-ec2` |
 | RDS instance / database / user | `bottlemap-db` / `bottlemap` / `bottlemap` |
 
-Files used on the server are in [`deploy/`](deploy/): the systemd service, the Caddyfile, `env.production.example`, and `deploy.sh`.
+Files used on the server are in [`deploy/`](deploy/): the systemd service, the watchdog (`watchdog.sh` with its service and timer), the Caddyfile, `env.production.example`, and `deploy.sh`.
 
 Never commit or paste secrets (the RDS password, `GEMINI_API_KEY`, `NTS_SERVICE_KEY`); they live only in `backend/.env` on the server. Supabase secrets (the secret or `service_role` key, the Google client secret) are not needed and do not go on the server at all: the backend only reads the public `SUPABASE_URL`. The deploy key for automatic deployment lives only in GitHub secrets.
 
@@ -103,6 +103,20 @@ The server refuses to start when a setting is missing (e.g. `IMAGE_STORAGE=s3` w
 systemd restarts the API 3 seconds after it stops for any reason (`Restart=always`), except after `systemctl stop`. After 10 failed starts within 5 minutes it gives up and the unit shows `failed` in `systemctl status bottlemap-api`; fix the cause, then `sudo systemctl reset-failed bottlemap-api && sudo systemctl restart bottlemap-api`.
 
 `deploy.sh` does not install the unit file, so after `deploy/bottlemap-api.service` changes, run the `cp` and `daemon-reload` above again and `sudo systemctl restart bottlemap-api`. `systemctl cat bottlemap-api` shows the installed copy.
+
+**Watchdog.** systemd restarts the process when it exits, but not one that runs without answering or cannot reach the database. A timer runs `deploy/watchdog.sh` every minute: it calls `/health/ready` (which runs a query on the database) with a 5-second limit, and after 3 failed checks in a row restarts the API, at most once every 10 minutes. It also restarts a unit that gave up after too many failed starts, and leaves a service stopped with `systemctl stop` alone.
+
+```sh
+sudo cp deploy/bottlemap-api-watchdog.service deploy/bottlemap-api-watchdog.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now bottlemap-api-watchdog.timer
+systemctl list-timers bottlemap-api-watchdog.timer       # next run within a minute
+journalctl -u bottlemap-api-watchdog -n 20               # checks that failed, and restarts
+```
+
+`deploy.sh` pulls the script with the code, so a change to `watchdog.sh` takes effect on the next deployment; a change to the two unit files needs the `cp` and `daemon-reload` again. The watchdog logs only failed checks (`readiness check failed (1/3)`) and restarts (`restarting bottlemap-api after 3 failed checks`, or `not restarting: last restart was ...` during the 10 minutes after one). During a database outage it restarts every 10 minutes, which does not fix the database and interrupts menu imports each time; to stop it while you work on the database, `sudo systemctl stop bottlemap-api-watchdog.timer`, and start it again afterwards.
+
+To check it once installed: `sudo systemctl kill -s STOP bottlemap-api` freezes the process without ending it, so systemd sees it running. Within about 3 minutes the journal shows the restart and `/health/ready` answers again. (The frozen process is killed by the restart.)
 
 **HTTPS.**
 
