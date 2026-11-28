@@ -1,5 +1,6 @@
 """deploy/watchdog.sh, run with fake curl and systemctl on PATH."""
 
+import fcntl
 import os
 import re
 import stat
@@ -21,6 +22,7 @@ class Server:
         self.bin.mkdir()
         self.state_dir = tmp_path / "state"
         self.calls = tmp_path / "calls"
+        self.lock_file = tmp_path / "deploy.lock"
         self.calls.touch()
         self.ready = True
         self.state = "active"
@@ -42,6 +44,7 @@ class Server:
             "PATH": f"{self.bin}:{os.environ['PATH']}",
             "STATE_DIRECTORY": str(self.state_dir),
             "CALLS": str(self.calls),
+            "DEPLOY_LOCK_FILE": str(self.lock_file),
             "READY": "yes" if self.ready else "no",
             "STATE": self.state,
         }
@@ -138,6 +141,28 @@ def test_a_broken_state_file_counts_from_zero(server):
     server.ready = False
     server.state_dir.mkdir()
     (server.state_dir / "failures").write_text("garbage")
+
+    assert "(1/3)" in server.run()
+
+
+def test_skips_the_check_while_a_deployment_holds_the_lock(server):
+    server.ready = False
+    server.run()
+    server.run()
+    server.lock_file.touch()
+    with server.lock_file.open() as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assert "deployment in progress" in server.run()
+
+    # deploy.sh restarts and checks the API itself; the count starts again after it.
+    assert "(1/3)" in server.run()
+    assert server.restarts() == []
+
+
+def test_checks_as_usual_when_no_deployment_holds_the_lock(server):
+    server.lock_file.touch()
+    server.lock_file.chmod(0o444)  # read-only is enough: the file belongs to the deploying user
+    server.ready = False
 
     assert "(1/3)" in server.run()
 

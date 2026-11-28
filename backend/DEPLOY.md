@@ -162,7 +162,23 @@ Pushes to `main` are deployed automatically once section 5 is set up. To deploy 
 ~/swpp-2026-project-team-19/backend/deploy/deploy.sh main     # switch branch first
 ```
 
-It pulls, runs `uv sync --frozen --no-dev` and the migrations, restarts the service, and waits for `/health`; on failure it prints the last log lines.
+It pulls, runs `uv sync --frozen --no-dev` and the migrations, restarts the service, and waits up to 60 seconds for `/health/ready` (each check limited to 5 seconds).
+
+**Rollback.** If `uv sync`, the migrations, or the readiness check fails, `deploy.sh` prints the last 50 service log lines, moves the branch back to the commit that was running (`git reset --keep`, which leaves local changes alone), runs `uv sync` again, restarts, and checks `/health/ready` once more. It exits with an error either way, so the deploy job fails. The next deployment fast-forwards from there as usual.
+
+- `rolled back and ready`: the previous commit runs. Fix the problem on `main` (or `git revert` the commit) and push.
+- `the previous commit is not ready either`: the cause is probably outside the code, most often the database (`journalctl -u bottlemap-api`, the RDS console).
+- `no new commit to roll back from`: the pull brought nothing new, so there was nothing to undo; the same causes apply.
+- **Migrations are not rolled back.** A failed upgrade changes nothing (PostgreSQL runs it in one transaction), but when the upgrade succeeded and the API then failed, the database keeps the new schema and the previous code runs on it; the output then says `migrations are not rolled back: the database stays at <new>, <old> before`. That is fine for a migration that only adds; otherwise downgrade by hand with the failed commit's migrations, after reading their `downgrade()` (it may drop data). Use a separate worktree, so that the running service's directory keeps the previous code:
+
+  ```sh
+  cd ~/swpp-2026-project-team-19/backend
+  git worktree add /tmp/failed-deploy <failed commit>
+  (cd /tmp/failed-deploy/backend && uv sync --frozen --no-dev && uv run --env-file ~/swpp-2026-project-team-19/backend/.env alembic downgrade <old>)
+  git worktree remove --force /tmp/failed-deploy
+  ```
+
+`deploy.sh` and the watchdog share a lock (`backend/.deploy.lock`, created by the first deployment that runs this version of the script). The watchdog skips its check while a deployment holds it, and a deployment waits up to 10 minutes for the watchdog's run or another deployment to finish, then gives up with `another deployment has held ...`.
 
 ## 5. Automatic deployment (GitHub Actions)
 
@@ -215,8 +231,8 @@ Deployments run one at a time, and a running one is never cancelled. Each deploy
 
 ### When a deployment fails
 
-- Open the failed run → `deploy` → **Run deploy.sh on the server**. It shows the output of `deploy.sh`, including the last 50 service log lines when `/health` does not come up.
-- To roll back, revert the commit on `main` (`git revert <commit>`) and push. The revert is tested and deployed like any other change.
+- Open the failed run → `deploy` → **Run deploy.sh on the server**. It shows the output of `deploy.sh`, including the last 50 service log lines and the result of the automatic rollback ([Rollback](#4-redeploy)) when a step fails or `/health/ready` does not answer.
+- `deploy.sh` has already put back the previous commit on the server, but `main` still has the failed one, and the next push deploys it again. Revert it on `main` (`git revert <commit>`) and push, or push a fix. The revert is tested and deployed like any other change.
 - To pause automatic deployment, remove the deploy key line from `authorized_keys`. Deploy jobs then fail at SSH; the tests still run.
 
 ### Owner web (`/owner/`)

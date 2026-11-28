@@ -23,6 +23,20 @@ failures_file="$STATE_DIR/failures"
 last_restart_file="$STATE_DIR/last-restart"
 mkdir -p "$STATE_DIR"
 
+# deploy.sh holds this lock while it deploys or rolls back, and restarts and checks the API
+# itself; the watchdog holds it for its own run so that a deployment waits for its restart.
+# The file belongs to the user that deploys: open it read-only (enough for flock) and never
+# create it, so that it stays writable for deploy.sh.
+LOCK_FILE="${DEPLOY_LOCK_FILE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.deploy.lock}"
+if [[ -e "$LOCK_FILE" ]]; then
+	exec 9<"$LOCK_FILE"
+	if ! flock -n 9; then
+		echo "deployment in progress; skipping the check"
+		echo 0 >"$failures_file"
+		exit 0
+	fi
+fi
+
 read_number() {
 	local value
 	value="$(cat "$1" 2>/dev/null || true)"

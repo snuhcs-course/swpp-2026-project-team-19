@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Redeploy on the server: update the code, install dependencies, migrate, restart, check.
+# If a step after the pull fails or the API is not ready, put back the commit that was running.
 #
 #   ~/swpp-2026-project-team-19/backend/deploy/deploy.sh            # current branch
 #   ~/swpp-2026-project-team-19/backend/deploy/deploy.sh main       # switch to a branch first
@@ -11,28 +12,90 @@ export PATH="$HOME/.local/bin:$PATH"
 BACKEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$BACKEND_DIR"
 
+READY_URL="http://127.0.0.1:8000/health/ready"
+READY_WAIT_SECONDS="${DEPLOY_READY_WAIT_SECONDS:-60}"
+LOCK_WAIT_SECONDS="${DEPLOY_LOCK_WAIT_SECONDS:-600}"
+# Shared with watchdog.sh, which skips its check while a deployment holds it.
+LOCK_FILE="${DEPLOY_LOCK_FILE:-$BACKEND_DIR/.deploy.lock}"
+
+exec 9>>"$LOCK_FILE"
+if ! flock -w "$LOCK_WAIT_SECONDS" 9; then
+	echo "another deployment has held $LOCK_FILE for ${LOCK_WAIT_SECONDS}s; not deploying" >&2
+	exit 1
+fi
+
+wait_until_ready() {
+	local deadline=$((SECONDS + READY_WAIT_SECONDS))
+	while ((SECONDS < deadline)); do
+		# /health/ready bounds a hanging query, not a connection that cannot be opened.
+		if curl -fsS --max-time 5 -o /dev/null "$READY_URL" 2>/dev/null; then
+			return 0
+		fi
+		sleep 1
+	done
+	return 1
+}
+
+show_logs() {
+	echo "recent logs:" >&2
+	sudo journalctl -u bottlemap-api -n 50 --no-pager >&2
+}
+
+current_revision() {
+	uv run --no-sync --env-file .env alembic current 2>/dev/null | awk 'NR == 1 { print $1 }' || true
+}
+
 branch="${1:-$(git rev-parse --abbrev-ref HEAD)}"
-echo "==> code: $branch"
+previous="$(git rev-parse HEAD)"
+previous_revision="$(current_revision)"
+echo "==> code: $branch (running $(git log --oneline -1))"
 git fetch origin
 git checkout "$branch"
 git pull --ff-only origin "$branch"
 
+failed=""
+migrated=""
 echo "==> dependencies"
-uv sync --frozen --no-dev
-
-echo "==> migrations"
-uv run --no-sync --env-file .env alembic upgrade head
-
-echo "==> restart"
-sudo systemctl restart bottlemap-api
-
-for _ in $(seq 1 30); do
-	if curl -fsS http://127.0.0.1:8000/health >/dev/null; then
-		echo "==> healthy: $(git log --oneline -1)"
-		exit 0
+if ! uv sync --frozen --no-dev; then
+	failed="dependencies"
+else
+	echo "==> migrations"
+	if ! uv run --no-sync --env-file .env alembic upgrade head; then
+		# PostgreSQL runs the upgrade in one transaction, so a failed one leaves the schema as it was.
+		failed="migrations"
+	else
+		new_revision="$(current_revision)"
+		[[ "$new_revision" != "$previous_revision" ]] && migrated="yes"
+		echo "==> restart"
+		sudo systemctl restart bottlemap-api
+		if wait_until_ready; then
+			echo "==> ready: $(git log --oneline -1)"
+			exit 0
+		fi
+		failed="readiness (no answer from /health/ready within ${READY_WAIT_SECONDS}s)"
 	fi
-	sleep 1
-done
-echo "API did not become healthy; recent logs:" >&2
-sudo journalctl -u bottlemap-api -n 50 --no-pager >&2
+fi
+
+echo "deployment failed: $failed" >&2
+show_logs
+if [[ "$(git rev-parse HEAD)" == "$previous" ]]; then
+	echo "no new commit to roll back from" >&2
+	exit 1
+fi
+
+echo "==> rolling back to $(git log --oneline -1 "$previous")" >&2
+# Moves the branch back without touching local changes; the next deployment fast-forwards again.
+git reset --keep "$previous"
+uv sync --frozen --no-dev
+sudo systemctl restart bottlemap-api
+if wait_until_ready; then
+	echo "==> rolled back and ready: $(git log --oneline -1)" >&2
+else
+	echo "the previous commit is not ready either: the cause may be outside the code (the database?)" >&2
+	show_logs
+fi
+if [[ -n "$migrated" ]]; then
+	echo "migrations are not rolled back: the database stays at ${new_revision:-unknown}," \
+		"${previous_revision:-unknown} before (DEPLOY.md, \"Rollback\")" >&2
+fi
 exit 1
