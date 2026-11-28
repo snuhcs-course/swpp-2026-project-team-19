@@ -7,6 +7,10 @@
 Description=BottleMap API (FastAPI)
 After=network-online.target
 Wants=network-online.target
+# Give up after 10 failed starts in 5 minutes (e.g. a bad setting in .env) instead of
+# restarting every few seconds forever; the unit is then "failed" until it is restarted.
+StartLimitIntervalSec=300
+StartLimitBurst=10
 
 [Service]
 User=ubuntu
@@ -15,7 +19,8 @@ EnvironmentFile=/home/ubuntu/swpp-2026-project-team-19/backend/.env
 # One process on localhost only; Caddy terminates HTTPS in front of it. Menu import
 # processing runs as background tasks inside this process, so do not add workers.
 ExecStart=/home/ubuntu/swpp-2026-project-team-19/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1
-Restart=on-failure
+# Restart whenever the process ends, a clean exit included; `systemctl stop` still stops it.
+Restart=always
 RestartSec=3
 
 [Install]

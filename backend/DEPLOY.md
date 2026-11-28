@@ -100,6 +100,10 @@ curl http://127.0.0.1:8000/health          # {"status":"ok","version":"<commit>"
 
 The server refuses to start when a setting is missing (e.g. `IMAGE_STORAGE=s3` without `S3_BUCKET`); `journalctl -u bottlemap-api -n 50` shows why.
 
+systemd restarts the API 3 seconds after it stops for any reason (`Restart=always`), except after `systemctl stop`. After 10 failed starts within 5 minutes it gives up and the unit shows `failed` in `systemctl status bottlemap-api`; fix the cause, then `sudo systemctl reset-failed bottlemap-api && sudo systemctl restart bottlemap-api`.
+
+`deploy.sh` does not install the unit file, so after `deploy/bottlemap-api.service` changes, run the `cp` and `daemon-reload` above again and `sudo systemctl restart bottlemap-api`. `systemctl cat bottlemap-api` shows the installed copy.
+
 **HTTPS.**
 
 ```sh
