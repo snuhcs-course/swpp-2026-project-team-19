@@ -2,8 +2,10 @@ import subprocess
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from app.core import version
+from app.db.session import get_engine, get_session_factory
 from app.main import app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -38,3 +40,48 @@ def test_version_is_null_when_git_is_missing(monkeypatch):
     monkeypatch.setattr(subprocess, "run", no_git)
 
     assert version.read_commit(BACKEND_DIR) is None
+
+
+def test_ready_when_the_database_answers(client):
+    response = client.get("/health/ready")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+class BrokenSession:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, statement):
+        raise OperationalError("SELECT 1", {}, Exception("connection refused"))
+
+
+def test_not_ready_when_the_database_fails(caplog):
+    app.dependency_overrides[get_session_factory] = lambda: BrokenSession
+    try:
+        response = TestClient(app).get("/health/ready")
+    finally:
+        app.dependency_overrides.pop(get_session_factory, None)
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "DATABASE_UNAVAILABLE"
+    assert "Readiness check failed: OperationalError" in caplog.text
+    # /health stays up: it checks only the process.
+    assert TestClient(app).get("/health").status_code == 200
+
+
+def test_not_ready_without_database_settings(monkeypatch):
+    for name in ("POSTGRES_HOST", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DATABASE"):
+        monkeypatch.delenv(name, raising=False)
+    get_engine.cache_clear()
+    try:
+        response = TestClient(app).get("/health/ready")
+    finally:
+        get_engine.cache_clear()
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "DATABASE_UNAVAILABLE"

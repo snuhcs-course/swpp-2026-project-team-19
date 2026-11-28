@@ -16,7 +16,7 @@ How the backend runs for the demo: one EC2 instance serving the API over HTTPS, 
 | EC2 instance / security group | `bottlemap-api` / `bottlemap-ec2` |
 | RDS instance / database / user | `bottlemap-db` / `bottlemap` / `bottlemap` |
 
-Files used on the server are in [`deploy/`](deploy/): the systemd service, the Caddyfile, `env.production.example`, and `deploy.sh`.
+Files used on the server are in [`deploy/`](deploy/): the systemd service, the watchdog (`watchdog.sh` with its service and timer), the Caddyfile, `env.production.example`, and `deploy.sh`.
 
 Never commit or paste secrets (the RDS password, `GEMINI_API_KEY`, `NTS_SERVICE_KEY`); they live only in `backend/.env` on the server. Supabase secrets (the secret or `service_role` key, the Google client secret) are not needed and do not go on the server at all: the backend only reads the public `SUPABASE_URL`. The deploy key for automatic deployment lives only in GitHub secrets.
 
@@ -100,6 +100,24 @@ curl http://127.0.0.1:8000/health          # {"status":"ok","version":"<commit>"
 
 The server refuses to start when a setting is missing (e.g. `IMAGE_STORAGE=s3` without `S3_BUCKET`); `journalctl -u bottlemap-api -n 50` shows why.
 
+systemd restarts the API 3 seconds after it stops for any reason (`Restart=always`), except after `systemctl stop`. After 10 failed starts within 5 minutes it gives up and the unit shows `failed` in `systemctl status bottlemap-api`; fix the cause, then `sudo systemctl reset-failed bottlemap-api && sudo systemctl restart bottlemap-api`.
+
+`deploy.sh` does not install the unit file, so after `deploy/bottlemap-api.service` changes, run the `cp` and `daemon-reload` above again and `sudo systemctl restart bottlemap-api`. `systemctl cat bottlemap-api` shows the installed copy.
+
+**Watchdog.** systemd restarts the process when it exits, but not one that runs without answering or cannot reach the database. A timer runs `deploy/watchdog.sh` every minute: it calls `/health/ready` (which runs a query on the database) with a 5-second limit, and after 3 failed checks in a row restarts the API, at most once every 10 minutes. It also restarts a unit that gave up after too many failed starts, and leaves a service stopped with `systemctl stop` alone.
+
+```sh
+sudo cp deploy/bottlemap-api-watchdog.service deploy/bottlemap-api-watchdog.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now bottlemap-api-watchdog.timer
+systemctl list-timers bottlemap-api-watchdog.timer       # next run within a minute
+journalctl -u bottlemap-api-watchdog -n 20               # checks that failed, and restarts
+```
+
+`deploy.sh` pulls the script with the code, so a change to `watchdog.sh` takes effect on the next deployment; a change to the two unit files needs the `cp` and `daemon-reload` again. The watchdog logs only failed checks (`readiness check failed (1/3)`) and restarts (`restarting bottlemap-api after 3 failed checks`, or `not restarting: last restart was ...` during the 10 minutes after one). During a database outage it restarts every 10 minutes, which does not fix the database and interrupts menu imports each time; to stop it while you work on the database, `sudo systemctl stop bottlemap-api-watchdog.timer`, and start it again afterwards.
+
+To check it once installed: `sudo systemctl kill -s STOP bottlemap-api` freezes the process without ending it, so systemd sees it running. Within about 3 minutes the journal shows the restart and `/health/ready` answers again. (The frozen process is killed by the restart.)
+
 **HTTPS.**
 
 ```sh
@@ -144,7 +162,30 @@ Pushes to `main` are deployed automatically once section 5 is set up. To deploy 
 ~/swpp-2026-project-team-19/backend/deploy/deploy.sh main     # switch branch first
 ```
 
-It pulls, runs `uv sync --frozen --no-dev` and the migrations, restarts the service, and waits for `/health`; on failure it prints the last log lines.
+It pulls, runs `uv sync --frozen --no-dev` and the migrations, restarts the service, and waits up to 60 seconds for `/health/ready` (each check limited to 5 seconds).
+
+**Rollback.** If `uv sync`, the migrations, the restart, or the readiness check fails, `deploy.sh`:
+
+1. Prints the last 50 service log lines.
+2. Goes back to what was running. On the same branch, it moves the branch back to the previous commit (`git reset --keep`, which leaves local changes alone). If another branch was checked out (a branch deployed by hand), it checks that branch out again and leaves the deployed branch at origin's commit.
+3. Runs `uv sync` again, restarts, and checks `/health/ready` once more.
+
+It exits with an error either way, so the deploy job fails. The next deployment fast-forwards from there as usual. Each restart runs `systemctl reset-failed` first: code that dies at start-up is restarted every 3 seconds and soon hits the start limit, and systemd would then refuse the rollback's restart too.
+
+- `rolled back and ready`: the previous commit runs. Fix the problem on `main` (or `git revert` the commit) and push.
+- `the previous commit is not ready either`: the cause is probably outside the code, most often the database (`journalctl -u bottlemap-api`, the RDS console).
+- `systemctl refused to start the previous commit`: systemd refused the start even after `reset-failed`; `systemctl status bottlemap-api` and the logs above say why.
+- `no new commit to roll back from`: the pull brought nothing new, so there was nothing to undo; the same causes apply.
+- **Migrations are not rolled back.** A failed upgrade changes nothing (PostgreSQL runs it in one transaction), but when the upgrade succeeded and the API then failed, the database keeps the new schema and the previous code runs on it; the output then says `migrations are not rolled back: the database stays at <new>, <old> before`. That is fine for a migration that only adds; otherwise downgrade by hand with the failed commit's migrations, after reading their `downgrade()` (it may drop data). Use a separate worktree, so that the running service's directory keeps the previous code:
+
+  ```sh
+  cd ~/swpp-2026-project-team-19/backend
+  git worktree add /tmp/failed-deploy <failed commit>
+  (cd /tmp/failed-deploy/backend && uv sync --frozen --no-dev && uv run --env-file ~/swpp-2026-project-team-19/backend/.env alembic downgrade <old>)
+  git worktree remove --force /tmp/failed-deploy
+  ```
+
+`deploy.sh` and the watchdog share a lock (`backend/.deploy.lock`, created by the first deployment that runs this version of the script). The watchdog skips its check while a deployment holds it, and a deployment waits up to 10 minutes for the watchdog's run or another deployment to finish, then gives up with `another deployment has held ...`.
 
 ## 5. Automatic deployment (GitHub Actions)
 
@@ -197,8 +238,8 @@ Deployments run one at a time, and a running one is never cancelled. Each deploy
 
 ### When a deployment fails
 
-- Open the failed run → `deploy` → **Run deploy.sh on the server**. It shows the output of `deploy.sh`, including the last 50 service log lines when `/health` does not come up.
-- To roll back, revert the commit on `main` (`git revert <commit>`) and push. The revert is tested and deployed like any other change.
+- Open the failed run → `deploy` → **Run deploy.sh on the server**. It shows the output of `deploy.sh`, including the last 50 service log lines and the result of the automatic rollback ([Rollback](#4-redeploy)) when a step fails or `/health/ready` does not answer.
+- `deploy.sh` has already put back the previous commit on the server, but `main` still has the failed one, and the next push deploys it again. Revert it on `main` (`git revert <commit>`) and push, or push a fix. The revert is tested and deployed like any other change.
 - To pause automatic deployment, remove the deploy key line from `authorized_keys`. Deploy jobs then fail at SSH; the tests still run.
 
 ### Owner web (`/owner/`)

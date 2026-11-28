@@ -1,0 +1,16 @@
+# Run once by bottlemap-api-watchdog.timer: restart the API when /health/ready keeps failing.
+# Install with the timer (DEPLOY.md, "Watchdog"); do not enable this unit itself.
+# Paths assume the repository is cloned to /home/ubuntu/swpp-2026-project-team-19.
+
+[Unit]
+Description=BottleMap API watchdog
+After=bottlemap-api.service
+
+[Service]
+Type=oneshot
+# Root, to restart the API; the ubuntu user that owns the script already has sudo.
+ExecStart=/home/ubuntu/swpp-2026-project-team-19/backend/deploy/watchdog.sh
+# Keeps the failure count between runs in /var/lib/bottlemap-api-watchdog.
+StateDirectory=bottlemap-api-watchdog
+# Above curl's 5 seconds, so a hanging check never overlaps the next run.
+TimeoutStartSec=60

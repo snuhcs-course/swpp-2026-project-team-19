@@ -135,6 +135,9 @@ GET 활성 업장 전체 조회 (3.19)
 | `GET /api/catalog/brands`, `GET /api/catalog/products` | | | 업장이 하나 이상이면 O | O |
 | `POST /api/auth/temp-login` | 임시 로그인이 켜진 서버에서만 O (3.1.3) | 같음 | 같음 | 같음 |
 | `GET /health` | O | O | O | O |
+| `GET /health/ready` | O | O | O | O |
+
+`GET /health`는 프로세스가 살아 있는지만 보고, `GET /health/ready`는 DB에 쿼리 하나를 실행해 요청을 처리할 수 있는지까지 본다. DB가 응답하지 않으면 `503 DATABASE_UNAVAILABLE`이다. 둘 다 배포 스크립트와 서버 감시용이며 앱은 호출하지 않는다.
 
 `/media/{key}`는 로컬 저장소를 쓰는 개발 환경에서만 있는 사진 파일 경로이며 API 계약이 아니다. 배포 서버(S3)에는 없다. 매장 사진은 이 경로가 아니라 `GET /api/bar-photos/{photoId}`와 `GET /api/bar-photos/{photoId}/thumbnail`(3.16.5)로 전달하며, 이 경로는 모든 환경에 있다.
 

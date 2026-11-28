@@ -20,6 +20,7 @@
 /backend/head-tests.txt
 /backend/test-report.md
 /backend/var/
+/backend/.deploy.lock
 /owner-web/node_modules/
 /owner-web/dist/
 /_ref/

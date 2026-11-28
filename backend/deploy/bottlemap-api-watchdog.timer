@@ -1,0 +1,15 @@
+# Check the API every minute. Install with:
+#   sudo cp bottlemap-api-watchdog.service bottlemap-api-watchdog.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now bottlemap-api-watchdog.timer
+
+[Unit]
+Description=Check the BottleMap API every minute
+
+[Timer]
+# Leave the API time to start after a boot before the first check.
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
