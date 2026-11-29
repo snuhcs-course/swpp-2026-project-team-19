@@ -169,6 +169,8 @@ private fun customerDiscountActive(
 internal fun P18OwnerParityMenuRow(
     item:BarMenuItemUiModel,highlighted:Boolean,now:ZonedDateTime,
 ) {
+    val primary=if(item.soldOut) Color(0xFFB1B1B1) else P18Text
+    val secondary=if(item.soldOut) Color(0xFF929292) else P18Muted
     val measurer=rememberTextMeasurer()
     val density=LocalDensity.current
     val timestamp=now.toInstant()
@@ -191,7 +193,7 @@ internal fun P18OwnerParityMenuRow(
         maxOf(129.dp,measuredPricePx.toDp()+27.dp+pourWidth+10.dp)
     }
     // Owner's currently published menu and Customer use the same compact row.
-    val rowHeight=(maxOf(66f,(item.options.size*16+10).toFloat())*fontScale).dp
+    val rowHeight=(maxOf(if(item.soldOut && highlighted)86f else 66f,(item.options.size*16+10).toFloat())*fontScale).dp
     Box(Modifier.fillMaxWidth().height(rowHeight)) {
         if(highlighted) {
             // Extend the highlight BEYOND the fixed content slots, not into them.
@@ -213,24 +215,25 @@ internal fun P18OwnerParityMenuRow(
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(width=37.dp,height=49.dp)
-                .background(Color(0xFF40352C),RoundedCornerShape(6.dp))
-                .border(1.dp,P18Line,RoundedCornerShape(6.dp)),
+                .background(if(item.soldOut) Color(0xFF363636) else Color(0xFF40352C),RoundedCornerShape(6.dp))
+                .border(1.dp,if(item.soldOut) Color(0xFF686868) else P18Line,RoundedCornerShape(6.dp)),
                 contentAlignment=Alignment.Center) {
                 Canvas(Modifier.size(width=27.dp,height=40.dp)) {
                     val u=size.width/27f
-                    drawRect(Color(0xFF967F58),Offset(10*u,0f),
+                    drawRect(if(item.soldOut) Color(0xFF999999) else Color(0xFF967F58),Offset(10*u,0f),
                         Size(7*u,7*u))
-                    drawRoundRect(Color(0xFF658C7A),Offset(4*u,7*u),
+                    drawRoundRect(if(item.soldOut) Color(0xFF888888) else Color(0xFF658C7A),Offset(4*u,7*u),
                         Size(19*u,31*u),cornerRadius=CornerRadius(3*u))
-                    drawRect(Color(0xFFE1D2B5),Offset(6*u,18*u),
+                    drawRect(if(item.soldOut) Color(0xFFB7B7B7) else Color(0xFFE1D2B5),Offset(6*u,18*u),
                         Size(15*u,12*u))
                 }
             }
             Column(Modifier.weight(1f),
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(item.menuDisplayName,color=P18Text,fontSize=12.sp,
+                Text(item.menuDisplayName,color=primary,fontSize=12.sp,
                     fontWeight=FontWeight.Bold,maxLines=2,
                     overflow=TextOverflow.Ellipsis)
+                if(item.soldOut) P18SoldOutBadge()
                 if(highlighted) {
                     Box(Modifier.background(P18Gold,RoundedCornerShape(20.dp))
                         .padding(horizontal=6.dp,vertical=1.dp)) {
@@ -259,17 +262,17 @@ internal fun P18OwnerParityMenuRow(
                             }
                         }
                         Text(servingDisplayLabel(option.pourMl,option.label),
-                            Modifier.width(pourWidth),color=P18Text,fontSize=10.sp,lineHeight=11.sp,
+                            Modifier.width(pourWidth),color=primary,fontSize=10.sp,lineHeight=11.sp,
                             maxLines=1,textAlign=TextAlign.End)
                         Text(option.priceKrw?.let{
                             p18Price(p18EffectivePrice(it,option.discount,timestamp))
                         } ?: option.text,
-                            modifier=Modifier.weight(1f),color=P18Muted,fontSize=10.sp,lineHeight=11.sp,
+                            modifier=Modifier.weight(1f),color=secondary,fontSize=10.sp,lineHeight=11.sp,
                             maxLines=1,textAlign=TextAlign.End)
                     }
                 }
                 if(item.options.isEmpty())
-                    Text("가격 없음",color=P18Muted,fontSize=10.sp)
+                    Text("가격 없음",color=secondary,fontSize=10.sp)
             }
         }
     }

@@ -82,6 +82,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
@@ -120,6 +122,8 @@ internal class P18SearchViewModel(
     // Keep the full brand candidate list independently of selected-product responses.
     private val _suggestions = MutableStateFlow<SearchBarsResponseDto?>(null)
     val suggestions = _suggestions.asStateFlow()
+    private val mutableBarMatches=MutableStateFlow<List<com.zerotoone.bottlemap.network.BarNameItemDto>>(emptyList())
+    val barMatches=mutableBarMatches.asStateFlow()
     private val mutableBarTags=MutableStateFlow<Map<String,List<String>>>(emptyMap())
     val barTags=mutableBarTags.asStateFlow()
     private val tagRequests=mutableSetOf<String>()
@@ -146,6 +150,7 @@ internal class P18SearchViewModel(
         if(productId==null && !query.isNullOrBlank() && activeQuery!=query) {
             activeQuery=query
             _suggestions.value=null
+            mutableBarMatches.value=emptyList()
         }
         val key = listOf(query, productId, source).joinToString("|")
         if (!force && key == lastKey) return
@@ -158,10 +163,16 @@ internal class P18SearchViewModel(
         mutable.value = P18SearchState.Loading
         job=viewModelScope.launch {
             try {
-                val result=repository.searchProduct(
-                    query=query,productId=productId,source=source,
-                )
+                val (result,bars)=coroutineScope {
+                    val whisky=async { repository.searchProduct(query,productId,source) }
+                    val places=async {
+                        if(productId==null && !query.isNullOrBlank()) repository.searchBarNames(query).items
+                        else null
+                    }
+                    whisky.await() to places.await()
+                }
                 if (request==version) {
+                    if(bars!=null)mutableBarMatches.value=bars
                     if (query != null && productId == null) {
                         // Retain even a legitimate empty match; never fall back
                         // to an unrelated product-id response as "unknown whisky".
@@ -173,7 +184,7 @@ internal class P18SearchViewModel(
                         if (!brandFollowUp && source != "popular") {
                             telemetry.log(TelemetryEvent.SearchCompleted(
                                 if (result.matchType == "brand") SearchKind.BRAND else SearchKind.PRODUCT,
-                                result.items.isNotEmpty() || (result.matchType == "brand" && result.matchedProducts.any { it.resultCount > 0 })))
+                                result.items.isNotEmpty() || !bars.isNullOrEmpty() || (result.matchType == "brand" && result.matchedProducts.any { it.resultCount > 0 })))
                         }
                         measuredSearch = measurementKey
                         if (!brandFollowUp) journey.searched(source == "popular", searchStartedAt)
@@ -251,7 +262,7 @@ internal fun p18DisplayDistance(row:SearchResultDto,location:NearbyCoordinate?):
 internal fun p18Sorted(
     rows: List<SearchResultDto>, sort: P18Sort, hasLocation: Boolean,
     at:Instant=Instant.now(),
-): List<SearchResultDto> = when(sort) {
+): List<SearchResultDto> = (when(sort) {
     P18Sort.DISTANCE -> if(hasLocation)
         rows.sortedWith(compareBy<SearchResultDto> {it.distanceMeters ?: Int.MAX_VALUE}
             .thenBy {it.barName}.thenBy {it.productDisplayName}
@@ -264,7 +275,7 @@ internal fun p18Sorted(
     P18Sort.UPDATED -> rows.sortedWith(compareByDescending<SearchResultDto> {
         runCatching {Instant.parse(it.menuUpdatedAt)}.getOrNull() ?: Instant.EPOCH
     }.thenBy {it.barName})
-}
+}).sortedBy { it.soldOut }
 
 private val p18Date = DateTimeFormatter.ofPattern("M월 d일")
     .withZone(ZoneId.of("Asia/Seoul"))
@@ -284,7 +295,7 @@ internal fun P18BarRow(
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(row.barName,color=P18Text,fontSize=16.sp,lineHeight=23.sp,
+                Text(row.barName,color=if(row.soldOut) androidx.compose.ui.graphics.Color(0xFFB1B1B1) else P18Text,fontSize=16.sp,lineHeight=23.sp,
                     fontWeight=FontWeight.SemiBold,
                     modifier=Modifier.weight(1f,false),maxLines=1,
                     overflow=TextOverflow.Ellipsis)
@@ -294,9 +305,10 @@ internal fun P18BarRow(
             }
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                if(row.soldOut) P18SoldOutBadge()
                 if(serving!=null) {
                     Text(p18Price(p18EffectivePrice(serving.priceKrw,serving.discount,at)),
-                        color=P18Text,
+                        color=if(row.soldOut) androidx.compose.ui.graphics.Color(0xFFB1B1B1) else P18Text,
                         fontWeight=FontWeight.SemiBold,fontSize=16.sp)
                     Text(servingDisplayLabel(serving.pourMl,serving.optionLabel),
                         color=P18Muted,fontSize=13.sp)
@@ -356,6 +368,7 @@ internal fun CustomerP18Results(
     val scope=rememberCoroutineScope()
     val userLocation by viewModel.location.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val barMatches by viewModel.barMatches.collectAsStateWithLifecycle()
     val knownTags by viewModel.barTags.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Keep visible discounts and price sorting current at contract boundaries,
@@ -412,6 +425,7 @@ internal fun CustomerP18Results(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    val candidateListState=androidx.compose.foundation.lazy.rememberLazyListState()
     var chosenId by rememberSaveable(initialQuery,initialProductId) {mutableStateOf<String?>(null)}
     var mapMode by rememberSaveable(initialQuery,initialProductId) {mutableStateOf(false)}
     var selectedBarId by rememberSaveable(initialQuery,initialProductId) {mutableStateOf<String?>(null)}
@@ -461,9 +475,17 @@ internal fun CustomerP18Results(
     val original=p18OriginalResponse(initialQuery,initialProductId,suggestions,ready)
     val choices=original?.matchedProducts.orEmpty()
     val canSkip=initialProductId!=null || (original!=null &&
-        original.matchType=="alias_exact" && choices.size==1)
-    val choose=chosenId==null && !canSkip && choices.isNotEmpty() &&
-        (choices.size>1 || original?.matchType!="alias_exact")
+        original.matchType=="alias_exact" && choices.size==1 && barMatches.isEmpty())
+    val choose=chosenId==null && !canSkip && (choices.isNotEmpty() || barMatches.isNotEmpty())
+    var openedExactBar by rememberSaveable(initialQuery) { mutableStateOf(false) }
+    val exactBar=p18ExactBar(initialQuery,barMatches,choices.isEmpty())
+    LaunchedEffect(exactBar?.barId,state) {
+        if(state is P18SearchState.Ready && chosenId==null && !openedExactBar && exactBar!=null) {
+            openedExactBar=true
+            viewModel.openingBar(source)
+            onOpenBar(exactBar.barId,null)
+        }
+    }
     val result=p18ResolvedResult(chosenId,initialProductId,canSkip,original,ready)
     val selectedProductId = chosenId ?: initialProductId
     val selectedProduct = result?.matchedProducts?.firstOrNull { it.productId == selectedProductId }
@@ -520,13 +542,13 @@ internal fun CustomerP18Results(
             }
             state is P18SearchState.InvalidQuery ||
                 (chosenId==null && initialProductId==null &&
-                    original!=null && original.matchedProducts.isEmpty()) -> {
+                    original!=null && original.matchedProducts.isEmpty() && barMatches.isEmpty()) -> {
                 P18SearchTopBar(::navigateBack,chooseQuery,{chooseQuery=it},
                     {if(chooseQuery.isNotBlank())onSearchAgain(chooseQuery)},
                     editable=true,focusRequestToken=focusRequest)
-                P18FailureBody("어떤 위스키인지\n알아보지 못했어요",
-                    "영어 이름이나 다른 표기로\n다시 찾아보세요.",
-                    "검색어 고치기",icon=BmIconId.SEARCH,
+                P18FailureBody("검색 결과가 없어요",
+                    "일치하는 매장이나 위스키를 찾지 못했어요.\n다른 이름이나 짧은 검색어로 찾아보세요.",
+                    "검색어 바꾸기",icon=BmIconId.SEARCH,
                     onAction={chooseQuery="";focusRequest++},
                     modifier=Modifier.weight(1f))
             }
@@ -542,12 +564,20 @@ internal fun CustomerP18Results(
                             modifier=Modifier.fillMaxWidth())
                     }
                 }
-                Text("어떤 ${initialQuery.orEmpty()}인가요?",
+                if(barMatches.isEmpty() || choices.isEmpty()) Text(
+                    if(choices.isEmpty()) "어떤 매장인가요?" else "어떤 ${initialQuery.orEmpty()}인가요?",
                     modifier=Modifier.padding(start=20.dp,end=20.dp,top=8.dp,bottom=12.dp),
                     style=MaterialTheme.typography.headlineSmall,
                     fontSize=24.sp,lineHeight=32.sp,color=P18Text)
-                LazyColumn(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
-                    items(choices,key={it.productId}) { product ->
+                LazyColumn(Modifier.fillMaxSize().padding(horizontal=20.dp),state=candidateListState) {
+                    if(barMatches.isNotEmpty()) {
+                        if(choices.isNotEmpty()) item { P18SearchSectionTitle("매장",barMatches.size) }
+                        items(barMatches,key={"bar:"+it.barId}) { bar ->
+                            P18BarChoiceRow(bar) { viewModel.openingBar(source);onOpenBar(bar.barId,null) }
+                        }
+                        if(choices.isNotEmpty()) item { P18SearchSectionTitle("위스키",choices.size) }
+                    }
+                    items(choices,key={"whisky:"+it.productId}) { product ->
                         Row(Modifier.fillMaxWidth().heightIn(min=72.dp)
                             .clickable { chosenId=product.productId;mapMode=false }
                             .testTag("customer-choice-${product.productId}"),
@@ -612,7 +642,7 @@ internal fun CustomerP18Results(
                         Column {
                             Text(product?.displayName.orEmpty(),color=P18Gold,
                                 fontWeight=FontWeight.SemiBold,fontSize=14.sp)
-                            Text("파는 매장 ${items.size}곳",color=P18Text,
+                            Text("판매 중 ${items.count { !it.soldOut }}곳 · 품절 ${items.count { it.soldOut }}곳",color=P18Text,
                                 style=MaterialTheme.typography.headlineSmall,fontSize=24.sp)
                         }
                     }
@@ -678,7 +708,7 @@ private fun P18ResultsMap(
             p18MarkerSubtitle={id->
                 items.firstOrNull{it.barId==id}?.let{row->
                     p18Representative(row.options)?.let{ option->
-                        p18Price(p18EffectivePrice(option.priceKrw,option.discount,at))+" · "+
+                        (if(row.soldOut) "품절 · " else "")+p18Price(p18EffectivePrice(option.priceKrw,option.discount,at))+" · "+
                             (servingDisplayLabel(option.pourMl,option.optionLabel))
                     }
                 }
@@ -725,6 +755,7 @@ private fun P18ResultsMap(
                                 Text(p18Distance(selectedItem.distanceMeters),
                                     color=P18Muted,fontSize=12.sp)
                         }
+                        if(selectedItem.soldOut) P18SoldOutBadge()
                         if(selectedTags.isNotEmpty()) Row(
                             horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             selectedTags.take(2).forEach { tag ->

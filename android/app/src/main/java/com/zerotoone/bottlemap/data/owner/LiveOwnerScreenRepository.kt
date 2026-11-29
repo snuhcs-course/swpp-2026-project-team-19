@@ -258,6 +258,7 @@ class LiveOwnerScreenRepository(
 
     private fun toBar(bar: OwnedBarDto): MockBar = MockBar(
         barId = bar.barId, name = bar.name, address = bar.address, phone = bar.phone,
+        phonePublic = !bar.phone.isNullOrBlank(),
         latitude = bar.latitude, longitude = bar.longitude,
         description = bar.description, tags = bar.tags,
         defaultPourMl = bar.defaultPourMl ?: 30,
@@ -687,6 +688,7 @@ class LiveOwnerScreenRepository(
     }
 
     private suspend fun persistBar(old: MockBar, bar: MockBar): Boolean {
+        requireLivePhoneVisibility(old,bar)
         val changes = mutableMapOf<String, Any?>()
         if(old.name != bar.name) changes["name"] = bar.name
         requireMovedBarCoordinates(old, bar)?.let { (latitude, longitude) ->
@@ -695,6 +697,7 @@ class LiveOwnerScreenRepository(
             changes["longitude"] = longitude
         }
         if(old.phone != bar.phone) changes["phone"] = bar.phone
+        if(old.phonePublic!=bar.phonePublic && !bar.phonePublic && bar.phone.isNullOrBlank()) changes["ownerContactPhonePublic"] = false
         if(old.description != bar.description) changes["description"] = bar.description
         if(old.defaultPourMl != bar.defaultPourMl) changes["defaultPourMl"] = bar.defaultPourMl
         if(old.tags != bar.tags) changes["tags"] = bar.tags
@@ -932,6 +935,7 @@ class LiveOwnerScreenRepository(
         com.zerotoone.bottlemap.ui.owner.registrationPhoneError(draft)?.let {
             throw com.zerotoone.bottlemap.ui.common.UserInputException(it)
         }
+        requireLiveApplicationPhoneConsent(draft)
         val body = mutableMapOf<String, Any?>(
             "applicationType" to if(draft.kind == MockApplicationKind.EXISTING_BAR)
                 "existing_bar" else "new_bar",
@@ -939,6 +943,8 @@ class LiveOwnerScreenRepository(
             "representativeName" to draft.representativeName,
             "openingDate" to draft.openingDateIso,
             "contactPhone" to draft.contactPhone,
+            // Consent covered this same number, not an unrelated private contact.
+            "contactPhonePublic" to (draft.phonePublic==true && draft.storePhone==draft.contactPhone),
         )
         if(draft.kind == MockApplicationKind.EXISTING_BAR) {
             body["barId"] = requireNotNull(draft.existingBarId)
@@ -1192,7 +1198,11 @@ class LiveOwnerScreenRepository(
      * received a successful review-and-apply response. An import that another
      * client already applied has no observable count on this request.
      */
+    private val publishedUnlinkedCounts=java.util.concurrent.ConcurrentHashMap<String,Int>()
+    internal fun publishedUnlinkedWhiskyCount(importId:String):Int?=publishedUnlinkedCounts[importId]
+
     suspend fun publishPhotoImportLive(importId: String, version: Int): Int? {
+        publishedUnlinkedCounts.remove(importId)
         val current = snapshot()
         val job = current.imports.firstOrNull { it.menuImportId == importId }
             ?: error("메뉴판 작업이 없어요.")
@@ -1334,6 +1344,7 @@ class LiveOwnerScreenRepository(
                 itemDecisions = itemDecisions,
                 changeDecisions = changes,
             ))
+        publishedUnlinkedCounts[importId]=result.result.unlinkedWhisky
         // No post-publish manual edits: a 200 review result is already committed.
         // Avoid changing discounts/options in follow-up writes or retrying the import.
         publishSnapshot(current.copy(imports = current.imports.map {
@@ -1346,7 +1357,7 @@ class LiveOwnerScreenRepository(
         val refreshError = runCatching { refresh() }.exceptionOrNull()
         lastPublishWarning = listOfNotNull(
             result.result.unlinkedWhisky.takeIf { it > 0 }?.let {
-                "새 위스키 ${it}개가 매장 메뉴에 게시됐어요. 운영자 확인 후 상품 검색에 나타나요."
+                "BottleMap에 처음 등록되는 위스키가 있어요. 운영자가 확인한 후에 검색돼요."
             },
             refreshError?.let { "게시 후 최신 메뉴를 새로고침하지 못했어요." },
         ).joinToString("\n").ifEmpty { null }

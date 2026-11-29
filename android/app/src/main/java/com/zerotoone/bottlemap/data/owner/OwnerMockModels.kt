@@ -38,6 +38,8 @@ data class MockBar(
     val defaultPourMl: Int? = null, // local representation; map explicitly to API §3.7
     val lastVerifiedAtEpochMs: Long? = null, // Owner confirmed the currently sold menu
     val lastMenuPublishedAtEpochMs: Long? = null, // Independent from owner verification; local Mock only
+    // Mock only: keeping a private bar number is not in the live API contract.
+    val phonePublic: Boolean = true,
 )
 
 enum class MockPhotoKind { BAR_GALLERY, MENU_CAPTURE, REGISTRATION_ATTACHMENT }
@@ -59,6 +61,8 @@ data class MockRegistrationDraft(
     val openingDateIso: String = "",
     val contactPhone: String = "",
     val storePhone: String = "", // Public phone proposed during this application only.
+    // Null means a legacy draft has not answered the new consent sheet yet.
+    val phonePublic: Boolean? = null,
     val storePhoneMatchesContact: Boolean = false, // Explicit copy/link choice, never inferred from equal digits.
     val certificatePhoto: MockPhoto? = null, // Mock-only stored reference to registration certificate
     val applicantGallery: List<MockPhoto> = emptyList(),
@@ -81,7 +85,8 @@ data class MockOwnerApplication(
     val businessNumberDigits: String? = null,
     val openingDateIso: String? = null,
     val contactPhone: String? = null,
-    val storePhone: String? = null, // local-only public phone
+    val storePhone: String? = null, // local-only phone
+    val phonePublic: Boolean = true, // Mock only: no wire visibility field
     val rejectionReason: String? = null, // Local fixture; API §3.11.1 also has rejectionReason
     val submittedAtEpochMs: Long = 0L, // local time; API uses createdAt/reviewedAt RFC 3339
     val registrationPhotos: List<MockPhoto> = emptyList(), // Mock union; API §3.11.15 is menuPhotos only

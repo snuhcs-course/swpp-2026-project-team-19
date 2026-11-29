@@ -67,6 +67,7 @@ data class BarMenuItemUiModel(
     val options: List<BarMenuOptionUiModel>,
     val brandName: String? = null,
     val category: String = "whisky",
+    val soldOut: Boolean = false,
 )
 
 data class BarMenuOptionUiModel(
@@ -180,11 +181,12 @@ internal fun BarMenuResponseDto.toBarDetailUiState(): BarDetailUiState {
         weeklyHours = weeklyHours,
         operatingException = operatingException,
         photos = photos,
-        items = items.filterNot { it.soldOut }.map { item ->
+        items = items.map { item ->
             BarMenuItemUiModel(
                 menuBoardEntryId = item.menuBoardEntryId,
                 productId = item.productId,
                 menuDisplayName = item.displayName,
+                soldOut = item.soldOut,
                 brandName = item.brandName,
                 category = item.category ?: if (item.kind == "whisky") "whisky" else "otherAlcohol",
                 options = item.options.map { option ->

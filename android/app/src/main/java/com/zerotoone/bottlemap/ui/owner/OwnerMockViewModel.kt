@@ -248,6 +248,10 @@ class OwnerMockViewModel(
         (repository as? com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)
             ?.consumePhotoPublishWarning()
 
+    internal fun publishedUnlinkedWhiskyCount(importId:String):Int? =
+        (repository as? com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)
+            ?.publishedUnlinkedWhiskyCount(importId)
+
     suspend fun publishPhotoImportLive(importId: String, version: Int): Int? =
         if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)
             repository.publishPhotoImportLive(importId, version)

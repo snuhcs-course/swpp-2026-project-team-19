@@ -143,4 +143,20 @@ class LivePhotoReviewRepositoryTest {
         assertEquals(3, repo.searchCatalog("한글 별칭").size)
         assertEquals(listOf("p"), repo.exactMatches(" 한글 별칭 ").map { it.productId })
     }
+    @Test fun actualAppliedResponseControlsWhiskyNoticeAndUnknownStatusDoesNotInventIt() = runTest {
+        for(unlinked in listOf(0,2)) {
+            val f=OwnerApiFixture()
+            f.handlers["reviewAndApply"]={
+                f.job=f.job.copy(status="applied")
+                ReviewAppliedResponseDto("import","applied",2,"2026-11-29T00:00:00Z","board",
+                    ReviewResultDto(1,0,0,0,0,0,unlinkedWhisky=unlinked))
+            }
+            val repo=setup(f)
+            assertFalse(repo.hasNewWhiskyAfterPublish(true))
+            val review=repo.loadReview()
+            repo.publish(review)
+            assertEquals(unlinked>0,repo.hasNewWhiskyAfterPublish(false))
+            assertEquals(1,repo.publishedAddedCount())
+        }
+    }
 }

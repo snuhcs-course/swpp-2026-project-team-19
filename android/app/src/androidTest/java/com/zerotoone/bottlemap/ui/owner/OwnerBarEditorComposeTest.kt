@@ -397,5 +397,27 @@ class OwnerBarEditorComposeTest {
         compose.onNodeWithTag("owner-photo-add").assertExists()
         compose.onNodeWithTag("owner-photo-done").assertExists()
     }
+    @Test fun phonePublicCheckboxSavesOnlyWhenOwnerExplicitlySavesAndPreviewMasksIt() {
+        val initial=OwnerMockFixtures.registeredBar().let { state ->
+            state.copy(bars=state.bars.map { it.copy(phone="0200000000",phonePublic=true) })
+        }
+        val repository=LocalOwnerMockRepository(InMemoryMockOwnerStateStore(initial))
+        val vm=OwnerMockViewModel(repository)
+        var exits=0
+        compose.setContent {
+            MaterialTheme { OwnerInfoHtmlV4Screen(vm.state.collectAsState().value,vm,{exits++},{}) }
+        }
+        val original=vm.preview("fixture-bar",0)!!.bar.phone
+        compose.onNodeWithTag("owner-info-phone-public").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(original,vm.preview("fixture-bar",0)!!.bar.phone) }
+        compose.onNodeWithTag("owner-info-save").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(1,exits)
+            assertEquals(null,vm.preview("fixture-bar",0)!!.bar.phone)
+            val state=vm.state.value as com.zerotoone.bottlemap.data.owner.MockOwnerLoadState.Ready
+            assertEquals(original,state.snapshot.bars.single().phone)
+            assertEquals(false,state.snapshot.bars.single().phonePublic)
+        }
+    }
 }
 

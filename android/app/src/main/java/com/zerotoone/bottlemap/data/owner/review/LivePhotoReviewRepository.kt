@@ -373,6 +373,7 @@ class LivePhotoReviewRepository(
     @Volatile private var draftVersion = 0
     private var published = false
     private var committedAddedCount: Int? = null
+    private var committedUnlinkedWhisky: Int? = null
     private var draftConflict = false
     private var pendingDraftConflict = false
     private var lastSavedContent: Map<String, Any?>? = null
@@ -382,6 +383,8 @@ class LivePhotoReviewRepository(
     private var draftNotice: String? = null
 
     override fun publishedAddedCount(): Int? = committedAddedCount
+    override fun hasNewWhiskyAfterPublish(mockDecision:Boolean):Boolean =
+        committedUnlinkedWhisky?.let { it>0 } ?: false
     override fun consumeDraftNotice(): String? = draftNotice.also { draftNotice = null }
     override fun hasPendingLocalDraft(): Boolean = pendingLocally
     override fun hasOversizedPendingDraft(): Boolean = pendingOversized
@@ -417,6 +420,7 @@ class LivePhotoReviewRepository(
         // A newly loaded import must never inherit a count acknowledged for
         // a different import in this repository instance.
         committedAddedCount = null
+        committedUnlinkedWhisky = null
         val status = owner.pollPhotoImportLive(id)
         val response = remote.getMenuImport(id)
         if (isAppliedReviewImport(response, id)) {
@@ -1060,6 +1064,7 @@ class LivePhotoReviewRepository(
         // A retry may discover another client's already-applied import. Until
         // THIS call gets a 200 with result.added, the count remains unknown.
         committedAddedCount = null
+        committedUnlinkedWhisky = null
         require(PhotoReviewRules.stats(state).canPublish) {
             "확인이 필요한 메뉴를 먼저 검수해 주세요."
         }
@@ -1104,6 +1109,7 @@ class LivePhotoReviewRepository(
         try {
             // The server's #164 endpoint is atomic and idempotent per import.
             committedAddedCount = owner.publishPhotoImportLive(id, version)
+            committedUnlinkedWhisky = owner.publishedUnlinkedWhiskyCount(id)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

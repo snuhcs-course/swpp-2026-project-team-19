@@ -353,12 +353,12 @@ fun OwnerPreviewHtmlV4Screen(
                             horizontalArrangement = Arrangement.spacedBy(9.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             V4PreviewGlyph("phone", Modifier.size(17.dp), accent = true)
-                            Text(bar.phone ?: "전화번호 정보 없음",
+                            Text(bar.phone.takeIf { bar.phonePublic } ?: "전화번호 정보 없음",
                                 color = V4Color.text, fontSize = 12.sp,
                                 modifier = Modifier.weight(1f))
                             V4PreviewCopy("복사", {
-                                clipboard.setText(AnnotatedString(bar.phone.orEmpty()))
-                            }, enabled = !bar.phone.isNullOrBlank())
+                                clipboard.setText(AnnotatedString(bar.phone.takeIf { bar.phonePublic }.orEmpty()))
+                            }, enabled = bar.phonePublic && !bar.phone.isNullOrBlank())
                         }
                     }
                 }

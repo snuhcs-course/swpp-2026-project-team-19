@@ -256,7 +256,7 @@ class LocalOwnerMockRepositoryTest {
         assertEquals(2, ready(r).menuItems.map { it.productId }.distinct().size)
     }
 
-    @Test fun previewShowsSameStoreStateAndHidesSoldOutWithoutDeletingIt() {
+    @Test fun previewKeepsSoldOutStatusPriceAndOrderWithoutDeletingIt() {
         val r = repo()
         catalog(r)
         val option = serving("option-a", 30, 20000).copy(
@@ -266,7 +266,8 @@ class LocalOwnerMockRepositoryTest {
         assertEquals(20000, r.preview("fixture-bar", 300)!!.displayedPrice(option))
         assertEquals(1, r.preview("fixture-bar", 200)!!.visibleMenu.size)
         r.setSoldOut("menu-1", true)
-        assertTrue(r.preview("fixture-bar", 200)!!.visibleMenu.isEmpty())
+        assertTrue(r.preview("fixture-bar", 200)!!.visibleMenu.single().soldOut)
+        assertEquals(15000, r.preview("fixture-bar", 200)!!.displayedPrice(option))
         assertEquals(1, ready(r).menuItems.size) // owner still sees sold-out row
         r.setSoldOut("menu-1", false)
         assertEquals(1, r.preview("fixture-bar", 200)!!.visibleMenu.size)

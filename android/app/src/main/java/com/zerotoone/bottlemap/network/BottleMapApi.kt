@@ -45,6 +45,7 @@ interface BottleMapApi {
         @Query("query") query: String? = null,
         @Query("productId") productId: String? = null,
         @Query("source") source: String = "input",
+        @Query("includeSoldOut") includeSoldOut: Boolean = true,
         @Query("limit") limit: Int = 50,
     ): SearchBarsResponseDto
 

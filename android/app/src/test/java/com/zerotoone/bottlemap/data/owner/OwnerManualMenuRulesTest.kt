@@ -188,7 +188,7 @@ class OwnerManualMenuRulesTest {
         assertEquals("하이볼", snapshot(r).products.single().otherAlcoholKind)
         r.setSoldOut("local-menu-1", true)
         assertTrue(snapshot(r).menuItems.single().soldOut)
-        assertTrue(r.preview("fixture-bar", 0L)!!.visibleMenu.isEmpty())
+        assertTrue(r.preview("fixture-bar", 0L)!!.visibleMenu.single().soldOut)
         r.setSoldOut("local-menu-1", false)
         assertEquals(1, r.preview("fixture-bar", 0L)!!.visibleMenu.size)
         r.deleteMenuItem("local-menu-1")

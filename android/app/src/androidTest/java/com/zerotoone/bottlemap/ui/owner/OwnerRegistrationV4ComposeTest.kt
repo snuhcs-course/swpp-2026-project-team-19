@@ -357,7 +357,7 @@ class OwnerRegistrationV4ComposeTest {
         val draft = MockRegistrationDraft(
             businessNumberDigits="1234567891", representativeName="김민준", openingDateIso="2019-05-14",
             proposedBarName="작성 중인 매장", proposedBarAddress="서울특별시 관악구 봉천로12길 8",
-            storePhone="025551234", contactPhone="01012345678", resumePageKey="REVIEW",
+            storePhone="025551234", contactPhone="01012345678", phonePublic=true,resumePageKey="REVIEW",
             applicantGallery=listOf(MockPhoto("cover","content://mock/cover",MockPhotoKind.BAR_GALLERY)),
             initialMenuPhotos=listOf(MockPhoto("menu","content://mock/menu",MockPhotoKind.MENU_CAPTURE)),
         )
@@ -406,6 +406,8 @@ class OwnerRegistrationV4ComposeTest {
         compose.onNodeWithTag("registration-use-contact-phone").performClick()
         compose.onNodeWithTag("registration-store-phone").assertTextEquals("02-555-1234")
         compose.onNodeWithText("다음").performClick()
+        compose.onNodeWithText("전화번호를 공개할까요?").assertExists()
+        compose.onNodeWithTag("registration-phone-agree").performClick()
         compose.onNodeWithText("이렇게\n신청할게요").assertExists()
         compose.runOnIdle {
             val saved=(vm.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
@@ -416,6 +418,9 @@ class OwnerRegistrationV4ComposeTest {
         edits[edits.fetchSemanticsNodes().size-1].performScrollTo().performClick()
         compose.onNodeWithTag("registration-contact").performTextReplacement("07012345678")
         compose.onNodeWithText("다음").performClick()
+        compose.onNodeWithTag("registration-store-phone").assertExists()
+        compose.onNodeWithText("다음").performClick()
+        compose.onNodeWithTag("registration-phone-agree").performClick()
         compose.onNodeWithText("이렇게\n신청할게요").assertExists()
         compose.runOnIdle {
             val saved=(vm.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
@@ -433,7 +438,7 @@ class OwnerRegistrationV4ComposeTest {
             proposedBarAddress="서울특별시 관악구 봉천로12길 8",
             proposedBarAddressDetail="2층",storePhone="025551234",
             contactPhone="01012345678",applicantGallery=listOf(gallery),
-            initialMenuPhotos=listOf(menu),resumePageKey="REVIEW"
+            initialMenuPhotos=listOf(menu),phonePublic=true,resumePageKey="REVIEW"
         )
         val vm=show(MockOwnerSnapshot(registrationDraft=draft))
         compose.waitUntil(4000) {
@@ -452,6 +457,21 @@ class OwnerRegistrationV4ComposeTest {
             assertNull(state.snapshot.registrationDraft)
             assertEquals(1,state.snapshot.applications.single()
                 .registrationPhotos.count{it.kind==MockPhotoKind.MENU_CAPTURE})
+        }
+    }
+    @Test fun phoneConsentLaterKeepsNumberPrivateAndContinuesToReview() {
+        val draft=MockRegistrationDraft(contactPhone="01012345678",storePhone="025551234",
+            initialMenuPhotos=listOf(MockPhoto("m","content://mock/menu",MockPhotoKind.MENU_CAPTURE)),
+            resumePageKey="BARPHONE")
+        val vm=show(MockOwnerSnapshot(registrationDraft=draft))
+        compose.onNodeWithText("다음").performClick()
+        compose.onNodeWithText("승인 후 매장 정보에서 바꿀 수 있어요.").assertExists()
+        compose.onNodeWithTag("registration-phone-later").performClick()
+        compose.onNodeWithText("이렇게\n신청할게요").assertExists()
+        compose.runOnIdle {
+            val saved=(vm.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
+            assertEquals(false,saved.phonePublic)
+            assertEquals("025551234",saved.storePhone)
         }
     }
 }

@@ -126,6 +126,7 @@ fun OwnerOnboardingScreen(
     var verify by rememberSaveable { mutableStateOf(VerifyFixture.MATCHED) }
     var verifiedBusinessKey by rememberSaveable { mutableStateOf<String?>(null) }
     var showCertificateSheet by remember { mutableStateOf(false) }
+    var showPhoneConsent by rememberSaveable { mutableStateOf(false) }
     var certificateCapturePath by rememberSaveable { mutableStateOf<String?>(null) }
     var showMenuPhotoSource by remember { mutableStateOf(false) }
     var menuCapturePath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -189,6 +190,9 @@ fun OwnerOnboardingScreen(
         error=null
     }
     fun forward(target:RegPage) {
+        if(editingReview && target==RegPage.BARPHONE && (latestDraft()?:draft).phonePublic==null) {
+            go(RegPage.BARPHONE);return
+        }
         if(editingReview) { editingReview=false;go(RegPage.REVIEW) } else go(target)
     }
     fun continueAfterBusinessCheck() {
@@ -521,7 +525,7 @@ fun OwnerOnboardingScreen(
             RegPage.ADDRESS->forward(RegPage.MENUS)
             RegPage.MENUS->forward(RegPage.CONTACT)
             RegPage.CONTACT->forward(RegPage.BARPHONE)
-            RegPage.BARPHONE->forward(RegPage.REVIEW)
+            RegPage.BARPHONE->{ showPhoneConsent=true }
             RegPage.REVIEW->{
                 if(!busy){
                     busy=true
@@ -614,6 +618,26 @@ fun OwnerOnboardingScreen(
             }
         }
     )
+    if(showPhoneConsent && screen==RegPage.BARPHONE) ModalBottomSheet(
+        onDismissRequest={showPhoneConsent=false},containerColor=RegistrationV4.surface,
+        contentColor=RegistrationV4.text,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=28.dp),
+            verticalArrangement=Arrangement.spacedBy(16.dp)) {
+            Text("전화번호를 공개할까요?",fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+            Text("승인 후 매장 정보에서 바꿀 수 있어요.",fontSize=14.sp,color=RegistrationV4.secondary)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                OwnerActionButton("나중에",{
+                    save((latestDraft()?:draft).copy(phonePublic=false))
+                    showPhoneConsent=false;forward(RegPage.REVIEW)
+                },Modifier.weight(1f).testTag("registration-phone-later"),secondary=true)
+                OwnerActionButton("동의",{
+                    save((latestDraft()?:draft).copy(phonePublic=true))
+                    showPhoneConsent=false;forward(RegPage.REVIEW)
+                },Modifier.weight(1f).testTag("registration-phone-agree"))
+            }
+        }
+    }
     if(showCertificateSheet) ModalBottomSheet(
         onDismissRequest={showCertificateSheet=false},
         containerColor=RegistrationV4.surface,
@@ -933,7 +957,7 @@ fun OwnerOnboardingScreen(
                             "손님의 예약·문의 전화를 받을 번호예요.")
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
                             verticalAlignment=Alignment.CenterVertically) {
-                            RegistrationVisibility(public=true)
+                            RegistrationVisibility(public=draft.phonePublic==true)
                             Box(Modifier.heightIn(min=44.dp)
                                 .ownerQuietClick(enabled=validContact) {
                                     save(registrationUseContactPhone(draft))

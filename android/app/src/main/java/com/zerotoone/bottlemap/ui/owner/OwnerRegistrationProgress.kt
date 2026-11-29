@@ -22,7 +22,7 @@ internal fun registrationResumePage(draft: MockRegistrationDraft): String {
         // Older drafts collected BARPHONE before photos/contact, and existing-bar drafts skipped it.
         if (stored in listOf("CONTACT", "BARPHONE", "REVIEW") && draft.initialMenuPhotos.isEmpty()) return "MENUS"
         if (stored in listOf("BARPHONE", "REVIEW") && (draft.contactPhone.isBlank() || !validOwnerPhone(draft.contactPhone))) return "CONTACT"
-        if (stored == "REVIEW" && (draft.storePhone.isBlank() || !validOwnerPhone(draft.storePhone))) return "BARPHONE"
+        if (stored == "REVIEW" && (draft.phonePublic==null || draft.storePhone.isBlank() || !validOwnerPhone(draft.storePhone))) return "BARPHONE"
         return stored
     }
     // Migration for drafts saved before the checkpoint field existed.
@@ -104,6 +104,7 @@ internal fun reapplicationDraftFromRejected(
         openingDateIso=app.openingDateIso.orEmpty(),
         contactPhone=app.contactPhone.orEmpty(),
         storePhone=app.storePhone.orEmpty(),
+        phonePublic=null, // A new application always requests consent again.
         certificatePhoto=app.registrationPhotos.firstOrNull {
             it.kind==MockPhotoKind.REGISTRATION_ATTACHMENT
         },
@@ -123,12 +124,13 @@ internal fun reapplicationDraftFromRejected(
 internal fun registrationContactChanged(draft: MockRegistrationDraft, value: String): MockRegistrationDraft {
     val digits = ownerPhoneDigits(value)
     return draft.copy(contactPhone = digits,
-        storePhone = if (draft.storePhoneMatchesContact) digits else draft.storePhone)
+        storePhone = if (draft.storePhoneMatchesContact) digits else draft.storePhone,
+        phonePublic=if(draft.storePhoneMatchesContact && digits!=draft.contactPhone)null else draft.phonePublic)
 }
 internal fun registrationStorePhoneChanged(draft: MockRegistrationDraft, value: String): MockRegistrationDraft =
-    draft.copy(storePhone = ownerPhoneDigits(value), storePhoneMatchesContact = false)
+    draft.copy(storePhone = ownerPhoneDigits(value), storePhoneMatchesContact = false, phonePublic=null)
 internal fun registrationUseContactPhone(draft: MockRegistrationDraft): MockRegistrationDraft =
-    draft.copy(storePhone = draft.contactPhone, storePhoneMatchesContact = true)
+    draft.copy(storePhone = draft.contactPhone, storePhoneMatchesContact = true, phonePublic=null)
 
 internal const val EXISTING_PUBLIC_PHONE_NOTE = "고객 공개용 매장 전화번호(운영자 검토 후 반영): "
 internal fun existingBarPublicPhoneNote(draft: MockRegistrationDraft): String? =

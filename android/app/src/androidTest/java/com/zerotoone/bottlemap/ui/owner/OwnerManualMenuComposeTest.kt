@@ -108,7 +108,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             val preview = vm.preview("fixture-bar", 0L)!!
-            assertEquals(1, preview.visibleMenu.size)
+            assertEquals(2, preview.visibleMenu.size)
             assertEquals("mock-lagavulin-10", preview.visibleMenu.single().productId)
             assertEquals(15000, preview.visibleMenu.single().options.single().priceKrw)
         }
@@ -204,7 +204,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithText("5,000원").assertDoesNotExist()
     }
 
-    @Test fun customerSharesPriceDesignWithoutOwnerStockBadgesOrSoldOutProducts() {
+    @Test fun customerSharesPriceDesignAndRetainsReadOnlySoldOutProducts() {
         val repo = LocalOwnerMockRepository(
             InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
         val now = System.currentTimeMillis()
@@ -217,7 +217,7 @@ class OwnerManualMenuComposeTest {
         repo.saveMenuItem(MockBarMenuItem("sold", "fixture-bar", "sixteen",
             listOf(MockMenuOption("p40", pourMl = 40, priceKrw = 15000)), soldOut = true))
         val preview = repo.preview("fixture-bar", now)!!
-        assertEquals(1, preview.visibleMenu.size)
+        assertEquals(2, preview.visibleMenu.size)
         compose.setContent {
             MaterialTheme {
                 OwnerPreviewV4Menu(preview.bar, preview,
@@ -226,9 +226,9 @@ class OwnerManualMenuComposeTest {
         }
         compose.onNodeWithText("할인").assertExists()
         compose.onNodeWithText("5,000원").assertExists()
-        compose.onNodeWithText("16년").assertDoesNotExist()
+        compose.onNodeWithText("16년").assertExists()
         compose.onNodeWithText("판매 중").assertDoesNotExist()
-        compose.onNodeWithText("품절").assertDoesNotExist()
+        compose.onNodeWithText("품절").assertExists()
     }
 
     @Test fun editorPriceFieldRefocusesAfterTappingOutsideInput() {
@@ -336,7 +336,7 @@ class OwnerManualMenuComposeTest {
         }
     }
 
-    @Test fun soldOutConfirmationRemovesCustomerOnlyAndKeepsOwnerMenu() {
+    @Test fun soldOutConfirmationKeepsCustomerAndOwnerMenuWithStatus() {
         val vm = fixture()
         compose.setContent {
             MaterialTheme {
@@ -347,7 +347,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.onNodeWithText("상태 변경").performClick()
         compose.runOnIdle {
-            assertEquals(0, vm.preview("fixture-bar", 0L)!!.visibleMenu.size)
+            assertEquals(true, vm.preview("fixture-bar", 0L)!!.visibleMenu.single().soldOut)
             val state = vm.state.value as MockOwnerLoadState.Ready
             assertEquals(1, state.snapshot.menuItems.size)
             assertEquals(true, state.snapshot.menuItems.single().soldOut)

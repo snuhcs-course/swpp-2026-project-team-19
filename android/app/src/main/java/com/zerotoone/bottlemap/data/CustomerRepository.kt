@@ -21,6 +21,10 @@ interface CustomerBarDetailSource {
  * Retrofit out of UI ViewModels. Small fakes can implement this in local tests.
  */
 interface CustomerDiscoverySource {
+    // Empty default keeps existing isolated product fakes source-compatible. Live overrides it.
+    suspend fun searchBarNames(query:String):com.zerotoone.bottlemap.network.BarNamesResponseDto =
+        com.zerotoone.bottlemap.network.BarNamesResponseDto(emptyList(),false)
+
     suspend fun popularProducts(limit:Int = 10):PopularProductsResponseDto
     suspend fun searchProduct(
         query:String?,productId:String?,source:String,
@@ -30,6 +34,10 @@ interface CustomerDiscoverySource {
 class CustomerRepository(
     private val api: BottleMapApi = ApiClient.api,
 ) : CustomerSearchSource, CustomerBarDetailSource, CustomerDiscoverySource {
+    override suspend fun searchBarNames(query:String) = ApiClient.call {
+        api.searchBarNames(query=query,limit=50)
+    }
+
     override suspend fun popularProducts(limit:Int):PopularProductsResponseDto =
         ApiClient.call { api.popularProducts(limit=limit) }
 

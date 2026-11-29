@@ -192,4 +192,20 @@ class LiveOwnerScreenRepositoryTest {
         repo.cancelOperatingExceptionLive("bar")
         assertEquals(1, f.callsTo("removeOperatingException").size)
     }
+    @Test fun unsupportedPrivatePhoneOperationsStopBeforeAnyWriteAndKeepDraft() = runTest {
+        val f=OwnerApiFixture()
+        val repo=repository(f)
+        val old=repo.snapshot().bars.single()
+        assertTrue(runCatching {
+            repo.saveBarLive(old.copy(phone="0200000000",phonePublic=false))
+        }.exceptionOrNull() is com.zerotoone.bottlemap.ui.common.UserInputException)
+        assertTrue(f.callsTo("updateOwnedBar").isEmpty())
+        assertEquals(old,repo.snapshot().bars.single())
+        val draft=MockRegistrationDraft(contactPhone="01000000000",storePhone="0200000000",phonePublic=false)
+        repo.saveRegistrationDraft(draft)
+        assertTrue(runCatching { repo.submitRegistrationDraftLive() }.exceptionOrNull()
+            is com.zerotoone.bottlemap.ui.common.UserInputException)
+        assertTrue(f.callsTo("submitOwnerApplication").isEmpty())
+        assertEquals(draft,repo.snapshot().registrationDraft)
+    }
 }
