@@ -137,12 +137,15 @@ def approve_application(
     application_id: str,
     request: ApproveInput | None,
     *,
-    extractor: MenuExtractor,
+    extractor: MenuExtractor | None,
     now: datetime,
 ) -> tuple[BarOwnerApplication, MenuImport | None]:
     """Approve a pending application in one transaction: create the bar for new_bar, the ownership,
     and the first menu import when there are photos and the bar has no unfinished import. Returns the
-    application and the import, if one was created, for the caller to start processing."""
+    application and the import, if one was created, for the caller to start processing.
+
+    With menu import turned off (`extractor` None, MENU_EXTRACTOR=off) no import is created, as when
+    the bar already has an unfinished one: the photos stay with the application."""
     reviewer = _reviewer(session, principal)
     application = _pending_application(session, application_id)
     confirmed = request.bar if request is not None else None
@@ -174,7 +177,7 @@ def approve_application(
     try:
         session.add(BarOwner(bar_id=bar.id, user_id=application.applicant_user_id, application_id=application.id))
         # The owner row may be flushed here or by a query in _initial_import, so both are covered.
-        menu_import = _initial_import(session, application, bar.id, extractor)
+        menu_import = None if extractor is None else _initial_import(session, application, bar.id, extractor)
         session.commit()
     except IntegrityError as error:
         session.rollback()

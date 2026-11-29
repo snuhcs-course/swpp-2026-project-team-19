@@ -4578,7 +4578,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            /** @description `MENU_IMPORT_DISABLED`: menu photo import is turned off on the server (`MENU_EXTRACTOR=off`). Nothing is stored and the daily photo limit is not counted; enter the menu directly instead. `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
             503: {
                 headers: {
                     [name: string]: unknown;

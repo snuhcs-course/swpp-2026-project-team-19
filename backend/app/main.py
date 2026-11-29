@@ -39,13 +39,23 @@ def recover_unfinished_imports() -> threading.Thread | None:
         return None
     if not import_ids:
         return None
+    extractor = get_menu_extractor()
+    if extractor is None:
+        # MENU_EXTRACTOR=off: send no photo to an AI service. The imports stay as they are, are not
+        # counted as recovered, and resume at the first start with extraction on again.
+        logger.warning(
+            "Menu import is off (MENU_EXTRACTOR=off); not recovering %d unfinished menu imports: %s",
+            len(import_ids),
+            ", ".join(map(str, import_ids)),
+        )
+        return None
     # A warning so it reaches the service log, which shows no INFO records from the app.
     logger.warning(
         "Recovering %d menu imports interrupted by a restart: %s", len(import_ids), ", ".join(map(str, import_ids))
     )
     thread = threading.Thread(
         target=recover_imports,
-        args=(import_ids, session_factory, get_image_storage(), get_menu_extractor()),
+        args=(import_ids, session_factory, get_image_storage(), extractor),
         kwargs={"llm_layer": get_matching_llm_layer()},
         name="menu-import-recovery",
         # A restart during recovery leaves the imports unfinished, and the next start resumes them.

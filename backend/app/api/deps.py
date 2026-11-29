@@ -17,6 +17,7 @@ from app.adapters.extraction import MenuExtractor, MockMenuExtractor
 from app.adapters.matching_llm import load_matching_llm_settings
 from app.adapters.matching_llm_mode import TOOLS_MODEL, TOOLS_THINKING_LEVEL, load_matching_llm_mode
 from app.adapters.storage import ImageStorage, LocalImageStorage, S3ImageStorage
+from app.core.errors import ApiError
 from app.matching.llm_layer import LLMLayerConfig
 from app.matching.tool_config import MatchingLayerConfig, ToolLayerConfig
 from app.services.business_check import RecentBusinessChecks
@@ -73,9 +74,20 @@ def get_base_url(request: Request) -> str:
     return str(request.base_url)
 
 
+MENU_IMPORT_DISABLED_MESSAGE = "지금은 메뉴판 사진으로 메뉴를 등록할 수 없습니다. 메뉴를 직접 입력해 주세요."
+
+
 @lru_cache(maxsize=1)
-def get_menu_extractor() -> MenuExtractor:
+def get_menu_extractor() -> MenuExtractor | None:
+    """The server's menu extractor, or None with MENU_EXTRACTOR=off (I5-P40, the kill switch).
+
+    Off, no photo reaches an AI service: a new upload answers 503 (`require_menu_extractor`),
+    an owner application is approved without its first menu import, and the start-up recovery
+    leaves unfinished imports as they are. Everything else, direct menu entry included, works.
+    """
     kind = os.getenv("MENU_EXTRACTOR", "mock")
+    if kind == "off":
+        return None
     if kind == "mock":
         return MockMenuExtractor()
     if kind == "gemini":
@@ -113,7 +125,18 @@ def get_menu_extractor() -> MenuExtractor:
             return OpenRouterMenuExtractor(route, budget=budget)
         except ExtractionConfigError as error:
             raise RuntimeError(f"MENU_EXTRACTOR=openrouter is not configured: {error}") from error
-    raise RuntimeError(f"Unsupported MENU_EXTRACTOR: {kind!r} (supported: mock, gemini, openrouter)")
+    raise RuntimeError(f"Unsupported MENU_EXTRACTOR: {kind!r} (supported: mock, gemini, openrouter, off)")
+
+
+def require_menu_extractor(extractor: MenuExtractor | None = Depends(get_menu_extractor)) -> MenuExtractor:
+    """The extractor for a new menu upload, or `503 MENU_IMPORT_DISABLED` with MENU_EXTRACTOR=off.
+
+    Declare it after the route's auth and bar dependencies: FastAPI resolves them in order, so
+    401, 403 and 404 still come first, and nothing has been stored when it refuses.
+    """
+    if extractor is None:
+        raise ApiError(503, "MENU_IMPORT_DISABLED", MENU_IMPORT_DISABLED_MESSAGE)
+    return extractor
 
 
 @lru_cache(maxsize=1)

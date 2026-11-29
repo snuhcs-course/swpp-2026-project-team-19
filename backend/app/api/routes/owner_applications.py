@@ -443,7 +443,7 @@ def approve_owner_application(
     operator: Principal = Depends(require_operator),
     session: Session = Depends(get_session),
     links: ImageLinks = Depends(get_image_links),
-    extractor: MenuExtractor = Depends(get_menu_extractor),
+    extractor: MenuExtractor | None = Depends(get_menu_extractor),
     llm_layer: MatchingLayerConfig | None = Depends(get_matching_llm_layer),
     session_factory: SessionFactory = Depends(get_session_factory),
     clock: Callable[[], datetime] = Depends(get_clock),
@@ -451,7 +451,7 @@ def approve_owner_application(
     application, menu_import = approve_application(
         session, operator, application_id, request, extractor=extractor, now=clock()
     )
-    if menu_import is not None:
+    if menu_import is not None and extractor is not None:
         start_processing(
             session,
             background_tasks,

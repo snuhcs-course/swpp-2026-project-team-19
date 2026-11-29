@@ -382,6 +382,52 @@ uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_
 
 `.env` is read only when the service starts, so any change to it, `TEMP_AUTH_ENABLED` included, needs `sudo systemctl restart bottlemap-api`. The `local-dev-user` row left from the temporary-login period stays in `users` and does no harm.
 
-## 7. Teardown
+## 7. Turning features off, rolling back, and halting
+
+What the team can do when a feature misbehaves in production, without a new app build: turn it off with a server setting, roll the backend back, or stop a release. Server settings apply to the app and the owner web at once, so no remote-config SDK is needed.
+
+### Kill switches
+
+Each switch is a line in `backend/.env` on the server, followed by `sudo systemctl restart bottlemap-api`. A restart resumes interrupted menu imports ([Operations](#6-operations)), except with `MENU_EXTRACTOR=off`: the imports then stay `uploaded` or `processing` and resume at the first start with extraction on again, the owner can cancel them meanwhile, and the log says `Menu import is off (MENU_EXTRACTOR=off); not recovering N unfinished menu imports: <ids>`. `deploy/env.production.example` has the adopted values; read the current ones on the server with `grep -E '^(MENU_EXTRACTOR|OPENROUTER_DAILY_PHOTO_LIMIT|MATCHING_LLM_ENABLED|EMBEDDING_ENABLED|SEARCH_SIMILAR_ENABLED)=' ~/swpp-2026-project-team-19/backend/.env`, which prints no key.
+
+| Feature | Setting | To turn it off | While it is off |
+|---|---|---|---|
+| LLM matching | `MATCHING_LLM_ENABLED` | `false` | Menu lines the rules leave unconfirmed get no LLM candidates; the owner links them in review or publishes them without a product. |
+| Embedding candidates | `EMBEDDING_ENABLED` | `false` | Unmatched lines get no similar-product candidates. |
+| Customer search "similar" | `SEARCH_SIMILAR_ENABLED` | `false` | A search that finds nothing answers `matchType: none` instead of similar products. |
+| Paid extraction (OpenRouter) | `OPENROUTER_DAILY_PHOTO_LIMIT` | `1` (the lowest value), or `MENU_EXTRACTOR=gemini` | Photos skip OpenRouter and are read by the Gemini API ([Extraction through OpenRouter](#6-operations)). This stops the spending, not the AI. |
+| AI menu extraction | `MENU_EXTRACTOR` | `off` | No photo goes to an AI service. New menu photo uploads answer `503 MENU_IMPORT_DISABLED` and store nothing; owners enter menus by hand. |
+
+**Turning AI menu extraction off.** Set `MENU_EXTRACTOR=off` and restart. Note the current value first (the `grep` above); turn extraction on again by putting that value back and restarting. While it is off:
+
+- `POST /api/bars/{barId}/menu-imports` answers `503 MENU_IMPORT_DISABLED` after the usual sign-in, permission and bar checks. It stores no photo or import and does not count against the daily photo limit, and a retry of an upload accepted before gets the same answer.
+- Approving an owner application creates the owner but not the first menu import, as when the bar already has an unfinished one. The menu photos stay with the application, and the owner enters the menu by hand or uploads the photos again once extraction is back on.
+- Everything else works as before: reading, reviewing (`review-and-apply`) and canceling imports made before, manual entry (`POST /api/bars/{barId}/menu/items`) and publishing, and customer search. Manual entry uses neither extraction nor LLM matching.
+- The Android app shows the server's message ("지금은 메뉴판 사진으로 메뉴를 등록할 수 없습니다. 메뉴를 직접 입력해 주세요."). The owner web does not know the code yet and shows its general server error ("서버에서 문제가 생겼어요. 잠시 후 다시 시도해 주세요."). Both are read from the code, not checked on a device.
+
+Even with extraction on, nothing extracted is published by itself: every import waits for the owner's review, so a wrong extraction reaches customers only if the owner approves it. Spending is capped by `OPENROUTER_DAILY_PHOTO_LIMIT` and uploads per user by `MENU_PHOTO_DAILY_LIMIT`.
+
+### Rollback
+
+- **Backend:** a failed deployment rolls itself back ([Rollback](#4-redeploy)). To undo a deployment that passed its checks but is wrong, `git revert` the commit on `main` and push; that deploys like any other change. Migrations are not reverted with the code; downgrade them by hand as described there.
+- **Database:** RDS automated backups are kept for **1 day** (backup window 19:40-20:10 UTC, checked on 2026-11-29), so the database can be restored to any point in the last 24 hours only; data loss found later cannot be undone this way. Before a risky migration or bulk change, take a manual snapshot (RDS console > `bottlemap-db` > Actions > Take snapshot), which is kept until it is deleted. A restore creates a new instance, and `DATABASE_URL` in `.env` must then point at it. Use it only for data loss, as it loses every write after the restore point.
+- **App:** a release cannot be taken back from phones. Ship a fix build with a higher `versionCode` (roll forward), and turn the feature off with a switch above until it is out.
+- **Older app versions:** the server keeps answering every app version still in use. After Beta, API changes are backward compatible only: new fields may be added, but no path, field or error code that an older version uses is removed or changed.
+
+### Halt rules
+
+Decided before release, so nobody has to argue about them during an incident.
+
+| Situation | What to do |
+|---|---|
+| Severity 1 defect (the release cannot be used) | Turn the feature off if a switch covers it; otherwise roll the backend back or ship a fix build. Stop the rollout until it is fixed. |
+| Wrong menus published | Turn off LLM matching, and extraction (`MENU_EXTRACTOR=off`) if the wrong lines came from it. An operator removes the wrong items or sets the bar inactive (operator dashboard). Find out which lines were wrong before turning it on again. |
+| Data loss or corruption | Stop deploying. Roll the backend back, and restore the database only if the data cannot be fixed in place. |
+| AI cost or quota running out | If only the cost is the problem, lower `OPENROUTER_DAILY_PHOTO_LIMIT` first (or `1`): photos then go to the Gemini API. If the Gemini API quota is used up too, or AI has to stop at once, set `MENU_EXTRACTOR=off`. Owners can keep entering menus by hand. |
+| Server down or not ready | Automatic: restart and watchdog ([Server setup](#2-server-setup-ssh)). If it stays down, check the database and the last deployment. |
+
+The backend owner turns server switches on and off and rolls the backend back; the PM decides to halt or resume a release. Write each incident down with the time, what was turned off, and when it was turned on again.
+
+## 8. Teardown
 
 When the project ends: delete the RDS instance (and any snapshots), terminate the EC2 instance, release the Elastic IP, empty and delete the S3 bucket, delete the IAM role and the `bottlemap-*` security groups, remove the DNS record, and delete the `production` environment (with its deploy, seed, and owner web upload keys) on GitHub.
