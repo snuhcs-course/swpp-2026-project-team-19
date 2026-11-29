@@ -59,12 +59,18 @@ def _item_response(entry: MenuBoardEntry, now: datetime) -> MenuItemResponse:
 
 
 def get_bar_menu(
-    session: Session, bar_id: str, *, can_manage: Callable[[Bar], bool], base_url: str
+    session: Session,
+    bar_id: str,
+    *,
+    can_manage: Callable[[Bar], bool],
+    base_url: str,
+    include_sold_out: bool = False,
 ) -> BarMenuResponse:
     """The bar and its current menu board, as the caller may see it (spec 3.9). Unless can_manage(bar),
-    an inactive bar looks missing and sold-out items are left out; a manager gets them in place with
-    `soldOut = true`. can_manage is asked at most once and only when the answer matters, so a public
-    request for an active bar without sold-out items costs no permission query."""
+    an inactive bar looks missing, and sold-out items are left out unless include_sold_out; a manager,
+    or anyone with include_sold_out, gets them in place with `soldOut = true`. can_manage is asked at
+    most once and only when the answer matters, so a public request for an active bar without sold-out
+    items, or with include_sold_out, costs no permission query."""
     try:
         bar = session.get(Bar, UUID(bar_id))
     except ValueError:
@@ -91,8 +97,12 @@ def get_bar_menu(
         )
     )
     entries = board.entries if board else []
-    # Customers are not shown what the bar does not sell right now (spec 3.14.8).
-    if any(e.bar_menu_item.sold_out_at is not None for e in entries) and not is_manager():
+    # Customers are not shown what the bar does not sell right now unless they ask (spec 3.9, 3.14.8).
+    if (
+        not include_sold_out
+        and any(e.bar_menu_item.sold_out_at is not None for e in entries)
+        and not is_manager()
+    ):
         entries = [e for e in entries if e.bar_menu_item.sold_out_at is None]
     now = datetime.now(timezone.utc)
     items = [_item_response(entry, now) for entry in entries]

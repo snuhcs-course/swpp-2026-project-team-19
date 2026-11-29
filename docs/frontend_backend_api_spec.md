@@ -839,7 +839,12 @@ Authorization: Bearer <access-token>
 
 ```http
 GET /api/bars/{barId}/menu
+GET /api/bars/{barId}/menu?includeSoldOut=true
 ```
+
+| Query | 필수 | 기본값 | 설명 |
+|---|---|---|---|
+| `includeSoldOut` | 아니오 | `false` | `true`이면 비로그인 사용자와 customer에게도 품절 항목(3.14.8)을 빼지 않고 `soldOut = true`로 제자리에 반환한다. 순서(`sortOrder`), 가격, 옵션, 용량, 할인은 판매 중인 항목과 같은 형식이다. `false`이거나 보내지 않으면 지금처럼 품절 항목이 빠진다. 이미 설치된 이전 빌드는 보내지 않으므로 응답이 바뀌지 않는다. operator와 해당 업장의 업주는 이 값과 관계없이 품절 항목을 받는다. 비활성 업장의 `404`(아래 표)는 바뀌지 않는다. `true` 또는 `false`. 고객 검색(3.10)의 `includeSoldOut`과 같은 방식이다 |
 
 `Authorization` 헤더는 선택이다. 보내면 token을 검증하며, 잘못된 token은 `401`이다(3.1.5). 서버가 token을 확인할 수 없으면 비로그인 사용자로 처리한다(3.1.5).
 
@@ -1011,7 +1016,7 @@ GET /api/bars/{barId}/menu
 | `items[].kind` | `MenuItemKind` | 아니오 | 메뉴 항목의 종류(2.3). `whisky` 또는 `other` |
 | `items[].displayName` | 문자열 | 아니오 | 업장 메뉴판에 적힌 표기(`menu_board_entries.display_name`). 정규 상품명이 아니다. 연결되지 않은 항목은 이 이름으로만 보여 준다 |
 | `items[].sortOrder` | 정수 | 아니오 | 메뉴판 표시 순서 |
-| `items[].soldOut` | 불리언 | 아니오 | 품절이면 `true`(3.14.8). 품절 항목은 operator와 해당 업장의 업주에게만 제자리에 온다. 비로그인 사용자와 customer에게는 품절 항목이 빠지므로 항상 `false`다 |
+| `items[].soldOut` | 불리언 | 아니오 | 품절이면 `true`(3.14.8). 품절 항목은 operator와 해당 업장의 업주에게 제자리에 오고, 비로그인 사용자와 customer에게는 `includeSoldOut = true`일 때만 제자리에 온다. `includeSoldOut`을 보내지 않거나 `false`이면 비로그인 사용자와 customer에게는 품절 항목이 빠지므로 항상 `false`다 |
 | `items[].options` | 배열 | 아니오 | 가격·용량 옵션. 최소 1개 |
 | `items[].options[].menuEntryOptionId` | UUID 문자열 | 아니오 | |
 | `items[].options[].optionLabel` | 문자열 | 예 | 메뉴판의 `잔`, `병` 같은 표기. 없으면 `null` |
@@ -1028,7 +1033,7 @@ GET /api/bars/{barId}/menu
 
 영업 상태(영업 중, 영업 종료, 임시 휴무 등)는 응답에 없다. 프론트엔드가 `weeklyHours`와 `operatingException`으로 계산한다(3.15.5).
 
-품절 항목(3.14.8)은 비로그인 사용자와 customer의 응답에서 빠진다. 손님에게 지금 팔지 않는 상품을 보여 주지 않기 위해서다. operator와 해당 업장의 업주에게는 품절을 풀 수 있도록 `soldOut = true`로 제자리에 온다. 업주 화면의 고객 미리보기는 `soldOut = true`인 항목을 빼고 보여 준다. 서버가 token을 확인할 수 없어 비로그인 사용자로 처리할 때(3.1.5)는 operator와 업주에게도 품절 항목이 빠진다.
+품절 항목(3.14.8)은 기본으로 비로그인 사용자와 customer의 응답에서 빠진다. `includeSoldOut`을 보내지 않는 이미 설치된 이전 빌드에 지금 팔지 않는 상품이 판매 중으로 보이지 않게 하기 위해서다. `includeSoldOut = true`로 조회하면 비로그인 사용자와 customer에게도 `soldOut = true`로 제자리에 온다. 품절을 표시할 수 있는 고객 화면은 이 값을 보내고 품절 항목을 품절로 표시한다. operator와 해당 업장의 업주에게는 품절을 풀 수 있도록 `includeSoldOut`과 관계없이 `soldOut = true`로 제자리에 온다. 업주 화면의 고객 미리보기는 `soldOut = true`인 항목을 빼고 보여 준다. 서버가 token을 확인할 수 없어 비로그인 사용자로 처리할 때(3.1.5)는 operator와 업주도 비로그인 사용자와 같다(`includeSoldOut`을 보내지 않으면 품절 항목이 빠진다).
 
 `items`에는 검수(8)로 현재 메뉴판에 반영된 메뉴 항목과 직접 추가(3.14.3)한 항목만 있다. 섹션 제목, 설명 등 비상품 줄은 포함하지 않는다. 검색 결과에서 진입한 경우 프론트엔드는 검색한 `productId`와 같은 항목을 강조해 표시할 수 있다.
 
@@ -1069,7 +1074,9 @@ GET /api/bars/{barId}/menu
 }
 ```
 
-메뉴판은 있지만 검수에서 모든 항목을 내렸거나 직접 편집으로 모두 지웠으면(3.14.5, 3.14.6), 또는 손님이 볼 때 모든 항목이 품절이면(3.14.8) `menuBoardId`, `menuVersion`, `publishedAt`은 값이 있고 `items`만 `[]`다. 프론트엔드는 "현재 판매 중인 메뉴가 없습니다"를 표시한다.
+메뉴판은 있지만 검수에서 모든 항목을 내렸거나 직접 편집으로 모두 지웠으면(3.14.5, 3.14.6), 또는 `includeSoldOut` 없이 손님이 볼 때 모든 항목이 품절이면(3.14.8) `menuBoardId`, `menuVersion`, `publishedAt`은 값이 있고 `items`만 `[]`다. 프론트엔드는 "현재 판매 중인 메뉴가 없습니다"를 표시한다.
+
+`includeSoldOut = true`이면 모든 항목이 품절이어도 `items`에 항목이 모두 `soldOut = true`로 온다. 그래서 이때 `items = []`는 메뉴판에 항목이 없다는 뜻이고, 메뉴판이 한 번도 없었는지는 위처럼 `menuBoardId`가 `null`인지로 구분한다. 프론트엔드는 품절 항목만 있는 메뉴를 빈 메뉴로 표시하지 않고 품절로 표시한다.
 
 그 밖에 값이 없을 수 있는 필드는 `phone`과 `phoneSource`, `description`, `operatingException`, 상품에 연결되지 않은 항목의 `productId`, `productName`, `brandId`, `brandName`, `category`, 그리고 `options[].optionLabel`, `options[].pourMl`, `options[].discount`뿐이며 모두 `null`로 온다. `tags`, `weeklyHours`, `photos`는 없으면 `[]`다. 프론트엔드는 해당 표시만 생략하고, 사진이 없으면 기본 이미지를 보여 준다. `phone`은 매장 전화번호도, 고객 공개에 동의한 업주 연락처도 없을 때만 `null`이다(위 필드표). 업장 이름, 주소, 좌표와 옵션 가격은 항상 값이 있다.
 
@@ -1083,6 +1090,7 @@ GET /api/bars/{barId}/menu
 |---|---|---|---|
 | `401` | `UNAUTHENTICATED` | `Authorization` 헤더로 보낸 token이 만료되었거나 검증 실패 | 3.1.5. 세션 갱신에 실패하면 헤더 없이 비로그인 사용자로 다시 요청 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없음, `barId`가 UUID 형식이 아님, operator나 해당 업장의 업주가 아닌 호출자의 비활성 업장 조회. `details.barId`에 요청한 값을 담는다 | "업장을 찾을 수 없습니다" 안내 후 이전 화면으로 이동. 검색 결과에서 진입했다면 검색 결과를 다시 불러온다 |
+| `422` | `VALIDATION_FAILED` | `includeSoldOut`이 불리언이 아님(예: `abc`). `fieldErrors[].path = includeSoldOut`, `code = BOOL_PARSING` | 앱 버그. 일반 오류와 재시도 |
 | 네트워크 오류, `5xx` | | | 오류 상태와 재시도 버튼 |
 
 이 API는 공개 API이므로 `403`을 반환하지 않는다.
@@ -2944,7 +2952,7 @@ Content-Type: application/json
   - **메뉴판 버전**: `menuVersion`을 받지 않고 올리지도 않는다. `publishedAt`도 바뀌지 않는다. 품절은 재고 상태이지 판매 정보(상품과 가격)를 바꾸거나 확인한 것이 아니고, `publishedAt`은 고객 검색의 `menuUpdatedAt`으로도 쓰이기 때문이다. 따라서 업주 화면의 "최근 갱신"(3.6의 `publishedAt`과 `confirmedAt` 중 늦은 시각)도 품절 변경으로는 바뀌지 않는다.
 - 값을 정하는 요청이므로 같은 요청을 다시 보내도 결과가 같다. 이미 그 값이어도 `200 OK`다.
 - 품절은 항목이 현재 메뉴판에 있는 동안 유지된다. 검수 반영(8)이나 항목 수정(3.14.4)으로 옵션이 바뀌어도 그대로다. 항목이 메뉴판에서 빠지면(검수의 `remove`, 3.14.5 삭제, 3.14.6 초기화) 품절이 풀리므로, 같은 상품을 다시 추가하면 판매 중으로 시작한다.
-- 품절 항목은 손님의 업장 메뉴에 보이지 않는다. 비로그인 사용자와 customer의 3.9 응답에서 빠지고, operator와 해당 업장의 업주의 3.9 응답에만 `soldOut = true`로 나온다. 고객 검색(3.10)에서는 기본으로 빠지고, `includeSoldOut = true`로 검색하면 `soldOut = true`로 판매 중인 행 뒤에 나온다. 인기 위스키의 `barCount`(3.17.2)에는 세지 않는다. 판매 중으로 되돌리면 바로 다시 보인다.
+- 품절 항목은 손님의 업장 메뉴(3.9)에서 기본으로 빠지고, `includeSoldOut = true`로 조회하면 `soldOut = true`로 제자리에 나온다. operator와 해당 업장의 업주의 3.9 응답에는 이 값과 관계없이 `soldOut = true`로 나온다. 고객 검색(3.10)에서는 기본으로 빠지고, `includeSoldOut = true`로 검색하면 `soldOut = true`로 판매 중인 행 뒤에 나온다. 인기 위스키의 `barCount`(3.17.2)에는 세지 않는다. 판매 중으로 되돌리면 바로 다시 보인다.
 - `barMenuItemId`가 이 업장의 현재 메뉴판에 없거나 UUID 형식이 아니면 `404 MENU_ITEM_NOT_FOUND`다.
 - 서버는 업장 행을 잠근 뒤(3.14.1) 항목이 현재 메뉴판에 있는지 확인하고 품절 값을 쓴다. 그래서 같은 항목을 내리는 검수 반영이나 삭제와 동시에 와도, 메뉴판에서 빠진 항목에 품절이 남지 않는다.
 
@@ -3089,7 +3097,7 @@ Content-Type: application/json
 }
 ```
 
-**품절 표시 (3.14.8)**. 글렌피딕 12년에 `{"soldOut": true}`를 보냈다. 업주가 받는 응답에는 항목이 그대로 있고 `soldOut`만 바뀐다. `menuVersion`(`3`)과 `publishedAt`은 그대로다. 같은 시점에 customer가 3.9를 조회하면 `items`에 맥캘란 12년 더블캐스크 한 항목만 있다.
+**품절 표시 (3.14.8)**. 글렌피딕 12년에 `{"soldOut": true}`를 보냈다. 업주가 받는 응답에는 항목이 그대로 있고 `soldOut`만 바뀐다. `menuVersion`(`3`)과 `publishedAt`은 그대로다. 같은 시점에 customer가 3.9를 `includeSoldOut` 없이 조회하면 `items`에 맥캘란 12년 더블캐스크 한 항목만 있고, `includeSoldOut = true`로 조회하면 두 항목이 업주의 응답과 같은 순서로 오며 글렌피딕 12년만 `soldOut = true`다.
 
 ```json
 {

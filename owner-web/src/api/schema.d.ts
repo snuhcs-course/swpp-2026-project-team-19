@@ -133,8 +133,8 @@ export interface paths {
          *
          *     - Public for active bars; no token is needed. A token that is sent must be valid (`401` otherwise), but one the server cannot check right now (Supabase outage, missing settings) is treated as no token rather than failing with `503`.
          *     - Inactive bars are returned only to operators and the bar's current owner. Anyone else gets `404 BAR_NOT_FOUND`, the same as for a missing bar.
-         *     - Sold-out items are left out for everyone but operators and the bar's current owner, who get them in place with `soldOut: true` (a token the server cannot check counts as no token).
-         *     - A bar without a published menu returns `200` with `menuBoardId: null` and `items: []`. A menu whose items were all taken down, or are all sold out for a customer, keeps `menuBoardId` and `publishedAt`, with `items: []`.
+         *     - Sold-out items are left out for everyone but operators and the bar's current owner, who get them in place with `soldOut: true` (a token the server cannot check counts as no token). With `includeSoldOut=true`, everyone gets them in place with `soldOut: true`, with the same order, prices and options; operators and the owner get them either way.
+         *     - A bar without a published menu returns `200` with `menuBoardId: null` and `items: []`. A menu whose items were all taken down, or are all sold out for a customer without `includeSoldOut=true`, keeps `menuBoardId` and `publishedAt`, with `items: []`. With `includeSoldOut=true` a menu all sold out still has its items.
          *     - `menuVersion` goes up with every review publish and manual edit; manual edits send it back.
          *     - `options[].discount` comes only while the discount has not ended (one that has not started yet comes too); `priceKrw` is always the list price. The app shows the discounted price while `startsAt <= now < endsAt`.
          *     - `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agree to show it (`phoneSource`); null when neither.
@@ -1521,7 +1521,7 @@ export interface components {
             publishedAt: string | null;
             /**
              * Items
-             * @description Empty when the bar has no published menu
+             * @description Empty when the bar has no published menu (menuBoardId null), or when its menu has no item or, without includeSoldOut=true, every item is sold out for a customer (menuBoardId set)
              */
             items: components["schemas"]["MenuItemResponse"][];
         };
@@ -2937,7 +2937,7 @@ export interface components {
             sortOrder: number;
             /**
              * Soldout
-             * @description Sold out (spec 3.14.8). Only operators and the bar's owner get sold-out items, in place; everyone else gets them left out, so for them this is always false
+             * @description Sold out (spec 3.14.8). Operators and the bar's owner get sold-out items in place; everyone else gets them in place only with includeSoldOut=true, and otherwise left out, so then this is always false
              */
             soldOut: boolean;
             /**
@@ -4602,7 +4602,10 @@ export interface operations {
     };
     read_bar_menu_api_bars__barId__menu_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Also return sold-out items to every caller, in place and marked `soldOut`. Operators and the bar's owner get them without it */
+                includeSoldOut?: boolean;
+            };
             header?: never;
             path: {
                 /** @description Bar id (UUID) */
@@ -4639,7 +4642,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            /** @description `VALIDATION_FAILED`: `includeSoldOut` `BOOL_PARSING` (not a boolean). */
             422: {
                 headers: {
                     [name: string]: unknown;
