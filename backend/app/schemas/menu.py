@@ -43,8 +43,8 @@ class MenuItemResponse(BaseModel):
     displayName: str = Field(description="Name as written on the bar's menu, not the canonical product name")
     sortOrder: int = Field(description="Items are returned in this order")
     soldOut: bool = Field(
-        description="Sold out (spec 3.14.8). Only operators and the bar's owner get sold-out items, in place; "
-        "everyone else gets them left out, so for them this is always false"
+        description="Sold out (spec 3.14.8). Operators and the bar's owner get sold-out items in place; everyone "
+        "else gets them in place only with includeSoldOut=true, and otherwise left out, so then this is always false"
     )
     options: list[MenuOptionResponse] = Field(description="Price and pour-size choices")
 
@@ -56,8 +56,8 @@ class BarMenuResponse(BaseModel):
     latitude: Latitude
     longitude: Longitude
     phone: str | None = Field(
-        description="The bar's phone, or, when it has none, its owner's contact phone if they agreed to show it "
-        "(`phoneSource`). null when neither"
+        description="The bar's phone unless the bar hides it, or, when it has none, its owner's contact phone if "
+        "they agreed to show it (`phoneSource`). null when neither, and while the bar's phone is hidden"
     )
     phoneSource: PhoneSource | None = Field(description=PHONE_SOURCE_DESCRIPTION)
     description: str | None = Field(
@@ -81,4 +81,7 @@ class BarMenuResponse(BaseModel):
     publishedAt: UtcDateTime | None = Field(
         description="When a review publish or a manual edit last changed the menu; null without one"
     )
-    items: list[MenuItemResponse] = Field(description="Empty when the bar has no published menu")
+    items: list[MenuItemResponse] = Field(
+        description="Empty when the bar has no published menu (menuBoardId null), or when its menu has no item "
+        "or, without includeSoldOut=true, every item is sold out for a customer (menuBoardId set)"
+    )

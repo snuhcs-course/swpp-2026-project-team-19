@@ -52,6 +52,9 @@ class Bar(Base):
     latitude: Mapped[Decimal] = mapped_column(Numeric(9, 6), nullable=False)
     longitude: Mapped[Decimal] = mapped_column(Numeric(9, 6), nullable=False)
     phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    # Whether customers see `phone` (spec 3.9). While false they see no phone at all, not the owner's
+    # contact phone instead; the bar's managers still see `phone` (3.6).
+    phone_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("true"))
     description: Mapped[str | None] = mapped_column(String(100), nullable=True)
     # Only pre-fills glass-option inputs in the app; never applied to stored menu options.
     default_pour_ml: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)

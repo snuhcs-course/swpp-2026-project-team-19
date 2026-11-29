@@ -10,8 +10,9 @@ from app.schemas.common import Latitude, Longitude, UtcDateTime
 MAX_TAGS = 5
 PhoneSource = Literal["bar", "owner_contact"]
 PHONE_SOURCE_DESCRIPTION = (
-    "Where the phone customers see comes from: `bar` is the bar's own phone, `owner_contact` the current owner's "
-    "contact phone, shown only with their consent while the bar has no phone. null when there is none"
+    "Where the phone customers see comes from: `bar` is the bar's own phone, shown while `phonePublic`; "
+    "`owner_contact` the current owner's contact phone, shown only with their consent while the bar has no phone. "
+    "null when there is none, also when the bar's phone is hidden"
 )
 Tag = Annotated[str, Field(min_length=1, max_length=24), AfterValidator(single_line)]
 
@@ -110,10 +111,15 @@ class BarDetail(BarSummary):
     currentMenu: CurrentMenu | None = Field(description="The published menu; null when none has been published")
     owner: BarOwnerSummary | None = Field(description="The current owner; null when none")
     customerPhone: str | None = Field(
-        description="The phone customers see now (`phone` of GET /api/bars/{barId}/menu): `phone`, or the owner's "
-        "contact phone with their consent when `phone` is null. Not editable; `phone` is what PATCH changes"
+        description="The phone customers see now (`phone` of GET /api/bars/{barId}/menu): `phone` while `phonePublic`, "
+        "none while it is hidden, or the owner's contact phone with their consent when `phone` is null. Not "
+        "editable; PATCH changes `phone`, `phonePublic` and `ownerContactPhonePublic`"
     )
     customerPhoneSource: PhoneSource | None = Field(description=PHONE_SOURCE_DESCRIPTION)
+    phonePublic: bool = Field(
+        description="Whether customers see `phone`. While false they see no phone (`customerPhone` null), not the "
+        "owner's contact phone instead; `phone` itself is kept and shown here. Changed with PATCH"
+    )
     ownerContactPhonePublic: bool | None = Field(
         description="Whether the current owner agrees to show their application contact phone to customers while "
         "`phone` is null (`contactPhonePublic` of their application); changed with PATCH. null when the bar has "
@@ -155,6 +161,11 @@ class BarUpdateInput(BaseModel):
         default=None, description="Replaces all regular hours (spec 3.15.1); `[]` removes them"
     )
     status: Literal["active", "inactive"] | None = Field(default=None, description="Operators only")
+    phonePublic: StrictBool | None = Field(
+        default=None,
+        description="Whether customers see `phone`; false hides it without removing it. Left out keeps the "
+        "current value",
+    )
     ownerContactPhonePublic: StrictBool | None = Field(
         default=None,
         description="The current owner's consent to show their contact phone to customers while the bar has no "
@@ -162,7 +173,15 @@ class BarUpdateInput(BaseModel):
     )
 
     @field_validator(
-        "name", "address", "latitude", "longitude", "tags", "weeklyHours", "status", "ownerContactPhonePublic"
+        "name",
+        "address",
+        "latitude",
+        "longitude",
+        "tags",
+        "weeklyHours",
+        "status",
+        "phonePublic",
+        "ownerContactPhonePublic",
     )
     @classmethod
     def _not_null(cls, value: object) -> object:

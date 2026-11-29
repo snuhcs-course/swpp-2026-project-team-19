@@ -181,6 +181,7 @@ def make_application(
         bar_id=bar.id if bar is not None else None,
         proposed_bar_name="New Bar" if new_bar else None,
         proposed_address="New Bar address" if new_bar else None,
+        proposed_phone_public=True if new_bar else None,
         business_registration_number=business_registration_number,
         representative_name="김사장",
         opening_date=date(2020, 3, 2),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { applicationInput } from "../application/api";
 import { emptyDraft, type ApplicationDraft } from "../application/draft";
 import { bar, ownerApplication } from "../test/api";
 import {
@@ -22,7 +23,7 @@ describe("reapplicationDraft (OwnerRegistrationProgress.kt reapplicationDraftFro
       applicationId: "old-rejected",
       status: "rejected",
       rejectionReason: "매장을 확인할 수 없었어요.",
-      proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "02-555-1234" },
+      proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "02-555-1234", phonePublic: true },
       businessRegistrationNumber: "1234567891",
       representativeName: "김민준",
       openingDate: "2019-05-14",
@@ -49,6 +50,18 @@ describe("reapplicationDraft (OwnerRegistrationProgress.kt reapplicationDraftFro
     expect(reapplicationDraft(rejected({ contactPhonePublic: true })).contactPhonePublic).toBe(false);
     // The source application is not changed.
     expect(input.status).toBe("rejected");
+  });
+
+  it("keeps a hidden bar phone hidden when the application is sent again", () => {
+    // Spec 3.11.2 proposedBar.phonePublic: resending must not show a phone the owner chose to hide.
+    const hidden = reapplicationDraft(
+      rejected({ proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "02-555-1234", phonePublic: false } }),
+    );
+    expect(hidden.storePhonePublic).toBe(false);
+    expect(applicationInput(hidden)).toMatchObject({ proposedBar: { phonePublic: false } });
+
+    expect(reapplicationDraft(rejected()).storePhonePublic).toBe(true);
+    expect(applicationInput(emptyDraft())).toMatchObject({ proposedBar: { phonePublic: true } });
   });
 
   it("starts a new application: checked and sent anew, with no photo carried over", () => {

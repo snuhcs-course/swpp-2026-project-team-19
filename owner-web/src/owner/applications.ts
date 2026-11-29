@@ -101,6 +101,8 @@ export function managesApprovedBar(application: Pick<OwnerApplication, "bar">, b
  * - The server keeps one address line (the form joins address and detail), so it all goes in `address`.
  * - The consent to show the contact phone to customers (`contactPhonePublic`) starts off: it is asked again
  *   for the new application rather than carried over.
+ * - Whether customers see the bar phone (`proposedBar.phonePublic`) is carried over, so resending does not
+ *   show a phone the owner chose to hide.
  */
 export function reapplicationDraft(application: OwnerApplication): ApplicationDraft {
   if (application.status !== "rejected") throw new Error("Only a rejected application can be sent again");
@@ -122,6 +124,7 @@ export function reapplicationDraft(application: OwnerApplication): ApplicationDr
     proposedBarName: application.proposedBar?.name ?? application.bar?.name ?? "",
     address: application.proposedBar?.address ?? "",
     storePhone: phoneDigits(application.proposedBar?.phone ?? ""),
+    storePhonePublic: application.proposedBar?.phonePublic ?? true,
   };
 }
 

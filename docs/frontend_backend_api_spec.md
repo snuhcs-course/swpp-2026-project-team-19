@@ -701,6 +701,7 @@ Authorization: Bearer <access-token>
   },
   "customerPhone": "02-000-0000",
   "customerPhoneSource": "bar",
+  "phonePublic": true,
   "ownerContactPhonePublic": false,
   "createdAt": "2026-10-01T03:00:00Z",
   "updatedAt": "2026-10-04T09:15:00Z"
@@ -713,7 +714,7 @@ Authorization: Bearer <access-token>
 | `name` | 문자열 | 아니오 | 업장명 |
 | `address` | 문자열 | 아니오 | 층·호수를 포함한 표시용 주소 |
 | `latitude`, `longitude` | 숫자 | 아니오 | 업장 좌표(WGS84). 3.9.4 |
-| `phone` | 문자열 | 예 | 매장 전화번호. 업주나 operator가 정한다(3.7). 없으면 `null`. 고객에게 실제로 보이는 번호는 `customerPhone`이다. 수정 화면은 이 값으로 입력 칸을 채운다 |
+| `phone` | 문자열 | 예 | 매장 전화번호. 업주나 operator가 정한다(3.7). 없으면 `null`. 고객에게 숨겨도(`phonePublic = false`) 이 값은 그대로 온다. 고객에게 실제로 보이는 번호는 `customerPhone`이다. 수정 화면은 이 값으로 입력 칸을 채운다 |
 | `description` | 문자열 | 예 | 한 줄 소개. 업주나 operator가 정한다(3.7). 고객 화면(3.9)에도 나온다. 없으면 `null` |
 | `defaultPourMl` | 정수 | 예 | 매장 기본 잔 용량(ml). 업주가 매장 정보에서 정한다(3.7). 메뉴 편집과 검수 화면이 잔 옵션의 용량 입력 칸을 미리 채우는 데 쓴다(3.14.2). 서버가 메뉴에 자동으로 적용하지 않으며 고객 화면(3.9)에는 없다. 없으면 `null` |
 | `tags` | 문자열 배열 | 아니오 | 매장 태그. 업주나 operator가 정한 순서대로 최대 5개(3.7). 없으면 `[]` |
@@ -736,8 +737,9 @@ Authorization: Bearer <access-token>
 | `owner.userId` | UUID 문자열 | 아니오 | |
 | `owner.email`, `owner.displayName` | 문자열 | 예 | 3.2와 같다 |
 | `owner.ownerSince` | RFC 3339 문자열 | 아니오 | 업주 신청이 승인된 시각 |
-| `customerPhone` | 문자열 | 예 | 지금 고객에게 보이는 번호. 3.9의 `phone`과 같다. 관리 화면의 "손님에게 보이는 번호" 표시용이며 수정할 수 없다. `phone`이 있으면 `phone`, 없으면 업주가 공개에 동의한 연락처(`ownerContactPhonePublic`), 둘 다 없으면 `null` |
+| `customerPhone` | 문자열 | 예 | 지금 고객에게 보이는 번호. 3.9의 `phone`과 같다. 관리 화면의 "손님에게 보이는 번호" 표시용이며 수정할 수 없다. `phone`이 있으면 `phonePublic = true`일 때 `phone`, `false`일 때 `null`(업주 연락처로 대신하지 않는다). `phone`이 없으면 업주가 공개에 동의한 연락처(`ownerContactPhonePublic`), 그것도 없으면 `null` |
 | `customerPhoneSource` | `bar` \| `owner_contact` | 예 | `customerPhone`의 출처. 3.9의 `phoneSource`와 같다. `customerPhone`이 `null`이면 `null` |
+| `phonePublic` | 불리언 | 아니오 | 매장 전화번호(`phone`)를 고객에게 보여 줄지. 3.7로 바꾼다. 매장 정보 수정 화면의 공개 여부 항목을 이 값으로 채운다. `false`이면 고객에게는 번호가 보이지 않지만(`customerPhone = null`) `phone`은 지워지지 않고 이 화면에 계속 보인다. `phone`이 없을 때는 고객에게 보이는 번호에 영향이 없다. 새 업장 신청으로 만든 업장은 신청의 `proposedBar.phonePublic`(3.11.2), 그 밖의 업장은 `true`로 시작한다 |
 | `ownerContactPhonePublic` | 불리언 | 예 | 현재 업주가 매장 전화번호가 없을 때 자기 연락처를 고객에게 보여 주는 데 동의했는지. 업주 신청의 `contactPhonePublic`(3.11.1)의 현재 값이며, 3.7로 바꾼다. 매장 정보 수정 화면의 동의 항목을 이 값으로 채운다. 현재 업주가 없으면 `null` |
 | `createdAt`, `updatedAt` | RFC 3339 문자열 | 아니오 | |
 
@@ -770,7 +772,8 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 |---|---|---|
 | `name`, `address` | operator, 업주 | `null`을 보낼 수 없다 |
 | `latitude`, `longitude` | operator, 업주 | 둘을 함께 보낸다. 하나만 보내면 `LAT_LNG_REQUIRED_TOGETHER` |
-| `phone` | operator, 업주 | `null`을 보내면 연락처를 지운다. 매장 전화번호가 있으면 고객에게는 항상 이 번호가 보이며, 지우면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9, 3.6의 `customerPhone`) |
+| `phone` | operator, 업주 | `null`을 보내면 연락처를 지운다. 매장 전화번호가 있으면 `phonePublic = true`인 동안 고객에게 이 번호가 보이고, `false`인 동안은 아무 번호도 보이지 않는다. 지우면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9, 3.6의 `customerPhone`). 번호를 바꾸거나 지워도 `phonePublic`은 그대로다 |
+| `phonePublic` | operator, 업주 (`phone`과 같다) | 매장 전화번호를 고객에게 보여 줄지. `false`이면 번호를 지우지 않고 고객에게만 숨긴다. 이때 고객에게는 번호가 보이지 않으며, 업주 연락처로 대신하지 않는다(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 보내지 않으면 현재 값을 유지한다. 이 필드를 모르는 이전 빌드가 다른 필드만 고쳐도 숨긴 번호가 다시 보이지 않게 하기 위해서다 |
 | `description` | operator, 업주 | 한 줄 소개. 앞뒤 공백을 지운 뒤 100자 이하(줄바꿈도 한 글자로 센다). 공백뿐이면 `null`로 저장한다. `null`을 보내면 지운다. 줄바꿈을 허용하며, 서버는 HTML 이스케이프나 금칙어 검사 없이 받은 그대로 저장한다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
 | `defaultPourMl` | operator, 업주 | 1~999 정수. `null`을 보내면 지운다. 바꿔도 이미 게시된 메뉴의 용량은 바뀌지 않는다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
 | `tags` | operator, 업주 | 매장 태그 전체를 이 배열로 바꾼다. `[]`이면 모두 지우며 `null`은 보낼 수 없다. 최대 5개이고, 태그마다 앞뒤 공백을 지운 뒤 1~24자다. 줄바꿈과 제어 문자는 받지 않는다(`INVALID_CHARACTER`). 대소문자만 다른 태그도 같은 태그로 보며, 중복이면 `DUPLICATE_TAG`다. 서버는 앞뒤 공백만 지우고 대소문자와 순서는 받은 그대로 저장한다. 자유 입력이며 서버가 정한 태그 목록은 없다 |
@@ -794,7 +797,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 | `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
 | `403` | `FORBIDDEN` | operator도 해당 업장의 업주도 아님 | 3.1.5 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
-| `422` | `VALIDATION_FAILED` | 필드 규칙 위반, `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
+| `422` | `VALIDATION_FAILED` | 필드 규칙 위반(`phonePublic`의 `BOOL_TYPE`, `NULL_NOT_ALLOWED` 포함), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
 
 ### 3.8 업장별 메뉴 등록 작업 목록
 
@@ -839,7 +842,12 @@ Authorization: Bearer <access-token>
 
 ```http
 GET /api/bars/{barId}/menu
+GET /api/bars/{barId}/menu?includeSoldOut=true
 ```
+
+| Query | 필수 | 기본값 | 설명 |
+|---|---|---|---|
+| `includeSoldOut` | 아니오 | `false` | `true`이면 비로그인 사용자와 customer에게도 품절 항목(3.14.8)을 빼지 않고 `soldOut = true`로 제자리에 반환한다. 순서(`sortOrder`), 가격, 옵션, 용량, 할인은 판매 중인 항목과 같은 형식이다. `false`이거나 보내지 않으면 지금처럼 품절 항목이 빠진다. 이미 설치된 이전 빌드는 보내지 않으므로 응답이 바뀌지 않는다. operator와 해당 업장의 업주는 이 값과 관계없이 품절 항목을 받는다. 비활성 업장의 `404`(아래 표)는 바뀌지 않는다. `true` 또는 `false`. 고객 검색(3.10)의 `includeSoldOut`과 같은 방식이다 |
 
 `Authorization` 헤더는 선택이다. 보내면 token을 검증하며, 잘못된 token은 `401`이다(3.1.5). 서버가 token을 확인할 수 없으면 비로그인 사용자로 처리한다(3.1.5).
 
@@ -991,7 +999,7 @@ GET /api/bars/{barId}/menu
 | `name` | 문자열 | 아니오 | 업장명 |
 | `address` | 문자열 | 아니오 | 층·호수를 포함한 표시용 주소 |
 | `latitude`, `longitude` | 숫자 | 아니오 | 업장 좌표(WGS84). 3.9.4 |
-| `phone` | 문자열 | 예 | 고객이 연락할 번호. 매장 전화번호(3.6의 `phone`)가 있으면 그 번호다. 없으면 현재 업주가 고객 공개에 동의한 신청 연락처(신청할 때 3.11.2의 `contactPhonePublic`으로, 승인 뒤에는 3.7의 `ownerContactPhonePublic`으로 정한다)이며, 둘 다 없으면 `null`이다. 업주가 해제되면(3.11.10) 그 업주의 연락처는 다음 요청부터 나오지 않는다. 승인되지 않은 신청과 동의 항목이 생기기 전에 들어온 신청의 연락처는 보이지 않는다 |
+| `phone` | 문자열 | 예 | 고객이 연락할 번호. 매장 전화번호(3.6의 `phone`)가 있으면 업장이 공개할 때(3.6의 `phonePublic = true`) 그 번호이고, 숨겼으면 `null`이다. 숨긴 매장 번호를 업주 연락처로 대신하지 않는다. 매장 전화번호가 없으면 현재 업주가 고객 공개에 동의한 신청 연락처(신청할 때 3.11.2의 `contactPhonePublic`으로, 승인 뒤에는 3.7의 `ownerContactPhonePublic`으로 정한다)이며, 둘 다 없으면 `null`이다. 업주가 해제되면(3.11.10) 그 업주의 연락처는 다음 요청부터 나오지 않는다. 승인되지 않은 신청과 동의 항목이 생기기 전에 들어온 신청의 연락처는 보이지 않는다 |
 | `phoneSource` | `bar` \| `owner_contact` | 예 | `phone`의 출처. `bar`는 매장 전화번호, `owner_contact`는 업주 연락처다. `phone`이 `null`이면 `null`. 프론트엔드는 `owner_contact`일 때 "사장님 연락처"처럼 매장 번호가 아님을 표시할 수 있다 |
 | `description` | 문자열 | 예 | 한 줄 소개(3.6과 같다). 줄바꿈이 들어 있을 수 있다. 프론트엔드는 HTML로 해석하지 않고 일반 텍스트로 보여 주며, 표시할 줄 수를 제한할 수 있다. 없으면 `null` |
 | `tags` | 문자열 배열 | 아니오 | 매장 태그(3.6과 같다). 받은 순서대로 보여 준다. 없으면 `[]` |
@@ -1011,7 +1019,7 @@ GET /api/bars/{barId}/menu
 | `items[].kind` | `MenuItemKind` | 아니오 | 메뉴 항목의 종류(2.3). `whisky` 또는 `other` |
 | `items[].displayName` | 문자열 | 아니오 | 업장 메뉴판에 적힌 표기(`menu_board_entries.display_name`). 정규 상품명이 아니다. 연결되지 않은 항목은 이 이름으로만 보여 준다 |
 | `items[].sortOrder` | 정수 | 아니오 | 메뉴판 표시 순서 |
-| `items[].soldOut` | 불리언 | 아니오 | 품절이면 `true`(3.14.8). 품절 항목은 operator와 해당 업장의 업주에게만 제자리에 온다. 비로그인 사용자와 customer에게는 품절 항목이 빠지므로 항상 `false`다 |
+| `items[].soldOut` | 불리언 | 아니오 | 품절이면 `true`(3.14.8). 품절 항목은 operator와 해당 업장의 업주에게 제자리에 오고, 비로그인 사용자와 customer에게는 `includeSoldOut = true`일 때만 제자리에 온다. `includeSoldOut`을 보내지 않거나 `false`이면 비로그인 사용자와 customer에게는 품절 항목이 빠지므로 항상 `false`다 |
 | `items[].options` | 배열 | 아니오 | 가격·용량 옵션. 최소 1개 |
 | `items[].options[].menuEntryOptionId` | UUID 문자열 | 아니오 | |
 | `items[].options[].optionLabel` | 문자열 | 예 | 메뉴판의 `잔`, `병` 같은 표기. 없으면 `null` |
@@ -1028,7 +1036,7 @@ GET /api/bars/{barId}/menu
 
 영업 상태(영업 중, 영업 종료, 임시 휴무 등)는 응답에 없다. 프론트엔드가 `weeklyHours`와 `operatingException`으로 계산한다(3.15.5).
 
-품절 항목(3.14.8)은 비로그인 사용자와 customer의 응답에서 빠진다. 손님에게 지금 팔지 않는 상품을 보여 주지 않기 위해서다. operator와 해당 업장의 업주에게는 품절을 풀 수 있도록 `soldOut = true`로 제자리에 온다. 업주 화면의 고객 미리보기는 `soldOut = true`인 항목을 빼고 보여 준다. 서버가 token을 확인할 수 없어 비로그인 사용자로 처리할 때(3.1.5)는 operator와 업주에게도 품절 항목이 빠진다.
+품절 항목(3.14.8)은 기본으로 비로그인 사용자와 customer의 응답에서 빠진다. `includeSoldOut`을 보내지 않는 이미 설치된 이전 빌드에 지금 팔지 않는 상품이 판매 중으로 보이지 않게 하기 위해서다. `includeSoldOut = true`로 조회하면 비로그인 사용자와 customer에게도 `soldOut = true`로 제자리에 온다. 품절을 표시할 수 있는 고객 화면은 이 값을 보내고 품절 항목을 품절로 표시한다. operator와 해당 업장의 업주에게는 품절을 풀 수 있도록 `includeSoldOut`과 관계없이 `soldOut = true`로 제자리에 온다. 업주 화면의 고객 미리보기는 `soldOut = true`인 항목을 빼고 보여 준다. 서버가 token을 확인할 수 없어 비로그인 사용자로 처리할 때(3.1.5)는 operator와 업주도 비로그인 사용자와 같다(`includeSoldOut`을 보내지 않으면 품절 항목이 빠진다).
 
 `items`에는 검수(8)로 현재 메뉴판에 반영된 메뉴 항목과 직접 추가(3.14.3)한 항목만 있다. 섹션 제목, 설명 등 비상품 줄은 포함하지 않는다. 검색 결과에서 진입한 경우 프론트엔드는 검색한 `productId`와 같은 항목을 강조해 표시할 수 있다.
 
@@ -1069,9 +1077,11 @@ GET /api/bars/{barId}/menu
 }
 ```
 
-메뉴판은 있지만 검수에서 모든 항목을 내렸거나 직접 편집으로 모두 지웠으면(3.14.5, 3.14.6), 또는 손님이 볼 때 모든 항목이 품절이면(3.14.8) `menuBoardId`, `menuVersion`, `publishedAt`은 값이 있고 `items`만 `[]`다. 프론트엔드는 "현재 판매 중인 메뉴가 없습니다"를 표시한다.
+메뉴판은 있지만 검수에서 모든 항목을 내렸거나 직접 편집으로 모두 지웠으면(3.14.5, 3.14.6), 또는 `includeSoldOut` 없이 손님이 볼 때 모든 항목이 품절이면(3.14.8) `menuBoardId`, `menuVersion`, `publishedAt`은 값이 있고 `items`만 `[]`다. 프론트엔드는 "현재 판매 중인 메뉴가 없습니다"를 표시한다.
 
-그 밖에 값이 없을 수 있는 필드는 `phone`과 `phoneSource`, `description`, `operatingException`, 상품에 연결되지 않은 항목의 `productId`, `productName`, `brandId`, `brandName`, `category`, 그리고 `options[].optionLabel`, `options[].pourMl`, `options[].discount`뿐이며 모두 `null`로 온다. `tags`, `weeklyHours`, `photos`는 없으면 `[]`다. 프론트엔드는 해당 표시만 생략하고, 사진이 없으면 기본 이미지를 보여 준다. `phone`은 매장 전화번호도, 고객 공개에 동의한 업주 연락처도 없을 때만 `null`이다(위 필드표). 업장 이름, 주소, 좌표와 옵션 가격은 항상 값이 있다.
+`includeSoldOut = true`이면 모든 항목이 품절이어도 `items`에 항목이 모두 `soldOut = true`로 온다. 그래서 이때 `items = []`는 메뉴판에 항목이 없다는 뜻이고, 메뉴판이 한 번도 없었는지는 위처럼 `menuBoardId`가 `null`인지로 구분한다. 프론트엔드는 품절 항목만 있는 메뉴를 빈 메뉴로 표시하지 않고 품절로 표시한다.
+
+그 밖에 값이 없을 수 있는 필드는 `phone`과 `phoneSource`, `description`, `operatingException`, 상품에 연결되지 않은 항목의 `productId`, `productName`, `brandId`, `brandName`, `category`, 그리고 `options[].optionLabel`, `options[].pourMl`, `options[].discount`뿐이며 모두 `null`로 온다. `tags`, `weeklyHours`, `photos`는 없으면 `[]`다. 프론트엔드는 해당 표시만 생략하고, 사진이 없으면 기본 이미지를 보여 준다. `phone`은 매장 전화번호도, 고객 공개에 동의한 업주 연락처도 없을 때와, 매장 전화번호를 고객에게 숨겼을 때(`phonePublic = false`, 3.7)만 `null`이다(위 필드표). 업장 이름, 주소, 좌표와 옵션 가격은 항상 값이 있다.
 
 #### 3.9.2 메뉴 등록이 진행 중일 때
 
@@ -1083,6 +1093,7 @@ GET /api/bars/{barId}/menu
 |---|---|---|---|
 | `401` | `UNAUTHENTICATED` | `Authorization` 헤더로 보낸 token이 만료되었거나 검증 실패 | 3.1.5. 세션 갱신에 실패하면 헤더 없이 비로그인 사용자로 다시 요청 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없음, `barId`가 UUID 형식이 아님, operator나 해당 업장의 업주가 아닌 호출자의 비활성 업장 조회. `details.barId`에 요청한 값을 담는다 | "업장을 찾을 수 없습니다" 안내 후 이전 화면으로 이동. 검색 결과에서 진입했다면 검색 결과를 다시 불러온다 |
+| `422` | `VALIDATION_FAILED` | `includeSoldOut`이 불리언이 아님(예: `abc`). `fieldErrors[].path = includeSoldOut`, `code = BOOL_PARSING` | 앱 버그. 일반 오류와 재시도 |
 | 네트워크 오류, `5xx` | | | 오류 상태와 재시도 버튼 |
 
 이 API는 공개 API이므로 `403`을 반환하지 않는다.
@@ -1544,6 +1555,7 @@ closed      폐업자
 | `proposedBar` | 객체 | 예 | `new_bar`에서 신청자가 적은 업장 정보. `existing_bar`는 `null` |
 | `proposedBar.name`, `proposedBar.address` | 문자열 | 아니오 | |
 | `proposedBar.phone` | 문자열 | 예 | |
+| `proposedBar.phonePublic` | 불리언 | 아니오 | 신청자가 고른 매장 전화번호의 고객 공개 여부(3.11.2). 승인하면 만든 업장의 `phonePublic`(3.6)이 된다 |
 | `businessRegistrationNumber` | 문자열 | 예 | 하이픈을 뺀 숫자 10자리. 저장된 번호를 서버의 키로 복호화하지 못할 때(키를 잃었거나 행이 손상됨)만 `null`이다. 이때 operator에게는 `BUSINESS_NUMBER_UNREADABLE` 경고가 붙는다 |
 | `representativeName` | 문자열 | 아니오 | 사업자등록증의 대표자 성명 |
 | `openingDate` | `YYYY-MM-DD` 문자열 | 아니오 | 사업자등록증의 개업연월일 |
@@ -1662,7 +1674,8 @@ Content-Type: application/json
   "proposedBar": {
     "name": "신림 몰트 하우스",
     "address": "서울특별시 관악구 신림로 2 3층",
-    "phone": "02-1234-5678"
+    "phone": "02-1234-5678",
+    "phonePublic": true
   },
   "businessRegistrationNumber": "123-45-67891",
   "representativeName": "김사장",
@@ -1681,6 +1694,7 @@ Content-Type: application/json
 | `proposedBar.name` | 예 | 앞뒤 공백을 지운 뒤 1~150자 |
 | `proposedBar.address` | 예 | 앞뒤 공백을 지운 뒤 1~500자 |
 | `proposedBar.phone` | 아니오 | 앞뒤 공백을 지운 뒤 30자 이하. 없거나 공백뿐이면 `null` |
+| `proposedBar.phonePublic` | 아니오 | 매장 전화번호를 승인 뒤 고객에게 보여 줄지. JSON 불리언만 받는다(`"false"`, `0`, `null`은 `fieldErrors[].code = BOOL_TYPE`). 없으면 `true`. `false`여도 신청은 그대로 제출되며, 승인하면 만든 업장의 `phonePublic`(3.6)이 되어 고객에게는 번호가 보이지 않는다. 업주 연락처로 대신하지도 않는다(3.9). 번호는 업주와 operator의 관리 화면(3.6)에 계속 보인다. `phone`이 없어도 보낼 수 있다. 승인 뒤에는 3.7의 `phonePublic`으로 바꾼다. 기존 업장 신청(`existing_bar`)은 매장 정보를 적지 않으므로 이 값이 없고, 승인해도 그 업장의 `phonePublic`은 바뀌지 않는다 |
 | `businessRegistrationNumber` | 예 | 하이픈과 공백을 지운 뒤 숫자 10자리이고, 국세청 검증번호(마지막 자리) 계산이 맞아야 한다. 아니면 `INVALID_BUSINESS_NUMBER`. 하이픈 없이 저장한다 |
 | `representativeName` | 예 | 사업자등록증의 대표자 성명 그대로. 앞뒤 공백을 지운 뒤 1~100자 |
 | `openingDate` | 예 | 사업자등록증의 개업연월일. `YYYY-MM-DD` 문자열만 받는다(숫자는 `DATE_TYPE`, 형식 오류는 `DATE_FROM_DATETIME_PARSING`). 한국 시간 기준 오늘보다 뒤이면 `DATE_IN_FUTURE` |
@@ -1821,7 +1835,7 @@ operator만 호출할 수 있다. 사업자등록 정보 검증 결과가 `match
 승인은 하나의 트랜잭션에서 처리한다.
 
 - `existing_bar`: 업장 행을 잠그고 현재 업주가 없는지 다시 확인한 뒤 업주 관계를 만든다. 신청 뒤 업장이 비활성화되었어도 승인할 수 있다.
-- `new_bar`: `bar`로 `status = active`인 업장을 만들고 업주 관계를 만든다. 만든 업장은 응답의 `bar`에 담긴다. 메뉴가 없으므로 상품 검색에는 메뉴를 반영한 뒤부터 나온다.
+- `new_bar`: `bar`로 `status = active`인 업장을 만들고 업주 관계를 만든다. 만든 업장의 `phonePublic`(3.6)은 신청의 `proposedBar.phonePublic`이다. operator가 확인한 `bar`에는 이 값을 보내지 않는다(`EXTRA_FORBIDDEN`). 만든 업장은 응답의 `bar`에 담긴다. 메뉴가 없으므로 상품 검색에는 메뉴를 반영한 뒤부터 나온다.
 - `new_bar`에 대표 사진(3.11.17)이 있으면 같은 트랜잭션에서 그 사진을 새 업장의 첫 매장 사진(3.16, 대표 사진)으로 만든다. 파일은 다시 저장하지 않고 신청 때 저장한 두 파일을 그대로 쓰며, 업로드한 사람은 신청자다. 승인 응답의 `coverPhoto`는 `null`이고, 사진은 업장 상세(3.6)와 업장 목록의 `coverThumbnailUrl`에 나온다. 이때부터 공개 URL(3.16.5)로 누구나 볼 수 있다.
 - 공통: 신청에 메뉴판 사진(3.11.15)이 있고 업장에 미완료 메뉴 등록 작업(4.3)이 없으면, 같은 트랜잭션에서 그 사진들로 메뉴 등록 작업을 만든다. 사진 순서가 `imageOrder`이고, `mode`는 업장에 현재 메뉴판이 없으면 `full_replace`, 있으면 `partial_update`이며, `ownerNote`는 `null`이다. 트랜잭션을 커밋한 뒤 4장의 업로드와 같은 AI 처리를 시작한다. 검수에서 확정하기 전에는 메뉴가 게시되지 않는다(8장).
 - 사진이 없거나, 업장에 이미 미완료 작업이 있거나, 서버가 AI 메뉴 추출을 꺼 두었으면(`MENU_EXTRACTOR=off`, 4.4) 작업을 만들지 않고 승인만 한다. 사진은 신청에 남으며, 업주는 메뉴를 직접 입력하거나, 추출이 다시 켜진 뒤 사진을 올린다. 미완료 작업은 operator가 업장에 먼저 올린 작업이나 해제된 이전 업주의 작업처럼 드문 경우에만 있으며, 새 업주가 그 작업을 이어서 처리하거나 취소(5.7)한 뒤 다시 올린다.
@@ -2944,7 +2958,7 @@ Content-Type: application/json
   - **메뉴판 버전**: `menuVersion`을 받지 않고 올리지도 않는다. `publishedAt`도 바뀌지 않는다. 품절은 재고 상태이지 판매 정보(상품과 가격)를 바꾸거나 확인한 것이 아니고, `publishedAt`은 고객 검색의 `menuUpdatedAt`으로도 쓰이기 때문이다. 따라서 업주 화면의 "최근 갱신"(3.6의 `publishedAt`과 `confirmedAt` 중 늦은 시각)도 품절 변경으로는 바뀌지 않는다.
 - 값을 정하는 요청이므로 같은 요청을 다시 보내도 결과가 같다. 이미 그 값이어도 `200 OK`다.
 - 품절은 항목이 현재 메뉴판에 있는 동안 유지된다. 검수 반영(8)이나 항목 수정(3.14.4)으로 옵션이 바뀌어도 그대로다. 항목이 메뉴판에서 빠지면(검수의 `remove`, 3.14.5 삭제, 3.14.6 초기화) 품절이 풀리므로, 같은 상품을 다시 추가하면 판매 중으로 시작한다.
-- 품절 항목은 손님의 업장 메뉴에 보이지 않는다. 비로그인 사용자와 customer의 3.9 응답에서 빠지고, operator와 해당 업장의 업주의 3.9 응답에만 `soldOut = true`로 나온다. 고객 검색(3.10)에서는 기본으로 빠지고, `includeSoldOut = true`로 검색하면 `soldOut = true`로 판매 중인 행 뒤에 나온다. 인기 위스키의 `barCount`(3.17.2)에는 세지 않는다. 판매 중으로 되돌리면 바로 다시 보인다.
+- 품절 항목은 손님의 업장 메뉴(3.9)에서 기본으로 빠지고, `includeSoldOut = true`로 조회하면 `soldOut = true`로 제자리에 나온다. operator와 해당 업장의 업주의 3.9 응답에는 이 값과 관계없이 `soldOut = true`로 나온다. 고객 검색(3.10)에서는 기본으로 빠지고, `includeSoldOut = true`로 검색하면 `soldOut = true`로 판매 중인 행 뒤에 나온다. 인기 위스키의 `barCount`(3.17.2)에는 세지 않는다. 판매 중으로 되돌리면 바로 다시 보인다.
 - `barMenuItemId`가 이 업장의 현재 메뉴판에 없거나 UUID 형식이 아니면 `404 MENU_ITEM_NOT_FOUND`다.
 - 서버는 업장 행을 잠근 뒤(3.14.1) 항목이 현재 메뉴판에 있는지 확인하고 품절 값을 쓴다. 그래서 같은 항목을 내리는 검수 반영이나 삭제와 동시에 와도, 메뉴판에서 빠진 항목에 품절이 남지 않는다.
 
@@ -3089,7 +3103,7 @@ Content-Type: application/json
 }
 ```
 
-**품절 표시 (3.14.8)**. 글렌피딕 12년에 `{"soldOut": true}`를 보냈다. 업주가 받는 응답에는 항목이 그대로 있고 `soldOut`만 바뀐다. `menuVersion`(`3`)과 `publishedAt`은 그대로다. 같은 시점에 customer가 3.9를 조회하면 `items`에 맥캘란 12년 더블캐스크 한 항목만 있다.
+**품절 표시 (3.14.8)**. 글렌피딕 12년에 `{"soldOut": true}`를 보냈다. 업주가 받는 응답에는 항목이 그대로 있고 `soldOut`만 바뀐다. `menuVersion`(`3`)과 `publishedAt`은 그대로다. 같은 시점에 customer가 3.9를 `includeSoldOut` 없이 조회하면 `items`에 맥캘란 12년 더블캐스크 한 항목만 있고, `includeSoldOut = true`로 조회하면 두 항목이 업주의 응답과 같은 순서로 오며 글렌피딕 12년만 `soldOut = true`다.
 
 ```json
 {

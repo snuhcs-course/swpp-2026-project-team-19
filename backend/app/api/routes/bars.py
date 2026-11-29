@@ -132,16 +132,20 @@ def read_bar_menu_imports(
         "- Inactive bars are returned only to operators and the bar's current owner. Anyone else gets "
         "`404 BAR_NOT_FOUND`, the same as for a missing bar.\n"
         "- Sold-out items are left out for everyone but operators and the bar's current owner, who get "
-        "them in place with `soldOut: true` (a token the server cannot check counts as no token).\n"
+        "them in place with `soldOut: true` (a token the server cannot check counts as no token). With "
+        "`includeSoldOut=true`, everyone gets them in place with `soldOut: true`, with the same order, "
+        "prices and options; operators and the owner get them either way.\n"
         "- A bar without a published menu returns `200` with `menuBoardId: null` and `items: []`. A menu "
-        "whose items were all taken down, or are all sold out for a customer, keeps `menuBoardId` and "
-        "`publishedAt`, with `items: []`.\n"
+        "whose items were all taken down, or are all sold out for a customer without `includeSoldOut=true`, "
+        "keeps `menuBoardId` and `publishedAt`, with `items: []`. With `includeSoldOut=true` a menu all sold "
+        "out still has its items.\n"
         "- `menuVersion` goes up with every review publish and manual edit; manual edits send it back.\n"
         "- `options[].discount` comes only while the discount has not ended (one that has not started yet comes "
         "too); `priceKrw` is always the list price. The app shows the discounted price while "
         "`startsAt <= now < endsAt`.\n"
-        "- `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agree to "
-        "show it (`phoneSource`); null when neither.\n"
+        "- `phone` is the bar's phone unless the bar hides it (`phonePublic` of `GET /api/bars/{barId}`) or, when "
+        "it has none, the current owner's contact phone if they agree to show it (`phoneSource`); null when "
+        "neither, and while the bar's phone is hidden.\n"
         "- `optionLabel`, `pourMl` and `discount` are null when missing. Coordinates are WGS84 and never "
         "null.\n"
         "- Items and their options are sorted by `sortOrder`."
@@ -149,10 +153,19 @@ def read_bar_menu_imports(
     responses=error_responses(
         (401, "`UNAUTHENTICATED`: an Authorization header was sent but the token is invalid or expired."),
         (404, "`BAR_NOT_FOUND`: no such bar, a malformed id, or an inactive bar for anyone but an operator or its owner."),
+        (422, "`VALIDATION_FAILED`: `includeSoldOut` `BOOL_PARSING` (not a boolean)."),
     ),
 )
 def read_bar_menu(
     bar_id: Annotated[str, Path(alias="barId", description="Bar id (UUID)")],
+    include_sold_out: Annotated[
+        bool,
+        Query(
+            alias="includeSoldOut",
+            description="Also return sold-out items to every caller, in place and marked `soldOut`. "
+            "Operators and the bar's owner get them without it",
+        ),
+    ] = False,
     session: Session = Depends(get_session),
     user: Principal | None = Depends(get_optional_user),
     base_url: str = Depends(get_base_url),
@@ -162,6 +175,7 @@ def read_bar_menu(
         bar_id,
         can_manage=lambda bar: user is not None and can_manage_bar(session, user, bar.id),
         base_url=base_url,
+        include_sold_out=include_sold_out,
     )
 
 
@@ -195,6 +209,10 @@ def read_bar(
         "- `latitude` and `longitude` are sent together. A new `address` needs both, so the map "
         "position follows it; coordinates alone can correct the position.\n"
         "- `phone`: null or blank removes it.\n"
+        "- `phonePublic`: whether customers see `phone` (default `true`). `false` hides it without removing it: "
+        "customers then see no phone, not the owner's contact phone instead, while `phone` stays here and in "
+        "the management screens. Left out keeps the current value; null is not allowed. Who may change it is the "
+        "same as for `phone`.\n"
         "- `ownerContactPhonePublic`: whether customers see the current owner's application contact phone while "
         "the bar has no `phone`. The owner may send `true` or `false`; an operator only `false`, to withdraw it "
         "on the owner's request. null is not allowed. A change moves `updatedAt`.\n"
@@ -229,8 +247,8 @@ def read_bar(
             "`LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), "
             "`INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): "
             "`MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For "
-            "`ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), "
-            "`BAR_OWNER_NOT_FOUND` (the bar has no current owner).",
+            "`phonePublic`: `BOOL_TYPE`. For `ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` "
+            "(an operator sent `true`), `BAR_OWNER_NOT_FOUND` (the bar has no current owner).",
         ),
     ),
 )

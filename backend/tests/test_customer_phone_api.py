@@ -1,8 +1,9 @@
 """The phone customers see when a bar has none: its owner's contact phone, only with their consent
 (API spec 3.9, 3.6, 3.11.2; migration 3a8f2d6c1e97).
 
-The bar's own phone always comes first. The contact phone is read through the bar's current owner, so a
-removed owner's number, and the number of an application that was never approved, are never shown.
+The bar's own phone comes first while it is public (a hidden one: test_bar_phone_public_api.py). The
+contact phone is read through the bar's current owner, so a removed owner's number, and the number of an
+application that was never approved, are never shown.
 """
 
 import os

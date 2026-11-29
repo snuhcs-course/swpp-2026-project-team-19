@@ -1,7 +1,8 @@
 """The phone customers see for a bar (API spec 3.9, also shown to its managers in 3.6).
 
-The bar's own phone comes first. Only when the bar has none, the contact phone of its current owner is
-shown, and only while they agree to that (`contactPhonePublic`, set when applying, spec 3.11.2, and changed
+The bar's own phone comes first, while the bar shows it (`phonePublic`, spec 3.7); a hidden phone shows
+customers no phone at all, not the owner's contact phone instead. Only when the bar has no phone, the
+contact phone of its current owner is shown, and only while they agree to that (`contactPhonePublic`, set when applying, spec 3.11.2, and changed
 later with `ownerContactPhonePublic`, 3.7). The number is
 read through the current `bar_owners` row, so it disappears as soon as the owner is removed (3.11.10),
 and a pending, rejected or canceled application, which has no such row, is never used. A bar has at most
@@ -40,7 +41,7 @@ def customer_phones(session: Session, bars: Sequence[Bar]) -> dict[UUID, Custome
     result: dict[UUID, CustomerPhone] = {}
     for bar in bars:
         if bar.phone:
-            result[bar.id] = (bar.phone, "bar")
+            result[bar.id] = (bar.phone, "bar") if bar.phone_public else (None, None)
         elif bar.id in owner_phones:
             result[bar.id] = (owner_phones[bar.id], "owner_contact")
         else:

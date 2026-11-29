@@ -164,6 +164,7 @@ def approve_application(
             latitude=Decimal(str(confirmed.latitude)),
             longitude=Decimal(str(confirmed.longitude)),
             phone=confirmed.phone,
+            phone_public=application.proposed_phone_public,
             status=BarStatus.ACTIVE,
         )
         session.add(bar)

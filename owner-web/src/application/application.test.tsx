@@ -415,7 +415,8 @@ describe("submission (spec 3.11.2, 3.11.17, 3.11.15)", () => {
         path: "applications",
         body: {
           applicationType: "new_bar",
-          proposedBar: { name: "신림 몰트 하우스", address: "서울특별시 관악구 신림로 2 3층", phone: "0212345678" },
+          // The form has no phonePublic item yet: a new application keeps the bar phone public (spec 3.11.2).
+          proposedBar: { name: "신림 몰트 하우스", address: "서울특별시 관악구 신림로 2 3층", phone: "0212345678", phonePublic: true },
           businessRegistrationNumber: "1234567891",
           representativeName: "김사장",
           openingDate: "2020-03-02",
