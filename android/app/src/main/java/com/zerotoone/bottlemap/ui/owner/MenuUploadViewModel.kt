@@ -28,8 +28,8 @@ import kotlinx.coroutines.Dispatchers
 class MenuUploadViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
+    private val repository: com.zerotoone.bottlemap.data.OwnerRepository = OwnerRepositories.owner,
 ) : AndroidViewModel(application) {
-    private val repository = OwnerRepositories.owner
     private val imagePreparer = ImageUploadPreparer(application.contentResolver)
 
     private val _state = MutableStateFlow(MenuUploadUiState())

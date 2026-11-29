@@ -14,20 +14,24 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
-class OwnerRepository {
+class OwnerRepository(
+    private val api: () -> com.zerotoone.bottlemap.network.OwnerApi = { OwnerEndpoint.api },
+    private val accessToken: suspend () -> String? = { AppAuth.gateway.currentAccessTokenOrNull() },
+    private val refreshToken: suspend (String) -> String? = { AppAuth.gateway.refreshAccessTokenAfter401(it) },
+    private val logout: suspend () -> Unit = { AppAuth.gateway.logout() },
+) {
     /**
      * All production owner endpoints use the exact Supabase session shared with /api/me.
      * TEMP_AUTH_ENABLED is disabled on the deployed server.
      */
     private suspend fun <T> withOwnerAuth(block: suspend (String) -> T): T {
-        val gateway = AppAuth.gateway
-        val first = gateway.currentAccessTokenOrNull()
+        val first = accessToken()
             ?: throw BottleMapApiException(code = "UNAUTHENTICATED", message = "로그인이 필요합니다.")
         try {
             return ApiClient.call { block("Bearer $first") }
         } catch (error: BottleMapApiException) {
             if (error.code != "UNAUTHENTICATED") throw error
-            val refreshed = gateway.refreshAccessTokenAfter401(first)
+            val refreshed = refreshToken(first)
                 ?: throw BottleMapApiException(
                     code = "NETWORK_ERROR",
                     message = "로그인 세션을 갱신하지 못했어요. 연결을 확인해 주세요.",
@@ -37,7 +41,7 @@ class OwnerRepository {
             } catch (retryError: BottleMapApiException) {
                 if (retryError.code == "UNAUTHENTICATED") {
                     // A second Owner 401 means the new Supabase token was rejected.
-                    gateway.logout()
+                    logout()
                 }
                 throw retryError
             }
@@ -46,20 +50,20 @@ class OwnerRepository {
 
     suspend fun searchCatalogBrands(query: String):
         List<com.zerotoone.bottlemap.network.OwnerCatalogBrandDto> =
-        withOwnerAuth { OwnerEndpoint.api.searchOwnerCatalogBrands(it, query).items }
+        withOwnerAuth { api().searchOwnerCatalogBrands(it, query).items }
 
     suspend fun searchCatalogProducts(query: String):
         List<com.zerotoone.bottlemap.network.OwnerCatalogProductDto> =
-        withOwnerAuth { OwnerEndpoint.api.searchOwnerCatalogProducts(it, query).items }
+        withOwnerAuth { api().searchOwnerCatalogProducts(it, query).items }
 
     suspend fun getOwnedBars(): List<com.zerotoone.bottlemap.network.OwnedBarDto> =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.getMyBars(authorization).items
+            api().getMyBars(authorization).items
         }
 
     suspend fun getMyApplications(): List<com.zerotoone.bottlemap.network.OwnerApplicationDto> =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.getMyOwnerApplications(authorization).items
+            api().getMyOwnerApplications(authorization).items
         }
 
     suspend fun getBars(): List<BarDto> = getOwnedBars().map { bar ->
@@ -76,63 +80,63 @@ class OwnerRepository {
     suspend fun addBarPhoto(barId: String, prepared: PreparedMenuImage):
         com.zerotoone.bottlemap.network.OwnedPhotoListDto =
         withOwnerAuth { token ->
-            OwnerEndpoint.api.addOwnedBarPhoto(token, barId,
+            api().addOwnedBarPhoto(token, barId,
                 MultipartBody.Part.createFormData("image", prepared.filename,
                     prepared.bytes.toRequestBody(prepared.mimeType.toMediaType())))
         }
 
     suspend fun deleteBarPhoto(barId: String, photoId: String):
         com.zerotoone.bottlemap.network.OwnedPhotoListDto =
-        withOwnerAuth { OwnerEndpoint.api.deleteOwnedBarPhoto(it, barId, photoId) }
+        withOwnerAuth { api().deleteOwnedBarPhoto(it, barId, photoId) }
 
     suspend fun reorderBarPhotos(barId: String, ids: List<String>):
         com.zerotoone.bottlemap.network.OwnedPhotoListDto =
-        withOwnerAuth { OwnerEndpoint.api.reorderOwnedBarPhotos(it, barId, mapOf("photoIds" to ids)) }
+        withOwnerAuth { api().reorderOwnedBarPhotos(it, barId, mapOf("photoIds" to ids)) }
 
     suspend fun setOperatingException(barId: String, body: Map<String, Any?>):
         com.zerotoone.bottlemap.network.OwnedBarDto =
-        withOwnerAuth { OwnerEndpoint.api.setOperatingException(it, barId, body) }
+        withOwnerAuth { api().setOperatingException(it, barId, body) }
 
     suspend fun removeOperatingException(barId: String):
         com.zerotoone.bottlemap.network.OwnedBarDto =
-        withOwnerAuth { OwnerEndpoint.api.removeOperatingException(it, barId) }
+        withOwnerAuth { api().removeOperatingException(it, barId) }
 
     suspend fun getOwnedMenu(barId: String): com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.getOwnedMenu(it, barId) }
+        withOwnerAuth { api().getOwnedMenu(it, barId) }
 
     suspend fun updateBar(barId: String, fields: Map<String, Any?>):
         com.zerotoone.bottlemap.network.OwnedBarDto =
-        withOwnerAuth { OwnerEndpoint.api.updateOwnedBar(it, barId, fields) }
+        withOwnerAuth { api().updateOwnedBar(it, barId, fields) }
 
     suspend fun addMenuItem(barId: String, body: Map<String, Any?>):
         com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.addOwnedMenuItem(it, barId, body) }
+        withOwnerAuth { api().addOwnedMenuItem(it, barId, body) }
 
     suspend fun updateMenuItem(barId: String, itemId: String, body: Map<String, Any?>):
         com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.updateOwnedMenuItem(it, barId, itemId, body) }
+        withOwnerAuth { api().updateOwnedMenuItem(it, barId, itemId, body) }
 
     suspend fun deleteMenuItem(barId: String, itemId: String, version: Int):
         com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.removeOwnedMenuItem(it, barId, itemId, version) }
+        withOwnerAuth { api().removeOwnedMenuItem(it, barId, itemId, version) }
 
     suspend fun resetMenu(barId: String, version: Int?):
         com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.resetOwnedMenu(it, barId, mapOf("menuVersion" to version)) }
+        withOwnerAuth { api().resetOwnedMenu(it, barId, mapOf("menuVersion" to version)) }
 
     suspend fun setSoldOut(barId: String, itemId: String, soldOut: Boolean):
         com.zerotoone.bottlemap.network.BarMenuResponseDto =
-        withOwnerAuth { OwnerEndpoint.api.setOwnedItemSoldOut(it, barId, itemId, mapOf("soldOut" to soldOut)) }
+        withOwnerAuth { api().setOwnedItemSoldOut(it, barId, itemId, mapOf("soldOut" to soldOut)) }
 
     suspend fun confirmMenu(barId: String, version: Int?):
         com.zerotoone.bottlemap.network.OwnedBarDto =
-        withOwnerAuth { OwnerEndpoint.api.confirmOwnedMenu(it, barId, mapOf("menuVersion" to version)) }
+        withOwnerAuth { api().confirmOwnedMenu(it, barId, mapOf("menuVersion" to version)) }
 
     suspend fun verifyBusinessRegistration(
         registrationNumber: String, representativeName: String, openingDate: String,
     ): com.zerotoone.bottlemap.network.OwnerBusinessVerificationDto =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.verifyBusinessRegistration(authorization, mapOf(
+            api().verifyBusinessRegistration(authorization, mapOf(
                 "businessRegistrationNumber" to registrationNumber,
                 "representativeName" to representativeName,
                 "openingDate" to openingDate,
@@ -143,7 +147,7 @@ class OwnerRepository {
         applicationId: String, image: PreparedMenuImage,
     ): com.zerotoone.bottlemap.network.OwnerApplicationDto =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.uploadApplicationCoverPhoto(
+            api().uploadApplicationCoverPhoto(
                 authorization, applicationId,
                 MultipartBody.Part.createFormData("image",image.filename,
                     image.bytes.toRequestBody(image.mimeType.toMediaType())))
@@ -151,11 +155,11 @@ class OwnerRepository {
 
     suspend fun removeApplicationCoverPhoto(applicationId: String):
         com.zerotoone.bottlemap.network.OwnerApplicationDto =
-        withOwnerAuth { OwnerEndpoint.api.removeApplicationCoverPhoto(it,applicationId) }
+        withOwnerAuth { api().removeApplicationCoverPhoto(it,applicationId) }
 
     suspend fun submitOwnerApplication(body: Map<String, Any?>):
         com.zerotoone.bottlemap.network.OwnerApplicationDto =
-        withOwnerAuth { OwnerEndpoint.api.applyForBar(it, body) }
+        withOwnerAuth { api().applyForBar(it, body) }
 
     suspend fun uploadApplicationMenuPhotos(
         applicationId: String, images: List<PreparedMenuImage>,
@@ -166,7 +170,7 @@ class OwnerRepository {
                 MultipartBody.Part.createFormData("images", image.filename,
                     image.bytes.toRequestBody(image.mimeType.toMediaType()))
             }
-            OwnerEndpoint.api.uploadApplicationMenuPhotos(authorization, applicationId, parts)
+            api().uploadApplicationMenuPhotos(authorization, applicationId, parts)
         }
 
     suspend fun readBusinessCertificate(image: PreparedMenuImage):
@@ -174,27 +178,27 @@ class OwnerRepository {
         withOwnerAuth { authorization ->
             val part = MultipartBody.Part.createFormData(
                 "image", image.filename, image.bytes.toRequestBody(image.mimeType.toMediaType()))
-            OwnerEndpoint.api.readBusinessCertificate(authorization, part)
+            api().readBusinessCertificate(authorization, part)
         }
 
     suspend fun cancelOwnerApplication(applicationId: String):
         com.zerotoone.bottlemap.network.OwnerApplicationDto =
-        withOwnerAuth { OwnerEndpoint.api.cancelApplication(it, applicationId) }
+        withOwnerAuth { api().cancelApplication(it, applicationId) }
 
     suspend fun cancelMenuImport(menuImportId: String): MenuImportStatusDto =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.cancelMenuImport(authorization, menuImportId)
+            api().cancelMenuImport(authorization, menuImportId)
         }
 
     suspend fun getMenuImports(barId: String):
         com.zerotoone.bottlemap.network.MenuImportListResponseDto =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.getMenuImports(authorization, barId, status = "all", limit = 20)
+            api().getMenuImports(authorization, barId, status = "all", limit = 20)
         }
 
     suspend fun getMenuImport(menuImportId: String): MenuImportStatusDto =
         withOwnerAuth { authorization ->
-            OwnerEndpoint.api.getMenuImport(
+            api().getMenuImport(
                 authorization = authorization,
                 menuImportId = menuImportId,
             )
@@ -214,7 +218,7 @@ class OwnerRepository {
                 image.bytes.toRequestBody(image.mimeType.toMediaType()),
             )
         }
-        OwnerEndpoint.api.uploadMenuImport(
+        api().uploadMenuImport(
             authorization = authorization,
             idempotencyKey = idempotencyKey,
             barId = barId,
@@ -227,14 +231,14 @@ class OwnerRepository {
         menuImportId: String,
         request: ReviewDraftSaveRequestDto,
     ): ReviewDraftSavedResponseDto = withOwnerAuth { authorization ->
-        OwnerEndpoint.api.saveMenuReviewDraft(authorization, menuImportId, request)
+        api().saveMenuReviewDraft(authorization, menuImportId, request)
     }
 
     suspend fun reviewAndApply(
         menuImportId: String,
         request: ReviewAndApplyRequestDto,
     ): ReviewAppliedResponseDto = withOwnerAuth { authorization ->
-        OwnerEndpoint.api.reviewAndApply(
+        api().reviewAndApply(
             authorization = authorization,
             menuImportId = menuImportId,
             request = request,

@@ -342,8 +342,10 @@ class LivePhotoReviewRepository(
     private val importId: String?,
     context: Context,
     private val remote: OwnerRepository = OwnerRepository(),
+    accessToken: suspend () -> String? = { com.zerotoone.bottlemap.data.AppAuth.gateway.currentAccessTokenOrNull() },
 ) : PhotoReviewRepository {
     private val appContext = context.applicationContext
+    private val legacyDraftReader = LegacyReviewDraftReader(appContext, token = accessToken)
 
     override fun hasUsableNetwork(): Boolean {
         val manager = appContext.getSystemService(Context.CONNECTIVITY_SERVICE)
@@ -353,13 +355,13 @@ class LivePhotoReviewRepository(
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
-    private val pendingStore = PendingReviewDraftStore(appContext)
+    private val pendingStore = PendingReviewDraftStore(appContext, token = accessToken)
     // An explicitly chosen local conflict edit never mutates the original
     // pending file. It lives in its own auth/import-scoped AtomicFile.
-    private val workingStore = PendingReviewDraftStore(appContext, slot = "working")
+    private val workingStore = PendingReviewDraftStore(appContext, slot = "working", token = accessToken)
     // Separate AtomicFile and mutex: slow server PUT must never delay a newer
     // keystroke's durable on-device checkpoint.
-    private val checkpointStore = PendingReviewDraftStore(appContext, slot = "checkpoint")
+    private val checkpointStore = PendingReviewDraftStore(appContext, slot = "checkpoint", token = accessToken)
     private val checkpointMutex = Mutex()
     private var editingLocalConflict = false
     private var freshReview: PhotoReviewState? = null
@@ -440,7 +442,7 @@ class LivePhotoReviewRepository(
         // OCR identity and the full serialized decisions are checked.
         fun compatible(candidate: PhotoReviewState?): Boolean =
             compatibleOwnerReviewDraft(candidate, state)
-        runCatching { LegacyReviewDraftReader(appContext).clear(id) }
+        runCatching { legacyDraftReader.clear(id) }
         val reviewVersion = requireNotNull(response.reviewVersion)
         val saved = response.reviewDraft
         val parsedAndroid = saved?.let(ServerReviewDraftCodec::decode)

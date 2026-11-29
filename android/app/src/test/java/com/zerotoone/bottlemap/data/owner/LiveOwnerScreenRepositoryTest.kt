@@ -1,0 +1,195 @@
+package com.zerotoone.bottlemap.data.owner
+
+import android.app.Application
+import com.zerotoone.bottlemap.data.OwnerApiFixture
+import com.zerotoone.bottlemap.network.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class LiveOwnerScreenRepositoryTest {
+    private val app: Application get() = RuntimeEnvironment.getApplication()
+    private fun LiveOwnerScreenRepository.snapshot(): MockOwnerSnapshot = when (val s = state.value) {
+        is MockOwnerLoadState.Ready -> s.snapshot
+        is MockOwnerLoadState.Empty -> s.snapshot
+        else -> error("Expected loaded state: $s")
+    }
+    private suspend fun TestScope.repository(f: OwnerApiFixture): LiveOwnerScreenRepository {
+        val repo = LiveOwnerScreenRepository(app, f.repository, { f.token }, backgroundScope)
+        runCurrent()
+        repo.state.first { it is MockOwnerLoadState.Ready && it.snapshot.bars.isNotEmpty() }
+        return repo
+    }
+
+    @Test fun accountLoadMapsPublishedIdentityHoursAndImportHistory() = runTest {
+        val f = OwnerApiFixture()
+        f.bars = f.bars.map { it.copy(defaultPourMl = null,
+            weeklyHours = listOf(BarWeeklyHoursDto(1, false, "18:00", "02:00")),
+            activeMenuImport = OwnedMenuImportDto("active", "processing")) }
+        f.handlers["updateOwnedBar"] = { f.bars.single().copy(defaultPourMl = 30) }
+        f.history = listOf("new", "old").map { MenuImportListItemDto(it, "partial_update", "failed", 2, 1, createdAt = "2026-11-01T00:00:00Z") }
+        f.applications = listOf(OwnerApplicationDto("application", "new_bar", "rejected",
+            proposedBar = OwnerApplicationProposedBarDto("Proposed", "Other address", "02-1234-5678"),
+            rejectionReason = "check", createdAt = "2026-11-01T00:00:00Z",
+            menuPhotos = listOf(OwnerApplicationMenuPhotoDto(0, "https://example.invalid/page.jpg"))))
+        val s = repository(f).snapshot()
+        assertEquals("bar", s.selectedBarId)
+        assertEquals(30, s.bars.single().defaultPourMl)
+        assertTrue(s.bars.single().weeklyHours.single().closesNextDay)
+        assertEquals(listOf("old", "new", "active"), s.imports.map { it.menuImportId })
+        assertEquals("row", s.menuItems.single().barMenuItemId)
+        assertEquals("option", s.menuItems.single().options.single().optionId)
+        assertEquals(MockApplicationStatus.REJECTED, s.applications.single().status)
+        assertEquals(1, s.applications.single().registrationPhotos.size)
+    }
+
+    @Test fun logoutClearsCachedOwnerAndRegistrationDraft() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        repo.saveRegistrationDraft(MockRegistrationDraft(proposedBarName = "Private draft"))
+        f.token = null
+        repo.retryLoad()
+        assertEquals(MockOwnerLoadState.Loading, repo.state.value)
+        runCurrent()
+        assertTrue(repo.snapshot().bars.isEmpty())
+        assertNull(repo.snapshot().registrationDraft)
+    }
+
+    @Test fun sameAccountNetworkFailureRetainsVerifiedCacheButNewAccountCannotSeeIt() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["getMyBars"] = { throw BottleMapApiException(code = "NETWORK_ERROR", message = "offline") }
+        repo.retryLoad(); runCurrent()
+        assertEquals("bar", repo.snapshot().bars.single().barId)
+        f.token = "different-account"
+        repo.retryLoad(); runCurrent()
+        repo.state.first { it == MockOwnerLoadState.NetworkUnavailable }
+        assertEquals(MockOwnerLoadState.NetworkUnavailable, repo.state.value)
+    }
+
+    @Test fun saveBarSendsOnlyEditedFieldsAndPreservesDraftAcrossRefresh() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        val draft = MockRegistrationDraft(proposedBarName = "Unrelated draft")
+        repo.saveRegistrationDraft(draft)
+        f.handlers["updateOwnedBar"] = {
+            f.bars = f.bars.map { bar -> bar.copy(name = "Changed", description = "Description") }; f.bars.single()
+        }
+        repo.saveBarLive(repo.snapshot().bars.single().copy(name = "Changed", description = "Description"))
+        assertEquals(mapOf("name" to "Changed", "description" to "Description"),
+            f.callsTo("updateOwnedBar").single().args.last())
+        assertEquals("Changed", repo.snapshot().bars.single().name)
+        assertEquals(draft, repo.snapshot().registrationDraft)
+        repo.saveBarLive(repo.snapshot().bars.single())
+        assertEquals(1, f.callsTo("updateOwnedBar").size)
+    }
+
+    @Test fun serverAcknowledgedStockWriteSurvivesFailedRefresh() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["setOwnedItemSoldOut"] = {
+            f.handlers["getMyBars"] = { throw BottleMapApiException(code = "NETWORK_ERROR", message = "offline") }
+            f.menu.copy(items = f.menu.items.map { it.copy(soldOut = true) })
+        }
+        repo.setSoldOutLive("row", true)
+        assertTrue(repo.snapshot().menuItems.single().soldOut)
+        assertEquals(mapOf("soldOut" to true), f.callsTo("setOwnedItemSoldOut").single().args.last())
+    }
+
+    @Test fun manualMenuWritesUseServerVersionAndRejectDestructiveOptionTruncation() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["updateOwnedMenuItem"] = { f.menu }
+        f.handlers["addOwnedMenuItem"] = { f.menu }
+        val row = repo.snapshot().menuItems.single()
+        repo.saveManualMenuItemLive(row.copy(displayNameOverride = "Renamed"), null, null)
+        @Suppress("UNCHECKED_CAST") val body = f.callsTo("updateOwnedMenuItem").single().args.last() as Map<String, Any?>
+        assertEquals(7, body["menuVersion"])
+        assertEquals("Renamed", body["displayName"])
+        assertFalse(body.containsKey("productId"))
+        assertTrue(runCatching { repo.saveManualMenuItemLive(row.copy(options = List(4) { row.options.single() }), null, null) }.isFailure)
+        assertEquals(1, f.callsTo("updateOwnedMenuItem").size)
+        val product = MockCatalogProduct("11111111-1111-4111-8111-111111111111", "brand", "Second whisky", category = "whisky")
+        repo.saveManualMenuItemLive(row.copy(barMenuItemId = "new-row", productId = product.productId), product, null)
+        @Suppress("UNCHECKED_CAST") val added = f.callsTo("addOwnedMenuItem").single().args.last() as Map<String, Any?>
+        assertEquals(product.productId, added["productId"])
+        assertFalse(added.containsKey("kind"))
+    }
+
+    @Test fun deleteResetAndConfirmationUseLatestMenuVersion() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["removeOwnedMenuItem"] = { f.menu = f.menu.copy(items = emptyList(), menuVersion = 8); f.menu }
+        f.handlers["resetOwnedMenu"] = { f.menu = f.menu.copy(menuVersion = 9); f.menu }
+        f.handlers["confirmOwnedMenu"] = { f.bars.single() }
+        repo.deleteMenuItemLive("row")
+        assertTrue(repo.snapshot().menuItems.isEmpty())
+        assertEquals(7, f.callsTo("removeOwnedMenuItem").single().args.last())
+        repo.clearMenuForBarLive("bar")
+        assertEquals(mapOf("menuVersion" to 8), f.callsTo("resetOwnedMenu").single().args.last())
+        repo.confirmMenuInformationLive("bar")
+        assertEquals(mapOf("menuVersion" to 9), f.callsTo("confirmOwnedMenu").single().args.last())
+    }
+
+    @Test fun catalogSearchTrimsBoundsAndReplacesStaleActivationFlags() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["searchOwnerCatalogBrands"] = { OwnerCatalogBrandsDto(listOf(OwnerCatalogBrandDto("brand", "Brand", "alias"))) }
+        f.handlers["searchOwnerCatalogProducts"] = { OwnerCatalogProductsDto(listOf(OwnerCatalogProductDto("product", "Whisky", "brand", "Brand", "whisky", isActive = false, matchedAlias = "alias"))) }
+        repo.searchCatalogBrandsLive(" x ")
+        repo.searchCatalogBrandsLive(" Brand ")
+        assertEquals("Brand", f.callsTo("searchOwnerCatalogBrands").single().args[1])
+        assertTrue(repo.searchCatalogLive(" ").isEmpty())
+        repo.searchCatalogLive(" Whisky ")
+        assertFalse(repo.snapshot().products.single().isActive)
+        assertEquals("alias", repo.snapshot().products.single().matchedAlias)
+    }
+
+    @Test fun pollMapsExactNonProductAndMissingPriceWithoutInventingPublication() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        val image = f.job.images.single()
+        f.job = f.job.copy(images = listOf(image.copy(items = image.items + listOf(
+            image.items.single().copy(extractedItemId = "heading", effectiveLineType = "section_header", options = emptyList()),
+            image.items.single().copy(extractedItemId = "missing-price", options = emptyList())
+        ))), progress = ImportProgressDto(1,1,0))
+        assertEquals(MockImportStatus.READY_FOR_REVIEW, repo.pollPhotoImportLive("import"))
+        val job = repo.snapshot().imports.single()
+        assertEquals(2, job.reviewVersion)
+        assertEquals(MockDecisionKind.SELECT_PRODUCT, job.images.single().lines[0].decision?.kind)
+        assertEquals(MockDecisionKind.CONFIRM_NON_PRODUCT, job.images.single().lines[1].decision?.kind)
+        assertTrue(job.images.single().lines[2].needsPriceEntry)
+        assertNull(job.images.single().lines[2].decision)
+        assertTrue(f.callsTo("reviewAndApply").isEmpty())
+        f.job = f.job.copy(status = "failed", failure = ImportFailureDto("EXTRACTION_FAILED", "private server detail"))
+        repo.pollPhotoImportLive("import")
+        assertFalse(repo.snapshot().imports.single().failureReason.orEmpty().contains("private"))
+    }
+
+    @Test fun operatingExceptionKeepsSeoulLocalDatesAndOvernightTimes() = runTest {
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["setOperatingException"] = { f.bars.single() }
+        f.handlers["removeOperatingException"] = { f.bars.single() }
+        val day = LocalDate.of(2026,11,29).toEpochDay()
+        repo.applyOperatingExceptionLive("bar", MockOperatingException("exception", MockExceptionKind.CUSTOM_HOURS,
+            day, day, note = "Late", openMinutes = 18*60, closeMinutes = 2*60))
+        @Suppress("UNCHECKED_CAST") val body = f.callsTo("setOperatingException").single().args.last() as Map<String, Any?>
+        assertEquals("2026-11-29", body["date"])
+        assertEquals("18:00", body["openTime"])
+        assertEquals("02:00", body["closeTime"])
+        repo.cancelOperatingExceptionLive("bar")
+        assertEquals(1, f.callsTo("removeOperatingException").size)
+    }
+}

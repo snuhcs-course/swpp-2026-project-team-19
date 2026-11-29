@@ -167,17 +167,20 @@ internal fun keepLatestOwnerRegistrationDraft(
     refreshed: MockOwnerSnapshot, current: MockOwnerSnapshot,
 ): MockOwnerSnapshot = refreshed.copy(registrationDraft = current.registrationDraft)
 
-class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
+class LiveOwnerScreenRepository(
+    context: Context,
+    private val remote: OwnerRepository = OwnerRepository(),
+    private val accessToken: suspend () -> String? = { AppAuth.gateway.currentAccessTokenOrNull() },
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+) : OwnerMockRepository {
     private val app = context.applicationContext
     private val local = LocalOwnerMockRepository(InMemoryMockOwnerStateStore())
     private var pendingApplicationId: String? = null
-    private val remote = OwnerRepository()
     private val pendingCoverStore = PendingOwnerCoverStore(app.noBackupFilesDir)
     @Volatile var pendingCoverWarning: String? = null
         private set
     @Volatile var lastRefreshWarning: String? = null
         private set
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writeMutex = Mutex()
     @Volatile var lastPublishWarning: String? = null
         private set
@@ -351,7 +354,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
     private suspend fun refresh(expectedGeneration: Int? = null) {
         val refreshStarted = SystemClock.elapsedRealtime()
         val refreshGeneration = expectedGeneration ?: generation.get()
-        val token = AppAuth.gateway.currentAccessTokenOrNull()
+        val token = accessToken()
         if(token == null) {
             pendingCoverWarning = null
             sessionSubject = null
@@ -422,7 +425,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
                 coverWarning = "매장 사진이 이미 등록되어 있어 대표 사진을 확인해 주세요."
                 bar
             } else try {
-                if(AppAuth.gateway.currentAccessTokenOrNull()?.let(::sessionKey) != subject)
+                if(accessToken()?.let(::sessionKey) != subject)
                     return
                 val photo = remote.addBarPhoto(bar.barId,
                     com.zerotoone.bottlemap.data.PreparedMenuImage(
@@ -525,7 +528,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
             }
         }
         // Never publish a response from a former session after account switch.
-        if(AppAuth.gateway.currentAccessTokenOrNull()?.let(::sessionKey) != subject ||
+        if(accessToken()?.let(::sessionKey) != subject ||
             refreshGeneration != generation.get()) return
         publishSnapshot(old.copy(
             bars = mappedBars, applications = applications.map { application ->
@@ -561,7 +564,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
         local.serverLoading()
         scope.launch {
             try {
-                verifiedSubject = AppAuth.gateway.currentAccessTokenOrNull()
+                verifiedSubject = accessToken()
                     ?.let(::sessionKey)
                 if (requested != generation.get()) return@launch
                 if (canRestoreVisibleOwnerCache(
@@ -901,7 +904,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
 
     /** Called asynchronously by the existing registration form; never show success before HTTP 201 + photo PUT. */
     suspend fun cancelOwnerApplicationLive(applicationId: String) {
-        val subject = AppAuth.gateway.currentAccessTokenOrNull()?.let(::sessionKey)
+        val subject = accessToken()?.let(::sessionKey)
         val application = remote.cancelOwnerApplication(applicationId)
         acceptApplication(application)
         if(subject != null) withContext(Dispatchers.IO) {
@@ -951,7 +954,7 @@ class LiveOwnerScreenRepository(context: Context) : OwnerMockRepository {
             )
         }
         // If POST succeeded but the image PUT failed, retry the same pending application.
-        val ownerSubject = AppAuth.gateway.currentAccessTokenOrNull()?.let(::sessionKey)
+        val ownerSubject = accessToken()?.let(::sessionKey)
             ?: error("로그인 후 신청해 주세요.")
         if(draft.kind == MockApplicationKind.NEW_BAR) {
             val coverUri = draft.applicantGallery.firstOrNull()?.uri
