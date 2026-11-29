@@ -34,6 +34,12 @@ class ProposedBarInput(_Strict):
     name: str = Field(min_length=1, max_length=150)
     address: str = Field(min_length=1, max_length=500)
     phone: str | None = Field(default=None, max_length=30)
+    phonePublic: StrictBool = Field(
+        default=True,
+        description="Whether customers see `phone` once the bar is approved; false shows them no phone, not "
+        "`contactPhone` instead. Applied to the new bar on approval and changed later with `phonePublic` of "
+        "PATCH /api/bars/{barId}",
+    )
 
 
 class BusinessFieldsInput(_Strict):
@@ -144,6 +150,7 @@ class ProposedBar(BaseModel):
     name: str
     address: str
     phone: str | None
+    phonePublic: bool = Field(description="Whether customers will see `phone`; applied to the bar on approval")
 
 
 class BusinessVerification(BaseModel):

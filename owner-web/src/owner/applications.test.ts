@@ -22,7 +22,7 @@ describe("reapplicationDraft (OwnerRegistrationProgress.kt reapplicationDraftFro
       applicationId: "old-rejected",
       status: "rejected",
       rejectionReason: "매장을 확인할 수 없었어요.",
-      proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "02-555-1234" },
+      proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "02-555-1234", phonePublic: true },
       businessRegistrationNumber: "1234567891",
       representativeName: "김민준",
       openingDate: "2019-05-14",

@@ -56,8 +56,8 @@ class BarMenuResponse(BaseModel):
     latitude: Latitude
     longitude: Longitude
     phone: str | None = Field(
-        description="The bar's phone, or, when it has none, its owner's contact phone if they agreed to show it "
-        "(`phoneSource`). null when neither"
+        description="The bar's phone unless the bar hides it, or, when it has none, its owner's contact phone if "
+        "they agreed to show it (`phoneSource`). null when neither, and while the bar's phone is hidden"
     )
     phoneSource: PhoneSource | None = Field(description=PHONE_SOURCE_DESCRIPTION)
     description: str | None = Field(

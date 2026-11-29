@@ -192,6 +192,7 @@ Table bars {
   latitude decimal(9,6) [not null, note: 'WGS84; CHECK between -90 and 90']
   longitude decimal(9,6) [not null, note: 'WGS84; CHECK between -180 and 180']
   phone varchar(30)
+  phone_public boolean [not null, default: true, note: 'Whether customers see phone. While false they see no phone, not the owner contact phone instead; managers still see phone. A new_bar approval copies proposed_phone_public; true for bars made before it existed']
   description varchar(100) [note: 'One-line introduction set by the owner or an operator; trimmed, null when blank']
   default_pour_ml smallint [note: 'CHECK between 1 and 999; owner-chosen default glass size, null when unset']
   tags "varchar(24)[]" [not null, default: '{}', note: 'Up to 5 owner-chosen tags in display order; trimmed, no line breaks or control characters, unique ignoring case']
@@ -219,6 +220,7 @@ Table bar_owner_applications {
   proposed_bar_name varchar(150) [note: 'new_bar only']
   proposed_address varchar(500) [note: 'new_bar only']
   proposed_phone varchar(30) [note: 'new_bar only; optional']
+  proposed_phone_public boolean [note: 'new_bar only and then not null (CHECK): whether customers will see the phone, copied to bars.phone_public on approval. True when not sent and for new_bar applications made before it existed']
   business_registration_number_ciphertext bytea [not null, note: 'The ten-digit number (the API checks the check digit) as a Fernet token; the server decrypts it with BUSINESS_NUMBER_ENCRYPTION_KEYS. Never stored in plaintext']
   business_registration_number_hmac bytea [not null, note: 'HMAC-SHA256 of the number with BUSINESS_NUMBER_HMAC_KEY, 32 bytes (CHECK); equal numbers have equal values, so it is what applications are compared by']
   representative_name varchar(100) [not null, note: 'As on the business registration certificate']

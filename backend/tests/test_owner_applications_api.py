@@ -180,6 +180,7 @@ def test_applies_for_a_new_bar(client, auth, verifier, limiter):
         "name": "신림 몰트 하우스",
         "address": "서울특별시 관악구 신림로 2 3층",
         "phone": "02-1234-5678",
+        "phonePublic": True,
     }
     assert body["applicantNote"] is None
 
@@ -191,7 +192,7 @@ def test_values_are_trimmed_and_an_empty_phone_is_null(client, auth, verifier, l
 
     assert response.status_code == 201
     assert response.json()["representativeName"] == "김사장"
-    assert response.json()["proposedBar"] == {"name": "바", "address": "주소", "phone": None}
+    assert response.json()["proposedBar"] == {"name": "바", "address": "주소", "phone": None, "phonePublic": True}
 
 
 def test_an_operator_sees_the_check_result(client, db_session, supabase, verifier, limiter):
@@ -439,7 +440,12 @@ def test_lists_my_applications_newest_first(client, db_session, auth, applicant)
     assert [item["applicationId"] for item in items] == [str(newer.id), str(older.id)]
     assert [item["businessVerification"] for item in items] == [None, None]
     assert items[0]["businessStatus"] == "suspended"
-    assert items[0]["proposedBar"] == {"name": "New Bar", "address": "New Bar address", "phone": None}
+    assert items[0]["proposedBar"] == {
+        "name": "New Bar",
+        "address": "New Bar address",
+        "phone": None,
+        "phonePublic": True,
+    }
 
 
 def test_an_operator_lists_only_their_own(client, db_session, supabase):
