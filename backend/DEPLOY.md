@@ -395,8 +395,8 @@ Each switch is a line in `backend/.env` on the server, followed by `sudo systemc
 | LLM matching | `MATCHING_LLM_ENABLED` | `false` | Menu lines the rules leave unconfirmed get no LLM candidates; the owner links them in review or publishes them without a product. |
 | Embedding candidates | `EMBEDDING_ENABLED` | `false` | Unmatched lines get no similar-product candidates. |
 | Customer search "similar" | `SEARCH_SIMILAR_ENABLED` | `false` | A search that finds nothing answers `matchType: none` instead of similar products. |
-| Paid extraction (OpenRouter) | `OPENROUTER_DAILY_PHOTO_LIMIT` | `1` (the lowest value), or `MENU_EXTRACTOR=gemini` | Photos skip OpenRouter and are read by the Gemini API ([Extraction through OpenRouter](#6-operations)). This stops the spending, not the AI. |
-| AI menu extraction | `MENU_EXTRACTOR` | `off` | No photo goes to an AI service. New menu photo uploads answer `503 MENU_IMPORT_DISABLED` and store nothing; owners enter menus by hand. |
+| Paid extraction (OpenRouter) | `MENU_EXTRACTOR`, or `OPENROUTER_DAILY_PHOTO_LIMIT` | `gemini` to stop it at once; a lower limit only reduces it | With `MENU_EXTRACTOR=gemini`, photos skip OpenRouter and are read by the Gemini API ([Extraction through OpenRouter](#6-operations)). The lowest limit is `1` (`0` is refused), and it still lets one photo a day through OpenRouter when none has gone yet that day. This stops the spending, not the AI. |
+| AI menu extraction | `MENU_EXTRACTOR` | `off` | No menu photo goes to an AI service. New menu photo uploads answer `503 MENU_IMPORT_DISABLED` and store nothing; owners enter menus by hand. |
 
 **Turning AI menu extraction off.** Set `MENU_EXTRACTOR=off` and restart. Note the current value first (the `grep` above); turn extraction on again by putting that value back and restarting. While it is off:
 
@@ -410,7 +410,7 @@ Even with extraction on, nothing extracted is published by itself: every import 
 ### Rollback
 
 - **Backend:** a failed deployment rolls itself back ([Rollback](#4-redeploy)). To undo a deployment that passed its checks but is wrong, `git revert` the commit on `main` and push; that deploys like any other change. Migrations are not reverted with the code; downgrade them by hand as described there.
-- **Database:** RDS automated backups are kept for **1 day** (backup window 19:40-20:10 UTC, checked on 2026-11-29), so the database can be restored to any point in the last 24 hours only; data loss found later cannot be undone this way. Before a risky migration or bulk change, take a manual snapshot (RDS console > `bottlemap-db` > Actions > Take snapshot), which is kept until it is deleted. A restore creates a new instance, and `DATABASE_URL` in `.env` must then point at it. Use it only for data loss, as it loses every write after the restore point.
+- **Database:** RDS automated backups are kept for **1 day** (backup window 19:40-20:10 UTC, checked on 2026-11-29), so the database can be restored to any point in the last 24 hours only; data loss found later cannot be undone this way. Before a risky migration or bulk change, take a manual snapshot (RDS console > `bottlemap-db` > Actions > Take snapshot), which is kept until it is deleted. A restore creates a new instance: set `POSTGRES_HOST` in `.env` to its endpoint (and any other `POSTGRES_*` value that changed) and restart. The backend builds its connection from these and reads no `DATABASE_URL`. Use it only for data loss, as it loses every write after the restore point.
 - **App:** a release cannot be taken back from phones. Ship a fix build with a higher `versionCode` (roll forward), and turn the feature off with a switch above until it is out.
 - **Older app versions:** the server keeps answering every app version still in use. After Beta, API changes are backward compatible only: new fields may be added, but no path, field or error code that an older version uses is removed or changed.
 
@@ -423,7 +423,7 @@ Decided before release, so nobody has to argue about them during an incident.
 | Severity 1 defect (the release cannot be used) | Turn the feature off if a switch covers it; otherwise roll the backend back or ship a fix build. Stop the rollout until it is fixed. |
 | Wrong menus published | Turn off LLM matching, and extraction (`MENU_EXTRACTOR=off`) if the wrong lines came from it. An operator removes the wrong items or sets the bar inactive (operator dashboard). Find out which lines were wrong before turning it on again. |
 | Data loss or corruption | Stop deploying. Roll the backend back, and restore the database only if the data cannot be fixed in place. |
-| AI cost or quota running out | If only the cost is the problem, lower `OPENROUTER_DAILY_PHOTO_LIMIT` first (or `1`): photos then go to the Gemini API. If the Gemini API quota is used up too, or AI has to stop at once, set `MENU_EXTRACTOR=off`. Owners can keep entering menus by hand. |
+| AI cost or quota running out | If only the cost is the problem, lower `OPENROUTER_DAILY_PHOTO_LIMIT` first: photos over the limit go to the Gemini API. Even `1` lets one photo a day through OpenRouter, so to stop OpenRouter at once set `MENU_EXTRACTOR=gemini`. If the Gemini API quota is used up too, or AI has to stop at once, set `MENU_EXTRACTOR=off`. Owners can keep entering menus by hand. |
 | Server down or not ready | Automatic: restart and watchdog ([Server setup](#2-server-setup-ssh)). If it stays down, check the database and the last deployment. |
 
 The backend owner turns server switches on and off and rolls the backend back; the PM decides to halt or resume a release. Write each incident down with the time, what was turned off, and when it was turned on again.

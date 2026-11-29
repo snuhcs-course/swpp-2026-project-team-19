@@ -81,7 +81,7 @@ MENU_IMPORT_DISABLED_MESSAGE = "지금은 메뉴판 사진으로 메뉴를 등�
 def get_menu_extractor() -> MenuExtractor | None:
     """The server's menu extractor, or None with MENU_EXTRACTOR=off (I5-P40, the kill switch).
 
-    Off, no photo reaches an AI service: a new upload answers 503 (`require_menu_extractor`),
+    Off, no menu photo reaches an AI service: a new upload answers 503 (`require_menu_extractor`),
     an owner application is approved without its first menu import, and the start-up recovery
     leaves unfinished imports as they are. Everything else, direct menu entry included, works.
     """

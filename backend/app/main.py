@@ -41,7 +41,7 @@ def recover_unfinished_imports() -> threading.Thread | None:
         return None
     extractor = get_menu_extractor()
     if extractor is None:
-        # MENU_EXTRACTOR=off: send no photo to an AI service. The imports stay as they are, are not
+        # MENU_EXTRACTOR=off: send no menu photo to an AI service. The imports stay as they are, are not
         # counted as recovered, and resume at the first start with extraction on again.
         logger.warning(
             "Menu import is off (MENU_EXTRACTOR=off); not recovering %d unfinished menu imports: %s",
