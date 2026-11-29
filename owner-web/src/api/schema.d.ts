@@ -1023,7 +1023,7 @@ export interface paths {
         get?: never;
         /**
          * Replace the menu photos of my pending owner application
-         * @description The applicant only, while the application is `pending`. Each call replaces all of the application's menu photos with the ones sent, in display order; retrying the same request gives the same result. On approval the photos become the bar's first menu import and extraction starts; rejecting or canceling deletes them.
+         * @description The applicant only, while the application is `pending`. Each call replaces all of the application's menu photos with the ones sent, in display order; retrying the same request gives the same result. On approval the photos become the bar's first menu import and extraction starts (unless menu import is turned off on the server, `MENU_EXTRACTOR=off`: the photos then stay with the application); rejecting or canceling deletes them.
          *
          *     - Up to 15 JPEG or PNG photos, 10 MB each and 60 MB in total, checked like `POST /api/bars/{barId}/menu-imports`.
          *     - `menuPhotos` in the response has short-lived URLs; fetch the application again when they expire.
@@ -1075,7 +1075,7 @@ export interface paths {
         put?: never;
         /**
          * Approve an owner application
-         * @description Operator only, whatever the NTS check result. In one transaction: for `new_bar`, creates an active bar from `bar` (prefill it from `proposedBar` and add the coordinates); makes the applicant the bar's owner from their next request; and, when the application has menu photos and the bar has no unfinished import, creates the bar's menu import from them (`full_replace` without a current menu, `partial_update` with one); for `new_bar`, the application's cover photo becomes the bar's first photo. Extraction starts after the commit; nothing is published before the owner's review. The owner finds the import as `activeMenuImport` of `GET /api/bars/{barId}`.
+         * @description Operator only, whatever the NTS check result. In one transaction: for `new_bar`, creates an active bar from `bar` (prefill it from `proposedBar` and add the coordinates); makes the applicant the bar's owner from their next request; and, when the application has menu photos and the bar has no unfinished import, creates the bar's menu import from them (`full_replace` without a current menu, `partial_update` with one); for `new_bar`, the application's cover photo becomes the bar's first photo. Extraction starts after the commit; nothing is published before the owner's review. The owner finds the import as `activeMenuImport` of `GET /api/bars/{barId}`. While menu import is turned off on the server (`MENU_EXTRACTOR=off`), no import is created: the photos stay with the application and the owner enters the menu by hand.
          *
          *     - `existing_bar`: no body or `{}`. Allowed even if the bar was deactivated after applying.
          *     - Checks in order: operator, body fields, users row, application and status, `bar` for the application type, the bar's current owner.
@@ -4578,7 +4578,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            /** @description `MENU_IMPORT_DISABLED`: menu photo import is turned off on the server (`MENU_EXTRACTOR=off`). Nothing is stored and the daily photo limit is not counted; enter the menu directly instead. `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
             503: {
                 headers: {
                     [name: string]: unknown;

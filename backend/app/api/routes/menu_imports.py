@@ -13,8 +13,8 @@ from app.api.deps import (
     get_clock,
     get_image_storage,
     get_matching_llm_layer,
-    get_menu_extractor,
     get_request_limiter,
+    require_menu_extractor,
 )
 from app.api.permissions import MenuImportId, require_active_bar_manager, require_import_manager
 from app.core.security import Principal, get_current_user
@@ -63,7 +63,6 @@ UploadedImage = Annotated[UploadFile, WithJsonSchema({"type": "string", "format"
     responses=error_responses(
         (401, "`UNAUTHENTICATED`: missing, invalid or expired token."),
         (403, "`FORBIDDEN`: the caller is neither an operator nor the bar's current owner."),
-        AUTH_UNAVAILABLE,
         (404, "`BAR_NOT_FOUND`: no such bar, a malformed id, or an inactive bar."),
         (
             409,
@@ -71,6 +70,12 @@ UploadedImage = Annotated[UploadFile, WithJsonSchema({"type": "string", "format"
             "(`details.menuImportId` is the unfinished import to continue).",
         ),
         (413, "`UPLOAD_TOO_LARGE`: too many photos, or a photo or the total is too large; limits in `details`."),
+        (
+            503,
+            "`MENU_IMPORT_DISABLED`: menu photo import is turned off on the server (`MENU_EXTRACTOR=off`). "
+            "Nothing is stored and the daily photo limit is not counted; enter the menu directly instead. "
+            + AUTH_UNAVAILABLE_DESCRIPTION,
+        ),
         (
             429,
             "`RATE_LIMITED`: the photos do not fit in what is left of the caller's daily menu photo limit "
@@ -93,11 +98,12 @@ def upload_menu_import(
     owner_note: Annotated[str | None, Form(alias="ownerNote", max_length=1000, description="Optional memo")] = None,
     session: Session = Depends(get_session),
     storage: ImageStorage = Depends(get_image_storage),
-    extractor: MenuExtractor = Depends(get_menu_extractor),
     llm_layer: MatchingLayerConfig | None = Depends(get_matching_llm_layer),
     session_factory: SessionFactory = Depends(get_session_factory),
     bar: Bar = Depends(require_active_bar_manager),
     principal: Principal = Depends(get_current_user),
+    # After the bar: 401, 403 and 404 come before 503 MENU_IMPORT_DISABLED (MENU_EXTRACTOR=off).
+    extractor: MenuExtractor = Depends(require_menu_extractor),
     limiter: DailyRequestLimiter = Depends(get_request_limiter),
     clock: Callable[[], datetime] = Depends(get_clock),
 ) -> MenuImportAcceptedResponse:

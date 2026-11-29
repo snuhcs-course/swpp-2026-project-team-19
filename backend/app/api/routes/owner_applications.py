@@ -254,7 +254,9 @@ def cancel_owner_application(
     description=(
         "The applicant only, while the application is `pending`. Each call replaces all of the "
         "application's menu photos with the ones sent, in display order; retrying the same request gives "
-        "the same result. On approval the photos become the bar's first menu import and extraction starts; "
+        "the same result. On approval the photos become the bar's first menu import and extraction starts "
+        "(unless menu import is turned off on the server, `MENU_EXTRACTOR=off`: the photos then stay with the "
+        "application); "
         "rejecting or canceling deletes them.\n\n"
         f"- Up to {upload.MAX_IMAGES} JPEG or PNG photos, {upload.MAX_IMAGE_BYTES // 2**20} MB each and "
         f"{upload.MAX_TOTAL_BYTES // 2**20} MB in total, checked like `POST /api/bars/{{barId}}/menu-imports`.\n"
@@ -415,7 +417,9 @@ def read_owner_applications(
         "unfinished import, creates the bar's menu import from them (`full_replace` without a current menu, "
         "`partial_update` with one); for `new_bar`, the application's cover photo becomes the bar's first "
         "photo. Extraction starts after the commit; nothing is published before the "
-        "owner's review. The owner finds the import as `activeMenuImport` of `GET /api/bars/{barId}`.\n\n"
+        "owner's review. The owner finds the import as `activeMenuImport` of `GET /api/bars/{barId}`. "
+        "While menu import is turned off on the server (`MENU_EXTRACTOR=off`), no import is created: the "
+        "photos stay with the application and the owner enters the menu by hand.\n\n"
         "- `existing_bar`: no body or `{}`. Allowed even if the bar was deactivated after applying.\n"
         "- Checks in order: operator, body fields, users row, application and status, `bar` for the "
         "application type, the bar's current owner."
@@ -443,7 +447,7 @@ def approve_owner_application(
     operator: Principal = Depends(require_operator),
     session: Session = Depends(get_session),
     links: ImageLinks = Depends(get_image_links),
-    extractor: MenuExtractor = Depends(get_menu_extractor),
+    extractor: MenuExtractor | None = Depends(get_menu_extractor),
     llm_layer: MatchingLayerConfig | None = Depends(get_matching_llm_layer),
     session_factory: SessionFactory = Depends(get_session_factory),
     clock: Callable[[], datetime] = Depends(get_clock),
@@ -451,7 +455,7 @@ def approve_owner_application(
     application, menu_import = approve_application(
         session, operator, application_id, request, extractor=extractor, now=clock()
     )
-    if menu_import is not None:
+    if menu_import is not None and extractor is not None:
         start_processing(
             session,
             background_tasks,
