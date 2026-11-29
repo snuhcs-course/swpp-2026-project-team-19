@@ -4,7 +4,8 @@ name: Android CI
 # Android jobs are skipped on unrelated changes; team policy requires manual merge review.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Draft PRs already run CI on opened/synchronize; becoming ready adds no code.
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
   workflow_dispatch:
@@ -64,7 +65,7 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v5
       - name: Run Android lint
-        run: ./gradlew :app:lintDebug -PBOTTLEMAP_FIREBASE_ENABLED=false --no-daemon
+        run: python3 android/ci/gradle_retry.py :app:lintDebug -PBOTTLEMAP_FIREBASE_ENABLED=false --no-daemon
       - name: Upload lint reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -96,7 +97,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
       - name: Run JUnit 4 local tests and generate JaCoCo coverage
         id: unit_test
-        run: ./gradlew :app:createDebugUnitTestCoverageReport -PBOTTLEMAP_FIREBASE_ENABLED=false --no-daemon
+        run: python3 android/ci/gradle_retry.py :app:createDebugUnitTestCoverageReport -PBOTTLEMAP_FIREBASE_ENABLED=false --no-daemon
       - name: Validate JaCoCo report and publish coverage summary
         run: |
           python3 -m unittest discover -s android/ci -p 'test_*.py'
@@ -105,7 +106,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 android/ci/check_test_report.py jvm
       - name: Upload Android JVM coverage HTML
-        if: success()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: android-jvm-coverage
@@ -141,6 +142,8 @@ jobs:
           packages: 'platform-tools'
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
       # Empty BuildConfig credentials are supported for compilation; this job never connects
       # to production Backend, Google, Supabase, or Kakao services.
       - name: Prepare optional Firebase configuration
@@ -148,7 +151,7 @@ jobs:
           BOTTLEMAP_GOOGLE_SERVICES_JSON: ${{ secrets.BOTTLEMAP_GOOGLE_SERVICES_JSON }}
         run: python3 android/ci/prepare_firebase.py
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: python3 android/ci/gradle_retry.py :app:assembleDebug --no-daemon
       - name: Verify unified APK contents
         shell: bash
         run: |

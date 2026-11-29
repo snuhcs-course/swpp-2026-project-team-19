@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ExtractionReviewViewModel : ViewModel() {
-    private val repository = OwnerRepositories.owner
+class ExtractionReviewViewModel(
+    private val repository: com.zerotoone.bottlemap.data.OwnerRepository = OwnerRepositories.owner,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<ExtractionReviewUiState>(ExtractionReviewUiState.Loading)
     val state: StateFlow<ExtractionReviewUiState> = _state.asStateFlow()

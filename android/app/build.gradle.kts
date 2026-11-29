@@ -156,6 +156,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
+            // Robolectric loads app classes without a regular code-source location.
+            // Otherwise its passing tests are silently recorded as 0% coverage.
+            it.extensions.configure<org.gradle.testing.jacoco.plugins.JacocoTaskExtension> {
+                isIncludeNoLocationClasses = true
+                excludes = listOf("jdk.internal.*")
+            }
             // Robolectric would download its SDK jar from Maven Central itself, on every CI run (it is kept in
             // ~/.m2, which CI does not cache), and Central refuses GitHub runners at times (HTTP 429). Gradle
             // downloads it instead (with retries, into the Gradle cache CI keeps), and Robolectric runs offline.

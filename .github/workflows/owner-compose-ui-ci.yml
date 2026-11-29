@@ -4,7 +4,8 @@ name: Owner Compose UI CI
 # happens inside the workflow so required checks do not remain Pending.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Draft PRs already run the same suite; ready_for_review used to restart it.
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +61,33 @@ jobs:
         with:
           packages: 'platform-tools'
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          # PR runs could not save instrumentation build state with the
+          # default main-only cache writes. GitHub scopes PR writes to that PR.
+          cache-read-only: false
+      - name: Cache API 35 AVD and system image
+        id: avd-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+          key: owner-avd-v1-${{ runner.os }}-api35-google_apis-x86_64-pixel2-${{ hashFiles('.github/workflows/owner-compose-ui-ci.yml') }}
+      - name: Initialize clean API 35 snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          avd-name: bottlemap-api35
+          force-avd-creation: false
+          disable-animations: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: echo "Initialized clean snapshot before installing the test APKs"
       - name: Run Owner Compose instrumentation on API 35 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -67,16 +95,19 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          avd-name: bottlemap-api35
+          force-avd-creation: false
           disable-animations: true
           emulator-boot-timeout: 600
+          # Load the clean snapshot; never replace it with a tested app state.
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           # AGP's coverage task runs the same connected tests and generates JaCoCo HTML.
           # Explicit property keeps regular debug/deployed APKs free of instrumentation.
-          script: ./gradlew :app:createDebugAndroidTestCoverageReport -PBOTTLEMAP_ANDROID_TEST_COVERAGE=true --no-daemon
+          script: python3 android/ci/gradle_retry.py :app:createDebugAndroidTestCoverageReport -PBOTTLEMAP_ANDROID_TEST_COVERAGE=true --build-cache --no-daemon
       - name: Check Android instrumentation test inventory and skips
         if: ${{ !cancelled() }}
-        run: |
-          python3 -m unittest discover -s android/ci -p 'test_*.py'
-          python3 android/ci/check_test_report.py instrumentation
+        # The complete Python helper suite runs in Android / unit tests.
+        run: python3 android/ci/check_test_report.py instrumentation
       - name: Validate and summarize Compose instrumentation coverage
         run: python3 android/ci/report_coverage.py --kind instrumentation android/app/build/reports/coverage/androidTest/debug/connected
       - name: Upload Compose instrumentation coverage
