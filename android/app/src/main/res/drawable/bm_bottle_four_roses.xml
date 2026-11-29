@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Four Roses (docs/bottle_icons/README.md, source docs/bottle_icons/svg/four_roses.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M18 7 H22 V18 C22 21 28.5 21.5 28.5 26 V28 H11.5 V26 C11.5 21.5 18 21 18 18 Z" />
+    <path
+        android:fillColor="#A04E22"
+        android:pathData="M11.5 28 H28.5 V59 Q28.5 61.5 26 61.5 H14 Q11.5 61.5 11.5 59 Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M13.1 35H26.9A0.6 0.6 0 0 1 27.5 35.6V51.4A0.6 0.6 0 0 1 26.9 52H13.1A0.6 0.6 0 0 1 12.5 51.4V35.6A0.6 0.6 0 0 1 13.1 35Z" />
+    <path
+        android:fillColor="#C9A24E"
+        android:pathData="M12.5 37H27.5V38H12.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M18 9H22V12H18Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.5 2 H22.5 Q23.3 2 23.3 2.8 V9.2 H16.7 V2.8 Q16.7 2 17.5 2 Z" />
+</vector>

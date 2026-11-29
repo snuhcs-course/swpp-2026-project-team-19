@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Woodford Reserve (docs/bottle_icons/README.md, source docs/bottle_icons/svg/woodford.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M16.8 11 H23.2 V16 Q23.2 18 25.5 19 L30 21 Q32 22 32 24.5 V26 H8 V24.5 Q8 22 10 21 L14.5 19 Q16.8 18 16.8 16 Z" />
+    <path
+        android:fillColor="#8E4A1C"
+        android:pathData="M8 25.5 H32 V58.5 Q32 61.5 29 61.5 H11 Q8 61.5 8 58.5 Z" />
+    <path
+        android:fillColor="#EDE3CC"
+        android:pathData="M11.3 33H28.7A0.8 0.8 0 0 1 29.5 33.8V51.2A0.8 0.8 0 0 1 28.7 52H11.3A0.8 0.8 0 0 1 10.5 51.2V33.8A0.8 0.8 0 0 1 11.3 33Z" />
+    <path
+        android:fillColor="#7A4420"
+        android:pathData="M10.5 49H29.5V50.1H10.5Z" />
+    <path
+        android:fillColor="#EDE3CC"
+        android:pathData="M16.8 12.5H23.2V15.5H16.8Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.6 4 H23.4 Q24.6 4 24.6 5.2 V11.4 H15.4 V5.2 Q15.4 4 16.6 4 Z" />
+</vector>

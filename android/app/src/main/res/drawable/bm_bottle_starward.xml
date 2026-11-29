@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Starward (docs/bottle_icons/README.md, source docs/bottle_icons/svg/starward.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C9BDAE"
+        android:pathData="M17 18 H23 V21 Q23 23 27 23.5 Q30 24 30 27 V29 H10 V27 Q10 24 13 23.5 Q17 23 17 21 Z" />
+    <path
+        android:fillColor="#9E4A26"
+        android:pathData="M10 29 H30 V59 Q30 61.5 27.5 61.5 H12.5 Q10 61.5 10 59 Z" />
+    <path
+        android:fillColor="#F1ECE2"
+        android:pathData="M10 36H30V53H10Z" />
+    <path
+        android:fillColor="#B5352C"
+        android:pathData="M10 50H30V51.2H10Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M16.6 11 H23.4 Q24.4 11 24.4 12 V18.5 H15.6 V12 Q15.6 11 16.6 11 Z" />
+</vector>

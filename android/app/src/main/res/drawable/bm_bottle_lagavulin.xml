@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Lagavulin (docs/bottle_icons/README.md, source docs/bottle_icons/svg/lagavulin.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#8FA88A"
+        android:pathData="M17.6 9.5 H22.4 V15 C22.4 18.5 30 19 30 24.5 V26.5 H10 V24.5 C10 19 17.6 18.5 17.6 15 Z" />
+    <path
+        android:fillColor="#2E4A2C"
+        android:pathData="M10 26.5 H30 V59.5 Q30 61.5 28 61.5 H12 Q10 61.5 10 59.5 Z" />
+    <path
+        android:fillColor="#EFE6D0"
+        android:pathData="M11.4 31H28.6A0.6 0.6 0 0 1 29.2 31.6V53.4A0.6 0.6 0 0 1 28.6 54H11.4A0.6 0.6 0 0 1 10.8 53.4V31.6A0.6 0.6 0 0 1 11.4 31Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10.8 31.8H29.2V32.7H10.8Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10.8 52.3H29.2V53.2H10.8Z" />
+    <path
+        android:fillColor="#EFE6D0"
+        android:pathData="M17.6 12H22.4V15H17.6Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.2 2.8 H22.8 Q23.8 2.8 23.8 3.8 V10 H16.2 V3.8 Q16.2 2.8 17.2 2.8 Z" />
+</vector>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Compass Box (docs/bottle_icons/README.md, source docs/bottle_icons/svg/compass_box.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 10.5 H22.4 V15 C22.4 16.5 29.5 17.2 29.5 20.5 V23 H10.5 V20.5 C10.5 17.2 17.6 16.5 17.6 15 Z" />
+    <path
+        android:fillColor="#D6AE52"
+        android:pathData="M10.5 23 H29.5 V60 Q29.5 61.5 28 61.5 H12 Q10.5 61.5 10.5 60 Z" />
+    <path
+        android:fillColor="#4E8A4A"
+        android:pathData="M10.5 27H29.5V56H10.5Z" />
+    <path
+        android:fillColor="#EFE9D8"
+        android:pathData="M14 33H26A0.5 0.5 0 0 1 26.5 33.5V43.5A0.5 0.5 0 0 1 26 44H14A0.5 0.5 0 0 1 13.5 43.5V33.5A0.5 0.5 0 0 1 14 33Z" />
+    <path
+        android:fillColor="#E3B65C"
+        android:pathData="M10.5 52.5H29.5V53.5H10.5Z" />
+    <path
+        android:fillColor="#B08A5C"
+        android:pathData="M17.3 9H22.7V11.2H17.3Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17 3 H23 Q24 3 24 4 V9.4 H16 V4 Q16 3 17 3 Z" />
+</vector>

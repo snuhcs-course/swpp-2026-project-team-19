@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Saburomaru (docs/bottle_icons/README.md, source docs/bottle_icons/svg/saburomaru.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.75 15H23.25V18H16.75Z" />
+    <path
+        android:fillColor="#C88A35"
+        android:pathData="M16.75 17.7 H23.25 V19.9 C23.25 23 28.5 23.5 28.5 27.5 V60 Q28.5 61.5 27 61.5 H13 Q11.5 61.5 11.5 60 V27.5 C11.5 23.5 16.75 23 16.75 19.9 Z" />
+    <path
+        android:fillColor="#EDE2CC"
+        android:pathData="M12.7 28H27.3A0.3 0.3 0 0 1 27.6 28.3V57.9A0.3 0.3 0 0 1 27.3 58.2H12.7A0.3 0.3 0 0 1 12.4 57.9V28.3A0.3 0.3 0 0 1 12.7 28Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M18 30.6H26.6V56.6H18Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17 1.5 H23 Q23.6 1.5 23.6 2.1 V16.1 H16.4 V2.1 Q16.4 1.5 17 1.5 Z" />
+</vector>

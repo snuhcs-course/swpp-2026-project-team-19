@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Tomatin (docs/bottle_icons/README.md, source docs/bottle_icons/svg/tomatin.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C7BBAB"
+        android:pathData="M17.7 9.5 H22.3 V14 Q22.3 16 25 17.5 Q28.8 19.5 28.8 23 V25 H11.2 V23 Q11.2 19.5 15 17.5 Q17.7 16 17.7 14 Z" />
+    <path
+        android:fillColor="#B87A33"
+        android:pathData="M11.2 25 H28.8 L28 59 Q28 61.5 25.5 61.5 H14.5 Q12 61.5 12 59 Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M11.9 34 H28.1 L27.8 54 H12.2 Z" />
+    <path
+        android:fillColor="#C98A52"
+        android:pathData="M12 35.2H28V36.2H12Z" />
+    <path
+        android:fillColor="#C98A52"
+        android:pathData="M12.1 51.6H27.9V52.6H12.1Z" />
+    <path
+        android:fillColor="#C98A52"
+        android:pathData="M17.7 12H22.3V13.6H17.7Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.6 2.5 H22.4 Q23.4 2.5 23.4 3.5 V10 H16.6 V3.5 Q16.6 2.5 17.6 2.5 Z" />
+</vector>

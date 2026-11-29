@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: 1792 (docs/bottle_icons/README.md, source docs/bottle_icons/svg/1792.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C8BBA8"
+        android:pathData="M17.6 10 H22.4 V15.5 L30.5 21.5 Q31.5 22.3 31.5 24 V26 H8.5 V24 Q8.5 22.3 9.5 21.5 L17.6 15.5 Z" />
+    <path
+        android:fillColor="#A55A22"
+        android:pathData="M8.5 26 H31.5 V59.5 Q31.5 61.5 29.5 61.5 H10.5 Q8.5 61.5 8.5 59.5 Z" />
+    <path
+        android:fillColor="#EADFC8"
+        android:pathData="M10.6 32H29.4A0.6 0.6 0 0 1 30 32.6V51.4A0.6 0.6 0 0 1 29.4 52H10.6A0.6 0.6 0 0 1 10 51.4V32.6A0.6 0.6 0 0 1 10.6 32Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10 32H30V34.4H10Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10 49.4H30V50.4H10Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.6 10H22.4V11.6H17.6Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M16.2 3 H23.8 Q25 3 25 4.2 V7.4 H15 V4.2 Q15 3 16.2 3 Z" />
+    <path
+        android:fillColor="#B8925E"
+        android:pathData="M16.4 7.4H23.6V10.2H16.4Z" />
+</vector>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Macallan (docs/bottle_icons/README.md, source docs/bottle_icons/svg/macallan.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC4BB"
+        android:pathData="M17.5 9.5 H22.5 V14.5 Q22.5 16 24.5 17.6 L27.6 20.3 Q29 21.5 29 23.5 V59 Q29 61.5 26.5 61.5 H13.5 Q11 61.5 11 59 V23.5 Q11 21.5 12.4 20.3 L15.5 17.6 Q17.5 16 17.5 14.5 Z" />
+    <path
+        android:fillColor="#933C1C"
+        android:pathData="M11.7 21 H28.3 Q29 21.9 29 23.5 V59 Q29 61.5 26.5 61.5 H13.5 Q11 61.5 11 59 V23.5 Q11 21.9 11.7 21 Z" />
+    <path
+        android:fillColor="#F6F3EE"
+        android:pathData="M12.4 29H27.6A0.6 0.6 0 0 1 28.2 29.6V54.4A0.6 0.6 0 0 1 27.6 55H12.4A0.6 0.6 0 0 1 11.8 54.4V29.6A0.6 0.6 0 0 1 12.4 29Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M11.8 29H28.2V30.1H11.8Z" />
+    <path
+        android:fillColor="#3A3532"
+        android:pathData="M17 3.2 H23 Q24 3.2 24 4.2 V10.2 H16 V4.2 Q16 3.2 17 3.2 Z" />
+</vector>

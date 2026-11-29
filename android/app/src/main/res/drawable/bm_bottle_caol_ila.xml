@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Caol Ila (docs/bottle_icons/README.md, source docs/bottle_icons/svg/caol_ila.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.4 7 H21.6 V18 L27 25 V29 H13 V25 L18.4 18 Z" />
+    <path
+        android:fillColor="#E3C46E"
+        android:pathData="M13 29 H27 V60 Q27 61.5 25.5 61.5 H14.5 Q13 61.5 13 60 Z" />
+    <path
+        android:fillColor="#F4F1EA"
+        android:pathData="M14 35H26A0.4 0.4 0 0 1 26.4 35.4V52.6A0.4 0.4 0 0 1 26 53H14A0.4 0.4 0 0 1 13.6 52.6V35.4A0.4 0.4 0 0 1 14 35Z" />
+    <path
+        android:fillColor="#2C7A78"
+        android:pathData="M13.6 36.4H26.4V37.8H13.6Z" />
+    <path
+        android:fillColor="#2C7A78"
+        android:pathData="M13.6 50.4H26.4V51.4H13.6Z" />
+    <path
+        android:fillColor="#2C7A78"
+        android:pathData="M18.4 12H21.6V15H18.4Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M18 1.8 H22 Q22.8 1.8 22.8 2.6 V7.6 H17.2 V2.6 Q17.2 1.8 18 1.8 Z" />
+</vector>

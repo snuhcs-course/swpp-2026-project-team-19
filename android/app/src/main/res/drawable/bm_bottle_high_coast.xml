@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: High Coast (docs/bottle_icons/README.md, source docs/bottle_icons/svg/high_coast.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C8C2B8"
+        android:pathData="M16.5 15 H23.5 V22 Q23.5 24 27 24.5 Q33 25.5 33 29 V31 H7 V29 Q7 25.5 13 24.5 Q16.5 24 16.5 22 Z" />
+    <path
+        android:fillColor="#C99A3E"
+        android:pathData="M7 31 H33 V59 Q33 61.5 30.5 61.5 H9.5 Q7 61.5 7 59 Z" />
+    <path
+        android:fillColor="#F2F0EA"
+        android:pathData="M9.5 34H30.5A0.5 0.5 0 0 1 31 34.5V55.5A0.5 0.5 0 0 1 30.5 56H9.5A0.5 0.5 0 0 1 9 55.5V34.5A0.5 0.5 0 0 1 9.5 34Z" />
+    <path
+        android:fillColor="#2E4F7A"
+        android:pathData="M9 52H31V53H9Z" />
+    <path
+        android:fillColor="#2E4F7A"
+        android:pathData="M16 14.5H24V21H16Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.5 9 H23.5 Q24.6 9 24.6 10.1 V15 H15.4 V10.1 Q15.4 9 16.5 9 Z" />
+</vector>

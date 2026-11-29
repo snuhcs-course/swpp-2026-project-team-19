@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Natterjack (docs/bottle_icons/README.md, source docs/bottle_icons/svg/natterjack.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M17.2 19 H22.8 V23.5 C30 24 34 27 34 33 V35 H6 V33 C6 27 10 24 17.2 23.5 Z" />
+    <path
+        android:fillColor="#9A5422"
+        android:pathData="M6 35 H34 V56.5 Q34 61.5 29 61.5 H11 Q6 61.5 6 56.5 Z" />
+    <path
+        android:fillColor="#F2F0EA"
+        android:pathData="M9 41H31V43H9Z" />
+    <path
+        android:fillColor="#F2F0EA"
+        android:pathData="M11.4 47H28.6A0.4 0.4 0 0 1 29 47.4V52.6A0.4 0.4 0 0 1 28.6 53H11.4A0.4 0.4 0 0 1 11 52.6V47.4A0.4 0.4 0 0 1 11.4 47Z" />
+    <path
+        android:fillColor="#B8895A"
+        android:pathData="M16.8 17H23.2V19.5H16.8Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.3 11 H22.7 Q23.8 11 23.8 12.1 V17.5 H16.2 V12.1 Q16.2 11 17.3 11 Z" />
+</vector>

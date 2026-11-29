@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Redemption (docs/bottle_icons/README.md, source docs/bottle_icons/svg/redemption.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.2 10 H22.8 V15 C29 15.5 32 17.5 32 22 V25 H8 V22 C8 17.5 11 15.5 17.2 15 Z" />
+    <path
+        android:fillColor="#B0602A"
+        android:pathData="M8 25 H32 V59 Q32 61.5 29.5 61.5 H10.5 Q8 61.5 8 59 Z" />
+    <path
+        android:fillColor="#C9A878"
+        android:pathData="M11.6 31H28.4A0.6 0.6 0 0 1 29 31.6V53.4A0.6 0.6 0 0 1 28.4 54H11.6A0.6 0.6 0 0 1 11 53.4V31.6A0.6 0.6 0 0 1 11.6 31Z" />
+    <path
+        android:fillColor="#5C3A24"
+        android:pathData="M11 33H29V34.2H11Z" />
+    <path
+        android:fillColor="#5C3A24"
+        android:pathData="M11 50.5H29V51.7H11Z" />
+    <path
+        android:fillColor="#C9A878"
+        android:pathData="M17.6 8H22.4V11H17.6Z" />
+    <path
+        android:fillColor="#8A5A34"
+        android:pathData="M15.5 4 H24.5 Q25.5 4 25.5 5 V8.5 H14.5 V5 Q14.5 4 15.5 4 Z" />
+</vector>

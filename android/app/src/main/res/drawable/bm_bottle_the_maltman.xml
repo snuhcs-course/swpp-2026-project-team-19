@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Maltman (docs/bottle_icons/README.md, source docs/bottle_icons/svg/the_maltman.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#B0642C"
+        android:pathData="M17.6 15 H22.4 V19.5 C22.4 22.5 26.8 23.5 26.8 27 V28 H13.2 V27 C13.2 23.5 17.6 22.5 17.6 19.5 Z" />
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 14H22.4V17.5H17.6Z" />
+    <path
+        android:fillColor="#B0642C"
+        android:pathData="M13.2 28 H26.8 V60 Q26.8 61.5 25.3 61.5 H14.7 Q13.2 61.5 13.2 60 Z" />
+    <path
+        android:fillColor="#4A3A30"
+        android:pathData="M13.9 28.5H26.1V35.9H13.9Z" />
+    <path
+        android:fillColor="#E9DDB0"
+        android:pathData="M13.9 35.9H26.1V58.2H13.9Z" />
+    <path
+        android:fillColor="#B08A3E"
+        android:pathData="M13.9 36.6H26.1V37.4H13.9Z" />
+    <path
+        android:fillColor="#C3CCD0"
+        android:pathData="M17.9 2.5 H22.1 Q23 2.5 23 3.4 V14.5 H17 V3.4 Q17 2.5 17.9 2.5 Z" />
+</vector>

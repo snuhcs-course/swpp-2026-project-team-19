@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Wilson & Morgan (docs/bottle_icons/README.md, source docs/bottle_icons/svg/wilson_morgan.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.3 11 H23.7 V20 C23.7 21.5 27.9 22.5 27.9 26 V27 H12.1 V26 C12.1 22.5 16.3 21.5 16.3 20 Z" />
+    <path
+        android:fillColor="#D9AE52"
+        android:pathData="M16.3 16.7 H23.7 V20 C23.7 21.5 27.9 22.5 27.9 26 V58.5 H12.1 V26 C12.1 22.5 16.3 21.5 16.3 20 Z" />
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M12.1 58.5 H27.9 V60 Q27.9 61.5 26.4 61.5 H13.6 Q12.1 61.5 12.1 60 Z" />
+    <path
+        android:fillColor="#E9E0CA"
+        android:pathData="M12.1 29.4H27.9V58.4H12.1Z" />
+    <path
+        android:fillColor="#9C9284"
+        android:pathData="M12.1 56.4H27.9V58.4H12.1Z" />
+    <path
+        android:fillColor="#B8954A"
+        android:pathData="M17.3 1.5 H22.7 Q23.3 1.5 23.3 2.2 V11.8 H16.7 V2.2 Q16.7 1.5 17.3 1.5 Z" />
+</vector>

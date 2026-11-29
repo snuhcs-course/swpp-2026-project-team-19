@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Maker's Mark (docs/bottle_icons/README.md, source docs/bottle_icons/svg/makers_mark.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.8 12 H23.2 V18 Q23.2 20 26.5 21 Q31 22.5 31 26 V30 H9 V26 Q9 22.5 13.5 21 Q16.8 20 16.8 18 Z" />
+    <path
+        android:fillColor="#9A5A24"
+        android:pathData="M9 30 H31 V59 Q31 61.5 28.5 61.5 H11.5 Q9 61.5 9 59 Z" />
+    <path
+        android:fillColor="#EDE3CF"
+        android:pathData="M11.5 35 H28.5 V53 Q20 55 11.5 53 Z" />
+    <path
+        android:fillColor="#3E3A35"
+        android:pathData="M11.5 36.5H28.5V37.5H11.5Z" />
+    <path
+        android:fillColor="#C42126"
+        android:pathData="M16.6 4 Q16.6 2.5 18 2.5 H22 Q23.4 2.5 23.4 4 V15 Q20 16 16.6 15 Z" />
+</vector>

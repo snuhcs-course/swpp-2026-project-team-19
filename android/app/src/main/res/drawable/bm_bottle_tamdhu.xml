@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Tamdhu (docs/bottle_icons/README.md, source docs/bottle_icons/svg/tamdhu.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC4BB"
+        android:pathData="M17.2 12 H22.8 V18 Q22.8 19.5 25 20 L31 21 Q33 21.5 33 23.5 V27 H7 V23.5 Q7 21.5 9 21 L15 20 Q17.2 19.5 17.2 18 Z" />
+    <path
+        android:fillColor="#9C4C22"
+        android:pathData="M7 27 H33 V36 L29.5 60 Q29.3 61.5 27.8 61.5 H12.2 Q10.7 61.5 10.5 60 L7 36 Z" />
+    <path
+        android:fillColor="#7A3A1C"
+        android:pathData="M9.6 49H30.4V50H9.6Z" />
+    <path
+        android:fillColor="#7A3A1C"
+        android:pathData="M10.2 53H29.8V54H10.2Z" />
+    <path
+        android:fillColor="#7A3A1C"
+        android:pathData="M10.8 57H29.2V58H10.8Z" />
+    <path
+        android:fillColor="#F1EADB"
+        android:pathData="M9.6 29.5H30.4A0.6 0.6 0 0 1 31 30.1V43.9A0.6 0.6 0 0 1 30.4 44.5H9.6A0.6 0.6 0 0 1 9 43.9V30.1A0.6 0.6 0 0 1 9.6 29.5Z" />
+    <path
+        android:fillColor="#B08A3E"
+        android:pathData="M9 31.5H31V32.7H9Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M9 41.5H31V42.4H9Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M16.6 4.5 H23.4 Q24.4 4.5 24.4 5.5 V12.4 H15.6 V5.5 Q15.6 4.5 16.6 4.5 Z" />
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Redbreast (docs/bottle_icons/README.md, source docs/bottle_icons/svg/redbreast.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.8 11 H23.2 V15 C23.2 18 31 18.5 31 24.5 V26 H9 V24.5 C9 18.5 16.8 18 16.8 15 Z" />
+    <path
+        android:fillColor="#B0702A"
+        android:pathData="M9 26 H31 V58.5 Q31 61.5 28 61.5 H12 Q9 61.5 9 58.5 Z" />
+    <path
+        android:fillColor="#F3ECDD"
+        android:pathData="M11.3 33H28.7A0.8 0.8 0 0 1 29.5 33.8V51.2A0.8 0.8 0 0 1 28.7 52H11.3A0.8 0.8 0 0 1 10.5 51.2V33.8A0.8 0.8 0 0 1 11.3 33Z" />
+    <path
+        android:fillColor="#B0302A"
+        android:pathData="M10.5 49H29.5V50.3H10.5Z" />
+    <path
+        android:fillColor="#B0302A"
+        android:pathData="M16.8 12.4H23.2V14.6H16.8Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M16.2 4 H23.8 Q24.8 4 24.8 5 V11.4 H15.2 V5 Q15.2 4 16.2 4 Z" />
+</vector>

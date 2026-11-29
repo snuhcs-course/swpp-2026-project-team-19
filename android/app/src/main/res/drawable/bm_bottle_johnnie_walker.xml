@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Johnnie Walker (docs/bottle_icons/README.md, source docs/bottle_icons/svg/johnnie_walker.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C4B29C"
+        android:pathData="M17.2 9 H22.8 V13.2 Q22.8 14.6 24.4 15 L28.6 16.2 Q30 16.6 30 18 V20 H10 V18 Q10 16.6 11.4 16.2 L15.6 15 Q17.2 14.6 17.2 13.2 Z" />
+    <path
+        android:fillColor="#6C3611"
+        android:pathData="M10 20 H30 V60.3 Q30 61.5 28.8 61.5 H11.2 Q10 61.5 10 60.3 Z" />
+    <path
+        android:fillColor="#BF9A48"
+        android:pathData="M11.4 33H28.6A0.4 0.4 0 0 1 29 33.4V52.1A0.4 0.4 0 0 1 28.6 52.5H11.4A0.4 0.4 0 0 1 11 52.1V33.4A0.4 0.4 0 0 1 11.4 33Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M11.7 33.5H28.3A0.2 0.2 0 0 1 28.5 33.7V51.8A0.2 0.2 0 0 1 28.3 52H11.7A0.2 0.2 0 0 1 11.5 51.8V33.7A0.2 0.2 0 0 1 11.7 33.5Z" />
+    <path
+        android:fillColor="#3C3836"
+        android:pathData="M16.9 2.2 H23.1 Q23.9 2.2 23.9 3 V9.4 H16.1 V3 Q16.1 2.2 16.9 2.2 Z" />
+</vector>

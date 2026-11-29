@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Elements of Islay (docs/bottle_icons/README.md, source docs/bottle_icons/svg/elements_of_islay.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.8 10 H22.2 V17 H27.5 Q28.5 17 28.5 18.5 V22 H11.5 V18.5 Q11.5 17 12.5 17 H17.8 Z" />
+    <path
+        android:fillColor="#B0682A"
+        android:pathData="M11.5 22 H28.5 V60.5 Q28.5 61.5 27.5 61.5 H12.5 Q11.5 61.5 11.5 60.5 Z" />
+    <path
+        android:fillColor="#F4F2EC"
+        android:pathData="M11.5 30H28.5V51H11.5Z" />
+    <path
+        android:fillColor="#A8323A"
+        android:pathData="M15 33H25V42H15Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M11.5 48H28.5V49H11.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.4 4.5 H22.6 Q23.4 4.5 23.4 5.3 V11 H16.6 V5.3 Q16.6 4.5 17.4 4.5 Z" />
+</vector>

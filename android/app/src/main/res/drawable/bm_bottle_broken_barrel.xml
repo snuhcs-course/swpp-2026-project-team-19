@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Broken Barrel (docs/bottle_icons/README.md, source docs/bottle_icons/svg/broken_barrel.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17 13 H23 V18.5 C23 20 33.5 20.5 34 24 V27 H6 V24 C6.5 20.5 17 20 17 18.5 Z" />
+    <path
+        android:fillColor="#8E3A26"
+        android:pathData="M6 27 H34 V59 Q34 61.5 31.5 61.5 H8.5 Q6 61.5 6 59 Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M9.1 33H30.9A0.6 0.6 0 0 1 31.5 33.6V54.4A0.6 0.6 0 0 1 30.9 55H9.1A0.6 0.6 0 0 1 8.5 54.4V33.6A0.6 0.6 0 0 1 9.1 33Z" />
+    <path
+        android:fillColor="#C9A15A"
+        android:pathData="M8.5 35H31.5V36H8.5Z" />
+    <path
+        android:fillColor="#C9A15A"
+        android:pathData="M8.5 52H31.5V53H8.5Z" />
+    <path
+        android:fillColor="#8A5A34"
+        android:pathData="M16.6 15H23.4V17.4H16.6Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M16.4 7 H23.6 Q24.6 7 24.6 8 V13.6 H15.4 V8 Q15.4 7 16.4 7 Z" />
+</vector>

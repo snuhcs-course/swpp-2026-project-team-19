@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Highland Park (docs/bottle_icons/README.md, source docs/bottle_icons/svg/highland_park.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C8BDAE"
+        android:pathData="M17.2 11 H22.8 V15.5 C22.8 19 31 19.5 31 25 V28 H9 V25 C9 19.5 17.2 19 17.2 15.5 Z" />
+    <path
+        android:fillColor="#B5652A"
+        android:pathData="M9 28 H31 V58.5 Q31 61.5 28 61.5 H12 Q9 61.5 9 58.5 Z" />
+    <path
+        android:fillColor="#EDE5D6"
+        android:pathData="M11.1 35H28.9A0.6 0.6 0 0 1 29.5 35.6V51.4A0.6 0.6 0 0 1 28.9 52H11.1A0.6 0.6 0 0 1 10.5 51.4V35.6A0.6 0.6 0 0 1 11.1 35Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10.5 35H29.5V39.5H10.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M10.5 49.5H29.5V50.6H10.5Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.6 4 H23.4 Q24.4 4 24.4 5 V11.5 H15.6 V5 Q15.6 4 16.6 4 Z" />
+</vector>

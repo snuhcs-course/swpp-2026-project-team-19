@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Michel Couvreur (docs/bottle_icons/README.md, source docs/bottle_icons/svg/michel_couvreur.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.2 7 H21.8 V14 C21.8 20 29 23 29 31 V33 H11 V31 C11 23 18.2 20 18.2 14 Z" />
+    <path
+        android:fillColor="#8E4F1E"
+        android:pathData="M11 33 H29 V59.5 Q29 61.5 27 61.5 H13 Q11 61.5 11 59.5 Z" />
+    <path
+        android:fillColor="#EDE2C8"
+        android:pathData="M16 40H24A2.5 2.5 0 0 1 26.5 42.5V48.5A2.5 2.5 0 0 1 24 51H16A2.5 2.5 0 0 1 13.5 48.5V42.5A2.5 2.5 0 0 1 16 40Z" />
+    <path
+        android:fillColor="#7A2E22"
+        android:pathData="M13.5 48.4H26.5V49.3H13.5Z" />
+    <path
+        android:fillColor="#7A2E22"
+        android:pathData="M17.6 3 H22.4 Q23.2 3 23.2 3.8 V12.5 H16.8 V3.8 Q16.8 3 17.6 3 Z" />
+</vector>

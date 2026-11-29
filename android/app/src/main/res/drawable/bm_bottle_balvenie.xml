@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Balvenie (docs/bottle_icons/README.md, source docs/bottle_icons/svg/balvenie.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#D2C6B2"
+        android:pathData="M17.2 12 H22.8 V16.6 C23.29 18.73 31.17 19.38 34 25 H6 C8.83 19.38 16.71 18.73 17.2 16.6 Z" />
+    <path
+        android:fillColor="#B0702A"
+        android:pathData="M6 25 H34 C34.62 26.24 35 27.71 35 29.5 C35 41 34.4 52 33.6 58.6 Q33.2 61.5 30.4 61.5 H9.6 Q6.8 61.5 6.4 58.6 C5.6 52 5 41 5 29.5 C5 27.71 5.38 26.24 6 25 Z" />
+    <path
+        android:fillColor="#F4EDDC"
+        android:pathData="M9.5 34H30.5A1 1 0 0 1 31.5 35V51A1 1 0 0 1 30.5 52H9.5A1 1 0 0 1 8.5 51V35A1 1 0 0 1 9.5 34Z" />
+    <path
+        android:fillColor="#B06A3A"
+        android:pathData="M8.5 49H31.5V49.9H8.5Z" />
+    <path
+        android:fillColor="#C77A48"
+        android:pathData="M16.2 4.6 H23.8 Q25 4.6 25 5.8 V10.2 Q25 10.8 24.4 10.8 H15.6 Q15 10.8 15 10.2 V5.8 Q15 4.6 16.2 4.6 Z" />
+    <path
+        android:fillColor="#C77A48"
+        android:pathData="M16.6 10.8H23.4V12.4H16.6Z" />
+</vector>

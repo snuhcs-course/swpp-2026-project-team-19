@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Kanosuke (docs/bottle_icons/README.md, source docs/bottle_icons/svg/kanosuke.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.4 9 H21.6 C21.6 20 23 26 32 34 H8 C17 26 18.4 20 18.4 9 Z" />
+    <path
+        android:fillColor="#B06A2E"
+        android:pathData="M8 34 H32 C34 37 34.5 40 34.5 46 C34.5 56 30 61.5 24 61.5 H16 C10 61.5 5.5 56 5.5 46 C5.5 40 6 37 8 34 Z" />
+    <path
+        android:fillColor="#F4F0E8"
+        android:pathData="M11.5 41H28.5A0.5 0.5 0 0 1 29 41.5V52.5A0.5 0.5 0 0 1 28.5 53H11.5A0.5 0.5 0 0 1 11 52.5V41.5A0.5 0.5 0 0 1 11.5 41Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M11 50.5H29V51.4H11Z" />
+    <path
+        android:fillColor="#C9A45A"
+        android:pathData="M18.4 3H21.6A0.6 0.6 0 0 1 22.2 3.6V8.9A0.6 0.6 0 0 1 21.6 9.5H18.4A0.6 0.6 0 0 1 17.8 8.9V3.6A0.6 0.6 0 0 1 18.4 3Z" />
+</vector>

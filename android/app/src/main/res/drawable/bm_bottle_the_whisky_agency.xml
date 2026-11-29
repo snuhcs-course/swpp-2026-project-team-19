@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Whisky Agency (docs/bottle_icons/README.md, source docs/bottle_icons/svg/the_whisky_agency.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17 12.5 H23 V17 C23 20 27.4 21 27.4 24 V25 H12.6 V24 C12.6 21 17 20 17 17 Z" />
+    <path
+        android:fillColor="#D9A93C"
+        android:pathData="M17 18.6 H23 C23.4 20.4 27.4 21.3 27.4 24 V60 Q27.4 61.5 25.9 61.5 H14.1 Q12.6 61.5 12.6 60 V24 C12.6 21.3 16.6 20.4 17 18.6 Z" />
+    <path
+        android:fillColor="#7A6A4E"
+        android:pathData="M12.6 28.9H27.4V55.4H12.6Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M12.6 53.4H27.4V55.4H12.6Z" />
+    <path
+        android:fillColor="#A89670"
+        android:pathData="M12.6 28.9H27.4V29.9H12.6Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.6 2.5 H22.4 Q23.2 2.5 23.2 3.3 V12.8 H16.8 V3.3 Q16.8 2.5 17.6 2.5 Z" />
+</vector>

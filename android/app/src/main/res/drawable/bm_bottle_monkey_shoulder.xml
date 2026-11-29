@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Monkey Shoulder (docs/bottle_icons/README.md, source docs/bottle_icons/svg/monkey_shoulder.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.4 10 H22.6 V15 Q22.6 17 27 18.5 Q31 20 31 23.5 V26 H9 V23.5 Q9 20 13 18.5 Q17.4 17 17.4 15 Z" />
+    <path
+        android:fillColor="#B66F27"
+        android:pathData="M9 26 H31 V59 Q31 61.5 28.5 61.5 H11.5 Q9 61.5 9 59 Z" />
+    <path
+        android:fillColor="#E9DDC3"
+        android:pathData="M11.1 33H28.9A0.6 0.6 0 0 1 29.5 33.6V52.4A0.6 0.6 0 0 1 28.9 53H11.1A0.6 0.6 0 0 1 10.5 52.4V33.6A0.6 0.6 0 0 1 11.1 33Z" />
+    <path
+        android:fillColor="#C2541E"
+        android:pathData="M10.5 33H29.5V36H10.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.6 3 H22.4 Q23.6 3 23.6 4.2 V10.5 H16.4 V4.2 Q16.4 3 17.6 3 Z" />
+</vector>

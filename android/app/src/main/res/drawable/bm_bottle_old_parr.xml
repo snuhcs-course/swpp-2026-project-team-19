@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Old Parr (docs/bottle_icons/README.md, source docs/bottle_icons/svg/old_parr.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#7A5236"
+        android:pathData="M17 15 H23 V20 Q23 22 27 23 Q33 24.5 33 28 V31 H7 V28 Q7 24.5 13 23 Q17 22 17 20 Z" />
+    <path
+        android:fillColor="#6B4226"
+        android:pathData="M7 30.5 H33 V59.5 Q33 61.5 31 61.5 H9 Q7 61.5 7 59.5 Z" />
+    <path
+        android:fillColor="#ECE2C8"
+        android:pathData="M10.1 38H29.9A0.6 0.6 0 0 1 30.5 38.6V52.4A0.6 0.6 0 0 1 29.9 53H10.1A0.6 0.6 0 0 1 9.5 52.4V38.6A0.6 0.6 0 0 1 10.1 38Z" />
+    <path
+        android:fillColor="#9E2A22"
+        android:pathData="M9.5 50.3H30.5V51.4H9.5Z" />
+    <path
+        android:fillColor="#C9A24C"
+        android:pathData="M17 18H23V19.6H17Z" />
+    <path
+        android:fillColor="#C9A24C"
+        android:pathData="M16.8 9 H23.2 Q24.2 9 24.2 10 V15.4 H15.8 V10 Q15.8 9 16.8 9 Z" />
+</vector>

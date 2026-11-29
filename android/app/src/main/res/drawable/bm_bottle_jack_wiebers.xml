@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Jack Wiebers (docs/bottle_icons/README.md, source docs/bottle_icons/svg/jack_wiebers.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#8E8273"
+        android:pathData="M17.8 9 H22.2 V18 Q22.2 19.5 25 20 Q28.5 20.6 28.5 23 V26 H11.5 V23 Q11.5 20.6 15 20 Q17.8 19.5 17.8 18 Z" />
+    <path
+        android:fillColor="#5A4A3A"
+        android:pathData="M11.5 26 H28.5 V60 Q28.5 61.5 27 61.5 H13 Q11.5 61.5 11.5 60 Z" />
+    <path
+        android:fillColor="#E9E1CF"
+        android:pathData="M13 34H27V50H13Z" />
+    <path
+        android:fillColor="#B23A2E"
+        android:pathData="M13 47.5H27V48.5H13Z" />
+    <path
+        android:fillColor="#C9A26E"
+        android:pathData="M17.4 5.5H22.6V9.5H17.4Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.4 3H22.6A0.8 0.8 0 0 1 23.4 3.8V5.2A0.8 0.8 0 0 1 22.6 6H17.4A0.8 0.8 0 0 1 16.6 5.2V3.8A0.8 0.8 0 0 1 17.4 3Z" />
+</vector>

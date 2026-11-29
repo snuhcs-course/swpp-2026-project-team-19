@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Blackadder (docs/bottle_icons/README.md, source docs/bottle_icons/svg/blackadder.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.3 9.5 H21.7 V17 C21.7 22 27.5 24 27.5 29 V30 H12.5 V29 C12.5 24 18.3 22 18.3 17 Z" />
+    <path
+        android:fillColor="#7E3A1E"
+        android:pathData="M12.5 30 H27.5 V60 Q27.5 61.5 26 61.5 H14 Q12.5 61.5 12.5 60 Z" />
+    <path
+        android:fillColor="#F2ECDE"
+        android:pathData="M13.6 36H26.4A0.3 0.3 0 0 1 26.7 36.3V52.7A0.3 0.3 0 0 1 26.4 53H13.6A0.3 0.3 0 0 1 13.3 52.7V36.3A0.3 0.3 0 0 1 13.6 36Z" />
+    <path
+        android:fillColor="#8E2A2A"
+        android:pathData="M13.3 50H26.7V51.2H13.3Z" />
+    <path
+        android:fillColor="#D8CDB8"
+        android:pathData="M18.4 6.5 H21.6 V10 H18.4 Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17 2.5 H23 Q23.8 2.5 23.8 3.3 V7 H16.2 V3.3 Q16.2 2.5 17 2.5 Z" />
+</vector>

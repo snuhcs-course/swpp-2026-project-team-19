@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Blanton's (docs/bottle_icons/README.md, source docs/bottle_icons/svg/blantons.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17 18.5 H23 V22 C28.5 22.5 34 25.5 34 31 V32 H6 V31 C6 25.5 11.5 22.5 17 22 Z" />
+    <path
+        android:fillColor="#B0602A"
+        android:pathData="M6 32 H34 V45 C34 55 30 61.5 24 61.5 H16 C10 61.5 6 55 6 45 Z" />
+    <path
+        android:fillColor="#E8DCC2"
+        android:pathData="M9 37 H31 V49 Q31 52 28 52 H12 Q9 52 9 49 Z" />
+    <path
+        android:fillColor="#7A2A22"
+        android:pathData="M9 37H31V38.3H9Z" />
+    <path
+        android:fillColor="#B9B4AE"
+        android:pathData="M16.1 15.5H23.9A0.6 0.6 0 0 1 24.5 16.1V18.9A0.6 0.6 0 0 1 23.9 19.5H16.1A0.6 0.6 0 0 1 15.5 18.9V16.1A0.6 0.6 0 0 1 16.1 15.5Z" />
+    <path
+        android:fillColor="#B9B4AE"
+        android:pathData="M14 10A6 6 0 1 0 26 10A6 6 0 1 0 14 10Z" />
+</vector>

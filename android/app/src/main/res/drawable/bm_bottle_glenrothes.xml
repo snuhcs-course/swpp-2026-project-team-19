@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Glenrothes (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glenrothes.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.5 18 H22.5 V25.5 C27 26.5 31 28.5 33 32 H7 C9 28.5 13 26.5 17.5 25.5 Z" />
+    <path
+        android:fillColor="#B8742C"
+        android:pathData="M7 32 H33 C34.5 34.5 35 37.5 35 41 C35 51 31 61.5 23 61.5 H17 C9 61.5 5 51 5 41 C5 37.5 5.5 34.5 7 32 Z" />
+    <path
+        android:fillColor="#F1E9D6"
+        android:pathData="M12.1 40H27.9A0.6 0.6 0 0 1 28.5 40.6V51.4A0.6 0.6 0 0 1 27.9 52H12.1A0.6 0.6 0 0 1 11.5 51.4V40.6A0.6 0.6 0 0 1 12.1 40Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M11.5 49.8H28.5V50.7H11.5Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17.8 11.5 H22.2 Q23.3 11.5 23.3 12.6 V18.4 H16.7 V12.6 Q16.7 11.5 17.8 11.5 Z" />
+</vector>

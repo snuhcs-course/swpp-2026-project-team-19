@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Aqua Vitae (docs/bottle_icons/README.md, source docs/bottle_icons/svg/aqua_vitae.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18 9 H22 V20 H27.5 L29 21.5 V25 H11 V21.5 L12.5 20 H18 Z" />
+    <path
+        android:fillColor="#9C4A26"
+        android:pathData="M11 25 H29 V60 Q29 61.5 27.5 61.5 H12.5 Q11 61.5 11 60 Z" />
+    <path
+        android:fillColor="#4E8C8E"
+        android:pathData="M11.8 31H28.2V52H11.8Z" />
+    <path
+        android:fillColor="#E6DCC8"
+        android:pathData="M11.8 48.5H28.2V49.7H11.8Z" />
+    <path
+        android:fillColor="#4E8C8E"
+        android:pathData="M18 12H22V14H18Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M18.2 3 H21.8 Q22.6 3 22.6 3.8 V9.6 H17.4 V3.8 Q17.4 3 18.2 3 Z" />
+</vector>
