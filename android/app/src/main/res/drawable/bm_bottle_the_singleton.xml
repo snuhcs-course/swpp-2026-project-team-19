@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Singleton (docs/bottle_icons/README.md, source docs/bottle_icons/svg/the_singleton.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.8 8.5 H22.2 V16 C22.2 20 29 20.5 29 23 V25 H11 V23 C11 20.5 17.8 20 17.8 16 Z" />
+    <path
+        android:fillColor="#D09A3E"
+        android:pathData="M11 25 H29 V59.5 Q29 61.5 27 61.5 H13 Q11 61.5 11 59.5 Z" />
+    <path
+        android:fillColor="#F4F0E6"
+        android:pathData="M12.6 33H27.4A0.6 0.6 0 0 1 28 33.6V51.4A0.6 0.6 0 0 1 27.4 52H12.6A0.6 0.6 0 0 1 12 51.4V33.6A0.6 0.6 0 0 1 12.6 33Z" />
+    <path
+        android:fillColor="#2E7A8A"
+        android:pathData="M12 33H28V35.2H12Z" />
+    <path
+        android:fillColor="#2E7A8A"
+        android:pathData="M12 48H28V49H12Z" />
+    <path
+        android:fillColor="#2E7A8A"
+        android:pathData="M17.7 2 H22.3 Q23.1 2 23.1 2.8 V8.9 H16.9 V2.8 Q16.9 2 17.7 2 Z" />
+</vector>

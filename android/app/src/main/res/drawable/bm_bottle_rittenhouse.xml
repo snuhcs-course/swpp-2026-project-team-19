@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Rittenhouse (docs/bottle_icons/README.md, source docs/bottle_icons/svg/rittenhouse.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C6BAAA"
+        android:pathData="M18.1 8.5 H21.9 V17 C21.9 21 28 21.5 28 23 V25 H12 V23 C12 21.5 18.1 21 18.1 17 Z" />
+    <path
+        android:fillColor="#A04E2A"
+        android:pathData="M12 25 H28 V59.5 Q28 61.5 26 61.5 H14 Q12 61.5 12 59.5 Z" />
+    <path
+        android:fillColor="#7A2E2A"
+        android:pathData="M13.6 34H26.4A0.6 0.6 0 0 1 27 34.6V51.4A0.6 0.6 0 0 1 26.4 52H13.6A0.6 0.6 0 0 1 13 51.4V34.6A0.6 0.6 0 0 1 13.6 34Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M13 36H27V37H13Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M13 49H27V51H13Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M18.1 14H21.9V17H18.1Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M18 2 H22 Q22.8 2 22.8 2.8 V8.9 H17.2 V2.8 Q17.2 2 18 2 Z" />
+</vector>

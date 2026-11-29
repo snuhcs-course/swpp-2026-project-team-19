@@ -6,13 +6,16 @@ One small flat bottle per catalog brand, for the product rows in the customer ap
 |---|---|
 | `svg/<key>.svg` | Source drawing, `viewBox="0 0 40 64"` |
 | `../../android/app/src/main/res/drawable/bm_bottle_<key>.xml` | The same drawing as an Android vector drawable, 40x64 dp |
-| `brands.json` | Brand list: `key`, `brandId`, `canonicalName`, `drawable`, `svg`, `confidence` |
+| `brands.json` | Brand list (178): `key`, `brandId`, `canonicalName`, `drawable`, `svg`, `confidence` |
 | `preview.html` | Every bottle at 60x96, 40x64 and 24x38 on the card colour (no script, open the file) |
 
 ## Coverage
 
-- 148 bottles, one for each brand in `ai/catalog/catalog_v2_service.json` (`catalog_v2_7_service`). `brandId` and `canonicalName` are the catalog values, so they match the deployed database's `brands.id` and `brands.canonical_name` for these brands.
-- The deployed database has 31 more brands (checked 2026-11-30): 30 loaded on 2026-11-16 and 1 created during a menu review ("하우스", no active product). They have no bottle yet. Draw the neutral fallback for any brand not in `brands.json`.
+- 178 bottles:
+  - 148 for the brands in `ai/catalog/catalog_v2_service.json` (`catalog_v2_7_service`);
+  - 30 for the brands in `ai/catalog/catalog_v2_service_i3_additions.json`, which were loaded into the deployed database on 2026-11-16.
+- `brandId` and `canonicalName` are the catalog values. All 178 ids were checked against the deployed database's `brands.id` on 2026-11-30.
+- The deployed database had 179 brands that day. The one without a bottle is "하우스", created during a menu review, with no active product. Draw the neutral fallback for any brand not in `brands.json`, including brands created by later reviews.
 
 ## Picking the bottle in the app
 
@@ -28,7 +31,7 @@ The set follows one brief, so new brands should too:
 - Nothing darker than `#3A332E`, so the bottle stays visible on `#211E1B` and `#302B27`.
 - No text, letters, numbers, logos, crests, animals or emblems, and no copied label artwork. A bottle is recognised by its shape and colours only.
 
-`confidence` says how closely a drawing follows the real bottle: `reference` (the 9 style references), `high` (checked against photos or sources), `medium` (shape and colours from sources) and `low` (a plausible bottle in the brand's colours). The counts are 9, 33, 101 and 5.
+`confidence` says how closely a drawing follows the real bottle: `reference` (the 9 style references), `high` (checked against photos or sources), `medium` (shape and colours from sources) and `low` (a plausible bottle in the brand's colours). The counts are 9, 52, 110 and 7. The 30 brands added on 2026-11-30 were drawn from retailer product photos (The Whisky Exchange, Dailyshot) where one was found; Legacy and Smoky Scot had none and stay `low`.
 
 ## Changing or adding a bottle
 

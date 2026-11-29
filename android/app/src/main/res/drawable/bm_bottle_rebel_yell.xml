@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Rebel Yell (docs/bottle_icons/README.md, source docs/bottle_icons/svg/rebel_yell.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C6BAAA"
+        android:pathData="M17.6 9 H22.4 V14 C22.4 18 29.5 18.5 29.5 20 V22 H10.5 V20 C10.5 18.5 17.6 18 17.6 14 Z" />
+    <path
+        android:fillColor="#C07030"
+        android:pathData="M10.5 22 H29.5 V59.5 Q29.5 61.5 27.5 61.5 H12.5 Q10.5 61.5 10.5 59.5 Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M12.1 32H27.9A0.6 0.6 0 0 1 28.5 32.6V48.4A0.6 0.6 0 0 1 27.9 49H12.1A0.6 0.6 0 0 1 11.5 48.4V32.6A0.6 0.6 0 0 1 12.1 32Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M11.5 34H28.5V38H11.5Z" />
+    <path
+        android:fillColor="#3E5A4A"
+        android:pathData="M17.5 2.5 H22.5 Q23.3 2.5 23.3 3.3 V9.4 H16.7 V3.3 Q16.7 2.5 17.5 2.5 Z" />
+</vector>

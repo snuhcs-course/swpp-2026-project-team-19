@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Hart Brothers (docs/bottle_icons/README.md, source docs/bottle_icons/svg/hart_brothers.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18 8.5 H22 V17 C22 21 28.5 21.5 28.5 25 V27 H11.5 V25 C11.5 21.5 18 21 18 17 Z" />
+    <path
+        android:fillColor="#E0C878"
+        android:pathData="M11.5 27 H28.5 V59.5 Q28.5 61.5 26.5 61.5 H13.5 Q11.5 61.5 11.5 59.5 Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M13.1 35H26.9A0.6 0.6 0 0 1 27.5 35.6V51.4A0.6 0.6 0 0 1 26.9 52H13.1A0.6 0.6 0 0 1 12.5 51.4V35.6A0.6 0.6 0 0 1 13.1 35Z" />
+    <path
+        android:fillColor="#2F5A3E"
+        android:pathData="M12.5 49H27.5V51H12.5Z" />
+    <path
+        android:fillColor="#2F5A3E"
+        android:pathData="M17.9 2 H22.1 Q22.9 2 22.9 2.8 V8.9 H17.1 V2.8 Q17.1 2 17.9 2 Z" />
+</vector>

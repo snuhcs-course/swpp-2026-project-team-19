@@ -1,9 +1,9 @@
 {
  "version": "bottle_icons_v3",
- "catalog": "catalog_v2_7_service",
+ "catalog": "catalog_v2_7_service + catalog_v2_service_i3_additions",
  "viewBox": "0 0 40 64",
  "notes": [
-  "One flat bottle per catalog brand. brandId and canonicalName are the catalog values (ai/catalog/catalog_v2_service.json).",
+  "One flat bottle per brand. brandId and canonicalName are the catalog values: ai/catalog/catalog_v2_service.json, plus ai/catalog/catalog_v2_service_i3_additions.json for the brands loaded on 2026-11-16.",
   "confidence: how closely the drawing follows the real bottle. reference = one of the 9 style references; high = checked against photos or sources; medium = shape and colours from sources; low = plausible bottle in the brand's colours.",
   "Brands in the live database that are not in this list have no bottle yet; show the neutral fallback for them."
  ],
@@ -31,6 +31,14 @@
    "drawable": "bm_bottle_aberlour",
    "svg": "svg/aberlour.svg",
    "confidence": "medium"
+  },
+  {
+   "key": "alfred_giraud",
+   "brandId": "4278688c-ed9a-545b-8417-cde9b0dbbfcc",
+   "canonicalName": "Alfred Giraud",
+   "drawable": "bm_bottle_alfred_giraud",
+   "svg": "svg/alfred_giraud.svg",
+   "confidence": "high"
   },
   {
    "key": "amrut",
@@ -249,6 +257,14 @@
    "confidence": "medium"
   },
   {
+   "key": "canadian_club",
+   "brandId": "3f27d632-b961-5b40-9e6d-ecbe71a77748",
+   "canonicalName": "Canadian Club",
+   "drawable": "bm_bottle_canadian_club",
+   "svg": "svg/canadian_club.svg",
+   "confidence": "medium"
+  },
+  {
    "key": "caol_ila",
    "brandId": "62a4b84c-2d39-5a63-9ae6-bad48eb29b1d",
    "canonicalName": "Caol Ila",
@@ -385,6 +401,14 @@
    "confidence": "medium"
   },
   {
+   "key": "ezra_brooks",
+   "brandId": "2fad4a49-a3ae-5039-b7da-f43f9e899ae4",
+   "canonicalName": "Ezra Brooks",
+   "drawable": "bm_bottle_ezra_brooks",
+   "svg": "svg/ezra_brooks.svg",
+   "confidence": "high"
+  },
+  {
    "key": "four_roses",
    "brandId": "a4c421c1-c7a2-53da-9dfc-e435cc204819",
    "canonicalName": "Four Roses",
@@ -430,6 +454,14 @@
    "canonicalName": "Glenburgie",
    "drawable": "bm_bottle_glenburgie",
    "svg": "svg/glenburgie.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "glencadam",
+   "brandId": "41bdb2c2-94a9-56fc-a3a0-5eaa922fc4a8",
+   "canonicalName": "Glencadam",
+   "drawable": "bm_bottle_glencadam",
+   "svg": "svg/glencadam.svg",
    "confidence": "high"
   },
   {
@@ -529,6 +561,22 @@
    "confidence": "medium"
   },
   {
+   "key": "hannah_whisky_merchants",
+   "brandId": "3158ef46-66fe-5b5b-89dc-765941983406",
+   "canonicalName": "Hannah Whisky Merchants",
+   "drawable": "bm_bottle_hannah_whisky_merchants",
+   "svg": "svg/hannah_whisky_merchants.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "hart_brothers",
+   "brandId": "531c8f35-5daa-523d-b743-66d189ac9160",
+   "canonicalName": "Hart Brothers",
+   "drawable": "bm_bottle_hart_brothers",
+   "svg": "svg/hart_brothers.svg",
+   "confidence": "medium"
+  },
+  {
    "key": "hibiki",
    "brandId": "cbfdf611-1ddb-5d13-a3a6-bf2fcdffd218",
    "canonicalName": "Hibiki",
@@ -598,6 +646,14 @@
    "canonicalName": "Jameson",
    "drawable": "bm_bottle_jameson",
    "svg": "svg/jameson.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "jim_beam",
+   "brandId": "8f44183e-0776-5097-84b4-0e326d8604a5",
+   "canonicalName": "Jim Beam",
+   "drawable": "bm_bottle_jim_beam",
+   "svg": "svg/jim_beam.svg",
    "confidence": "high"
   },
   {
@@ -681,6 +737,14 @@
    "confidence": "medium"
   },
   {
+   "key": "koval",
+   "brandId": "e91b4a99-e53b-5937-a2b1-a2c42b60ed19",
+   "canonicalName": "Koval",
+   "drawable": "bm_bottle_koval",
+   "svg": "svg/koval.svg",
+   "confidence": "high"
+  },
+  {
    "key": "la_maison_du_whisky",
    "brandId": "a4784c93-ef26-5276-8cbc-0a28170b7261",
    "canonicalName": "La Maison du Whisky",
@@ -705,6 +769,46 @@
    "confidence": "reference"
   },
   {
+   "key": "larceny",
+   "brandId": "87195fbd-d901-5c40-953c-9f88f88db20c",
+   "canonicalName": "Larceny",
+   "drawable": "bm_bottle_larceny",
+   "svg": "svg/larceny.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ledaig",
+   "brandId": "92c39b47-724d-572f-a632-9b214ec9aef7",
+   "canonicalName": "Ledaig",
+   "drawable": "bm_bottle_ledaig",
+   "svg": "svg/ledaig.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "legacy",
+   "brandId": "47e54db6-8918-58f3-a282-bcf843fc7181",
+   "canonicalName": "Legacy",
+   "drawable": "bm_bottle_legacy",
+   "svg": "svg/legacy.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "limavady",
+   "brandId": "a24d4ff9-ed03-5e1c-8b1a-dd8daf98677c",
+   "canonicalName": "Limavady",
+   "drawable": "bm_bottle_limavady",
+   "svg": "svg/limavady.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "liquid_treasures",
+   "brandId": "63cea05f-8b4c-590c-9eb3-f20bd6cb6d5b",
+   "canonicalName": "Liquid Treasures",
+   "drawable": "bm_bottle_liquid_treasures",
+   "svg": "svg/liquid_treasures.svg",
+   "confidence": "medium"
+  },
+  {
    "key": "loch_lomond",
    "brandId": "578645ab-fc88-5561-a91c-d1b924e6b144",
    "canonicalName": "Loch Lomond",
@@ -713,11 +817,35 @@
    "confidence": "medium"
   },
   {
+   "key": "lochlea",
+   "brandId": "164b1f70-329c-5b99-bc05-bd2707487d67",
+   "canonicalName": "Lochlea",
+   "drawable": "bm_bottle_lochlea",
+   "svg": "svg/lochlea.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "longmorn",
+   "brandId": "6b977586-efde-593b-8dab-5bf5263f5bdf",
+   "canonicalName": "Longmorn",
+   "drawable": "bm_bottle_longmorn",
+   "svg": "svg/longmorn.svg",
+   "confidence": "high"
+  },
+  {
    "key": "longrow",
    "brandId": "26967990-a766-5da6-bd69-d343f67bea76",
    "canonicalName": "Longrow",
    "drawable": "bm_bottle_longrow",
    "svg": "svg/longrow.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "mac_talla",
+   "brandId": "3d1af6b5-eabb-524a-8953-7c036c36666f",
+   "canonicalName": "Mac-Talla",
+   "drawable": "bm_bottle_mac_talla",
+   "svg": "svg/mac_talla.svg",
    "confidence": "medium"
   },
   {
@@ -777,6 +905,14 @@
    "confidence": "high"
   },
   {
+   "key": "minor_case",
+   "brandId": "82277343-ddbc-5d39-806a-af62598ca077",
+   "canonicalName": "Minor Case",
+   "drawable": "bm_bottle_minor_case",
+   "svg": "svg/minor_case.svg",
+   "confidence": "high"
+  },
+  {
    "key": "miyagikyo",
    "brandId": "8e07ce06-ff38-5da8-a0da-d79180befdc2",
    "canonicalName": "Miyagikyo",
@@ -806,6 +942,14 @@
    "canonicalName": "Nagahama",
    "drawable": "bm_bottle_nagahama",
    "svg": "svg/nagahama.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "naked_grouse",
+   "brandId": "27427af1-45be-5aa4-8d48-68ae0ceb2c29",
+   "canonicalName": "Naked Grouse",
+   "drawable": "bm_bottle_naked_grouse",
+   "svg": "svg/naked_grouse.svg",
    "confidence": "high"
   },
   {
@@ -921,6 +1065,14 @@
    "confidence": "medium"
   },
   {
+   "key": "rebel_yell",
+   "brandId": "2164a53c-3af0-55dc-820e-2f3861aa7592",
+   "canonicalName": "Rebel Yell",
+   "drawable": "bm_bottle_rebel_yell",
+   "svg": "svg/rebel_yell.svg",
+   "confidence": "high"
+  },
+  {
    "key": "redbreast",
    "brandId": "95b6a0da-f24d-5589-afe8-6ba9d198ce15",
    "canonicalName": "Redbreast",
@@ -935,6 +1087,14 @@
    "drawable": "bm_bottle_redemption",
    "svg": "svg/redemption.svg",
    "confidence": "medium"
+  },
+  {
+   "key": "rittenhouse",
+   "brandId": "da04073a-57cf-56f0-b964-50064d2e4e51",
+   "canonicalName": "Rittenhouse",
+   "drawable": "bm_bottle_rittenhouse",
+   "svg": "svg/rittenhouse.svg",
+   "confidence": "high"
   },
   {
    "key": "roseisle",
@@ -1025,6 +1185,14 @@
    "confidence": "medium"
   },
   {
+   "key": "smoky_scot",
+   "brandId": "fdc086aa-42c5-52cd-88bd-116ac20a8b34",
+   "canonicalName": "Smoky Scot",
+   "drawable": "bm_bottle_smoky_scot",
+   "svg": "svg/smoky_scot.svg",
+   "confidence": "low"
+  },
+  {
    "key": "springbank",
    "brandId": "5d66ee6d-f551-586f-8ed3-087f926e5c32",
    "canonicalName": "Springbank",
@@ -1073,12 +1241,28 @@
    "confidence": "medium"
   },
   {
+   "key": "tamnavulin",
+   "brandId": "4b7fb838-12f2-519e-928a-beaa5b2733ab",
+   "canonicalName": "Tamnavulin",
+   "drawable": "bm_bottle_tamnavulin",
+   "svg": "svg/tamnavulin.svg",
+   "confidence": "medium"
+  },
+  {
    "key": "templeton",
    "brandId": "ffe3d0c4-720b-58ca-a6f3-3cf94826288b",
    "canonicalName": "Templeton",
    "drawable": "bm_bottle_templeton",
    "svg": "svg/templeton.svg",
    "confidence": "medium"
+  },
+  {
+   "key": "the_chita",
+   "brandId": "ee815569-d763-56d4-8787-46242515ea00",
+   "canonicalName": "The Chita",
+   "drawable": "bm_bottle_the_chita",
+   "svg": "svg/the_chita.svg",
+   "confidence": "high"
   },
   {
    "key": "the_ileach",
@@ -1105,6 +1289,14 @@
    "confidence": "medium"
   },
   {
+   "key": "the_singleton",
+   "brandId": "c40fc544-34ec-5317-bf61-21e8b7cd4788",
+   "canonicalName": "The Singleton",
+   "drawable": "bm_bottle_the_singleton",
+   "svg": "svg/the_singleton.svg",
+   "confidence": "high"
+  },
+  {
    "key": "the_whisky_agency",
    "brandId": "7af2eaed-3e2d-5ca1-8657-b1d20d627e0c",
    "canonicalName": "The Whisky Agency",
@@ -1129,12 +1321,36 @@
    "confidence": "medium"
   },
   {
+   "key": "virginia_distillery_co",
+   "brandId": "9fbb97bd-9444-5899-944e-57f3ac1a9183",
+   "canonicalName": "Virginia Distillery Co.",
+   "drawable": "bm_bottle_virginia_distillery_co",
+   "svg": "svg/virginia_distillery_co.svg",
+   "confidence": "high"
+  },
+  {
    "key": "weller",
    "brandId": "3b2210d9-8d4b-5bfa-ae3c-a5579e80a2b1",
    "canonicalName": "Weller",
    "drawable": "bm_bottle_weller",
    "svg": "svg/weller.svg",
    "confidence": "medium"
+  },
+  {
+   "key": "whiskynavi",
+   "brandId": "16a0841f-5100-565b-b02c-9575115c41ee",
+   "canonicalName": "Whiskynavi",
+   "drawable": "bm_bottle_whiskynavi",
+   "svg": "svg/whiskynavi.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "whistlepig",
+   "brandId": "08dcde6f-fd84-5eb7-bbb0-a2469e4dd679",
+   "canonicalName": "WhistlePig",
+   "drawable": "bm_bottle_whistlepig",
+   "svg": "svg/whistlepig.svg",
+   "confidence": "high"
   },
   {
    "key": "widow_jane",
@@ -1150,6 +1366,14 @@
    "canonicalName": "Wild Turkey",
    "drawable": "bm_bottle_wild_turkey",
    "svg": "svg/wild_turkey.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "wildmoor",
+   "brandId": "3a1dd10f-c8c9-5c4a-ada6-f7d1f7aa0bc7",
+   "canonicalName": "Wildmoor",
+   "drawable": "bm_bottle_wildmoor",
+   "svg": "svg/wildmoor.svg",
    "confidence": "medium"
   },
   {
@@ -1183,6 +1407,22 @@
    "drawable": "bm_bottle_yamazaki",
    "svg": "svg/yamazaki.svg",
    "confidence": "medium"
+  },
+  {
+   "key": "yellow_rose",
+   "brandId": "f927208f-0484-5156-a5f5-94f584e38a8f",
+   "canonicalName": "Yellow Rose",
+   "drawable": "bm_bottle_yellow_rose",
+   "svg": "svg/yellow_rose.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "yellowstone",
+   "brandId": "5eb36692-d62f-599d-a7b2-839c140132c4",
+   "canonicalName": "Yellowstone",
+   "drawable": "bm_bottle_yellowstone",
+   "svg": "svg/yellowstone.svg",
+   "confidence": "high"
   },
   {
    "key": "yoichi",

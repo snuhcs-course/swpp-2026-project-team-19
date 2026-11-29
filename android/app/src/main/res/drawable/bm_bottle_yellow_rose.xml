@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Yellow Rose (docs/bottle_icons/README.md, source docs/bottle_icons/svg/yellow_rose.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C6BAAA"
+        android:pathData="M17.7 9.5 H22.3 V14 C22.3 18 30 18.5 30 20 V22 H10 V20 C10 18.5 17.7 18 17.7 14 Z" />
+    <path
+        android:fillColor="#C8882E"
+        android:pathData="M10 22 H30 V59.5 Q30 61.5 28 61.5 H12 Q10 61.5 10 59.5 Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M11.6 38H28.4A0.6 0.6 0 0 1 29 38.6V51.4A0.6 0.6 0 0 1 28.4 52H11.6A0.6 0.6 0 0 1 11 51.4V38.6A0.6 0.6 0 0 1 11.6 38Z" />
+    <path
+        android:fillColor="#8A4A2A"
+        android:pathData="M11 50H29V51H11Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.7 12H22.3V16H17.7Z" />
+    <path
+        android:fillColor="#9A7A60"
+        android:pathData="M17.6 3 H22.4 Q23.2 3 23.2 3.8 V9.9 H16.8 V3.8 Q16.8 3 17.6 3 Z" />
+</vector>

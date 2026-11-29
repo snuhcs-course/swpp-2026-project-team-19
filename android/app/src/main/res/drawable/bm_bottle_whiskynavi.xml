@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Whiskynavi (docs/bottle_icons/README.md, source docs/bottle_icons/svg/whiskynavi.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.1 8.5 H21.9 V17 C21.9 21 28 21.5 28 24 V26 H12 V24 C12 21.5 18.1 21 18.1 17 Z" />
+    <path
+        android:fillColor="#B86A2E"
+        android:pathData="M12 26 H28 V59.5 Q28 61.5 26 61.5 H14 Q12 61.5 12 59.5 Z" />
+    <path
+        android:fillColor="#F4F0E6"
+        android:pathData="M13.6 33H26.4A0.6 0.6 0 0 1 27 33.6V50.4A0.6 0.6 0 0 1 26.4 51H13.6A0.6 0.6 0 0 1 13 50.4V33.6A0.6 0.6 0 0 1 13.6 33Z" />
+    <path
+        android:fillColor="#6A9A5A"
+        android:pathData="M13 40H27V46H13Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M18 2 H22 Q22.8 2 22.8 2.8 V8.9 H17.2 V2.8 Q17.2 2 18 2 Z" />
+</vector>

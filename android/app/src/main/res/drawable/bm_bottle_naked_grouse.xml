@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Naked Grouse (docs/bottle_icons/README.md, source docs/bottle_icons/svg/naked_grouse.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#B9A48E"
+        android:pathData="M17.7 9 H22.3 V15 C22.3 19 30 19.5 30 20 V22 H10 V20 C10 19.5 17.7 19 17.7 15 Z" />
+    <path
+        android:fillColor="#7A3A22"
+        android:pathData="M10 22 H30 V59.5 Q30 61.5 28 61.5 H12 Q10 61.5 10 59.5 Z" />
+    <path
+        android:fillColor="#8A4A2E"
+        android:pathData="M11.6 36H28.4A0.6 0.6 0 0 1 29 36.6V49.4A0.6 0.6 0 0 1 28.4 50H11.6A0.6 0.6 0 0 1 11 49.4V36.6A0.6 0.6 0 0 1 11.6 36Z" />
+    <path
+        android:fillColor="#3E7A80"
+        android:pathData="M17.7 11H22.3V15H17.7Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.6 2.5 H22.4 Q23.2 2.5 23.2 3.3 V9.4 H16.8 V3.3 Q16.8 2.5 17.6 2.5 Z" />
+</vector>
