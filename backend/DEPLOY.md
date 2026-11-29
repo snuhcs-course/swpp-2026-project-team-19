@@ -398,7 +398,11 @@ Each switch is a line in `backend/.env` on the server, followed by `sudo systemc
 | Paid extraction (OpenRouter) | `MENU_EXTRACTOR`, or `OPENROUTER_DAILY_PHOTO_LIMIT` | `gemini` to stop it at once; a lower limit only reduces it | With `MENU_EXTRACTOR=gemini`, photos skip OpenRouter and are read by the Gemini API ([Extraction through OpenRouter](#6-operations)). The lowest limit is `1` (`0` is refused), and it still lets one photo a day through OpenRouter when none has gone yet that day. This stops the spending, not the AI. |
 | AI menu extraction | `MENU_EXTRACTOR` | `off` | No menu photo goes to an AI service. New menu photo uploads answer `503 MENU_IMPORT_DISABLED` and store nothing; owners enter menus by hand. |
 
-**Turning AI menu extraction off.** Set `MENU_EXTRACTOR=off` and restart. Note the current value first (the `grep` above); turn extraction on again by putting that value back and restarting. While it is off:
+**Turning AI menu extraction off.** Set `MENU_EXTRACTOR=off` and restart. Note the current value first (the `grep` above); turn extraction on again by putting that value back and restarting.
+
+A restart does not stop an import that is being read: the old process waits for it to finish and keeps sending its remaining photos, for up to 90 seconds until systemd kills it. When no more photos may go out (a privacy or provider incident), stop the process at once instead: `sudo systemctl kill -s KILL bottlemap-api`. systemd starts it again with the new setting about 3 seconds later, and the interrupted import is left as described above.
+
+While it is off:
 
 - `POST /api/bars/{barId}/menu-imports` answers `503 MENU_IMPORT_DISABLED` after the usual sign-in, permission and bar checks. It stores no photo or import and does not count against the daily photo limit, and a retry of an upload accepted before gets the same answer.
 - Approving an owner application creates the owner but not the first menu import, as when the bar already has an unfinished one. The menu photos stay with the application, and the owner enters the menu by hand or uploads the photos again once extraction is back on.
