@@ -12,6 +12,7 @@ from app.core.access_log import strip_location_from_access_log
 from app.core.auth_config import load_supabase_auth_settings
 from app.core.business_number_crypto import get_business_number_cipher
 from app.core.errors import register_error_handlers
+from app.core.request_log import RequestLogMiddleware, install_request_logger
 from app.core.security import warn_if_temporary_login_is_on
 from app.core.version import get_version
 from app.db.session import get_session_factory
@@ -97,8 +98,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 # The location (lat/lng) and the map area (south/west/north/east) arrive as query parameters;
 # keep them out of the access log.
 strip_location_from_access_log()
+# One line per request with its route template, status and duration (no query or body); see app.core.request_log.
+install_request_logger()
 
 app = FastAPI(title="BottleMap API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(RequestLogMiddleware)
 register_error_handlers(app)
 app.include_router(api_router)
 mount_admin(app)
