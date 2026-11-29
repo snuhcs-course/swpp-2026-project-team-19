@@ -78,6 +78,7 @@ def test_lists_my_bars_with_their_management_state(client, db_session, supabase)
         },
         "customerPhone": "02-000-0000",
         "customerPhoneSource": "bar",
+        "phonePublic": True,
         "ownerContactPhonePublic": False,
         "createdAt": rfc3339(busy.created_at),
         "updatedAt": rfc3339(busy.updated_at),

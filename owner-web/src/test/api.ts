@@ -75,7 +75,7 @@ export function ownerApplication(overrides: Partial<Application> = {}): Applicat
     status: "pending",
     applicant: { userId: ME.userId, email: ME.email, displayName: ME.displayName },
     bar: null,
-    proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "025551234" },
+    proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "025551234", phonePublic: true },
     businessRegistrationNumber: "1234567891",
     representativeName: "김민준",
     openingDate: "2019-05-14",

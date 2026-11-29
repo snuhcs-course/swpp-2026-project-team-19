@@ -122,6 +122,7 @@ def submit_application(
         application.proposed_bar_name = request.proposedBar.name
         application.proposed_address = request.proposedBar.address
         application.proposed_phone = request.proposedBar.phone or None
+        application.proposed_phone_public = request.proposedBar.phonePublic
     try:
         with session.begin_nested():
             session.add(application)
@@ -468,6 +469,7 @@ def _response(
                 name=application.proposed_bar_name,
                 address=application.proposed_address,
                 phone=application.proposed_phone,
+                phonePublic=application.proposed_phone_public,
             )
             if application.application_type == OwnerApplicationType.NEW_BAR
             else None

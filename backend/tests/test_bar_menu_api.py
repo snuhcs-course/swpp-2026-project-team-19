@@ -319,6 +319,103 @@ def test_an_operator_with_an_uncheckable_token_does_not_get_sold_out_items(clien
     assert [name for name, _, _ in lines(body)] == ["Ardbeg 10", "Ardbeg Uigeadail"]
 
 
+# ---- includeSoldOut: sold-out items for guests and customers too (spec 3.9, 3.14.8) ----
+
+
+def as_guest_and_customer(token_for):
+    return {"guest": {}, "customer": {"Authorization": f"Bearer {token_for('customer')}"}}
+
+
+@pytest.mark.parametrize("caller", ["guest", "customer"])
+def test_include_sold_out_returns_sold_out_items_in_place(client, db_session, token_for, caller):
+    bar = menu_with_a_sold_out_item(db_session)
+    headers = as_guest_and_customer(token_for)[caller]
+    managed = client.get(f"/api/bars/{bar.id}/menu", headers={"Authorization": f"Bearer {token_for('operator')}"})
+
+    body = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "true"}, headers=headers).json()
+
+    assert lines(body) == [("Ardbeg 10", 1, False), ("Ardbeg 5", 2, True), ("Ardbeg Uigeadail", 3, False)]
+    assert body["items"] == managed.json()["items"]
+    assert body["items"][1]["options"][0] | {"menuEntryOptionId": None} == {
+        "menuEntryOptionId": None,
+        "optionLabel": None,
+        "pourMl": 30,
+        "priceKrw": 12000,
+        "discount": None,
+        "sortOrder": 1,
+    }
+
+
+@pytest.mark.parametrize("caller", ["guest", "customer"])
+def test_include_sold_out_returns_a_menu_all_sold_out(client, db_session, token_for, caller):
+    bar = menu_with_a_sold_out_item(db_session, all_sold_out=True)
+    headers = as_guest_and_customer(token_for)[caller]
+
+    body = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "true"}, headers=headers).json()
+
+    assert lines(body) == [("Ardbeg 10", 1, True), ("Ardbeg 5", 2, True), ("Ardbeg Uigeadail", 3, True)]
+    assert None not in (body["menuBoardId"], body["menuVersion"], body["publishedAt"])
+
+
+@pytest.mark.parametrize("caller", ["guest", "customer"])
+def test_include_sold_out_on_a_bar_without_a_menu_is_still_empty(client, db_session, token_for, caller):
+    bar = make_bar(db_session)
+    headers = as_guest_and_customer(token_for)[caller]
+
+    body = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "true"}, headers=headers).json()
+
+    assert (body["menuBoardId"], body["menuVersion"], body["publishedAt"], body["items"]) == (None, None, None, [])
+
+
+@pytest.mark.parametrize("caller", ["guest", "customer"])
+@pytest.mark.parametrize("params", [{}, {"includeSoldOut": "false"}])
+@pytest.mark.parametrize(
+    ("all_sold_out", "expected"), [(False, [("Ardbeg 10", 1, False), ("Ardbeg Uigeadail", 3, False)]), (True, [])]
+)
+def test_without_include_sold_out_sold_out_items_stay_left_out(
+    client, db_session, token_for, caller, params, all_sold_out, expected
+):
+    bar = menu_with_a_sold_out_item(db_session, all_sold_out=all_sold_out)
+    headers = as_guest_and_customer(token_for)[caller]
+
+    body = client.get(f"/api/bars/{bar.id}/menu", params=params, headers=headers).json()
+
+    assert lines(body) == expected
+    assert body["menuBoardId"] is not None
+
+
+@pytest.mark.parametrize("params", [{}, {"includeSoldOut": "false"}, {"includeSoldOut": "true"}])
+def test_an_operator_gets_sold_out_items_whatever_include_sold_out_says(client, db_session, token_for, params):
+    bar = menu_with_a_sold_out_item(db_session)
+    operator = {"Authorization": f"Bearer {token_for('operator')}"}
+
+    body = client.get(f"/api/bars/{bar.id}/menu", params=params, headers=operator).json()
+
+    assert lines(body) == [("Ardbeg 10", 1, False), ("Ardbeg 5", 2, True), ("Ardbeg Uigeadail", 3, False)]
+
+
+def test_include_sold_out_does_not_show_an_inactive_bar(client, db_session, token_for):
+    bar = menu_with_a_sold_out_item(db_session)
+    bar.status = BarStatus.INACTIVE
+    db_session.flush()
+
+    for headers in as_guest_and_customer(token_for).values():
+        response = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "true"}, headers=headers)
+        assert response.status_code == 404
+        assert response.json()["error"]["code"] == "BAR_NOT_FOUND"
+
+
+def test_include_sold_out_must_be_a_boolean(client, db_session):
+    bar = make_bar(db_session)
+
+    response = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "abc"})
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_FAILED"
+    assert [(e["path"], e["code"]) for e in error["fieldErrors"]] == [("includeSoldOut", "BOOL_PARSING")]
+
+
 def permission_queries(statements) -> list[str]:
     return [sql for sql in statements if "bar_owners" in sql or "FROM users" in sql]
 
@@ -339,6 +436,17 @@ def test_the_callers_permission_is_read_only_when_a_sold_out_item_is_there(clien
 
     assert permission_queries(for_plain) == permission_queries(for_guest) == []
     assert permission_queries(for_customer) != []
+
+
+def test_include_sold_out_does_not_read_the_callers_permission(client, db_session, supabase):
+    bar = menu_with_a_sold_out_item(db_session)
+    customer = {"Authorization": f"Bearer {supabase.token(sub='customer-subject')}"}
+
+    with recorded_statements(db_session) as statements:
+        response = client.get(f"/api/bars/{bar.id}/menu", params={"includeSoldOut": "true"}, headers=customer)
+
+    assert [sold_out for _, _, sold_out in lines(response.json())] == [False, True, False]
+    assert permission_queries(statements) == []
 
 
 def test_an_inactive_bar_with_sold_out_items_asks_for_the_permission_once(client, db_session, supabase):

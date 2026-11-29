@@ -16,7 +16,7 @@ const APPLICATION_ID = "cccccccc-cccc-4ccc-8ccc-ccccccccccc1";
 const user = () => userEvent.setup();
 const title = (name: string) => screen.findByRole("heading", { level: 1, name });
 const card = (name: string) => screen.findByRole("article", { name });
-const proposed = (name: string) => ({ name, address: "서울특별시 관악구 관악로 1 2층", phone: "025551234" });
+const proposed = (name: string) => ({ name, address: "서울특별시 관악구 관악로 1 2층", phone: "025551234", phonePublic: true });
 const BUSINESS = { businessNumber: "1234567891", representativeName: "김민준", openingDate: "2019-05-14" };
 const PUBLISHED = { menuBoardId: "m", menuVersion: 1, publishedAt: "2026-11-20T03:00:00Z", confirmedAt: null };
 
@@ -350,7 +350,7 @@ describe("reapply and remove (rejected)", () => {
       applications: [
         ownerApplication({
           status: "rejected",
-          proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "025551234" },
+          proposedBar: { name: "몰트 앤 무드", address: "서울특별시 관악구 관악로 1 2층", phone: "025551234", phonePublic: true },
           rejectionReason: "다시 확인해 주세요.",
         }),
       ],

@@ -33,6 +33,7 @@ DETAIL_FIELDS = {
     "owner",
     "customerPhone",
     "customerPhoneSource",
+    "phonePublic",
     "ownerContactPhonePublic",
     "createdAt",
     "updatedAt",

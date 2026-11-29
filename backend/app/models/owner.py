@@ -79,6 +79,10 @@ class BarOwnerApplication(Base):
             name="ck_bar_owner_applications_business_registration_number_hmac",
         ),
         CheckConstraint(
+            "(application_type = 'new_bar') = (proposed_phone_public IS NOT NULL)",
+            name="ck_bar_owner_applications_proposed_phone_public",
+        ),
+        CheckConstraint(
             "(rejection_reason IS NOT NULL) = (status = 'rejected')",
             name="ck_bar_owner_applications_rejection_reason",
         ),
@@ -134,6 +138,8 @@ class BarOwnerApplication(Base):
     proposed_bar_name: Mapped[str | None] = mapped_column(String(150), nullable=True)
     proposed_address: Mapped[str | None] = mapped_column(String(500), nullable=True)
     proposed_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    # new_bar only: whether customers see proposed_phone, copied to bars.phone_public on approval (spec 3.11.2).
+    proposed_phone_public: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     # The business registration number is stored only encrypted, with a lookup value to compare it by;
     # read and set it through `business_registration_number` below.
     business_registration_number_ciphertext: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)

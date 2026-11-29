@@ -22,6 +22,12 @@ export interface ApplicationDraft {
   address: string;
   addressDetail: string;
   storePhone: string;
+  /**
+   * Whether customers see `storePhone` once the bar is approved (`proposedBar.phonePublic`, spec 3.11.2). The
+   * form has no item for it yet, so it is the default true, or the value of the rejected application this
+   * draft resends; a draft saved before this field existed loads with true.
+   */
+  storePhonePublic: boolean;
   contactPhone: string;
   /**
    * Consent to show `contactPhone` to customers while the bar has no phone (`contactPhonePublic`, spec 3.11.2).
@@ -68,6 +74,7 @@ export function emptyDraft(): ApplicationDraft {
     address: "",
     addressDetail: "",
     storePhone: "",
+    storePhonePublic: true,
     contactPhone: "",
     contactPhonePublic: false,
     verification: null,

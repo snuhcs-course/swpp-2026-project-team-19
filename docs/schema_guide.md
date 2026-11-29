@@ -318,7 +318,8 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `address` | `varchar(500)`, NOT NULL | `서울특별시 관악구 관악로 1 2층` | 도로명 주소와 층·호수 등 상세 위치를 하나의 표시용 주소로 저장한다. |
 | `latitude` | `decimal(9,6)`, NOT NULL, CHECK -90~90 | `37.478321` | WGS84 위도다. 지도 표시와 고객 위치와의 직선 거리 계산에 사용한다. |
 | `longitude` | `decimal(9,6)`, NOT NULL, CHECK -180~180 | `126.951234` | WGS84 경도다. 지도 표시와 고객 위치와의 직선 거리 계산에 사용한다. |
-| `phone` | `varchar(30)`, nullable | `02-1234-5678` | 업장 상세 정보로 제공할 수 있다. 고객에게는 항상 이 번호가 먼저 보이고, 없을 때만 공개에 동의한 업주 연락처(`bar_owner_applications.contact_phone_public`)가 보인다. |
+| `phone` | `varchar(30)`, nullable | `02-1234-5678` | 업장 상세 정보로 제공할 수 있다. `phone_public`이 `true`이면 고객에게 이 번호가 먼저 보이고, 없을 때만 공개에 동의한 업주 연락처(`bar_owner_applications.contact_phone_public`)가 보인다. |
+| `phone_public` | `boolean`, NOT NULL, 기본 `true` | `true` | `phone`을 고객에게 보여 줄지다. `false`이면 번호를 지우지 않고 고객에게만 숨기며, 고객에게는 번호가 보이지 않는다. 업주 연락처로 대신하지 않는다(API 명세 3.9). 업주와 운영자의 관리 화면에는 `phone`이 계속 보인다(API 명세 3.6). `phone`이 없으면 영향이 없다. 새 업장 신청을 승인하면 신청의 `proposed_phone_public`을 쓰고, 그 뒤에는 업장 수정(API 명세 3.7)으로 바꾼다. 컬럼이 생기기 전의 업장은 고객이 보던 번호가 바뀌지 않도록 `true`다. |
 | `description` | `varchar(100)`, nullable | `싱글몰트 위주의 조용한 바` | 업장 한 줄 소개다. 업주나 운영자가 업장 수정(API 명세 3.7)으로 정하고, 앞뒤 공백을 지운 값을 저장하며 공백뿐이면 null이다. 줄바꿈을 허용하고 이스케이프 없이 받은 그대로 저장한다. 업장을 만들 때(생성, 신청 승인)는 받지 않아 null이다. 고객 업장 상세(API 명세 3.9)에 나온다. |
 | `default_pour_ml` | `smallint`, nullable, CHECK 1~999 | `30` | 업주가 정한 매장 기본 잔 용량이다. 메뉴 직접 편집과 검수 화면이 잔 옵션의 용량 입력 칸을 미리 채우는 데만 쓴다. 백엔드가 게시 메뉴에 자동으로 적용하지 않으며, 바꿔도 이미 게시된 옵션은 바뀌지 않는다. |
 | `tags` | `varchar(24)[]`, NOT NULL, 기본 `{}` | `{싱글몰트,조용한 분위기}` | 매장 태그를 표시 순서대로 저장한다. 최대 5개이고, 태그마다 앞뒤 공백을 지운 1~24자이며 줄바꿈과 제어 문자가 없고, 대소문자를 무시해도 서로 다르다. 업주나 운영자가 업장 수정(API 명세 3.7)으로 목록 전체를 바꾼다. 자유 입력이며 검색에는 쓰지 않는다. 검색에 쓰게 되면 별도 테이블이나 GIN 인덱스를 검토한다. |
@@ -341,6 +342,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `proposed_bar_name` | `varchar(150)`, nullable | `신림 몰트 하우스` | `new_bar`에서만 쓰며 필수다. 승인할 때 운영자가 고칠 수 있다. |
 | `proposed_address` | `varchar(500)`, nullable | `서울특별시 관악구 신림로 2 3층` | `new_bar`에서만 쓰며 필수다. |
 | `proposed_phone` | `varchar(30)`, nullable | `02-1234-5678` | `new_bar`에서만 쓰며 선택이다. |
+| `proposed_phone_public` | `boolean`, nullable | `true` | `new_bar`에서 신청자가 고른 매장 전화번호의 고객 공개 여부다(API 명세 3.11.2). `new_bar`이면 값이 있고 `existing_bar`이면 `null`이다(CHECK). 보내지 않으면 `true`이며, 승인할 때 만든 업장의 `bars.phone_public`이 된다. 컬럼이 생기기 전의 `new_bar` 신청은 `true`다. |
 | `business_registration_number_ciphertext` | `bytea`, NOT NULL | Fernet 토큰 | 하이픈을 뺀 사업자등록번호 10자리(검증번호가 맞아야 한다)를 암호화한 값이다. 운영자가 실제 사업자인지 확인하는 근거이며, 운영자 화면과 국세청 재검증 때 서버가 `BUSINESS_NUMBER_ENCRYPTION_KEYS`로 복호화한다. 평문은 저장하지 않는다. |
 | `business_registration_number_hmac` | `bytea`, NOT NULL | 32바이트 | 사업자등록번호의 HMAC-SHA256 값이다(키 `BUSINESS_NUMBER_HMAC_KEY`). 같은 번호는 같은 값이 되므로, 대기 중 중복과 같은 번호를 쓰는 다른 신청을 이 값으로 찾는다. 암호문은 같은 번호도 매번 달라 비교할 수 없기 때문에 따로 둔다. |
 | `representative_name` | `varchar(100)`, NOT NULL | `김사장` | 사업자등록증의 대표자 성명이다. 국세청 진위확인에 필요하다. |
@@ -573,10 +575,10 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `product_id` | `uuid`, nullable, FK → `products.id` | Deanston 12 상품 ID | 어떤 정규 상품인지 나타낸다. 카탈로그에 매칭되지 않아 운영자의 연결을 기다리는 위스키와 위스키가 아닌 메뉴는 `null`이다(API 명세 3.9). |
 | `kind` | `menu_item_kind`, NOT NULL, 기본 `whisky` | `other` | 위스키 메뉴인지, 위스키가 아닌 메뉴인지다(4.20). 상품에 연결된 항목은 항상 `whisky`이고, `other`는 상품에 연결하지 않는다. |
 | `name_key` | `text`, nullable | `진토닉` | 상품이 없는 항목의 메뉴판 이름을 공통 정규화 함수(별칭과 같은 함수)로 정규화한 값이다. 메뉴판 이름은 200자까지지만 NFKC 정규화로 길어질 수 있어 길이 제한을 두지 않는다. 상품이 없는 항목을 업장 안에서 구분하는 키이며, 다음 메뉴판을 올렸을 때 같은 메뉴를 알아보는 데 쓴다. 상품에 연결된 항목은 `null`이다. |
-| `sold_out_at` | `timestamptz`, nullable | `2026-11-02T12:00:00Z` | 품절로 표시한 시각이다. `null`이면 판매 중이다(API 명세 3.14.8). 품절 항목은 메뉴판에 남지만 손님의 업장 메뉴에서는 빠지고, 업주와 운영자에게만 품절로 보인다. 고객 검색은 기본으로 빼고, `includeSoldOut = true`로 검색하면 품절로 표시해 판매 중인 업장 뒤에 둔다(API 명세 3.10.2). 인기 위스키의 업장 수에는 세지 않는다. 항목이 현재 메뉴판에서 빠지면 `null`로 되돌려, 다시 추가했을 때 판매 중으로 시작한다. 메뉴판을 다시 써도 이 행은 남으므로 품절을 여기에 저장한다. |
+| `sold_out_at` | `timestamptz`, nullable | `2026-11-02T12:00:00Z` | 품절로 표시한 시각이다. `null`이면 판매 중이다(API 명세 3.14.8). 품절 항목은 메뉴판에 남는다. 손님의 업장 메뉴에서는 기본으로 빠지고 `includeSoldOut = true`로 조회하면 품절로 표시되어 나오며(API 명세 3.9), 업주와 운영자에게는 항상 품절로 보인다. 고객 검색은 기본으로 빼고, `includeSoldOut = true`로 검색하면 품절로 표시해 판매 중인 업장 뒤에 둔다(API 명세 3.10.2). 인기 위스키의 업장 수에는 세지 않는다. 항목이 현재 메뉴판에서 빠지면 `null`로 되돌려, 다시 추가했을 때 판매 중으로 시작한다. 메뉴판을 다시 써도 이 행은 남으므로 품절을 여기에 저장한다. |
 | `created_at` | `timestamptz`, NOT NULL | `2026-09-28T04:30:00Z` | 업장 메뉴 항목 최초 생성 시점이다. |
 
-**핵심 원칙:** `(bar_id, product_id)`는 unique다. `product_id`가 `null`인 행끼리는 PostgreSQL이 서로 다른 값으로 보므로 이 제약에 걸리지 않는다. 상품이 없는 행은 `name_key`가 있어야 하고 상품이 있는 행은 `name_key`가 없어야 하며(`(product_id IS NULL) = (name_key IS NOT NULL)`), `kind = other`이면 `product_id`는 `null`이다(CHECK 제약). 현재 메뉴판에서 빠져도 행은 삭제하지 않는다. 현재 `menu_board_entries`에 연결되면 메뉴판에 있는 것이고, 연결되지 않으면 보관된 상태로 본다. 메뉴판에 있는 항목도 품절(`sold_out_at`)이면 손님의 업장 메뉴에는 보이지 않고 업주와 운영자에게만 보인다(API 명세 3.14.8). 고객 검색에는 `includeSoldOut = true`일 때만 품절로 표시되어 나온다(API 명세 3.10.2).
+**핵심 원칙:** `(bar_id, product_id)`는 unique다. `product_id`가 `null`인 행끼리는 PostgreSQL이 서로 다른 값으로 보므로 이 제약에 걸리지 않는다. 상품이 없는 행은 `name_key`가 있어야 하고 상품이 있는 행은 `name_key`가 없어야 하며(`(product_id IS NULL) = (name_key IS NOT NULL)`), `kind = other`이면 `product_id`는 `null`이다(CHECK 제약). 현재 메뉴판에서 빠져도 행은 삭제하지 않는다. 현재 `menu_board_entries`에 연결되면 메뉴판에 있는 것이고, 연결되지 않으면 보관된 상태로 본다. 메뉴판에 있는 항목도 품절(`sold_out_at`)이면 손님의 업장 메뉴에는 기본으로 보이지 않고, `includeSoldOut = true`일 때 품절로 표시되어 나온다. 업주와 운영자에게는 항상 보인다(API 명세 3.9, 3.14.8). 고객 검색에는 `includeSoldOut = true`일 때만 품절로 표시되어 나온다(API 명세 3.10.2).
 
 **상품이 없는 항목:** 현재 메뉴판 안에서 상품이 없는 항목끼리는 `name_key`가 겹치지 않는다. 메뉴판에서 빠진 예전 행과는 겹칠 수 있으므로 DB의 unique 제약이 아니라, 메뉴를 바꾸는 요청이 업장 행을 잠근 상태에서 백엔드가 확인한다(API 명세 3.14.1). 그래서 `(bar_id, name_key)` 인덱스는 unique가 아니다. 상품이 없는 항목은 메뉴판에서 빠지면 다시 쓰지 않고, 같은 이름을 다시 올리면 새 행을 만든다. 운영자가 `kind = whisky`인 항목을 상품에 연결하면 `product_id`를 채우고 `name_key`를 `null`로 바꾼다. 이때부터 고객 검색에 나온다. 정규화 규칙이 바뀌면 현재 메뉴판의 `name_key`를 별칭과 함께 다시 계산한다(6.1의 정규화 규칙 변경).
 
