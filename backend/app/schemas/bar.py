@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool, field_validator
 from pydantic_core import PydanticCustomError
 
 from app.schemas.bar_hours import OperatingException, WeeklyHours, WeeklyHoursInput, single_line
@@ -114,6 +114,11 @@ class BarDetail(BarSummary):
         "contact phone with their consent when `phone` is null. Not editable; `phone` is what PATCH changes"
     )
     customerPhoneSource: PhoneSource | None = Field(description=PHONE_SOURCE_DESCRIPTION)
+    ownerContactPhonePublic: bool | None = Field(
+        description="Whether the current owner agrees to show their application contact phone to customers while "
+        "`phone` is null (`contactPhonePublic` of their application); changed with PATCH. null when the bar has "
+        "no owner"
+    )
     createdAt: UtcDateTime
     updatedAt: UtcDateTime
 
@@ -150,8 +155,15 @@ class BarUpdateInput(BaseModel):
         default=None, description="Replaces all regular hours (spec 3.15.1); `[]` removes them"
     )
     status: Literal["active", "inactive"] | None = Field(default=None, description="Operators only")
+    ownerContactPhonePublic: StrictBool | None = Field(
+        default=None,
+        description="The current owner's consent to show their contact phone to customers while the bar has no "
+        "phone. The owner may send true or false; an operator only false, to withdraw it on the owner's request",
+    )
 
-    @field_validator("name", "address", "latitude", "longitude", "tags", "weeklyHours", "status")
+    @field_validator(
+        "name", "address", "latitude", "longitude", "tags", "weeklyHours", "status", "ownerContactPhonePublic"
+    )
     @classmethod
     def _not_null(cls, value: object) -> object:
         # Runs only for a value that was sent: a field left out keeps its default without validation.

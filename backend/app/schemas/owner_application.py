@@ -70,7 +70,7 @@ class _ApplicationInput(BusinessFieldsInput):
     contactPhonePublic: StrictBool = Field(
         default=False,
         description="Consent to show `contactPhone` to customers while the bar has no phone (spec 3.9). "
-        "Given only here and not changed later",
+        "Changed after approval with `ownerContactPhonePublic` of PATCH /api/bars/{barId}",
     )
     applicantNote: str | None = Field(default=None, max_length=500, description="Blank is stored as null")
 
