@@ -108,7 +108,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             val preview = vm.preview("fixture-bar", 0L)!!
-            assertEquals(2, preview.visibleMenu.size)
+            assertEquals(1, preview.visibleMenu.size)
             assertEquals("mock-lagavulin-10", preview.visibleMenu.single().productId)
             assertEquals(15000, preview.visibleMenu.single().options.single().priceKrw)
         }

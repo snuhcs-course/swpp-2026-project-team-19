@@ -10,10 +10,10 @@ import com.zerotoone.bottlemap.ui.common.UserInputException
  */
 internal fun requireLivePhoneVisibility(old:MockBar, updated:MockBar) {
     if(!updated.phonePublic && !updated.phone.isNullOrBlank())
-        throw UserInputException("전화번호 공개 설정은 서버 지원을 준비 중이에요. 변경 내용은 저장되지 않았어요.")
+        throw UserInputException("매장 전화번호의 공개 여부는 아직 서버에 저장할 수 없어요. 변경 내용은 저장되지 않았어요.")
 }
 
 internal fun requireLiveApplicationPhoneConsent(draft:MockRegistrationDraft) {
     if(draft.phonePublic!=true)
-        throw UserInputException("비공개 전화번호 보관은 서버 지원을 준비 중이에요. 신청은 제출되지 않았어요.")
+        throw UserInputException("매장 전화번호의 공개 여부는 서버 연동을 준비 중이에요. 신청은 제출되지 않았어요.")
 }

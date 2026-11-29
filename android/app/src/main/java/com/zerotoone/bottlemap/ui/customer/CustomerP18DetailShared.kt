@@ -193,7 +193,7 @@ internal fun P18OwnerParityMenuRow(
         maxOf(129.dp,measuredPricePx.toDp()+27.dp+pourWidth+10.dp)
     }
     // Owner's currently published menu and Customer use the same compact row.
-    val rowHeight=(maxOf(if(item.soldOut && highlighted)86f else 66f,(item.options.size*16+10).toFloat())*fontScale).dp
+    val rowHeight=(maxOf(66f,(item.options.size*16+10).toFloat())*fontScale).dp
     Box(Modifier.fillMaxWidth().height(rowHeight)) {
         if(highlighted) {
             // Extend the highlight BEYOND the fixed content slots, not into them.
@@ -230,10 +230,13 @@ internal fun P18OwnerParityMenuRow(
             }
             Column(Modifier.weight(1f),
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(item.menuDisplayName,color=primary,fontSize=12.sp,
-                    fontWeight=FontWeight.Bold,maxLines=2,
-                    overflow=TextOverflow.Ellipsis)
-                if(item.soldOut) P18SoldOutBadge()
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(item.menuDisplayName,modifier=Modifier.weight(1f,fill=false),
+                        color=primary,fontSize=12.sp,fontWeight=FontWeight.Bold,
+                        maxLines=2,overflow=TextOverflow.Ellipsis)
+                    if(item.soldOut) P18SoldOutBadge()
+                }
                 if(highlighted) {
                     Box(Modifier.background(P18Gold,RoundedCornerShape(20.dp))
                         .padding(horizontal=6.dp,vertical=1.dp)) {

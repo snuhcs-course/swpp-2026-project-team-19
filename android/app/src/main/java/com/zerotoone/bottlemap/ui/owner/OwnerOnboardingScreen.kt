@@ -634,7 +634,8 @@ fun OwnerOnboardingScreen(
                 OwnerActionButton("동의",{
                     save((latestDraft()?:draft).copy(phonePublic=true))
                     showPhoneConsent=false;forward(RegPage.REVIEW)
-                },Modifier.weight(1f).testTag("registration-phone-agree"))
+                },Modifier.weight(1f).testTag("registration-phone-agree"),
+                    minimumHeight=com.zerotoone.bottlemap.ui.theme.BottleMapSizes.secondaryButtonMinHeight)
             }
         }
     }

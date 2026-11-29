@@ -299,13 +299,13 @@ internal fun P18BarRow(
                     fontWeight=FontWeight.SemiBold,
                     modifier=Modifier.weight(1f,false),maxLines=1,
                     overflow=TextOverflow.Ellipsis)
+                if(row.soldOut) P18SoldOutBadge()
                 if(showDistance && row.distanceMeters!=null) {
                     Text(p18Distance(row.distanceMeters),color=P18Muted,fontSize=12.sp)
                 }
             }
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                if(row.soldOut) P18SoldOutBadge()
                 if(serving!=null) {
                     Text(p18Price(p18EffectivePrice(serving.priceKrw,serving.discount,at)),
                         color=if(row.soldOut) androidx.compose.ui.graphics.Color(0xFFB1B1B1) else P18Text,
@@ -751,11 +751,11 @@ private fun P18ResultsMap(
                             Text(selectedItem.barName,Modifier.weight(1f,false),
                                 color=P18Text,fontSize=16.sp,fontWeight=FontWeight.SemiBold,
                                 maxLines=1,overflow=TextOverflow.Ellipsis)
+                            if(selectedItem.soldOut) P18SoldOutBadge()
                             if(userLocation!=null && selectedItem.distanceMeters!=null)
                                 Text(p18Distance(selectedItem.distanceMeters),
                                     color=P18Muted,fontSize=12.sp)
                         }
-                        if(selectedItem.soldOut) P18SoldOutBadge()
                         if(selectedTags.isNotEmpty()) Row(
                             horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             selectedTags.take(2).forEach { tag ->

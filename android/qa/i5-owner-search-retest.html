@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy S23 · 실기기 피드백 재검증</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#211e1b;color:#f2ede8}body{max-width:900px;margin:32px auto;padding:0 20px;line-height:1.7}h1{font-size:25px}h2{font-size:20px;margin-top:32px}p{color:#c7bbb0}pre{background:#302b27;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px}button,select,textarea{font:inherit;min-height:46px;border:1px solid #786a60;border-radius:8px;background:#302b27;color:inherit;padding:8px 12px}button{cursor:pointer;background:#c99d6b;color:#211a14;font-weight:700}label{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #51473f}textarea{width:100%;box-sizing:border-box;min-height:110px}small{display:block;color:#c7bbb0}#copy-result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:20px;color:#c7bbb0}input[type=checkbox]{width:22px;height:22px;accent-color:#c99d6b}label>span{display:flex;gap:12px;align-items:start}@media(max-width:550px){label{grid-template-columns:1fr}body{margin-top:20px}}
+</style>
+<h1>Galaxy S23 · 수정 부분 재검증</h1>
+<p>브랜치: <code>feature/i5-p32-p33-p45-p46-approved-ux</code><br>각 항목의 체크는 통과를 뜻합니다. 실패는 선택 상자에서 기록하세요. 결과 전체를 한 번에 복사해 채팅에 붙여넣을 수 있습니다.</p>
+<pre>git fetch origin
+git switch feature/i5-p32-p33-p45-p46-approved-ux
+git pull --ff-only
+.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"</pre>
+<p>실제 USB Galaxy S23을 사용합니다. 앱 데이터를 지우지 마세요. P32는 입력 번호를 그대로 저장하고 공개 여부만 바꾸려는 기능입니다. 지금 서버의 공개 플래그는 업주 대체 연락처 전용이어서 매장 번호용 연동 협의가 필요합니다. P45는 서버가 고객에게 품절 항목도 반환해야 검증할 수 있습니다. 차단 확인을 기능 완료로 기록하지 마세요.</p>
+<div id="checks"></div>
+<h2>메모</h2><textarea id="notes" aria-label="검증 메모" placeholder="실패 재현 절차·기대 결과·실제 결과 (실제 연락처·로그인 정보는 적지 마세요)"></textarea>
+<p><button id="copy">결과 복사</button> <span id="status" role="status" aria-live="polite"></span></p><pre id="copy-result" hidden></pre>
+<script>
+const groups=[['이번 수정 · 재검증',[
+'전화번호 동의 팝업의 나중에/동의 버튼 크기가 나중에 기준으로 동일하다.',
+'고객 메뉴의 품절 배지가 위스키 이름 바로 오른쪽 같은 줄에 있고 가격·용량은 그대로다. (현재 서버는 고객 품절 항목을 빼므로, 반환되는 테스트 데이터가 있을 때 검증)',
+'검색 목록과 지도 선택 카드의 품절 배지가 매장명 옆 같은 줄에 있다. 상세 진입·가격·정렬이 유지된다.'
+]],['아직 미확인인 검색 상태',[
+'준비된 테스트 데이터에서 판매 중만/모두 품절/등록 매장 없음이 서로 구분된다. 이전 검증의 10번 항목이다.'
+]]];
+let rows=[];let n=0;const host=document.querySelector('#checks');
+for(const [title,items] of groups){const h=document.createElement('h2');h.textContent=title;host.append(h);for(const text of items){n++;const label=document.createElement('label');const span=document.createElement('span');const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label',n+'. '+text);const copy=document.createElement('span');copy.textContent=n+'. '+text;span.append(check,copy);const select=document.createElement('select');select.setAttribute('aria-label',n+'번 결과');for(const [value,name] of [['pending','미확인'],['pass','통과'],['fail','실패'],['blocked','서버 대기']]){const o=document.createElement('option');o.value=value;o.textContent=name;select.append(o)}check.onchange=()=>{select.value=check.checked?'pass':'pending'};select.onchange=()=>{check.checked=select.value==='pass'};label.append(span,select);host.append(label);rows.push({text,select})}}
+document.querySelector('#copy').onclick=async()=>{const marks={pass:'[x] 통과',pending:'[ ] 미확인',fail:'[!] 실패',blocked:'[ ] 서버 대기'};const result=['Galaxy S23 실기기 검증 결과','브랜치: feature/i5-p32-p33-p45-p46-approved-ux','기기: Galaxy S23','',...rows.map(({text,select},i)=>`${marks[select.value]} ${i+1}. ${text}`),'','메모: '+document.querySelector('#notes').value].join('\n');const output=document.querySelector('#copy-result');output.textContent=result;output.hidden=false;try{await navigator.clipboard.writeText(result);document.querySelector('#status').textContent='복사했어요.'}catch{document.querySelector('#status').textContent='아래 결과 전체를 선택해서 복사해 주세요.'}};
+</script></html>

@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.activity.ComponentActivity
@@ -217,6 +219,7 @@ class OwnerRegistrationV4ComposeTest {
             waitFor(page)
             compose.onNodeWithText("다음").performClick()
         }
+        compose.onNodeWithTag("registration-phone-agree").performClick()
         waitFor("이렇게\n신청할게요")
         compose.onNodeWithText("신청하기").performClick()
         waitFor("사업자 정보가\n맞지 않아요")
@@ -466,6 +469,8 @@ class OwnerRegistrationV4ComposeTest {
         val vm=show(MockOwnerSnapshot(registrationDraft=draft))
         compose.onNodeWithText("다음").performClick()
         compose.onNodeWithText("승인 후 매장 정보에서 바꿀 수 있어요.").assertExists()
+        compose.onNodeWithTag("registration-phone-later").assertHeightIsEqualTo(48.dp)
+        compose.onNodeWithTag("registration-phone-agree").assertHeightIsEqualTo(48.dp)
         compose.onNodeWithTag("registration-phone-later").performClick()
         compose.onNodeWithText("이렇게\n신청할게요").assertExists()
         compose.runOnIdle {
