@@ -295,6 +295,19 @@ The seed upserts by id: rows in the seed overwrite changes made to the same rows
 ## 6. Operations
 
 - **Logs:** `journalctl -u bottlemap-api -f` (API), `journalctl -u caddy -f` (HTTPS, proxy).
+- **Request timing (I5-P39):** every request logs one line, such as `request method=GET path=/api/bars/{barId} status=200 ms=42` (`app/core/request_log.py`).
+  - `path` is the route's template, `<unmatched>` when no route matched, and `/admin/{path}` for the dashboard's files. The query, the body and the headers are never logged; uvicorn's access line in the same log still has the query without the location (`app/core/access_log.py`).
+  - `status` is `500` for a request that ended in an exception before its response was complete. `ms` runs from the request reaching the API to the last byte of its response: Caddy's time is not in it, and neither is the menu photo extraction that an upload starts after answering `202`.
+  - The lines have a logger of their own (`bottlemap.request`, INFO), so they are in the service log although it shows only WARNING and above from the rest of the app.
+
+  ```bash
+  journalctl -u bottlemap-api --since "1 hour ago" | grep " request method="         # the lines
+  journalctl -u bottlemap-api --since today | grep -E " request method=.* status=5"  # 5xx only
+  cd ~/swpp-2026-project-team-19/backend
+  journalctl -u bottlemap-api -o short-iso --since "24 hours ago" | python3 scripts/request_stats.py
+  ```
+
+  `scripts/request_stats.py` only reads (stdin, or files given as arguments) and needs only the standard library. It prints, for each method and route, the count, p50, p95 and p99 in ms and the 5xx count, then the 5xx count and share of all requests, the 10 minutes with the most requests, and the requests in each minute. Percentiles are the nearest rank. Use `-o short-iso` so that the minutes carry the date; with the default format they are printed without a year. To keep a copy for later, save the journalctl output to a file first and give the file to the script. journald drops the oldest lines when it reaches its size limit (`journalctl --disk-usage`).
 - **Settings:** edit `backend/.env`, then `sudo systemctl restart bottlemap-api`.
 - **Restarts during menu processing:** menu photo processing runs inside the API process, so a restart (a deployment included) stops it. At start-up the service resumes the unfinished imports and logs `Recovering N menu imports interrupted by a restart`; an import resumed 3 times fails instead and logs `failed after 3 recoveries` (`journalctl -u bottlemap-api | grep -i "recover"`). The owner then uploads the photos again. Keep a single API process (no `--workers`): the recovery assumes nothing else is processing at start-up.
 - **Catalog changes:** load them with the Seed catalog workflow ([Loading the catalog seed](#loading-the-catalog-seed)).
