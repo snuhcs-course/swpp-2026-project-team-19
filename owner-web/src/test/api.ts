@@ -30,6 +30,7 @@ export function bar(barId: string, name: string, extra: Partial<MyBars["items"][
     owner: null,
     customerPhone: null,
     customerPhoneSource: null,
+    ownerContactPhonePublic: null,
     createdAt: "2026-11-01T03:00:00Z",
     updatedAt: "2026-11-01T03:00:00Z",
     ...extra,

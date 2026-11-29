@@ -15,7 +15,15 @@ import {
 } from "./barInfo";
 
 const BAR_ID = "22222222-2222-4222-8222-222222222222";
-const form = (change: Partial<BarInfoForm> = {}): BarInfoForm => ({ description: "", phone: "", pourMl: "", tags: [], hours: [], ...change });
+const form = (change: Partial<BarInfoForm> = {}): BarInfoForm => ({
+  description: "",
+  phone: "",
+  pourMl: "",
+  tags: [],
+  hours: [],
+  contactPhonePublic: null,
+  ...change,
+});
 /** The errors of a form opened on a bar with nothing set, so every typed value counts as edited. */
 const errorsOf = (typed: BarInfoForm) => barInfoErrors(typed, form());
 
@@ -109,6 +117,22 @@ describe("bar info rules (web)", () => {
     expect(barUpdate(before, { ...formFromBar(before), description: "소개 " })).toEqual({});
   });
 
+  it("sends the owner's contact phone consent only when it changed, and never for a bar without an owner", () => {
+    // Spec 3.7 ownerContactPhonePublic; 3.6 gives the current value, null without an owner.
+    const owned = bar(BAR_ID, "바", { ownerContactPhonePublic: false });
+    expect(formFromBar(owned).contactPhonePublic).toBe(false);
+    expect(barUpdate(owned, { ...formFromBar(owned), contactPhonePublic: true })).toEqual({ ownerContactPhonePublic: true });
+    expect(hasEdits(owned, { ...formFromBar(owned), contactPhonePublic: true })).toBe(true);
+    expect(barUpdate(owned, formFromBar(owned))).toEqual({});
+
+    const consented = bar(BAR_ID, "바", { ownerContactPhonePublic: true });
+    expect(barUpdate(consented, { ...formFromBar(consented), contactPhonePublic: false })).toEqual({ ownerContactPhonePublic: false });
+
+    const ownerless = bar(BAR_ID, "바");
+    expect(formFromBar(ownerless).contactPhonePublic).toBeNull();
+    expect(barUpdate(ownerless, formFromBar(ownerless))).toEqual({});
+  });
+
   it("offers suggestions and the owner's own tags, once each, without the selected ones, at most seven", () => {
     // OwnerInfoHtmlV4Screen.kt `candidates`
     expect(tagCandidates("", [], [])).toHaveLength(7);
@@ -121,6 +145,7 @@ describe("bar info rules (web)", () => {
   it("maps a server field path to its field, and an hours error to its weekday", () => {
     expect(fieldOfPath("tags[2]")).toBe("tags");
     expect(fieldOfPath("description")).toBe("description");
+    expect(fieldOfPath("ownerContactPhonePublic")).toBe("ownerContactPhonePublic");
     expect(fieldOfPath("weeklyHours[0].openTime")).toBe("weeklyHours");
     expect(fieldOfPath("status")).toBeNull();
     const sent = [{ dayOfWeek: 2 }, { dayOfWeek: 5 }];

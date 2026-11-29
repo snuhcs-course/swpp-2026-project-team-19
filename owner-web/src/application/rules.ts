@@ -151,6 +151,9 @@ export function partitionBarCandidates<T extends BarNameCandidate>(candidates: r
  */
 export const CONTACT_PHONE_PUBLIC_LABEL = "매장 번호가 없으면 이 번호를 손님에게 보여 줘요";
 
+/** The same consent on the bar info page (spec 3.7 `ownerContactPhonePublic`), where the number is not shown. */
+export const OWNER_CONTACT_PHONE_PUBLIC_LABEL = "매장 번호가 없으면 내 연락처를 손님에게 보여 줘요";
+
 /** The consent as the review step and the application detail show it. */
 export function contactPhonePublicText(consented: boolean): string {
   return consented ? "매장 번호가 없을 때 보여요" : "보여 주지 않아요";
