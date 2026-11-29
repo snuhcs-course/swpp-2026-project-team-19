@@ -1081,7 +1081,7 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
 
 `includeSoldOut = true`이면 모든 항목이 품절이어도 `items`에 항목이 모두 `soldOut = true`로 온다. 그래서 이때 `items = []`는 메뉴판에 항목이 없다는 뜻이고, 메뉴판이 한 번도 없었는지는 위처럼 `menuBoardId`가 `null`인지로 구분한다. 프론트엔드는 품절 항목만 있는 메뉴를 빈 메뉴로 표시하지 않고 품절로 표시한다.
 
-그 밖에 값이 없을 수 있는 필드는 `phone`과 `phoneSource`, `description`, `operatingException`, 상품에 연결되지 않은 항목의 `productId`, `productName`, `brandId`, `brandName`, `category`, 그리고 `options[].optionLabel`, `options[].pourMl`, `options[].discount`뿐이며 모두 `null`로 온다. `tags`, `weeklyHours`, `photos`는 없으면 `[]`다. 프론트엔드는 해당 표시만 생략하고, 사진이 없으면 기본 이미지를 보여 준다. `phone`은 매장 전화번호도, 고객 공개에 동의한 업주 연락처도 없을 때만 `null`이다(위 필드표). 업장 이름, 주소, 좌표와 옵션 가격은 항상 값이 있다.
+그 밖에 값이 없을 수 있는 필드는 `phone`과 `phoneSource`, `description`, `operatingException`, 상품에 연결되지 않은 항목의 `productId`, `productName`, `brandId`, `brandName`, `category`, 그리고 `options[].optionLabel`, `options[].pourMl`, `options[].discount`뿐이며 모두 `null`로 온다. `tags`, `weeklyHours`, `photos`는 없으면 `[]`다. 프론트엔드는 해당 표시만 생략하고, 사진이 없으면 기본 이미지를 보여 준다. `phone`은 매장 전화번호도, 고객 공개에 동의한 업주 연락처도 없을 때와, 매장 전화번호를 고객에게 숨겼을 때(`phonePublic = false`, 3.7)만 `null`이다(위 필드표). 업장 이름, 주소, 좌표와 옵션 가격은 항상 값이 있다.
 
 #### 3.9.2 메뉴 등록이 진행 중일 때
 

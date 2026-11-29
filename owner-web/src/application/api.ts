@@ -65,8 +65,8 @@ export function applicationInput(draft: ApplicationDraft): ApplicationInput {
       name: draft.proposedBarName.trim(),
       address: [draft.address, draft.addressDetail].map((part) => part.trim()).filter(Boolean).join(" "),
       phone: draft.storePhone ? phoneDigits(draft.storePhone) : null,
-      // Spec 3.11.2 proposedBar.phonePublic: the form has no such item yet, so the bar phone is public (the default).
-      phonePublic: true,
+      // Spec 3.11.2 proposedBar.phonePublic: true by default, or the choice of the rejected application resent.
+      phonePublic: draft.storePhonePublic,
     },
     ...business,
   };
