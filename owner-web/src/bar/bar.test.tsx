@@ -12,20 +12,21 @@ const OTHER_BAR_ID = "33333333-3333-4333-8333-333333333333";
 const user = () => userEvent.setup();
 const title = (name: string) => screen.findByRole("heading", { level: 1, name });
 const save = () => screen.getByRole("button", { name: "저장하기" });
+const OWNER_CONTACT = "01012345678";
+const consentBox = () => screen.getByRole("checkbox", { name: "매장 번호가 없으면 내 연락처를 손님에게 보여 줘요" });
 
 /**
  * The owner's one bar on a server that keeps PATCH /api/bars/{barId} (spec 3.7): only the fields sent
  * change, trimmed, and a blank description or phone becomes null, as the backend does. The phone customers
  * see (3.6 `customerPhone`) follows as the backend computes it: the bar's phone, else the owner's contact
- * phone when `initial` gives one as `owner_contact`.
+ * phone (`OWNER_CONTACT`) while `ownerContactPhonePublic` is true.
  */
 function barServer(initial: Partial<BarDetail> = {}, answer?: (body: Record<string, unknown>) => Response | undefined | Promise<Response | undefined>) {
-  const ownerContact = initial.customerPhoneSource === "owner_contact" ? (initial.customerPhone ?? null) : null;
   const seen = (detail: BarDetail): BarDetail => {
     const [customerPhone, customerPhoneSource] = detail.phone
       ? [detail.phone, "bar" as const]
-      : ownerContact
-        ? [ownerContact, "owner_contact" as const]
+      : detail.ownerContactPhonePublic
+        ? [OWNER_CONTACT, "owner_contact" as const]
         : [null, null];
     return { ...detail, customerPhone, customerPhoneSource };
   };
@@ -202,7 +203,7 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
 
   it("says which contact phone customers see while the bar has none, without putting it in the field", async () => {
     // Spec 3.6 customerPhone: the owner agreed to show their contact phone when applying (3.11.2).
-    const api = barServer({ phone: null, customerPhone: "01012345678", customerPhoneSource: "owner_contact" });
+    const api = barServer({ phone: null, ownerContactPhonePublic: true });
     await openForm();
 
     const phone = screen.getByLabelText("전화번호");
@@ -223,10 +224,60 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
   });
 
   it("says that customers see no phone without a bar phone or consent", async () => {
-    barServer({ phone: null });
+    barServer({ phone: null, ownerContactPhonePublic: false });
     await openForm();
 
     expect(screen.getByLabelText("전화번호")).toHaveAccessibleDescription("손님에게 보이는 번호가 없어요.");
+  });
+
+  it("lets the owner agree to show their contact phone after approval (spec 3.7 ownerContactPhonePublic)", async () => {
+    const api = barServer({ phone: null, ownerContactPhonePublic: false });
+    await openForm();
+    expect(consentBox()).not.toBeChecked();
+
+    await user().click(consentBox());
+    expect(api.patches).toEqual([]);
+    await user().click(save());
+
+    await title("관악 위스키 바");
+    expect(api.patches).toEqual([{ ownerContactPhonePublic: true }]);
+    await user().click(screen.getByRole("link", { name: /매장 정보 관리/ }));
+    expect(await screen.findByLabelText("전화번호")).toHaveAccessibleDescription(
+      "매장 번호가 없어서 손님에게는 사장님 연락처(010-1234-5678)가 보여요. 매장 번호를 입력하면 매장 번호가 대신 보여요.",
+    );
+    expect(consentBox()).toBeChecked();
+  });
+
+  it("lets the owner withdraw the consent, sent with the other edits", async () => {
+    const api = barServer({ phone: null, ownerContactPhonePublic: true });
+    await openForm();
+    expect(consentBox()).toBeChecked();
+
+    await user().click(consentBox());
+    await user().type(screen.getByLabelText("매장 기본 잔 용량 (ml)"), "{Backspace}{Backspace}45");
+    await user().click(save());
+
+    await title("관악 위스키 바");
+    expect(api.patches).toEqual([{ defaultPourMl: 45, ownerContactPhonePublic: false }]);
+    expect(api.current().customerPhone).toBeNull();
+  });
+
+  it("counts an unsaved consent change as an edit", async () => {
+    barServer({ ownerContactPhonePublic: false });
+    const { router } = await openForm();
+
+    await user().click(consentBox());
+    await user().click(screen.getByRole("button", { name: "뒤로" }));
+
+    expect(await screen.findByRole("dialog", { name: "변경을 취소할까요?" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/owner/bars/${BAR_ID}/info`);
+  });
+
+  it("does not offer the consent for a bar without an owner", async () => {
+    barServer({ ownerContactPhonePublic: null });
+    await openForm();
+
+    expect(screen.queryByRole("checkbox", { name: /내 연락처/ })).not.toBeInTheDocument();
   });
 
   it("removes the phone, description and pour when cleared", async () => {

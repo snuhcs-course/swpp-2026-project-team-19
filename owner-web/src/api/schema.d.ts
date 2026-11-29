@@ -137,7 +137,7 @@ export interface paths {
          *     - A bar without a published menu returns `200` with `menuBoardId: null` and `items: []`. A menu whose items were all taken down, or are all sold out for a customer, keeps `menuBoardId` and `publishedAt`, with `items: []`.
          *     - `menuVersion` goes up with every review publish and manual edit; manual edits send it back.
          *     - `options[].discount` comes only while the discount has not ended (one that has not started yet comes too); `priceKrw` is always the list price. The app shows the discounted price while `startsAt <= now < endsAt`.
-         *     - `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agreed to show it when applying (`phoneSource`); null when neither.
+         *     - `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agree to show it (`phoneSource`); null when neither.
          *     - `optionLabel`, `pourMl` and `discount` are null when missing. Coordinates are WGS84 and never null.
          *     - Items and their options are sorted by `sortOrder`.
          */
@@ -174,6 +174,7 @@ export interface paths {
          *     - `name` and `address` cannot be null. Surrounding spaces are removed.
          *     - `latitude` and `longitude` are sent together. A new `address` needs both, so the map position follows it; coordinates alone can correct the position.
          *     - `phone`: null or blank removes it.
+         *     - `ownerContactPhonePublic`: whether customers see the current owner's application contact phone while the bar has no `phone`. The owner may send `true` or `false`; an operator only `false`, to withdraw it on the owner's request. null is not allowed. A change moves `updatedAt`.
          *     - `description`: one line of introduction, up to 100 characters (line breaks allowed and counted). null or blank removes it. Stored as sent, without escaping.
          *     - `defaultPourMl`: 1-999, null removes it. Only pre-fills glass options in the app; the menu is not changed.
          *     - `tags`: replaces all tags, in display order; `[]` removes them, null is not allowed. Up to 5, each 1-24 characters on one line, unique ignoring case; stored with their case as sent.
@@ -1358,6 +1359,11 @@ export interface components {
              */
             customerPhoneSource: ("bar" | "owner_contact") | null;
             /**
+             * Ownercontactphonepublic
+             * @description Whether the current owner agrees to show their application contact phone to customers while `phone` is null (`contactPhonePublic` of their application); changed with PATCH. null when the bar has no owner
+             */
+            ownerContactPhonePublic: boolean | null;
+            /**
              * Createdat
              * Format: date-time
              */
@@ -1662,6 +1668,11 @@ export interface components {
              * @description Operators only
              */
             status?: ("active" | "inactive") | null;
+            /**
+             * Ownercontactphonepublic
+             * @description The current owner's consent to show their contact phone to customers while the bar has no phone. The owner may send true or false; an operator only false, to withdraw it on the owner's request
+             */
+            ownerContactPhonePublic?: boolean | null;
         };
         /** Body_add_bar_photo_api_bars__barId__photos_post */
         Body_add_bar_photo_api_bars__barId__photos_post: {
@@ -2414,7 +2425,7 @@ export interface components {
             contactPhone: string;
             /**
              * Contactphonepublic
-             * @description Consent to show `contactPhone` to customers while the bar has no phone (spec 3.9). Given only here and not changed later
+             * @description Consent to show `contactPhone` to customers while the bar has no phone (spec 3.9). Changed after approval with `ownerContactPhonePublic` of PATCH /api/bars/{barId}
              * @default false
              */
             contactPhonePublic: boolean;
@@ -3089,7 +3100,7 @@ export interface components {
             contactPhone: string;
             /**
              * Contactphonepublic
-             * @description Consent to show `contactPhone` to customers while the bar has no phone (spec 3.9). Given only here and not changed later
+             * @description Consent to show `contactPhone` to customers while the bar has no phone (spec 3.9). Changed after approval with `ownerContactPhonePublic` of PATCH /api/bars/{barId}
              * @default false
              */
             contactPhonePublic: boolean;
@@ -4786,7 +4797,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), `INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): `MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. */
+            /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), `INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): `MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For `ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), `BAR_OWNER_NOT_FOUND` (the bar has no current owner). */
             422: {
                 headers: {
                     [name: string]: unknown;

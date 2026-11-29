@@ -349,7 +349,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `business_status` | `business_status`, nullable | `active` | 마지막 확인에서 국세청이 알려 준 사업자 상태다. 결과가 `matched`가 아니면 `null`이다. 신청자에게도 보여 준다. |
 | `business_checked_at` | `timestamptz`, NOT NULL | `2026-10-14T03:00:00Z` | 저장된 검증 결과를 얻은 시각이다. 신청할 때 `unavailable`이 되었으면 그 시도 시각이다. 운영자의 다시 검증이 실패하면 결과와 함께 바뀌지 않는다. |
 | `contact_phone` | `varchar(30)`, NOT NULL | `010-1234-5678` | 운영자가 확인을 위해 연락할 번호다. 업장 전화번호와 다를 수 있다. `contact_phone_public`이 `true`이면 고객에게도 보일 수 있다. |
-| `contact_phone_public` | `boolean`, NOT NULL, 기본 `false` | `false` | 업장 전화번호(`bars.phone`)가 없을 때 `contact_phone`을 고객에게 보여 주는 데 신청자가 동의했는지다. 신청할 때만 정하고 바꾸지 않는다. 이 신청으로 만든 현재 업주 관계(`bar_owners`, `revoked_at`이 `null`)가 있을 때만 쓰므로, 승인되지 않았거나 업주가 해제되면 보이지 않는다(API 명세 3.9). 동의 항목이 생기기 전의 신청은 `false`다. |
+| `contact_phone_public` | `boolean`, NOT NULL, 기본 `false` | `false` | 업장 전화번호(`bars.phone`)가 없을 때 `contact_phone`을 고객에게 보여 주는 데 신청자가 동의했는지다. 신청할 때 정하고, 승인된 뒤에는 업주가 바꾸거나 운영자가 업주의 철회 요청에 따라 `false`로 바꿀 수 있다(API 명세 3.7). 이 신청으로 만든 현재 업주 관계(`bar_owners`, `revoked_at`이 `null`)가 있을 때만 쓰므로, 승인되지 않았거나 업주가 해제되면 보이지 않는다(API 명세 3.9). 동의 항목이 생기기 전의 신청은 `false`다. |
 | `applicant_note` | `varchar(500)`, nullable | `대표 본인입니다` | 신청자가 남긴 메모다. |
 | `cover_photo_storage_key` | `varchar(500)`, nullable | `owner-applications/cccc.../cover/abcd....jpg` | `new_bar` 신청의 매장 대표 사진이다. 매장 사진(5.8)처럼 다시 인코딩한 JPEG의 위치다. 운영자가 실제 매장인지 확인할 때 보고, 승인되면 새 업장의 첫 `bar_photos` 행이 같은 파일을 가리킨다. |
 | `cover_photo_thumbnail_storage_key` | `varchar(500)`, nullable | `owner-applications/cccc.../cover/abcd...-thumb.jpg` | 대표 사진의 긴 변 480px 썸네일 위치다. |

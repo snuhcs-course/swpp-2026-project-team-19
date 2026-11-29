@@ -378,7 +378,7 @@ export function ContactStep() {
         />
         {CONTACT_PHONE_PUBLIC_LABEL}
       </label>
-      <Hint>매장 번호를 등록하면 손님에게는 매장 번호가 보여요. 신청한 뒤에는 바꿀 수 없어요.</Hint>
+      <Hint>매장 번호를 등록하면 손님에게는 매장 번호가 보여요. 승인된 뒤에도 매장 정보에서 바꿀 수 있어요.</Hint>
     </StepFrame>
   );
 }

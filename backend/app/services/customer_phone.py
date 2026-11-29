@@ -1,7 +1,8 @@
 """The phone customers see for a bar (API spec 3.9, also shown to its managers in 3.6).
 
 The bar's own phone comes first. Only when the bar has none, the contact phone of its current owner is
-shown, and only if they agreed to that when applying (`contactPhonePublic`, spec 3.11.2). The number is
+shown, and only while they agree to that (`contactPhonePublic`, set when applying, spec 3.11.2, and changed
+later with `ownerContactPhonePublic`, 3.7). The number is
 read through the current `bar_owners` row, so it disappears as soon as the owner is removed (3.11.10),
 and a pending, rejected or canceled application, which has no such row, is never used. A bar has at most
 one current owner (`uq_bar_owners_current_bar_id`).

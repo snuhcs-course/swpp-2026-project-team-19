@@ -701,6 +701,7 @@ Authorization: Bearer <access-token>
   },
   "customerPhone": "02-000-0000",
   "customerPhoneSource": "bar",
+  "ownerContactPhonePublic": false,
   "createdAt": "2026-10-01T03:00:00Z",
   "updatedAt": "2026-10-04T09:15:00Z"
 }
@@ -735,8 +736,9 @@ Authorization: Bearer <access-token>
 | `owner.userId` | UUID 문자열 | 아니오 | |
 | `owner.email`, `owner.displayName` | 문자열 | 예 | 3.2와 같다 |
 | `owner.ownerSince` | RFC 3339 문자열 | 아니오 | 업주 신청이 승인된 시각 |
-| `customerPhone` | 문자열 | 예 | 지금 고객에게 보이는 번호. 3.9의 `phone`과 같다. 관리 화면의 "손님에게 보이는 번호" 표시용이며 수정할 수 없다. `phone`이 있으면 `phone`, 없으면 업주가 신청할 때 공개에 동의한 연락처(3.11.2의 `contactPhonePublic`), 둘 다 없으면 `null` |
+| `customerPhone` | 문자열 | 예 | 지금 고객에게 보이는 번호. 3.9의 `phone`과 같다. 관리 화면의 "손님에게 보이는 번호" 표시용이며 수정할 수 없다. `phone`이 있으면 `phone`, 없으면 업주가 공개에 동의한 연락처(`ownerContactPhonePublic`), 둘 다 없으면 `null` |
 | `customerPhoneSource` | `bar` \| `owner_contact` | 예 | `customerPhone`의 출처. 3.9의 `phoneSource`와 같다. `customerPhone`이 `null`이면 `null` |
+| `ownerContactPhonePublic` | 불리언 | 예 | 현재 업주가 매장 전화번호가 없을 때 자기 연락처를 고객에게 보여 주는 데 동의했는지. 업주 신청의 `contactPhonePublic`(3.11.1)의 현재 값이며, 3.7로 바꾼다. 매장 정보 수정 화면의 동의 항목을 이 값으로 채운다. 현재 업주가 없으면 `null` |
 | `createdAt`, `updatedAt` | RFC 3339 문자열 | 아니오 | |
 
 오류와 프론트엔드 처리:
@@ -773,6 +775,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 | `defaultPourMl` | operator, 업주 | 1~999 정수. `null`을 보내면 지운다. 바꿔도 이미 게시된 메뉴의 용량은 바뀌지 않는다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
 | `tags` | operator, 업주 | 매장 태그 전체를 이 배열로 바꾼다. `[]`이면 모두 지우며 `null`은 보낼 수 없다. 최대 5개이고, 태그마다 앞뒤 공백을 지운 뒤 1~24자다. 줄바꿈과 제어 문자는 받지 않는다(`INVALID_CHARACTER`). 대소문자만 다른 태그도 같은 태그로 보며, 중복이면 `DUPLICATE_TAG`다. 서버는 앞뒤 공백만 지우고 대소문자와 순서는 받은 그대로 저장한다. 자유 입력이며 서버가 정한 태그 목록은 없다 |
 | `weeklyHours` | operator, 업주 | 정규 영업시간 전체를 이 배열로 바꾼다. 형식과 규칙은 3.15.1. `[]`이면 영업시간 정보가 없는 상태가 되며 `null`은 보낼 수 없다 |
+| `ownerContactPhonePublic` | 업주(`true`, `false`), operator(`false`만) | 매장 전화번호가 없을 때 현재 업주의 신청 연락처를 고객에게 보여 줄지(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 현재 업주가 승인받은 신청의 `contactPhonePublic`을 바꾸므로 3.11.1에도 바뀐 값이 보인다. 동의는 업주 본인만 할 수 있어서, operator가 `true`를 보내면 `OWNER_CONSENT_REQUIRED`다. operator는 업주의 철회 요청을 처리할 때 `false`를 보낸다. operator가 그 업장의 업주이기도 하면 업주로 본다. 현재 업주가 없는 업장이면 `BAR_OWNER_NOT_FOUND`다. 값이 바뀌면 `updatedAt`도 바뀐다 |
 | `status` | operator, 업주 | `active` 또는 `inactive`. 승인 단계 없이 바로 반영한다. 업주는 비활성 업장도 계속 관리하며(3.6, 3.11.9) 다시 `active`로 바꿀 수 있다. operator가 비활성화한 업장도 같다. 바꾼 사람은 기록하지 않는다 |
 
 - `address`를 바꿀 때는 `latitude`와 `longitude`도 함께 보낸다. 주소만 보내면 `422`이고 `fieldErrors[].code = COORDINATES_REQUIRED`다. 주소 없이 좌표만 바꿔 위치를 보정할 수는 있다.
@@ -780,6 +783,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 - 임시 휴무는 3.15.2, 매장 사진은 3.16으로 바꾼다. 이 API로 `operatingException`이나 `photos`를 보내면 `EXTRA_FORBIDDEN`이다.
 - 태그는 고객 검색(3.10, 3.12, 3.13)에 쓰지 않는다. 태그로 거르는 검색은 후속 작업이다.
 - 오류의 `fieldErrors[].path`는 `tags[2]`, `weeklyHours[1].closeTime`처럼 배열 위치를 가리킨다.
+- `ownerContactPhonePublic`은 업장 행을 잠근 뒤 현재 업주를 다시 확인하고 바꾼다(3.14.1). 업주 해제(3.11.10)보다 늦게 잠금을 잡은 이전 업주의 요청은 `403 FORBIDDEN`이다. 필드 오류(`OWNER_CONSENT_REQUIRED`, `BAR_OWNER_NOT_FOUND`)는 다른 필드의 오류와 함께 한 번에 오며, 오류가 있으면 요청 전체를 반영하지 않는다.
 - 빈 본문 `{}`이면 아무것도 바꾸지 않고 현재 값을 반환한다.
 - 응답은 `200 OK`이며 본문은 3.6과 같은 형식이다.
 
@@ -790,7 +794,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 | `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
 | `403` | `FORBIDDEN` | operator도 해당 업장의 업주도 아님 | 3.1.5 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
-| `422` | `VALIDATION_FAILED` | 필드 규칙 위반, `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1) | `fieldErrors` 표시 |
+| `422` | `VALIDATION_FAILED` | 필드 규칙 위반, `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
 
 ### 3.8 업장별 메뉴 등록 작업 목록
 
@@ -987,7 +991,7 @@ GET /api/bars/{barId}/menu
 | `name` | 문자열 | 아니오 | 업장명 |
 | `address` | 문자열 | 아니오 | 층·호수를 포함한 표시용 주소 |
 | `latitude`, `longitude` | 숫자 | 아니오 | 업장 좌표(WGS84). 3.9.4 |
-| `phone` | 문자열 | 예 | 고객이 연락할 번호. 매장 전화번호(3.6의 `phone`)가 있으면 그 번호다. 없으면 현재 업주가 업주 신청에서 고객 공개에 동의한 연락처(3.11.2의 `contactPhonePublic = true`인 `contactPhone`)이며, 둘 다 없으면 `null`이다. 업주가 해제되면(3.11.10) 그 업주의 연락처는 다음 요청부터 나오지 않는다. 승인되지 않은 신청과 동의 항목이 생기기 전에 들어온 신청의 연락처는 보이지 않는다 |
+| `phone` | 문자열 | 예 | 고객이 연락할 번호. 매장 전화번호(3.6의 `phone`)가 있으면 그 번호다. 없으면 현재 업주가 고객 공개에 동의한 신청 연락처(신청할 때 3.11.2의 `contactPhonePublic`으로, 승인 뒤에는 3.7의 `ownerContactPhonePublic`으로 정한다)이며, 둘 다 없으면 `null`이다. 업주가 해제되면(3.11.10) 그 업주의 연락처는 다음 요청부터 나오지 않는다. 승인되지 않은 신청과 동의 항목이 생기기 전에 들어온 신청의 연락처는 보이지 않는다 |
 | `phoneSource` | `bar` \| `owner_contact` | 예 | `phone`의 출처. `bar`는 매장 전화번호, `owner_contact`는 업주 연락처다. `phone`이 `null`이면 `null`. 프론트엔드는 `owner_contact`일 때 "사장님 연락처"처럼 매장 번호가 아님을 표시할 수 있다 |
 | `description` | 문자열 | 예 | 한 줄 소개(3.6과 같다). 줄바꿈이 들어 있을 수 있다. 프론트엔드는 HTML로 해석하지 않고 일반 텍스트로 보여 주며, 표시할 줄 수를 제한할 수 있다. 없으면 `null` |
 | `tags` | 문자열 배열 | 아니오 | 매장 태그(3.6과 같다). 받은 순서대로 보여 준다. 없으면 `[]` |
@@ -1549,7 +1553,7 @@ closed      폐업자
 | `businessVerification.checkedAt` | RFC 3339 문자열 | 아니오 | `result`를 얻은 시각. 신청할 때 `unavailable`이 되었으면 그 시도 시각이다. 다시 검증(3.11.13)이 실패하면 `result`와 함께 바뀌지 않는다 |
 | `warnings` | 배열 | 예 | operator가 승인 전에 확인할 경고(아래 "경고"). 경고가 없으면 `[]`. `businessVerification`과 같은 규칙으로 operator에게만 값이 있고 신청자 본인에게는 `null`이다. operator가 자기 신청을 볼 때도 값이 있다 |
 | `contactPhone` | 문자열 | 아니오 | 운영자가 확인을 위해 연락할 번호. `contactPhonePublic`이 `true`이고 신청이 승인되면, 매장 전화번호가 없는 동안 고객에게도 보인다(3.9) |
-| `contactPhonePublic` | 불리언 | 아니오 | 매장 전화번호가 없을 때 `contactPhone`을 고객에게 보여 주는 데 동의했는지. 신청할 때만 정하며 나중에 바꾸는 API는 없다. 동의 항목이 생기기 전에 들어온 신청은 `false`다 |
+| `contactPhonePublic` | 불리언 | 아니오 | 매장 전화번호가 없을 때 `contactPhone`을 고객에게 보여 주는 데 동의했는지. 신청할 때 정하고, 승인된 뒤에는 업주가 업장 수정(3.7의 `ownerContactPhonePublic`)에서 바꿀 수 있다. 그래서 승인된 신청은 현재 값을 보여 준다. 동의 항목이 생기기 전에 들어온 신청은 `false`다 |
 | `applicantNote` | 문자열 | 예 | 신청자 메모 |
 | `menuPhotos` | 배열 | 아니오 | 신청에 올린 메뉴판 사진(3.11.15). `imageOrder` 순서이며, 올리지 않았거나 거절·취소로 삭제되었으면 `[]` |
 | `menuPhotos[].imageOrder` | 정수 | 아니오 | 1부터 시작하는 순서 |
@@ -1681,7 +1685,7 @@ Content-Type: application/json
 | `representativeName` | 예 | 사업자등록증의 대표자 성명 그대로. 앞뒤 공백을 지운 뒤 1~100자 |
 | `openingDate` | 예 | 사업자등록증의 개업연월일. `YYYY-MM-DD` 문자열만 받는다(숫자는 `DATE_TYPE`, 형식 오류는 `DATE_FROM_DATETIME_PARSING`). 한국 시간 기준 오늘보다 뒤이면 `DATE_IN_FUTURE` |
 | `contactPhone` | 예 | 앞뒤 공백을 지운 뒤 1~30자 |
-| `contactPhonePublic` | 아니오 | JSON 불리언만 받는다(`"true"`, `1`, `null`은 `fieldErrors[].code = BOOL_TYPE`). 없으면 `false`. `true`이면 승인 뒤 매장 전화번호가 없는 동안 `contactPhone`을 고객에게 보여 준다(3.9). 신청 화면은 기본으로 체크하지 않은 동의 항목("매장 번호가 없으면 이 번호를 손님에게 보여 줘요")으로 받는다 |
+| `contactPhonePublic` | 아니오 | JSON 불리언만 받는다(`"true"`, `1`, `null`은 `fieldErrors[].code = BOOL_TYPE`). 없으면 `false`. `true`이면 승인 뒤 매장 전화번호가 없는 동안 `contactPhone`을 고객에게 보여 준다(3.9). 신청 화면은 기본으로 체크하지 않은 동의 항목("매장 번호가 없으면 이 번호를 손님에게 보여 줘요")으로 받는다. 승인 뒤에는 3.7에서 바꾼다 |
 | `applicantNote` | 아니오 | 500자 이하. 공백뿐이면 `null`로 저장한다 |
 
 길이 규칙이 있는 문자열이 앞뒤 공백을 지운 뒤 비어 있으면 `fieldErrors[].code = STRING_TOO_SHORT`다.
@@ -1899,6 +1903,7 @@ Authorization: Bearer <access-token>
       },
       "customerPhone": "02-000-0000",
       "customerPhoneSource": "bar",
+      "ownerContactPhonePublic": false,
       "createdAt": "2026-10-01T03:00:00Z",
       "updatedAt": "2026-10-04T09:15:00Z"
     }
@@ -5614,7 +5619,7 @@ API가 보내는 오류는 예상하지 못한 서버 오류(`500 INTERNAL_ERROR
 `fieldErrors`의 `code`와 `message`는 두 종류다.
 
 - **요청 형식 검증**(필수값, 길이, 숫자 범위, 허용 값 등): Pydantic 오류 종류를 대문자로 바꾼 값을 `code`로 쓴다. 예: `MISSING`, `STRING_TOO_LONG`, `STRING_TOO_SHORT`, `TOO_SHORT`, `TOO_LONG`, `GREATER_THAN`, `GREATER_THAN_EQUAL`, `LESS_THAN_EQUAL`, `LITERAL_ERROR`, `UUID_PARSING`, `INT_PARSING`, `FLOAT_PARSING`, `BOOL_TYPE`, `DATE_TYPE`, `DATE_FROM_DATETIME_PARSING`, `EXTRA_FORBIDDEN`, `UNION_TAG_NOT_FOUND`, `UNION_TAG_INVALID`, `TIMEZONE_AWARE`. `message`는 Pydantic의 영어 기본 문구다.
-- **업무 규칙 검증**: 백엔드가 정한 `code`와 한국어 `message`를 쓴다. 예: `BLANK`, `NOT_SEARCHABLE`, `LAT_LNG_REQUIRED_TOGETHER`, `INVALID_CURSOR`, `MISSING_ITEM`, `DUPLICATE_ITEM`, `UNKNOWN_ITEM`, `MISSING_CHANGE`, `DUPLICATE_CHANGE`, `UNKNOWN_CHANGE`, `UNKNOWN_OPTION`, `DUPLICATE_OPTION`, `DUPLICATE_OPTION_VALUES`, `EXACTLY_ONE_REQUIRED`, `PRODUCT_NOT_FOUND`, `PRODUCT_INACTIVE`, `BRAND_NOT_FOUND`, `CHANGE_WITHOUT_PRODUCT`, `NOT_NORMALIZABLE`, `INVALID_BUSINESS_NUMBER`, `DATE_IN_FUTURE`, `COORDINATES_REQUIRED`, `BOUNDS_INVERTED`, `BOUNDS_TOO_LARGE`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`, `DATE_IN_PAST`, `DATE_NOT_TODAY`, `END_BEFORE_START`, `IMAGE_DIMENSIONS_TOO_LARGE`, `DISCOUNT_NOT_LOWER`, `DISCOUNT_ENDED`, `RESOLUTION_NOT_ALLOWED`, `OPTION_PRICE_CONFLICT`, `OPERATOR_ONLY`.
+- **업무 규칙 검증**: 백엔드가 정한 `code`와 한국어 `message`를 쓴다. 예: `BLANK`, `NOT_SEARCHABLE`, `LAT_LNG_REQUIRED_TOGETHER`, `INVALID_CURSOR`, `MISSING_ITEM`, `DUPLICATE_ITEM`, `UNKNOWN_ITEM`, `MISSING_CHANGE`, `DUPLICATE_CHANGE`, `UNKNOWN_CHANGE`, `UNKNOWN_OPTION`, `DUPLICATE_OPTION`, `DUPLICATE_OPTION_VALUES`, `EXACTLY_ONE_REQUIRED`, `PRODUCT_NOT_FOUND`, `PRODUCT_INACTIVE`, `BRAND_NOT_FOUND`, `CHANGE_WITHOUT_PRODUCT`, `NOT_NORMALIZABLE`, `INVALID_BUSINESS_NUMBER`, `DATE_IN_FUTURE`, `COORDINATES_REQUIRED`, `BOUNDS_INVERTED`, `BOUNDS_TOO_LARGE`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`, `DATE_IN_PAST`, `DATE_NOT_TODAY`, `END_BEFORE_START`, `IMAGE_DIMENSIONS_TOO_LARGE`, `DISCOUNT_NOT_LOWER`, `DISCOUNT_ENDED`, `RESOLUTION_NOT_ALLOWED`, `OPTION_PRICE_CONFLICT`, `OPERATOR_ONLY`, `OWNER_CONSENT_REQUIRED`, `BAR_OWNER_NOT_FOUND`(필드 오류로 올 때, 3.7).
 
 ### 9.4 검수 버전 충돌
 

@@ -140,8 +140,8 @@ def read_bar_menu_imports(
         "- `options[].discount` comes only while the discount has not ended (one that has not started yet comes "
         "too); `priceKrw` is always the list price. The app shows the discounted price while "
         "`startsAt <= now < endsAt`.\n"
-        "- `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agreed to "
-        "show it when applying (`phoneSource`); null when neither.\n"
+        "- `phone` is the bar's phone or, when it has none, the current owner's contact phone if they agree to "
+        "show it (`phoneSource`); null when neither.\n"
         "- `optionLabel`, `pourMl` and `discount` are null when missing. Coordinates are WGS84 and never "
         "null.\n"
         "- Items and their options are sorted by `sortOrder`."
@@ -195,6 +195,9 @@ def read_bar(
         "- `latitude` and `longitude` are sent together. A new `address` needs both, so the map "
         "position follows it; coordinates alone can correct the position.\n"
         "- `phone`: null or blank removes it.\n"
+        "- `ownerContactPhonePublic`: whether customers see the current owner's application contact phone while "
+        "the bar has no `phone`. The owner may send `true` or `false`; an operator only `false`, to withdraw it "
+        "on the owner's request. null is not allowed. A change moves `updatedAt`.\n"
         "- `description`: one line of introduction, up to 100 characters (line breaks allowed and counted). "
         "null or blank removes it. Stored as sent, without escaping.\n"
         "- `defaultPourMl`: 1-999, null removes it. Only pre-fills glass options in the app; the menu is not "
@@ -225,7 +228,9 @@ def read_bar(
             "coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), "
             "`LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), "
             "`INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): "
-            "`MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`.",
+            "`MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For "
+            "`ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), "
+            "`BAR_OWNER_NOT_FOUND` (the bar has no current owner).",
         ),
     ),
 )
@@ -233,9 +238,10 @@ def edit_bar(
     body: BarUpdateInput,
     session: Session = Depends(get_session),
     bar: Bar = Depends(require_bar_manager),
+    principal: Principal = Depends(get_current_user),
     base_url: str = Depends(get_base_url),
 ) -> BarDetail:
-    return update_bar(session, bar, body, base_url=base_url)
+    return update_bar(session, bar, body, principal=principal, base_url=base_url)
 
 
 @router.delete(

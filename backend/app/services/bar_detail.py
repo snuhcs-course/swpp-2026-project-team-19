@@ -13,9 +13,10 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import validation_failed_fields
 from app.core.security import Principal
-from app.models import Bar, BarOwner, BarStatus, MenuBoard, MenuImport, User
+from app.models import Bar, BarOwner, BarOwnerApplication, BarStatus, MenuBoard, MenuImport, User
 from app.schemas.bar import ActiveMenuImport, BarDetail, BarOwnerSummary, BarPhotoResponse, BarUpdateInput, CurrentMenu
 from app.schemas.bar_hours import OperatingException, WeeklyHours
+from app.services.bar_access import lock_bar_for_manager
 from app.services.bar_hours import (
     operating_exceptions_by_bar,
     replace_weekly_hours,
@@ -47,7 +48,9 @@ def get_bar_detail(session: Session, bar: Bar, *, base_url: str) -> BarDetail:
     return bar_details(session, [bar], base_url=base_url)[0]
 
 
-def update_bar(session: Session, bar: Bar, patch: BarUpdateInput, *, base_url: str) -> BarDetail:
+def update_bar(
+    session: Session, bar: Bar, patch: BarUpdateInput, *, principal: Principal, base_url: str
+) -> BarDetail:
     """Change the fields that were sent (3.7). An operator and the owner may both change `status`."""
     sent = patch.model_fields_set
     errors = []
@@ -64,6 +67,11 @@ def update_bar(session: Session, bar: Bar, patch: BarUpdateInput, *, base_url: s
         errors += tag_errors(patch.tags)
     if patch.weeklyHours is not None:
         errors += weekly_hours_errors(patch.weeklyHours)
+    consent_application = None
+    if patch.ownerContactPhonePublic is not None:
+        consent_application, error = _consent_application(session, bar, principal, patch.ownerContactPhonePublic)
+        if error is not None:
+            errors.append(error)
     if errors:
         raise validation_failed_fields(errors)
     for field, column in (
@@ -88,9 +96,41 @@ def update_bar(session: Session, bar: Bar, patch: BarUpdateInput, *, base_url: s
             # The hours live in their own table, so the bars row would not change by itself. clock_timestamp(),
             # not now(): a request that waited for the lock must not look older than the one it waited for.
             bar.updated_at = func.clock_timestamp()
+    if consent_application is not None and consent_application.contact_phone_public != patch.ownerContactPhonePublic:
+        consent_application.contact_phone_public = patch.ownerContactPhonePublic
+        # Stored on the owner's application, but it changes the phone customers see (`customerPhone`).
+        bar.updated_at = func.clock_timestamp()
     # A value equal to the stored one is no change, so `updatedAt` moves only when something changed.
     session.commit()
     return bar_details(session, [bar], base_url=base_url)[0]
+
+
+def _consent_application(
+    session: Session, bar: Bar, principal: Principal, consent: bool
+) -> tuple[BarOwnerApplication | None, dict | None]:
+    """The current owner's application whose `contact_phone_public` the PATCH changes, or the field error.
+
+    The bar row is locked first, as an owner removal (3.11.10) locks it, so the owner read here is still the
+    owner when the change is saved; a caller removed meanwhile is refused (`403`). Only the owner may agree:
+    an operator may withdraw the consent (`false`) on the owner's request but not give it."""
+    lock_bar_for_manager(session, principal, bar.id)
+    found = session.execute(
+        select(BarOwnerApplication, User.auth_subject)
+        .join(BarOwner, BarOwner.application_id == BarOwnerApplication.id)
+        .join(User, User.id == BarOwner.user_id)
+        .where(BarOwner.bar_id == bar.id, BarOwner.revoked_at.is_(None))
+    ).one_or_none()
+    path = "ownerContactPhonePublic"
+    if found is None:
+        return None, {"path": path, "code": "BAR_OWNER_NOT_FOUND", "message": "업장에 현재 업주가 없습니다."}
+    application, owner_subject = found
+    if consent and owner_subject != principal.subject:
+        return None, {
+            "path": path,
+            "code": "OWNER_CONSENT_REQUIRED",
+            "message": "연락처 공개 동의는 업주 본인만 할 수 있습니다.",
+        }
+    return application, None
 
 
 def bar_details(session: Session, bars: Sequence[Bar], *, base_url: str) -> list[BarDetail]:
@@ -106,10 +146,11 @@ def bar_details(session: Session, bars: Sequence[Bar], *, base_url: str) -> list
     )
     boards = {board.bar_id: board for board in session.scalars(select(MenuBoard).where(MenuBoard.bar_id.in_(bar_ids)))}
     owners = {
-        owner.bar_id: (owner, user)
-        for owner, user in session.execute(
-            select(BarOwner, User)
+        owner.bar_id: (owner, user, consent)
+        for owner, user, consent in session.execute(
+            select(BarOwner, User, BarOwnerApplication.contact_phone_public)
             .join(User, User.id == BarOwner.user_id)
+            .join(BarOwnerApplication, BarOwnerApplication.id == BarOwner.application_id)
             .where(BarOwner.bar_id.in_(bar_ids), BarOwner.revoked_at.is_(None))
         ).all()
     }
@@ -139,7 +180,7 @@ def _detail(
     photos: list[BarPhotoResponse],
     menu_import: MenuImport | None,
     board: MenuBoard | None,
-    owner: tuple[BarOwner, User] | None,
+    owner: tuple[BarOwner, User, bool] | None,
     customer_phone: CustomerPhone,
 ) -> BarDetail:
     return BarDetail(
@@ -183,6 +224,7 @@ def _detail(
         ),
         customerPhone=customer_phone[0],
         customerPhoneSource=customer_phone[1],
+        ownerContactPhonePublic=owner[2] if owner is not None else None,
         createdAt=bar.created_at,
         updatedAt=bar.updated_at,
     )

@@ -23,9 +23,14 @@ export interface BarInfoForm {
   tags: string[];
   /** The weekdays set; one left out has no information. */
   hours: DayDraft[];
+  /**
+   * The owner's consent to show their contact phone while the bar has no phone (spec 3.6 and 3.7
+   * `ownerContactPhonePublic`); null when the bar has no owner, and then not shown or sent.
+   */
+  contactPhonePublic: boolean | null;
 }
 
-export type BarInfoField = "description" | "phone" | "defaultPourMl" | "tags" | "weeklyHours";
+export type BarInfoField = "description" | "phone" | "defaultPourMl" | "tags" | "weeklyHours" | "ownerContactPhonePublic";
 
 export const MAX_DESCRIPTION = 100;
 export const MAX_PHONE = 30;
@@ -50,13 +55,16 @@ export function customerPhoneHint(bar: Pick<BarDetail, "customerPhone" | "custom
 /** Characters as the server counts them (Python), so an emoji is one, not two UTF-16 units. */
 export const characterCount = (value: string): number => [...value].length;
 
-export function formFromBar(bar: Pick<BarDetail, "description" | "phone" | "defaultPourMl" | "tags" | "weeklyHours">): BarInfoForm {
+export function formFromBar(
+  bar: Pick<BarDetail, "description" | "phone" | "defaultPourMl" | "tags" | "weeklyHours" | "ownerContactPhonePublic">,
+): BarInfoForm {
   return {
     description: bar.description ?? "",
     phone: bar.phone ?? "",
     pourMl: bar.defaultPourMl?.toString() ?? "",
     tags: [...bar.tags],
     hours: draftFromHours(bar.weeklyHours),
+    contactPhonePublic: bar.ownerContactPhonePublic,
   };
 }
 
@@ -97,7 +105,8 @@ export function hasEdits(bar: BarDetail, form: BarInfoForm): boolean {
     form.phone !== loaded.phone ||
     form.pourMl !== loaded.pourMl ||
     !sameTags(form.tags, loaded.tags) ||
-    !sameHours(form.hours, loaded.hours)
+    !sameHours(form.hours, loaded.hours) ||
+    form.contactPhonePublic !== loaded.contactPhonePublic
   );
 }
 
@@ -117,6 +126,9 @@ export function barUpdate(bar: BarDetail, form: BarInfoForm): BarUpdate {
   if (!sameTags(form.tags, bar.tags)) body.tags = [...form.tags];
   // The whole list, since the server replaces it (spec 3.7); only when what would be sent changed.
   if (!sameHours(form.hours, draftFromHours(bar.weeklyHours))) body.weeklyHours = hoursInput(form.hours);
+  if (form.contactPhonePublic !== null && form.contactPhonePublic !== bar.ownerContactPhonePublic) {
+    body.ownerContactPhonePublic = form.contactPhonePublic;
+  }
   return body;
 }
 
@@ -171,7 +183,7 @@ export const availableTags = (ownBarTags: readonly string[]): string[] => [...SU
 
 /** Which form field a server `fieldErrors[].path` belongs to (`tags[2]` is the tags field). */
 export function fieldOfPath(path: string): BarInfoField | null {
-  if (path === "description" || path === "phone" || path === "defaultPourMl") return path;
+  if (path === "description" || path === "phone" || path === "defaultPourMl" || path === "ownerContactPhonePublic") return path;
   if (path === "tags" || path.startsWith("tags[")) return "tags";
   if (path === "weeklyHours" || path.startsWith("weeklyHours[")) return "weeklyHours";
   return null;

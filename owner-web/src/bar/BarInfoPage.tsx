@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError, errorMessage, fieldErrorMessages } from "../api/errors";
 import { SummaryRow } from "../application/parts";
+import { OWNER_CONTACT_PHONE_PUBLIC_LABEL } from "../application/rules";
 import { OwnerScreen } from "../owner/OwnerScreen";
 import { ownerQueryKeys, useBar, useMyBars, useUpdateBar, type BarDetail, type OwnedBar } from "../owner/queries";
 import { BottomSheet } from "../ui/BottomSheet";
@@ -233,6 +234,21 @@ function BarInfoForm({ bar }: { bar: BarDetail }) {
             // OwnerInfoHtmlV4Screen.kt: at most 30 characters.
             onChange={(event) => change({ phone: event.currentTarget.value.slice(0, 30) }, "phone")}
           />
+          {form.contactPhonePublic === null ? null : (
+            <div className={styles.consent}>
+              {/* Spec 3.7 ownerContactPhonePublic: the consent given when applying, changed here. */}
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={form.contactPhonePublic}
+                  onChange={(event) => change({ contactPhonePublic: event.currentTarget.checked }, "ownerContactPhonePublic")}
+                />
+                {OWNER_CONTACT_PHONE_PUBLIC_LABEL}
+              </label>
+              <p className={styles.hint}>신청할 때 적은 연락받을 번호예요. 매장 번호가 있으면 매장 번호가 보여요.</p>
+              {fieldError("ownerContactPhonePublic") ? <p className={styles.error} role="alert">{fieldError("ownerContactPhonePublic")}</p> : null}
+            </div>
+          )}
 
           <HoursEditor
             hours={form.hours}
