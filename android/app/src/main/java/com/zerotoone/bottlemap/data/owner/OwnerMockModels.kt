@@ -86,7 +86,7 @@ data class MockOwnerApplication(
     val openingDateIso: String? = null,
     val contactPhone: String? = null,
     val storePhone: String? = null, // local-only phone
-    val phonePublic: Boolean = true, // Mock only: no wire visibility field
+    val phonePublic: Boolean = true, // API proposedBar.phonePublic
     val rejectionReason: String? = null, // Local fixture; API §3.11.1 also has rejectionReason
     val submittedAtEpochMs: Long = 0L, // local time; API uses createdAt/reviewedAt RFC 3339
     val registrationPhotos: List<MockPhoto> = emptyList(), // Mock union; API §3.11.15 is menuPhotos only

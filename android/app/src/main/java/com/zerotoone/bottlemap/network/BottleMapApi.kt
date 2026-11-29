@@ -21,6 +21,7 @@ interface BottleMapApi {
     suspend fun getPublishedBarMenu(
         @Path("barId") barId: String,
         @Header("Authorization") authorization: String? = null,
+        @Query("includeSoldOut") includeSoldOut: Boolean = true,
     ): BarMenuResponseDto
 
     // Backend A9 PR #43, API spec 3.12. Public, complete, server-sorted results.

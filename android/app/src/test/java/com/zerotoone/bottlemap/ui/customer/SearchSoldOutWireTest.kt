@@ -13,6 +13,24 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
 class SearchSoldOutWireTest {
+    @Test fun customerMenuAlwaysOptsIntoSoldOutForGuestAndAuthenticatedRequests()=runTest {
+        val requests=mutableListOf<Request>()
+        val client=OkHttpClient.Builder().addInterceptor { chain ->
+            requests+=chain.request()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("""{"barId":"bar","name":"Bar","address":"Seoul","latitude":37.48,"longitude":126.95,
+                    "phone":null,"menuBoardId":null,"publishedAt":null,"items":[]}""".toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        val api=Retrofit.Builder().baseUrl("https://example.invalid/").client(client)
+            .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()))
+            .build().create(BottleMapApi::class.java)
+        api.getPublishedBarMenu("bar")
+        api.getPublishedBarMenu("bar","Bearer fixture")
+        assertEquals(2,requests.size)
+        requests.forEach { assertEquals("true",it.url.queryParameter("includeSoldOut")) }
+        assertNull(requests[0].header("Authorization"))
+        assertEquals("Bearer fixture",requests[1].header("Authorization"))
+    }
     @Test fun realRetrofitQueryOptsIntoSoldOutAndDecodesItsFlagWithoutCoordinatesOrAuth()=runTest {
         val requests=mutableListOf<Request>()
         // An application interceptor terminates every call in memory; no DNS or server access.

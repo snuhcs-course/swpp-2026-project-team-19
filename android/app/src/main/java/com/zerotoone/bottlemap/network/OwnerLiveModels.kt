@@ -24,6 +24,7 @@ data class OwnedBarDto(
     val photos: List<BarPhotoDto> = emptyList(),
     val currentMenu: OwnedMenuStateDto? = null,
     val activeMenuImport: OwnedMenuImportDto? = null,
+    val phonePublic: Boolean = true,
 )
 data class MyOwnedBarsDto(val items: List<OwnedBarDto> = emptyList())
 data class OwnerApplicationBarDto(
@@ -31,6 +32,7 @@ data class OwnerApplicationBarDto(
 )
 data class OwnerApplicationProposedBarDto(
     val name: String, val address: String, val phone: String? = null,
+    val phonePublic: Boolean = true,
 )
 data class OwnerBusinessVerificationDto(val result: String)
 

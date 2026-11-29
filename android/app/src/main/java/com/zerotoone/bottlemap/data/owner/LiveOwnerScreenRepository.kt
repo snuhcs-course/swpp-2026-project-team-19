@@ -258,7 +258,7 @@ class LiveOwnerScreenRepository(
 
     private fun toBar(bar: OwnedBarDto): MockBar = MockBar(
         barId = bar.barId, name = bar.name, address = bar.address, phone = bar.phone,
-        phonePublic = !bar.phone.isNullOrBlank(),
+        phonePublic = bar.phonePublic,
         latitude = bar.latitude, longitude = bar.longitude,
         description = bar.description, tags = bar.tags,
         defaultPourMl = bar.defaultPourMl ?: 30,
@@ -308,6 +308,7 @@ class LiveOwnerScreenRepository(
         businessNumberDigits = app.businessRegistrationNumber,
         openingDateIso = app.openingDate,
         contactPhone = app.contactPhone,
+        phonePublic = app.proposedBar?.phonePublic ?: true,
         storePhone = app.proposedBar?.phone ?: com.zerotoone.bottlemap.ui.owner.existingBarPhoneFromNote(app.applicantNote),
         rejectionReason = app.rejectionReason,
         submittedAtEpochMs = timestamp(app.createdAt) ?: 0L,
@@ -688,7 +689,6 @@ class LiveOwnerScreenRepository(
     }
 
     private suspend fun persistBar(old: MockBar, bar: MockBar): Boolean {
-        requireLivePhoneVisibility(old,bar)
         val changes = mutableMapOf<String, Any?>()
         if(old.name != bar.name) changes["name"] = bar.name
         requireMovedBarCoordinates(old, bar)?.let { (latitude, longitude) ->
@@ -697,7 +697,7 @@ class LiveOwnerScreenRepository(
             changes["longitude"] = longitude
         }
         if(old.phone != bar.phone) changes["phone"] = bar.phone
-        if(old.phonePublic!=bar.phonePublic && !bar.phonePublic && bar.phone.isNullOrBlank()) changes["ownerContactPhonePublic"] = false
+        if(old.phonePublic != bar.phonePublic) changes["phonePublic"] = bar.phonePublic
         if(old.description != bar.description) changes["description"] = bar.description
         if(old.defaultPourMl != bar.defaultPourMl) changes["defaultPourMl"] = bar.defaultPourMl
         if(old.tags != bar.tags) changes["tags"] = bar.tags
@@ -957,6 +957,7 @@ class LiveOwnerScreenRepository(
                 "address" to listOf(draft.proposedBarAddress, draft.proposedBarAddressDetail)
                     .filter { it.isNotBlank() }.joinToString(" "),
                 "phone" to draft.storePhone.takeIf { it.isNotBlank() },
+                "phonePublic" to requireNotNull(draft.phonePublic),
             )
         }
         // If POST succeeded but the image PUT failed, retry the same pending application.
@@ -975,6 +976,7 @@ class LiveOwnerScreenRepository(
         val existing = remote.getMyApplications().firstOrNull {
             matchesPendingOwnerApplication(it, draft)
         }
+        existing?.let { requirePendingApplicationPhone(it,draft) }
         // Never reuse a retry ID belonging to another bar or another draft.
         val cachedId = pendingApplicationId?.takeIf { it == existing?.applicationId }
         val application = if (cachedId != null || existing != null) requireNotNull(existing)
