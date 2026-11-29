@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Svenska Eldvatten (docs/bottle_icons/README.md, source docs/bottle_icons/svg/svenska_eldvatten.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16 9H24V16.6H16Z" />
+    <path
+        android:fillColor="#D9BF6A"
+        android:pathData="M16 16.4 H24 V19.7 C29 20.5 32 23.5 32 29 V56.2 H8 V29 C8 23.5 11 20.5 16 19.7 Z" />
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M8 56 H32 V59.5 Q32 61.5 30 61.5 H10 Q8 61.5 8 59.5 Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M8.6 31.5H31.4V55H8.6Z" />
+    <path
+        android:fillColor="#B9B4AE"
+        android:pathData="M8.6 33H31.4V33.8H8.6Z" />
+    <path
+        android:fillColor="#B9B4AE"
+        android:pathData="M8.6 52.7H31.4V53.5H8.6Z" />
+    <path
+        android:fillColor="#C8A878"
+        android:pathData="M16.6 7.5H23.4V11.1H16.6Z" />
+    <path
+        android:fillColor="#E0C39A"
+        android:pathData="M15.6 1.5 H24.4 Q25.4 1.5 25.4 2.5 V7.9 H14.6 V2.5 Q14.6 1.5 15.6 1.5 Z" />
+</vector>

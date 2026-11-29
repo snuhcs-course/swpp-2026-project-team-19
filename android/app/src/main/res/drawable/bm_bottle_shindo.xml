@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Shindo (docs/bottle_icons/README.md, source docs/bottle_icons/svg/shindo.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18 9 H22 V18 C22 20.5 28 20.5 28 24 V26 H12 V24 C12 20.5 18 20.5 18 18 Z" />
+    <path
+        android:fillColor="#B87A32"
+        android:pathData="M12 26 H28 V60 Q28 61.5 26.5 61.5 H13.5 Q12 61.5 12 60 Z" />
+    <path
+        android:fillColor="#F2EDE3"
+        android:pathData="M13.4 28.5H26.6A0.4 0.4 0 0 1 27 28.9V55.1A0.4 0.4 0 0 1 26.6 55.5H13.4A0.4 0.4 0 0 1 13 55.1V28.9A0.4 0.4 0 0 1 13.4 28.5Z" />
+    <path
+        android:fillColor="#2F4A78"
+        android:pathData="M13 51.5H27V52.8H13Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M18.4 2.5 H21.6 Q22.6 2.5 22.6 3.5 V9.5 H17.4 V3.5 Q17.4 2.5 18.4 2.5 Z" />
+</vector>

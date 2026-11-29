@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Basil Hayden's (docs/bottle_icons/README.md, source docs/bottle_icons/svg/basil_haydens.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 9 H22.4 V15 Q22.4 17 25.5 18 Q28.5 19 28.5 22 V24 H11.5 V22 Q11.5 19 14.5 18 Q17.6 17 17.6 15 Z" />
+    <path
+        android:fillColor="#B0702A"
+        android:pathData="M11.5 24 H28.5 V59.5 Q28.5 61.5 26.5 61.5 H13.5 Q11.5 61.5 11.5 59.5 Z" />
+    <path
+        android:fillColor="#EFE7D8"
+        android:pathData="M13 31H27A0.5 0.5 0 0 1 27.5 31.5V51.5A0.5 0.5 0 0 1 27 52H13A0.5 0.5 0 0 1 12.5 51.5V31.5A0.5 0.5 0 0 1 13 31Z" />
+    <path
+        android:fillColor="#C46A2E"
+        android:pathData="M11.5 40H28.5V44.5H11.5Z" />
+    <path
+        android:fillColor="#C46A2E"
+        android:pathData="M17.6 10.5H22.4V12.1H17.6Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17.3 2.5 H22.7 Q23.6 2.5 23.6 3.4 V9.4 H16.4 V3.4 Q16.4 2.5 17.3 2.5 Z" />
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Bunnahabhain (docs/bottle_icons/README.md, source docs/bottle_icons/svg/bunnahabhain.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#8C7E70"
+        android:pathData="M17.8 11 H22.2 V18 C22.2 21 27 22 27 26 V29 H13 V26 C13 22 17.8 21 17.8 18 Z" />
+    <path
+        android:fillColor="#5E4232"
+        android:pathData="M13 29 H27 V37 C27 41 33 44 33 51 V58.5 Q33 61.5 30 61.5 H10 Q7 61.5 7 58.5 V51 C7 44 13 41 13 37 Z" />
+    <path
+        android:fillColor="#EDE3CC"
+        android:pathData="M11.6 42H28.4A0.6 0.6 0 0 1 29 42.6V54.4A0.6 0.6 0 0 1 28.4 55H11.6A0.6 0.6 0 0 1 11 54.4V42.6A0.6 0.6 0 0 1 11.6 42Z" />
+    <path
+        android:fillColor="#C29A48"
+        android:pathData="M11 52.5H29V53.5H11Z" />
+    <path
+        android:fillColor="#EDE3CC"
+        android:pathData="M17.8 14.5H22.2V17H17.8Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17.4 5 H22.6 Q23.6 5 23.6 6 V11.6 H16.4 V6 Q16.4 5 17.4 5 Z" />
+</vector>

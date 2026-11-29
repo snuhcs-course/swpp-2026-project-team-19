@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Glen Grant (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glen_grant.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#D2C9BC"
+        android:pathData="M18.2 9 H21.8 V19 C21.8 22 28.5 22.5 28.5 28 V29 H11.5 V28 C11.5 22.5 18.2 22 18.2 19 Z" />
+    <path
+        android:fillColor="#D2A452"
+        android:pathData="M11.5 29 H28.5 V59.5 Q28.5 61.5 26.5 61.5 H13.5 Q11.5 61.5 11.5 59.5 Z" />
+    <path
+        android:fillColor="#9C6436"
+        android:pathData="M12.7 37H27.3A0.5 0.5 0 0 1 27.8 37.5V52.5A0.5 0.5 0 0 1 27.3 53H12.7A0.5 0.5 0 0 1 12.2 52.5V37.5A0.5 0.5 0 0 1 12.7 37Z" />
+    <path
+        android:fillColor="#EFE3CC"
+        android:pathData="M12.2 39H27.8V40H12.2Z" />
+    <path
+        android:fillColor="#EFE3CC"
+        android:pathData="M12.2 50H27.8V51H12.2Z" />
+    <path
+        android:fillColor="#B8874A"
+        android:pathData="M17.6 13H22.4V14.6H17.6Z" />
+    <path
+        android:fillColor="#B8874A"
+        android:pathData="M18.2 2.5 H21.8 Q22.8 2.5 22.8 3.5 V9.4 H17.2 V3.5 Q17.2 2.5 18.2 2.5 Z" />
+</vector>

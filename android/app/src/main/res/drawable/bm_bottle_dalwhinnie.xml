@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Dalwhinnie (docs/bottle_icons/README.md, source docs/bottle_icons/svg/dalwhinnie.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 9 H22.4 V15 C22.4 18.5 29 19 29 24 V26 H11 V24 C11 19 17.6 18.5 17.6 15 Z" />
+    <path
+        android:fillColor="#C48A3A"
+        android:pathData="M11 26 H29 V59.6 Q29 61.5 27.1 61.5 H12.9 Q11 61.5 11 59.6 Z" />
+    <path
+        android:fillColor="#F2ECDF"
+        android:pathData="M12.3 35H27.7A0.5 0.5 0 0 1 28.2 35.5V53.5A0.5 0.5 0 0 1 27.7 54H12.3A0.5 0.5 0 0 1 11.8 53.5V35.5A0.5 0.5 0 0 1 12.3 35Z" />
+    <path
+        android:fillColor="#6E8796"
+        android:pathData="M11.8 36.2H28.2V37.2H11.8Z" />
+    <path
+        android:fillColor="#6E8796"
+        android:pathData="M11.8 51.8H28.2V52.8H11.8Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.3 2.2 H22.7 Q23.6 2.2 23.6 3.1 V12 H16.4 V3.1 Q16.4 2.2 17.3 2.2 Z" />
+</vector>

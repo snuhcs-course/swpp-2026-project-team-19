@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Elijah Craig (docs/bottle_icons/README.md, source docs/bottle_icons/svg/elijah_craig.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M17.4 12 H22.6 V17 C22.6 19.5 31 20.5 31 26 V28 H9 V26 C9 20.5 17.4 19.5 17.4 17 Z" />
+    <path
+        android:fillColor="#8A4A1E"
+        android:pathData="M9 28 H31 V58.5 Q31 61.5 28 61.5 H12 Q9 61.5 9 58.5 Z" />
+    <path
+        android:fillColor="#E9DDC4"
+        android:pathData="M11.3 35H28.7A0.8 0.8 0 0 1 29.5 35.8V52.2A0.8 0.8 0 0 1 28.7 53H11.3A0.8 0.8 0 0 1 10.5 52.2V35.8A0.8 0.8 0 0 1 11.3 35Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M10.5 37H29.5V38.2H10.5Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.9 5.5 H23.1 Q24 5.5 24 6.4 V12.4 H16 V6.4 Q16 5.5 16.9 5.5 Z" />
+</vector>

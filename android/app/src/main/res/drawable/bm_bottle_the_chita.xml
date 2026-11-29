@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Chita (docs/bottle_icons/README.md, source docs/bottle_icons/svg/the_chita.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 9.5 H22.4 V14 C22.4 18 30 18.5 30 21 V23 H10 V21 C10 18.5 17.6 18 17.6 14 Z" />
+    <path
+        android:fillColor="#E0C070"
+        android:pathData="M10 23 H30 V59.5 Q30 61.5 28 61.5 H12 Q10 61.5 10 59.5 Z" />
+    <path
+        android:fillColor="#F4F0E6"
+        android:pathData="M11.6 31H28.4A0.6 0.6 0 0 1 29 31.6V50.4A0.6 0.6 0 0 1 28.4 51H11.6A0.6 0.6 0 0 1 11 50.4V31.6A0.6 0.6 0 0 1 11.6 31Z" />
+    <path
+        android:fillColor="#3A4A6A"
+        android:pathData="M11 31H29V32H11Z" />
+    <path
+        android:fillColor="#3A4A6A"
+        android:pathData="M17.5 3 H22.5 Q23.3 3 23.3 3.8 V9.9 H16.7 V3.8 Q16.7 3 17.5 3 Z" />
+</vector>

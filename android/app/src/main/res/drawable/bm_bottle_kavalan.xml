@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Kavalan (docs/bottle_icons/README.md, source docs/bottle_icons/svg/kavalan.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CBBFAF"
+        android:pathData="M18.2 7.6 H21.8 V17.5 C21.8 22.5 29.5 22 29.5 29.5 V59 Q29.5 61.5 27 61.5 H13 Q10.5 61.5 10.5 59 V29.5 C10.5 22 18.2 22.5 18.2 17.5 Z" />
+    <path
+        android:fillColor="#8E4B16"
+        android:pathData="M10.7 27.5 H29.3 Q29.5 28.3 29.5 29.5 V59 Q29.5 61.5 27 61.5 H13 Q10.5 61.5 10.5 59 V29.5 Q10.5 28.3 10.7 27.5 Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M12.5 41H27.5A0.5 0.5 0 0 1 28 41.5V52.5A0.5 0.5 0 0 1 27.5 53H12.5A0.5 0.5 0 0 1 12 52.5V41.5A0.5 0.5 0 0 1 12.5 41Z" />
+    <path
+        android:fillColor="#C9A24E"
+        android:pathData="M12 50.6H28V51.1H12Z" />
+    <path
+        android:fillColor="#3C3836"
+        android:pathData="M17.9 1.5 H22.1 Q23 1.5 23 2.4 V8.2 H17 V2.4 Q17 1.5 17.9 1.5 Z" />
+</vector>

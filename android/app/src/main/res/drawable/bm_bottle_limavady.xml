@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Limavady (docs/bottle_icons/README.md, source docs/bottle_icons/svg/limavady.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.4 8 H21.6 V19 C21.6 23 26.2 23.5 26.2 25 V27 H13.8 V25 C13.8 23.5 18.4 23 18.4 19 Z" />
+    <path
+        android:fillColor="#D8A040"
+        android:pathData="M13.8 27 H26.2 V59.5 Q26.2 61.5 24.2 61.5 H15.8 Q13.8 61.5 13.8 59.5 Z" />
+    <path
+        android:fillColor="#3E8AC0"
+        android:pathData="M17.8 30H22.2A0.6 0.6 0 0 1 22.8 30.6V53.4A0.6 0.6 0 0 1 22.2 54H17.8A0.6 0.6 0 0 1 17.2 53.4V30.6A0.6 0.6 0 0 1 17.8 30Z" />
+    <path
+        android:fillColor="#D8D2C8"
+        android:pathData="M18.2 1.5 H21.8 Q22.8 1.5 22.8 2.5 V5.5 H17.2 V2.5 Q17.2 1.5 18.2 1.5 Z" />
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M18.1 5.5H21.9V8.4H18.1Z" />
+</vector>

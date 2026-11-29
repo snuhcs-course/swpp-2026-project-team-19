@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Longrow (docs/bottle_icons/README.md, source docs/bottle_icons/svg/longrow.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 8.5 H22.4 V16 C22.4 19.5 29 20 29 23.5 V26 H11 V23.5 C11 20 17.6 19.5 17.6 16 Z" />
+    <path
+        android:fillColor="#D8B060"
+        android:pathData="M11 26 H29 V59.5 Q29 61.5 27 61.5 H13 Q11 61.5 11 59.5 Z" />
+    <path
+        android:fillColor="#F3EFE6"
+        android:pathData="M12.6 35H27.4A0.6 0.6 0 0 1 28 35.6V51.4A0.6 0.6 0 0 1 27.4 52H12.6A0.6 0.6 0 0 1 12 51.4V35.6A0.6 0.6 0 0 1 12.6 35Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M12 37H28V37.9H12Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.2 2.5 H22.8 Q23.7 2.5 23.7 3.4 V9 H16.3 V3.4 Q16.3 2.5 17.2 2.5 Z" />
+</vector>

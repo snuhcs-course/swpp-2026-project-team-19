@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Samaroli (docs/bottle_icons/README.md, source docs/bottle_icons/svg/samaroli.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17 16 H23 V22 C23 24.5 33 25 33 30 V32 H7 V30 C7 25 17 24.5 17 22 Z" />
+    <path
+        android:fillColor="#B87A30"
+        android:pathData="M7 32 H33 V58.5 Q33 61.5 30 61.5 H10 Q7 61.5 7 58.5 Z" />
+    <path
+        android:fillColor="#F3EEE4"
+        android:pathData="M9.1 35H30.9A0.6 0.6 0 0 1 31.5 35.6V55.4A0.6 0.6 0 0 1 30.9 56H9.1A0.6 0.6 0 0 1 8.5 55.4V35.6A0.6 0.6 0 0 1 9.1 35Z" />
+    <path
+        android:fillColor="#A8342A"
+        android:pathData="M8.5 37H31.5V38.2H8.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M8.5 52.6H31.5V53.5H8.5Z" />
+    <path
+        android:fillColor="#B08A5A"
+        android:pathData="M16.8 13.5H23.2A0.4 0.4 0 0 1 23.6 13.9V16.1A0.4 0.4 0 0 1 23.2 16.5H16.8A0.4 0.4 0 0 1 16.4 16.1V13.9A0.4 0.4 0 0 1 16.8 13.5Z" />
+    <path
+        android:fillColor="#5A3F2C"
+        android:pathData="M16.6 10H23.4A1 1 0 0 1 24.4 11V13A1 1 0 0 1 23.4 14H16.6A1 1 0 0 1 15.6 13V11A1 1 0 0 1 16.6 10Z" />
+</vector>

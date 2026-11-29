@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Signatory Vintage (docs/bottle_icons/README.md, source docs/bottle_icons/svg/signatory.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.8 9 H22.2 V15.5 C22.2 18.5 28 19 28 23 V24.5 H12 V23 C12 19 17.8 18.5 17.8 15.5 Z" />
+    <path
+        android:fillColor="#D2A54E"
+        android:pathData="M12 24.5 H28 V59 Q28 61.5 25.5 61.5 H14.5 Q12 61.5 12 59 Z" />
+    <path
+        android:fillColor="#F4F0E6"
+        android:pathData="M13.3 31H26.7A0.5 0.5 0 0 1 27.2 31.5V52.5A0.5 0.5 0 0 1 26.7 53H13.3A0.5 0.5 0 0 1 12.8 52.5V31.5A0.5 0.5 0 0 1 13.3 31Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M12.8 32.5H27.2V33.5H12.8Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M12.8 50.5H27.2V51.5H12.8Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.7 2.5 H22.3 Q23.3 2.5 23.3 3.5 V9.6 H16.7 V3.5 Q16.7 2.5 17.7 2.5 Z" />
+</vector>

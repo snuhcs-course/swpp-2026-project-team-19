@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Cutty Sark (docs/bottle_icons/README.md, source docs/bottle_icons/svg/cutty_sark.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#58514A"
+        android:pathData="M17.5 9 H22.5 V14 C22.5 17.5 30 18 30 23 V25 H10 V23 C10 18 17.5 17.5 17.5 14 Z" />
+    <path
+        android:fillColor="#433D38"
+        android:pathData="M10 25 H30 V59.8 Q30 61.5 28.3 61.5 H11.7 Q10 61.5 10 59.8 Z" />
+    <path
+        android:fillColor="#524A43"
+        android:pathData="M11.7 33H28.3A0.5 0.5 0 0 1 28.8 33.5V52.5A0.5 0.5 0 0 1 28.3 53H11.7A0.5 0.5 0 0 1 11.2 52.5V33.5A0.5 0.5 0 0 1 11.7 33Z" />
+    <path
+        android:fillColor="#B9773F"
+        android:pathData="M11.2 34.2H28.8V35.3H11.2Z" />
+    <path
+        android:fillColor="#B9773F"
+        android:pathData="M11.2 50.6H28.8V51.7H11.2Z" />
+    <path
+        android:fillColor="#B9773F"
+        android:pathData="M17.5 11.5H22.5V13.3H17.5Z" />
+    <path
+        android:fillColor="#8C8178"
+        android:pathData="M17.2 2.4 H22.8 Q23.7 2.4 23.7 3.3 V9.6 H16.3 V3.3 Q16.3 2.4 17.2 2.4 Z" />
+</vector>

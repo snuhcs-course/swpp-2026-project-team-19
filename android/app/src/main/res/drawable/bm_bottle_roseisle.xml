@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Roseisle (docs/bottle_icons/README.md, source docs/bottle_icons/svg/roseisle.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 10.5 H22.4 V17 H17.6 Z" />
+    <path
+        android:fillColor="#D9A23A"
+        android:pathData="M17.6 17 H22.4 V18 C22.4 21 27 22 27 26.5 V59.5 Q27 61.5 25 61.5 H15 Q13 61.5 13 59.5 V26.5 C13 22 17.6 21 17.6 18 Z" />
+    <path
+        android:fillColor="#EEE6D3"
+        android:pathData="M13 30.5H27V52.8H13Z" />
+    <path
+        android:fillColor="#C76A55"
+        android:pathData="M13 40H27V50H13Z" />
+    <path
+        android:fillColor="#7E2B45"
+        android:pathData="M13 50H27V52.8H13Z" />
+    <path
+        android:fillColor="#E6DEC4"
+        android:pathData="M17.4 1.5 H22.6 Q23.4 1.5 23.4 2.3 V11 H16.6 V2.3 Q16.6 1.5 17.4 1.5 Z" />
+</vector>

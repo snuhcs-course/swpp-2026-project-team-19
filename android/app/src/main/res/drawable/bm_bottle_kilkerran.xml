@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Kilkerran (docs/bottle_icons/README.md, source docs/bottle_icons/svg/kilkerran.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 9 H22.4 V15 C22.4 18 29 18.4 29 23 V25 H11 V23 C11 18.4 17.6 18 17.6 15 Z" />
+    <path
+        android:fillColor="#C88E3A"
+        android:pathData="M11 25 H29 V59.3 Q29 61.5 26.8 61.5 H13.2 Q11 61.5 11 59.3 Z" />
+    <path
+        android:fillColor="#E9DEC6"
+        android:pathData="M12.3 33H27.7A0.5 0.5 0 0 1 28.2 33.5V53.5A0.5 0.5 0 0 1 27.7 54H12.3A0.5 0.5 0 0 1 11.8 53.5V33.5A0.5 0.5 0 0 1 12.3 33Z" />
+    <path
+        android:fillColor="#3F5E46"
+        android:pathData="M11.8 35H28.2V36.2H11.8Z" />
+    <path
+        android:fillColor="#3F5E46"
+        android:pathData="M11.8 51H28.2V52H11.8Z" />
+    <path
+        android:fillColor="#3F5E46"
+        android:pathData="M17 2.4 H23 Q23.8 2.4 23.8 3.2 V7 H23 V9.6 H17 V7 H16.2 V3.2 Q16.2 2.4 17 2.4 Z" />
+</vector>

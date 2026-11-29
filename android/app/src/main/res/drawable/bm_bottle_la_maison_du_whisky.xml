@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: La Maison du Whisky (docs/bottle_icons/README.md, source docs/bottle_icons/svg/la_maison_du_whisky.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M17.1 11 H22.9 V17.4 C22.9 20.5 27.5 21.5 27.5 24.6 V26 H12.5 V24.6 C12.5 21.5 17.1 20.5 17.1 17.4 Z" />
+    <path
+        android:fillColor="#94502A"
+        android:pathData="M17.1 13.2 H22.9 V17.4 C22.9 20.5 27.5 21.5 27.5 24.6 V59.8 Q27.5 61.5 25.8 61.5 H14.2 Q12.5 61.5 12.5 59.8 V24.6 C12.5 21.5 17.1 20.5 17.1 17.4 Z" />
+    <path
+        android:fillColor="#F1EEE8"
+        android:pathData="M13.1 28.4H26.9V55.7H13.1Z" />
+    <path
+        android:fillColor="#3E8A8C"
+        android:pathData="M13.7 29H26.3V48.6H13.7Z" />
+    <path
+        android:fillColor="#3E8A8C"
+        android:pathData="M14.6 52.4H25.4V53.5H14.6Z" />
+    <path
+        android:fillColor="#C9CCCF"
+        android:pathData="M17.6 2 H22.4 Q23.1 2 23.1 2.7 V11.6 H16.9 V2.7 Q16.9 2 17.6 2 Z" />
+</vector>

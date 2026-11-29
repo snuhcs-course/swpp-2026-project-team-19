@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Aultmore (docs/bottle_icons/README.md, source docs/bottle_icons/svg/aultmore.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.6 15 H23.4 V19 C27.5 19.6 33 21 33 26 V28 H7 V26 C7 21 12.5 19.6 16.6 19 Z" />
+    <path
+        android:fillColor="#C3893A"
+        android:pathData="M7 28 H33 V58.5 Q33 61.5 30 61.5 H10 Q7 61.5 7 58.5 Z" />
+    <path
+        android:fillColor="#9DC3D2"
+        android:pathData="M9.8 33H30.2A0.8 0.8 0 0 1 31 33.8V54.2A0.8 0.8 0 0 1 30.2 55H9.8A0.8 0.8 0 0 1 9 54.2V33.8A0.8 0.8 0 0 1 9.8 33Z" />
+    <path
+        android:fillColor="#2F5A73"
+        android:pathData="M9 51.5H31V52.5H9Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M16.2 8.5 H23.8 Q25 8.5 25 9.7 V15.5 H15 V9.7 Q15 8.5 16.2 8.5 Z" />
+</vector>

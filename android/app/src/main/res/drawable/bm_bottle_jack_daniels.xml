@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Jack Daniel's (docs/bottle_icons/README.md, source docs/bottle_icons/svg/jack_daniels.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C8BCAC"
+        android:pathData="M17.4 10 H22.6 V14.6 Q22.6 15.8 24 16.2 L29.4 17.4 Q30.5 17.7 30.5 19 V22 H9.5 V19 Q9.5 17.7 10.6 17.4 L16 16.2 Q17.4 15.8 17.4 14.6 Z" />
+    <path
+        android:fillColor="#9A5A22"
+        android:pathData="M9.5 22 H30.5 V60.5 Q30.5 61.5 29.5 61.5 H10.5 Q9.5 61.5 9.5 60.5 Z" />
+    <path
+        android:fillColor="#403A35"
+        android:pathData="M10.7 30H29.3A0.4 0.4 0 0 1 29.7 30.4V51.6A0.4 0.4 0 0 1 29.3 52H10.7A0.4 0.4 0 0 1 10.3 51.6V30.4A0.4 0.4 0 0 1 10.7 30Z" />
+    <path
+        android:fillColor="#E8E2D8"
+        android:pathData="M10.3 32H29.7V33H10.3Z" />
+    <path
+        android:fillColor="#E8E2D8"
+        android:pathData="M10.3 48.5H29.7V49.5H10.3Z" />
+    <path
+        android:fillColor="#403A35"
+        android:pathData="M17.4 12H22.6V14.6H17.4Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M16.9 2.6 H23.1 Q23.9 2.6 23.9 3.4 V10.4 H16.1 V3.4 Q16.1 2.6 16.9 2.6 Z" />
+</vector>

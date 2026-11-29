@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Minor Case (docs/bottle_icons/README.md, source docs/bottle_icons/svg/minor_case.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C6BAAA"
+        android:pathData="M17.4 10.5 H22.6 V14 Q22.6 15.2 24 15.6 L29.9 17 Q31 17.3 31 18.6 V21 H9 V18.6 Q9 17.3 10.1 17 L16 15.6 Q17.4 15.2 17.4 14 Z" />
+    <path
+        android:fillColor="#A0522A"
+        android:pathData="M9 21 H31 V59.5 Q31 61.5 29 61.5 H11 Q9 61.5 9 59.5 Z" />
+    <path
+        android:fillColor="#8A4A2A"
+        android:pathData="M10.6 30H29.4A0.6 0.6 0 0 1 30 30.6V49.4A0.6 0.6 0 0 1 29.4 50H10.6A0.6 0.6 0 0 1 10 49.4V30.6A0.6 0.6 0 0 1 10.6 30Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M10 40H30V46H10Z" />
+    <path
+        android:fillColor="#3E6B45"
+        android:pathData="M17.4 13H22.6V15H17.4Z" />
+    <path
+        android:fillColor="#9A7A55"
+        android:pathData="M17.4 4 H22.6 Q23.6 4 23.6 5 V8 H16.4 V5 Q16.4 4 17.4 4 Z" />
+    <path
+        android:fillColor="#C8A878"
+        android:pathData="M17.1 8H22.9V10.9H17.1Z" />
+</vector>

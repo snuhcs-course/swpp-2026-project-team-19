@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Suntory (docs/bottle_icons/README.md, source docs/bottle_icons/svg/suntory.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C9C2B8"
+        android:pathData="M17.6 9 H22.4 V16 L29 21.5 V26 H11 V21.5 L17.6 16 Z" />
+    <path
+        android:fillColor="#B7782E"
+        android:pathData="M11 26 H29 V59.5 Q29 61.5 27 61.5 H13 Q11 61.5 11 59.5 Z" />
+    <path
+        android:fillColor="#2F5E9E"
+        android:pathData="M13 32H27V52H13Z" />
+    <path
+        android:fillColor="#C9C2B8"
+        android:pathData="M13 49H27V50H13Z" />
+    <path
+        android:fillColor="#2F5E9E"
+        android:pathData="M17.6 12.5H22.4V14.1H17.6Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.6 3 H22.4 Q23.3 3 23.3 4 V9.6 H16.7 V4 Q16.7 3 17.6 3 Z" />
+</vector>

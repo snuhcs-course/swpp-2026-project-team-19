@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Royal Brackla (docs/bottle_icons/README.md, source docs/bottle_icons/svg/royal_brackla.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.6 11H23.4V16.4H16.6Z" />
+    <path
+        android:fillColor="#7A3820"
+        android:pathData="M16.6 16.2 H23.4 V19 C23.4 22 28 22.5 28 26 V60 Q28 61.5 26.5 61.5 H13.5 Q12 61.5 12 60 V26 C12 22.5 16.6 22 16.6 19 Z" />
+    <path
+        android:fillColor="#EDE4CF"
+        android:pathData="M12.9 28H27.1A0.4 0.4 0 0 1 27.5 28.4V58.1A0.4 0.4 0 0 1 27.1 58.5H12.9A0.4 0.4 0 0 1 12.5 58.1V28.4A0.4 0.4 0 0 1 12.9 28Z" />
+    <path
+        android:fillColor="#2C4FB0"
+        android:pathData="M12.5 44.5H27.5V45.4H12.5Z" />
+    <path
+        android:fillColor="#2C4FB0"
+        android:pathData="M17.2 1.5 H22.8 Q23.6 1.5 23.6 2.3 V12.3 H16.4 V2.3 Q16.4 1.5 17.2 1.5 Z" />
+</vector>

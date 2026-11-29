@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Nomad (docs/bottle_icons/README.md, source docs/bottle_icons/svg/nomad.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.9 13.8 H23.1 V16.6 Q23.1 17.6 25 17.8 H28.5 Q31 18 31 20.5 V21 H9 V20.5 Q9 18 11.5 17.8 H15 Q16.9 17.6 16.9 16.6 Z" />
+    <path
+        android:fillColor="#B4621C"
+        android:pathData="M9 21 H31 V57.4 H9 Z" />
+    <path
+        android:fillColor="#CFC3B2"
+        android:pathData="M10 57.4H30A1 1 0 0 1 31 58.4V60.5A1 1 0 0 1 30 61.5H10A1 1 0 0 1 9 60.5V58.4A1 1 0 0 1 10 57.4Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M11.6 32.5H28.4A1.6 1.6 0 0 1 30 34.1V40.1A1.6 1.6 0 0 1 28.4 41.7H11.6A1.6 1.6 0 0 1 10 40.1V34.1A1.6 1.6 0 0 1 11.6 32.5Z" />
+    <path
+        android:fillColor="#C89A4A"
+        android:pathData="M11.5 40.2H28.5V40.8H11.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M16.4 9.2H23.6V14H16.4Z" />
+    <path
+        android:fillColor="#C89A4A"
+        android:pathData="M16.4 9.6H23.6V10.2H16.4Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.2 3.5 H22.8 Q23.8 3.5 23.8 4.5 V9.6 H16.2 V4.5 Q16.2 3.5 17.2 3.5 Z" />
+</vector>

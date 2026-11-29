@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Glenfarclas (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glenfarclas.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CBC1B4"
+        android:pathData="M17.4 10 H22.6 V16 C22.6 19 29.5 19.5 29.5 24.5 V26.5 H10.5 V24.5 C10.5 19.5 17.4 19 17.4 16 Z" />
+    <path
+        android:fillColor="#A9622A"
+        android:pathData="M10.5 26 H29.5 V59 Q29.5 61.5 27 61.5 H13 Q10.5 61.5 10.5 59 Z" />
+    <path
+        android:fillColor="#EDE2C8"
+        android:pathData="M12.1 34H27.9A0.6 0.6 0 0 1 28.5 34.6V53.4A0.6 0.6 0 0 1 27.9 54H12.1A0.6 0.6 0 0 1 11.5 53.4V34.6A0.6 0.6 0 0 1 12.1 34Z" />
+    <path
+        android:fillColor="#9E2E26"
+        android:pathData="M11.5 36H28.5V37H11.5Z" />
+    <path
+        android:fillColor="#9E2E26"
+        android:pathData="M11.5 51.4H28.5V52.4H11.5Z" />
+    <path
+        android:fillColor="#9E2E26"
+        android:pathData="M17.4 10.5H22.6V13.5H17.4Z" />
+    <path
+        android:fillColor="#3E3936"
+        android:pathData="M16.9 3 H23.1 Q24.1 3 24.1 4 V10.8 H15.9 V4 Q15.9 3 16.9 3 Z" />
+</vector>

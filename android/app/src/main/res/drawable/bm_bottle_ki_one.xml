@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Ki One (docs/bottle_icons/README.md, source docs/bottle_icons/svg/ki_one.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.2 11 H22.8 V19.5 C22.8 21.5 29.5 21.8 29.5 26 V27 H10.5 V26 C10.5 21.8 17.2 21.5 17.2 19.5 Z" />
+    <path
+        android:fillColor="#B0652A"
+        android:pathData="M12.5 22.6 C14.5 21.8 16.5 21.6 17.5 21.4 H22.5 C23.5 21.6 25.5 21.8 27.5 22.6 C28.8 23.4 29.5 24.6 29.5 26 V58.5 H10.5 V26 C10.5 24.6 11.2 23.4 12.5 22.6 Z" />
+    <path
+        android:fillColor="#C9BEB0"
+        android:pathData="M10.5 58.5 H29.5 V60 Q29.5 61.5 28 61.5 H12 Q10.5 61.5 10.5 60 Z" />
+    <path
+        android:fillColor="#F2EFE8"
+        android:pathData="M11.3 31H28.7V56H11.3Z" />
+    <path
+        android:fillColor="#B8935A"
+        android:pathData="M11.3 51H28.7V51.8H11.3Z" />
+    <path
+        android:fillColor="#DCD5CA"
+        android:pathData="M16.8 8.8H23.2V11.4H16.8Z" />
+    <path
+        android:fillColor="#7A4630"
+        android:pathData="M16.6 3.5 H23.4 Q24.4 3.5 24.4 4.5 V9 H15.6 V4.5 Q15.6 3.5 16.6 3.5 Z" />
+</vector>

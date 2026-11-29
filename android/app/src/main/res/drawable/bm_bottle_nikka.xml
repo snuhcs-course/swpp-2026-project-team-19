@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Nikka (docs/bottle_icons/README.md, source docs/bottle_icons/svg/nikka.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M17.6 21 H22.4 V24 Q22.4 25.5 25 25.5 H28.5 Q30 25.5 30 27 V29 H10 V27 Q10 25.5 11.5 25.5 H15 Q17.6 25.5 17.6 24 Z" />
+    <path
+        android:fillColor="#8A3F1C"
+        android:pathData="M10 29 H30 V60.3 Q30 61.5 28.8 61.5 H11.2 Q10 61.5 10 60.3 Z" />
+    <path
+        android:fillColor="#EDE3CF"
+        android:pathData="M11.5 36H28.5V51H11.5Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M11.5 48.6H28.5V49.6H11.5Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M17.4 16.5 H22.6 Q23.2 16.5 23.2 17.1 V21.8 H16.8 V17.1 Q16.8 16.5 17.4 16.5 Z" />
+</vector>

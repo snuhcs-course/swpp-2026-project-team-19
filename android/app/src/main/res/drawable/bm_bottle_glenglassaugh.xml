@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Glenglassaugh (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glenglassaugh.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.6 17 H22.4 V21 C22.4 24 33 23.5 33 33 V34 H7 V33 C7 23.5 17.6 24 17.6 21 Z" />
+    <path
+        android:fillColor="#C08A3E"
+        android:pathData="M7 34 H33 V55.5 Q33 61.5 27 61.5 H13 Q7 61.5 7 55.5 Z" />
+    <path
+        android:fillColor="#EDE3CF"
+        android:pathData="M11.8 42H28.2A0.8 0.8 0 0 1 29 42.8V53.2A0.8 0.8 0 0 1 28.2 54H11.8A0.8 0.8 0 0 1 11 53.2V42.8A0.8 0.8 0 0 1 11.8 42Z" />
+    <path
+        android:fillColor="#C8A878"
+        android:pathData="M11 51.2H29V52.2H11Z" />
+    <path
+        android:fillColor="#3C8A8C"
+        android:pathData="M16.8 10.5 H23.2 Q24.4 10.5 24.4 11.7 V17.6 H15.6 V11.7 Q15.6 10.5 16.8 10.5 Z" />
+</vector>

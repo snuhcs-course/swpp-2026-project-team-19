@@ -1,0 +1,1436 @@
+{
+ "version": "bottle_icons_v3",
+ "catalog": "catalog_v2_7_service + catalog_v2_service_i3_additions",
+ "viewBox": "0 0 40 64",
+ "notes": [
+  "One flat bottle per brand. brandId and canonicalName are the catalog values: ai/catalog/catalog_v2_service.json, plus ai/catalog/catalog_v2_service_i3_additions.json for the brands loaded on 2026-11-16.",
+  "confidence: how closely the drawing follows the real bottle. reference = one of the 9 style references; high = checked against photos or sources; medium = shape and colours from sources; low = plausible bottle in the brand's colours.",
+  "Brands in the live database that are not in this list have no bottle yet; show the neutral fallback for them."
+ ],
+ "brands": [
+  {
+   "key": "1792",
+   "brandId": "414f1a82-b3f4-5b8d-a9b2-54e5dba87527",
+   "canonicalName": "1792",
+   "drawable": "bm_bottle_1792",
+   "svg": "svg/1792.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "aberfeldy",
+   "brandId": "7c553620-150b-544c-911e-5841d0812f8b",
+   "canonicalName": "Aberfeldy",
+   "drawable": "bm_bottle_aberfeldy",
+   "svg": "svg/aberfeldy.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "aberlour",
+   "brandId": "f2485863-0b4d-5bdf-97ba-02b89530f266",
+   "canonicalName": "Aberlour",
+   "drawable": "bm_bottle_aberlour",
+   "svg": "svg/aberlour.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "alfred_giraud",
+   "brandId": "4278688c-ed9a-545b-8417-cde9b0dbbfcc",
+   "canonicalName": "Alfred Giraud",
+   "drawable": "bm_bottle_alfred_giraud",
+   "svg": "svg/alfred_giraud.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "amrut",
+   "brandId": "1f34449d-2811-569a-9631-9f611993497f",
+   "canonicalName": "Amrut",
+   "drawable": "bm_bottle_amrut",
+   "svg": "svg/amrut.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ancnoc",
+   "brandId": "8baadde1-ae04-55f8-b600-454d630c4bab",
+   "canonicalName": "anCnoc",
+   "drawable": "bm_bottle_ancnoc",
+   "svg": "svg/ancnoc.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "angels_envy",
+   "brandId": "2a40f180-f578-5d8f-b7ca-e05b0d1e92e3",
+   "canonicalName": "Angel's Envy",
+   "drawable": "bm_bottle_angels_envy",
+   "svg": "svg/angels_envy.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "aqua_vitae",
+   "brandId": "3dd9f03e-e17f-5c65-b7a9-65c970b7e70b",
+   "canonicalName": "Aqua Vitae",
+   "drawable": "bm_bottle_aqua_vitae",
+   "svg": "svg/aqua_vitae.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "ardbeg",
+   "brandId": "3a5e3ef8-5e08-5bbe-b240-5d9497acef86",
+   "canonicalName": "Ardbeg",
+   "drawable": "bm_bottle_ardbeg",
+   "svg": "svg/ardbeg.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "arran",
+   "brandId": "d7e2c1b6-4f5f-5edb-b207-9c162fb32903",
+   "canonicalName": "Arran",
+   "drawable": "bm_bottle_arran",
+   "svg": "svg/arran.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "auchentoshan",
+   "brandId": "ac181b62-911b-5bb5-80d8-209ed0b9e439",
+   "canonicalName": "Auchentoshan",
+   "drawable": "bm_bottle_auchentoshan",
+   "svg": "svg/auchentoshan.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "aultmore",
+   "brandId": "89f958a6-c981-55fa-817e-5f77171ec70f",
+   "canonicalName": "Aultmore",
+   "drawable": "bm_bottle_aultmore",
+   "svg": "svg/aultmore.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bakers",
+   "brandId": "9f490015-145e-5694-94af-97ee4aba434d",
+   "canonicalName": "Baker's",
+   "drawable": "bm_bottle_bakers",
+   "svg": "svg/bakers.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "balblair",
+   "brandId": "45309dae-782b-5e09-9c92-4240e6dabbc7",
+   "canonicalName": "Balblair",
+   "drawable": "bm_bottle_balblair",
+   "svg": "svg/balblair.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ballantines",
+   "brandId": "1b55d066-2cdc-5ce2-8c05-db950b1b9d47",
+   "canonicalName": "Ballantine's",
+   "drawable": "bm_bottle_ballantines",
+   "svg": "svg/ballantines.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ballechin",
+   "brandId": "158cd61a-2218-5c19-9b37-df81eb557db6",
+   "canonicalName": "Ballechin",
+   "drawable": "bm_bottle_ballechin",
+   "svg": "svg/ballechin.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "balvenie",
+   "brandId": "e7d43505-a7ed-54cf-b1f4-e7f403d448ca",
+   "canonicalName": "The Balvenie",
+   "drawable": "bm_bottle_balvenie",
+   "svg": "svg/balvenie.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "barrell",
+   "brandId": "c05c7d19-0e0e-5797-b3fc-3dea45e54008",
+   "canonicalName": "Barrell",
+   "drawable": "bm_bottle_barrell",
+   "svg": "svg/barrell.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "basil_haydens",
+   "brandId": "226c4b35-7626-5320-bc77-c87bfac64b14",
+   "canonicalName": "Basil Hayden's",
+   "drawable": "bm_bottle_basil_haydens",
+   "svg": "svg/basil_haydens.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "benriach",
+   "brandId": "dc17406c-b658-542d-b990-0647c6cbda32",
+   "canonicalName": "BenRiach",
+   "drawable": "bm_bottle_benriach",
+   "svg": "svg/benriach.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "benromach",
+   "brandId": "3dd8ba2d-2cfd-5979-a81b-cd238e7259d8",
+   "canonicalName": "Benromach",
+   "drawable": "bm_bottle_benromach",
+   "svg": "svg/benromach.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "blackadder",
+   "brandId": "41af3d27-9ef5-5259-a929-a2a18c73e663",
+   "canonicalName": "Blackadder",
+   "drawable": "bm_bottle_blackadder",
+   "svg": "svg/blackadder.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "blantons",
+   "brandId": "ced7c29d-a13c-5c0b-91a9-1d1af29e7eaa",
+   "canonicalName": "Blanton's",
+   "drawable": "bm_bottle_blantons",
+   "svg": "svg/blantons.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bookers",
+   "brandId": "6f25153d-afbc-5295-8469-295dce63b4a6",
+   "canonicalName": "Booker's",
+   "drawable": "bm_bottle_bookers",
+   "svg": "svg/bookers.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bowmore",
+   "brandId": "d725bc16-56d5-5823-aedf-2d918ded749e",
+   "canonicalName": "Bowmore",
+   "drawable": "bm_bottle_bowmore",
+   "svg": "svg/bowmore.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "broken_barrel",
+   "brandId": "11f6ae9f-6323-59bd-b554-66e458908b15",
+   "canonicalName": "Broken Barrel",
+   "drawable": "bm_bottle_broken_barrel",
+   "svg": "svg/broken_barrel.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bruichladdich",
+   "brandId": "7be0c295-0fbb-5af2-9e3f-f2013b31e60e",
+   "canonicalName": "Bruichladdich",
+   "drawable": "bm_bottle_bruichladdich",
+   "svg": "svg/bruichladdich.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "buffalo_trace",
+   "brandId": "3c4e69ef-1387-56c5-af79-94686f5b5668",
+   "canonicalName": "Buffalo Trace",
+   "drawable": "bm_bottle_buffalo_trace",
+   "svg": "svg/buffalo_trace.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bulleit",
+   "brandId": "7127b22f-1a97-590d-92d6-8136c214d4eb",
+   "canonicalName": "Bulleit",
+   "drawable": "bm_bottle_bulleit",
+   "svg": "svg/bulleit.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bunnahabhain",
+   "brandId": "099c4406-f1e2-5292-b534-1bc24789e148",
+   "canonicalName": "Bunnahabhain",
+   "drawable": "bm_bottle_bunnahabhain",
+   "svg": "svg/bunnahabhain.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "bushmills",
+   "brandId": "c09a4160-eb6d-57db-b3ce-dd9f6a284057",
+   "canonicalName": "Bushmills",
+   "drawable": "bm_bottle_bushmills",
+   "svg": "svg/bushmills.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "canadian_club",
+   "brandId": "3f27d632-b961-5b40-9e6d-ecbe71a77748",
+   "canonicalName": "Canadian Club",
+   "drawable": "bm_bottle_canadian_club",
+   "svg": "svg/canadian_club.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "caol_ila",
+   "brandId": "62a4b84c-2d39-5a63-9ae6-bad48eb29b1d",
+   "canonicalName": "Caol Ila",
+   "drawable": "bm_bottle_caol_ila",
+   "svg": "svg/caol_ila.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "cleveland",
+   "brandId": "4fadc7fb-a912-5135-9e5a-81a585846e4d",
+   "canonicalName": "Cleveland",
+   "drawable": "bm_bottle_cleveland",
+   "svg": "svg/cleveland.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "clynelish",
+   "brandId": "a745f793-113b-5d35-b750-086c1a29030b",
+   "canonicalName": "Clynelish",
+   "drawable": "bm_bottle_clynelish",
+   "svg": "svg/clynelish.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "compass_box",
+   "brandId": "ad7a8acc-86ed-5521-bad6-dc741bfea6f4",
+   "canonicalName": "Compass Box",
+   "drawable": "bm_bottle_compass_box",
+   "svg": "svg/compass_box.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "craft_bros",
+   "brandId": "8e1c249b-1364-5f3d-b4f3-ad8144f8cf6d",
+   "canonicalName": "Craft Bros",
+   "drawable": "bm_bottle_craft_bros",
+   "svg": "svg/craft_bros.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "cragganmore",
+   "brandId": "d9faa823-8322-5cf5-8c21-d73cdab27a09",
+   "canonicalName": "Cragganmore",
+   "drawable": "bm_bottle_cragganmore",
+   "svg": "svg/cragganmore.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "cutty_sark",
+   "brandId": "42891b5a-c468-545c-a00e-6d9795f9609c",
+   "canonicalName": "Cutty Sark",
+   "drawable": "bm_bottle_cutty_sark",
+   "svg": "svg/cutty_sark.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "dalmore",
+   "brandId": "7f5fb407-1a5e-5244-83f2-c26102b7a31d",
+   "canonicalName": "The Dalmore",
+   "drawable": "bm_bottle_dalmore",
+   "svg": "svg/dalmore.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "dalwhinnie",
+   "brandId": "be61b170-fad8-52cd-97c2-54d236eae6d5",
+   "canonicalName": "Dalwhinnie",
+   "drawable": "bm_bottle_dalwhinnie",
+   "svg": "svg/dalwhinnie.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "dewars",
+   "brandId": "103a3035-bda7-5cb2-a08f-4de86e234644",
+   "canonicalName": "Dewar's",
+   "drawable": "bm_bottle_dewars",
+   "svg": "svg/dewars.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "douglas_laing",
+   "brandId": "e6e66eca-dbcc-570a-a891-f53cd907352c",
+   "canonicalName": "Douglas Laing",
+   "drawable": "bm_bottle_douglas_laing",
+   "svg": "svg/douglas_laing.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "e_h_taylor",
+   "brandId": "3071706a-c9af-5a28-958c-265ad8fef56a",
+   "canonicalName": "E.H. Taylor",
+   "drawable": "bm_bottle_e_h_taylor",
+   "svg": "svg/e_h_taylor.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "eagle_rare",
+   "brandId": "c0c2fbe7-c3f1-543b-9d86-f22125af55ab",
+   "canonicalName": "Eagle Rare",
+   "drawable": "bm_bottle_eagle_rare",
+   "svg": "svg/eagle_rare.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "edradour",
+   "brandId": "16328509-cc01-53fd-8bc4-a6b003a73f07",
+   "canonicalName": "Edradour",
+   "drawable": "bm_bottle_edradour",
+   "svg": "svg/edradour.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "elements_of_islay",
+   "brandId": "69e11749-81f4-5200-8134-e7c5f39f35ae",
+   "canonicalName": "Elements of Islay",
+   "drawable": "bm_bottle_elements_of_islay",
+   "svg": "svg/elements_of_islay.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "elijah_craig",
+   "brandId": "cd88dbf7-3954-5ac8-8fc6-b634a4e57ca2",
+   "canonicalName": "Elijah Craig",
+   "drawable": "bm_bottle_elijah_craig",
+   "svg": "svg/elijah_craig.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "evan_williams",
+   "brandId": "53d84970-4c9b-534d-9e55-efd8b16277e6",
+   "canonicalName": "Evan Williams",
+   "drawable": "bm_bottle_evan_williams",
+   "svg": "svg/evan_williams.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ezra_brooks",
+   "brandId": "2fad4a49-a3ae-5039-b7da-f43f9e899ae4",
+   "canonicalName": "Ezra Brooks",
+   "drawable": "bm_bottle_ezra_brooks",
+   "svg": "svg/ezra_brooks.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "four_roses",
+   "brandId": "a4c421c1-c7a2-53da-9dfc-e435cc204819",
+   "canonicalName": "Four Roses",
+   "drawable": "bm_bottle_four_roses",
+   "svg": "svg/four_roses.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glen_garioch",
+   "brandId": "3285966d-1168-50ee-8798-f92e842db6e8",
+   "canonicalName": "Glen Garioch",
+   "drawable": "bm_bottle_glen_garioch",
+   "svg": "svg/glen_garioch.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "glen_grant",
+   "brandId": "b476ac80-61b8-5de9-ab27-f02415f91fe9",
+   "canonicalName": "Glen Grant",
+   "drawable": "bm_bottle_glen_grant",
+   "svg": "svg/glen_grant.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glen_scotia",
+   "brandId": "f43aedd8-6340-5755-a1fe-cff9aa6fede8",
+   "canonicalName": "Glen Scotia",
+   "drawable": "bm_bottle_glen_scotia",
+   "svg": "svg/glen_scotia.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenallachie",
+   "brandId": "025f3552-23e3-5afb-a850-1cf7d286094f",
+   "canonicalName": "GlenAllachie",
+   "drawable": "bm_bottle_glenallachie",
+   "svg": "svg/glenallachie.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenburgie",
+   "brandId": "33948bbe-d47f-5efc-b05d-7a83b22fbd1a",
+   "canonicalName": "Glenburgie",
+   "drawable": "bm_bottle_glenburgie",
+   "svg": "svg/glenburgie.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "glencadam",
+   "brandId": "41bdb2c2-94a9-56fc-a3a0-5eaa922fc4a8",
+   "canonicalName": "Glencadam",
+   "drawable": "bm_bottle_glencadam",
+   "svg": "svg/glencadam.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "glendronach",
+   "brandId": "8d4c19b1-a2f3-50bb-85a4-463169e3ef07",
+   "canonicalName": "GlenDronach",
+   "drawable": "bm_bottle_glendronach",
+   "svg": "svg/glendronach.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenfarclas",
+   "brandId": "b086c67c-669d-523a-b3e0-34a9d5bc3042",
+   "canonicalName": "Glenfarclas",
+   "drawable": "bm_bottle_glenfarclas",
+   "svg": "svg/glenfarclas.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenfiddich",
+   "brandId": "c531941d-36e9-57b5-8e9f-bf8b01dea390",
+   "canonicalName": "Glenfiddich",
+   "drawable": "bm_bottle_glenfiddich",
+   "svg": "svg/glenfiddich.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "glenglassaugh",
+   "brandId": "41306159-91cc-5f00-abed-c54383a96fc1",
+   "canonicalName": "Glenglassaugh",
+   "drawable": "bm_bottle_glenglassaugh",
+   "svg": "svg/glenglassaugh.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glengoyne",
+   "brandId": "6197cdb5-da5c-5835-9634-735b22dc0bb2",
+   "canonicalName": "Glengoyne",
+   "drawable": "bm_bottle_glengoyne",
+   "svg": "svg/glengoyne.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenkinchie",
+   "brandId": "6e9ca337-7ea0-5a64-b9f5-e40b42de9b15",
+   "canonicalName": "Glenkinchie",
+   "drawable": "bm_bottle_glenkinchie",
+   "svg": "svg/glenkinchie.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenlivet",
+   "brandId": "5335bb1b-402c-5af6-94d3-1fba944be33b",
+   "canonicalName": "The Glenlivet",
+   "drawable": "bm_bottle_glenlivet",
+   "svg": "svg/glenlivet.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenmorangie",
+   "brandId": "851919cc-675b-513d-8541-3cb2d1acfab5",
+   "canonicalName": "Glenmorangie",
+   "drawable": "bm_bottle_glenmorangie",
+   "svg": "svg/glenmorangie.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "glenrothes",
+   "brandId": "fc2a5f85-c3c8-59f6-bd39-7166eef8db82",
+   "canonicalName": "The Glenrothes",
+   "drawable": "bm_bottle_glenrothes",
+   "svg": "svg/glenrothes.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "glenturret",
+   "brandId": "4ecd6465-04b7-5385-84b7-cdf0721c9e3b",
+   "canonicalName": "Glenturret",
+   "drawable": "bm_bottle_glenturret",
+   "svg": "svg/glenturret.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "gordon_macphail",
+   "brandId": "ee5fc945-0acf-5aa7-8ff7-68af77aa75cd",
+   "canonicalName": "Gordon & MacPhail",
+   "drawable": "bm_bottle_gordon_macphail",
+   "svg": "svg/gordon_macphail.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "hakushu",
+   "brandId": "5f50ea19-ee59-5169-800a-8f6b8d113e28",
+   "canonicalName": "Hakushu",
+   "drawable": "bm_bottle_hakushu",
+   "svg": "svg/hakushu.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "hannah_whisky_merchants",
+   "brandId": "3158ef46-66fe-5b5b-89dc-765941983406",
+   "canonicalName": "Hannah Whisky Merchants",
+   "drawable": "bm_bottle_hannah_whisky_merchants",
+   "svg": "svg/hannah_whisky_merchants.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "hart_brothers",
+   "brandId": "531c8f35-5daa-523d-b743-66d189ac9160",
+   "canonicalName": "Hart Brothers",
+   "drawable": "bm_bottle_hart_brothers",
+   "svg": "svg/hart_brothers.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "hibiki",
+   "brandId": "cbfdf611-1ddb-5d13-a3a6-bf2fcdffd218",
+   "canonicalName": "Hibiki",
+   "drawable": "bm_bottle_hibiki",
+   "svg": "svg/hibiki.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "high_coast",
+   "brandId": "6e669850-2f07-553b-a5e0-45f35e7d256e",
+   "canonicalName": "High Coast",
+   "drawable": "bm_bottle_high_coast",
+   "svg": "svg/high_coast.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "highland_laird",
+   "brandId": "8b320621-517b-5e0d-8ce5-357bb2c97203",
+   "canonicalName": "Highland Laird",
+   "drawable": "bm_bottle_highland_laird",
+   "svg": "svg/highland_laird.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "highland_park",
+   "brandId": "3ff006da-bc44-5d7b-9a18-90a5695cbad3",
+   "canonicalName": "Highland Park",
+   "drawable": "bm_bottle_highland_park",
+   "svg": "svg/highland_park.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "hunter_laing",
+   "brandId": "239150b4-2562-53a9-83f2-224a1d09ec36",
+   "canonicalName": "Hunter Laing",
+   "drawable": "bm_bottle_hunter_laing",
+   "svg": "svg/hunter_laing.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "jack_daniels",
+   "brandId": "e7b861e4-bca1-5027-856b-4d69a0a1808d",
+   "canonicalName": "Jack Daniel's",
+   "drawable": "bm_bottle_jack_daniels",
+   "svg": "svg/jack_daniels.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "jack_wiebers",
+   "brandId": "bcf93329-55c2-5a4f-baf8-22deb0d2cf81",
+   "canonicalName": "Jack Wiebers",
+   "drawable": "bm_bottle_jack_wiebers",
+   "svg": "svg/jack_wiebers.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "james_e_pepper",
+   "brandId": "a8a10921-6ea9-5e00-8d24-f559a140e2ec",
+   "canonicalName": "James E. Pepper",
+   "drawable": "bm_bottle_james_e_pepper",
+   "svg": "svg/james_e_pepper.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "jameson",
+   "brandId": "006d4490-dbe8-5ee1-8ff0-0e2704b8f92d",
+   "canonicalName": "Jameson",
+   "drawable": "bm_bottle_jameson",
+   "svg": "svg/jameson.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "jim_beam",
+   "brandId": "8f44183e-0776-5097-84b4-0e326d8604a5",
+   "canonicalName": "Jim Beam",
+   "drawable": "bm_bottle_jim_beam",
+   "svg": "svg/jim_beam.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "johnnie_walker",
+   "brandId": "5a43bba5-fc3b-55bd-9546-4aaa148e8b35",
+   "canonicalName": "Johnnie Walker",
+   "drawable": "bm_bottle_johnnie_walker",
+   "svg": "svg/johnnie_walker.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "jura",
+   "brandId": "c654cced-b501-5920-856c-1dc35c8e321a",
+   "canonicalName": "Jura",
+   "drawable": "bm_bottle_jura",
+   "svg": "svg/jura.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "kanosuke",
+   "brandId": "93b179ab-ab7c-55e6-b374-bbf7de373b81",
+   "canonicalName": "Kanosuke",
+   "drawable": "bm_bottle_kanosuke",
+   "svg": "svg/kanosuke.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "kavalan",
+   "brandId": "b3374f98-1386-57e8-9295-462d4e0c73a9",
+   "canonicalName": "Kavalan",
+   "drawable": "bm_bottle_kavalan",
+   "svg": "svg/kavalan.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "ki_one",
+   "brandId": "8d82a015-e3b1-5906-b672-3fe24dda743b",
+   "canonicalName": "Ki One",
+   "drawable": "bm_bottle_ki_one",
+   "svg": "svg/ki_one.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "kilchoman",
+   "brandId": "ce415b38-cf21-5e3c-ba49-138bf4a2775b",
+   "canonicalName": "Kilchoman",
+   "drawable": "bm_bottle_kilchoman",
+   "svg": "svg/kilchoman.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "kilkerran",
+   "brandId": "4bee433a-7581-5652-999f-d7c1fe94d8eb",
+   "canonicalName": "Kilkerran",
+   "drawable": "bm_bottle_kilkerran",
+   "svg": "svg/kilkerran.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "kim_gwajang",
+   "brandId": "1590c156-7b50-51e2-8f5b-888390b98066",
+   "canonicalName": "Kim Gwajang",
+   "drawable": "bm_bottle_kim_gwajang",
+   "svg": "svg/kim_gwajang.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "kirin",
+   "brandId": "13016ba0-bf1c-5af8-bd40-e12e4d5c7eb2",
+   "canonicalName": "Kirin",
+   "drawable": "bm_bottle_kirin",
+   "svg": "svg/kirin.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "knob_creek",
+   "brandId": "9c4d20d7-0e14-5d0d-b910-00e8d9c42543",
+   "canonicalName": "Knob Creek",
+   "drawable": "bm_bottle_knob_creek",
+   "svg": "svg/knob_creek.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "koval",
+   "brandId": "e91b4a99-e53b-5937-a2b1-a2c42b60ed19",
+   "canonicalName": "Koval",
+   "drawable": "bm_bottle_koval",
+   "svg": "svg/koval.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "la_maison_du_whisky",
+   "brandId": "a4784c93-ef26-5276-8cbc-0a28170b7261",
+   "canonicalName": "La Maison du Whisky",
+   "drawable": "bm_bottle_la_maison_du_whisky",
+   "svg": "svg/la_maison_du_whisky.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "lagavulin",
+   "brandId": "a1b116ce-a084-5941-87a8-7bf1959a5991",
+   "canonicalName": "Lagavulin",
+   "drawable": "bm_bottle_lagavulin",
+   "svg": "svg/lagavulin.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "laphroaig",
+   "brandId": "fe15ab95-fe21-5ed3-b36f-fde25222c363",
+   "canonicalName": "Laphroaig",
+   "drawable": "bm_bottle_laphroaig",
+   "svg": "svg/laphroaig.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "larceny",
+   "brandId": "87195fbd-d901-5c40-953c-9f88f88db20c",
+   "canonicalName": "Larceny",
+   "drawable": "bm_bottle_larceny",
+   "svg": "svg/larceny.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "ledaig",
+   "brandId": "92c39b47-724d-572f-a632-9b214ec9aef7",
+   "canonicalName": "Ledaig",
+   "drawable": "bm_bottle_ledaig",
+   "svg": "svg/ledaig.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "legacy",
+   "brandId": "47e54db6-8918-58f3-a282-bcf843fc7181",
+   "canonicalName": "Legacy",
+   "drawable": "bm_bottle_legacy",
+   "svg": "svg/legacy.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "limavady",
+   "brandId": "a24d4ff9-ed03-5e1c-8b1a-dd8daf98677c",
+   "canonicalName": "Limavady",
+   "drawable": "bm_bottle_limavady",
+   "svg": "svg/limavady.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "liquid_treasures",
+   "brandId": "63cea05f-8b4c-590c-9eb3-f20bd6cb6d5b",
+   "canonicalName": "Liquid Treasures",
+   "drawable": "bm_bottle_liquid_treasures",
+   "svg": "svg/liquid_treasures.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "loch_lomond",
+   "brandId": "578645ab-fc88-5561-a91c-d1b924e6b144",
+   "canonicalName": "Loch Lomond",
+   "drawable": "bm_bottle_loch_lomond",
+   "svg": "svg/loch_lomond.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "lochlea",
+   "brandId": "164b1f70-329c-5b99-bc05-bd2707487d67",
+   "canonicalName": "Lochlea",
+   "drawable": "bm_bottle_lochlea",
+   "svg": "svg/lochlea.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "longmorn",
+   "brandId": "6b977586-efde-593b-8dab-5bf5263f5bdf",
+   "canonicalName": "Longmorn",
+   "drawable": "bm_bottle_longmorn",
+   "svg": "svg/longmorn.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "longrow",
+   "brandId": "26967990-a766-5da6-bd69-d343f67bea76",
+   "canonicalName": "Longrow",
+   "drawable": "bm_bottle_longrow",
+   "svg": "svg/longrow.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "mac_talla",
+   "brandId": "3d1af6b5-eabb-524a-8953-7c036c36666f",
+   "canonicalName": "Mac-Talla",
+   "drawable": "bm_bottle_mac_talla",
+   "svg": "svg/mac_talla.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "macallan",
+   "brandId": "c8a24501-166d-5855-bfeb-ddc37edf2f0e",
+   "canonicalName": "The Macallan",
+   "drawable": "bm_bottle_macallan",
+   "svg": "svg/macallan.svg",
+   "confidence": "reference"
+  },
+  {
+   "key": "macnairs",
+   "brandId": "3ca5d663-cde9-57df-a32a-ddbb5fb5d46c",
+   "canonicalName": "Macnair's",
+   "drawable": "bm_bottle_macnairs",
+   "svg": "svg/macnairs.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "makers_mark",
+   "brandId": "1184ec1a-0777-554c-a0f6-c2c17e04d027",
+   "canonicalName": "Maker's Mark",
+   "drawable": "bm_bottle_makers_mark",
+   "svg": "svg/makers_mark.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "mars",
+   "brandId": "65ebc439-24fd-5257-8268-e0b5b4e0c968",
+   "canonicalName": "Mars",
+   "drawable": "bm_bottle_mars",
+   "svg": "svg/mars.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "michel_couvreur",
+   "brandId": "3c45f01a-bd34-5769-9696-56324cea4b8f",
+   "canonicalName": "Michel Couvreur",
+   "drawable": "bm_bottle_michel_couvreur",
+   "svg": "svg/michel_couvreur.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "michters",
+   "brandId": "e45a93ec-7629-5f7c-aed3-d07e6b8ab3d7",
+   "canonicalName": "Michter's",
+   "drawable": "bm_bottle_michters",
+   "svg": "svg/michters.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "milk_honey",
+   "brandId": "f2e9ed1e-350a-53bc-b453-8a79a9e1de3f",
+   "canonicalName": "Milk & Honey",
+   "drawable": "bm_bottle_milk_honey",
+   "svg": "svg/milk_honey.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "minor_case",
+   "brandId": "82277343-ddbc-5d39-806a-af62598ca077",
+   "canonicalName": "Minor Case",
+   "drawable": "bm_bottle_minor_case",
+   "svg": "svg/minor_case.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "miyagikyo",
+   "brandId": "8e07ce06-ff38-5da8-a0da-d79180befdc2",
+   "canonicalName": "Miyagikyo",
+   "drawable": "bm_bottle_miyagikyo",
+   "svg": "svg/miyagikyo.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "monkey_shoulder",
+   "brandId": "7ae6a463-a2bf-55a8-8fce-7b1c10d7865a",
+   "canonicalName": "Monkey Shoulder",
+   "drawable": "bm_bottle_monkey_shoulder",
+   "svg": "svg/monkey_shoulder.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "mortlach",
+   "brandId": "891227a5-35b1-5685-8b8a-da67c60e6918",
+   "canonicalName": "Mortlach",
+   "drawable": "bm_bottle_mortlach",
+   "svg": "svg/mortlach.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "nagahama",
+   "brandId": "b5928dff-e311-569a-8e22-6dd94a50f568",
+   "canonicalName": "Nagahama",
+   "drawable": "bm_bottle_nagahama",
+   "svg": "svg/nagahama.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "naked_grouse",
+   "brandId": "27427af1-45be-5aa4-8d48-68ae0ceb2c29",
+   "canonicalName": "Naked Grouse",
+   "drawable": "bm_bottle_naked_grouse",
+   "svg": "svg/naked_grouse.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "natterjack",
+   "brandId": "e0675fc0-231a-5735-b788-a1158a3c547c",
+   "canonicalName": "Natterjack",
+   "drawable": "bm_bottle_natterjack",
+   "svg": "svg/natterjack.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "nikka",
+   "brandId": "2517573f-40b4-5db5-a068-1c7d5c54730e",
+   "canonicalName": "Nikka",
+   "drawable": "bm_bottle_nikka",
+   "svg": "svg/nikka.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "noahs_mill",
+   "brandId": "f57543a8-6c3a-5ef3-b79d-82a698383e09",
+   "canonicalName": "Noah's Mill",
+   "drawable": "bm_bottle_noahs_mill",
+   "svg": "svg/noahs_mill.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "nomad",
+   "brandId": "37d7acc0-4a86-58f0-9dc3-924e26627434",
+   "canonicalName": "Nomad",
+   "drawable": "bm_bottle_nomad",
+   "svg": "svg/nomad.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "north_star",
+   "brandId": "135558da-3fbf-590e-a9f5-fde266a1d089",
+   "canonicalName": "North Star",
+   "drawable": "bm_bottle_north_star",
+   "svg": "svg/north_star.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "oban",
+   "brandId": "dcc6d9bb-cec3-5058-9219-5011fda5ca5a",
+   "canonicalName": "Oban",
+   "drawable": "bm_bottle_oban",
+   "svg": "svg/oban.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "octomore",
+   "brandId": "09b01467-919f-5ef9-9e7f-a350f728705c",
+   "canonicalName": "Octomore",
+   "drawable": "bm_bottle_octomore",
+   "svg": "svg/octomore.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "old_parr",
+   "brandId": "313225bb-3c54-51cc-ba3f-88c2980809d2",
+   "canonicalName": "Old Parr",
+   "drawable": "bm_bottle_old_parr",
+   "svg": "svg/old_parr.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "old_pepper",
+   "brandId": "cd4cabe4-dc0a-5c4a-9901-df6756ad7de5",
+   "canonicalName": "Old Pepper",
+   "drawable": "bm_bottle_old_pepper",
+   "svg": "svg/old_pepper.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "old_pulteney",
+   "brandId": "2c618935-dd3b-54e2-8824-c9b3a1ab9c3b",
+   "canonicalName": "Old Pulteney",
+   "drawable": "bm_bottle_old_pulteney",
+   "svg": "svg/old_pulteney.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "omar",
+   "brandId": "d3ec779a-b555-5862-a606-10c701b7cdb1",
+   "canonicalName": "Omar",
+   "drawable": "bm_bottle_omar",
+   "svg": "svg/omar.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "paul_john",
+   "brandId": "49a45720-2236-590c-8305-6ada91304cbe",
+   "canonicalName": "Paul John",
+   "drawable": "bm_bottle_paul_john",
+   "svg": "svg/paul_john.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "port_askaig",
+   "brandId": "94671a7b-e625-530b-8ace-f09f183afd6e",
+   "canonicalName": "Port Askaig",
+   "drawable": "bm_bottle_port_askaig",
+   "svg": "svg/port_askaig.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "port_charlotte",
+   "brandId": "16eca54c-e16f-5614-a099-7b6d32948500",
+   "canonicalName": "Port Charlotte",
+   "drawable": "bm_bottle_port_charlotte",
+   "svg": "svg/port_charlotte.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "rebel_yell",
+   "brandId": "2164a53c-3af0-55dc-820e-2f3861aa7592",
+   "canonicalName": "Rebel Yell",
+   "drawable": "bm_bottle_rebel_yell",
+   "svg": "svg/rebel_yell.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "redbreast",
+   "brandId": "95b6a0da-f24d-5589-afe8-6ba9d198ce15",
+   "canonicalName": "Redbreast",
+   "drawable": "bm_bottle_redbreast",
+   "svg": "svg/redbreast.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "redemption",
+   "brandId": "22e82db3-f29a-5bb1-8cc9-43873942714a",
+   "canonicalName": "Redemption",
+   "drawable": "bm_bottle_redemption",
+   "svg": "svg/redemption.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "rittenhouse",
+   "brandId": "da04073a-57cf-56f0-b964-50064d2e4e51",
+   "canonicalName": "Rittenhouse",
+   "drawable": "bm_bottle_rittenhouse",
+   "svg": "svg/rittenhouse.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "roseisle",
+   "brandId": "eb8a6923-8f00-5e51-9d4a-a306bce30d0b",
+   "canonicalName": "Roseisle",
+   "drawable": "bm_bottle_roseisle",
+   "svg": "svg/roseisle.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "rowans_creek",
+   "brandId": "6307529c-bbf3-560a-a2e3-b1396a4fe038",
+   "canonicalName": "Rowan's Creek",
+   "drawable": "bm_bottle_rowans_creek",
+   "svg": "svg/rowans_creek.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "royal_brackla",
+   "brandId": "1c8e5cf2-27af-5ff1-9a91-0e64273e95a0",
+   "canonicalName": "Royal Brackla",
+   "drawable": "bm_bottle_royal_brackla",
+   "svg": "svg/royal_brackla.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "royal_salute",
+   "brandId": "02b2d5cd-4c47-5a70-842e-2946d17ff811",
+   "canonicalName": "Royal Salute",
+   "drawable": "bm_bottle_royal_salute",
+   "svg": "svg/royal_salute.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "russells_reserve",
+   "brandId": "c2900540-843c-5234-99aa-fe91f1cea1a7",
+   "canonicalName": "Russell's Reserve",
+   "drawable": "bm_bottle_russells_reserve",
+   "svg": "svg/russells_reserve.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "saburomaru",
+   "brandId": "fbe2ff1b-a4f3-5224-8435-71d6aeee47a5",
+   "canonicalName": "Saburomaru",
+   "drawable": "bm_bottle_saburomaru",
+   "svg": "svg/saburomaru.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "sagamore_spirit",
+   "brandId": "500728a8-7f4e-561f-8c1d-fc93da4a3a81",
+   "canonicalName": "Sagamore Spirit",
+   "drawable": "bm_bottle_sagamore_spirit",
+   "svg": "svg/sagamore_spirit.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "samaroli",
+   "brandId": "075eaa72-709f-5496-9cd3-885d6cb67674",
+   "canonicalName": "Samaroli",
+   "drawable": "bm_bottle_samaroli",
+   "svg": "svg/samaroli.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "sazerac",
+   "brandId": "362897d4-3629-5612-982a-8f4410335666",
+   "canonicalName": "Sazerac",
+   "drawable": "bm_bottle_sazerac",
+   "svg": "svg/sazerac.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "shindo",
+   "brandId": "66df1185-676b-5d19-b116-994224b4d1a5",
+   "canonicalName": "Shindo",
+   "drawable": "bm_bottle_shindo",
+   "svg": "svg/shindo.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "signatory",
+   "brandId": "5e34423d-8cfd-5750-9bb9-6c87101151a0",
+   "canonicalName": "Signatory Vintage",
+   "drawable": "bm_bottle_signatory",
+   "svg": "svg/signatory.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "smoky_scot",
+   "brandId": "fdc086aa-42c5-52cd-88bd-116ac20a8b34",
+   "canonicalName": "Smoky Scot",
+   "drawable": "bm_bottle_smoky_scot",
+   "svg": "svg/smoky_scot.svg",
+   "confidence": "low"
+  },
+  {
+   "key": "springbank",
+   "brandId": "5d66ee6d-f551-586f-8ed3-087f926e5c32",
+   "canonicalName": "Springbank",
+   "drawable": "bm_bottle_springbank",
+   "svg": "svg/springbank.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "starward",
+   "brandId": "68bd75ad-8d95-5bb6-9f61-1bc7a3226f6b",
+   "canonicalName": "Starward",
+   "drawable": "bm_bottle_starward",
+   "svg": "svg/starward.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "suntory",
+   "brandId": "14f8bf55-c1e7-53f4-99f3-f13a32ab7578",
+   "canonicalName": "Suntory",
+   "drawable": "bm_bottle_suntory",
+   "svg": "svg/suntory.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "svenska_eldvatten",
+   "brandId": "fc816798-559a-5578-b288-4e155767a473",
+   "canonicalName": "Svenska Eldvatten",
+   "drawable": "bm_bottle_svenska_eldvatten",
+   "svg": "svg/svenska_eldvatten.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "talisker",
+   "brandId": "7c770c8c-c4c6-5da9-bdc9-bcb9d5d6e362",
+   "canonicalName": "Talisker",
+   "drawable": "bm_bottle_talisker",
+   "svg": "svg/talisker.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "tamdhu",
+   "brandId": "a337987e-f8bc-5fda-99d9-1f00684bc9f0",
+   "canonicalName": "Tamdhu",
+   "drawable": "bm_bottle_tamdhu",
+   "svg": "svg/tamdhu.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "tamnavulin",
+   "brandId": "4b7fb838-12f2-519e-928a-beaa5b2733ab",
+   "canonicalName": "Tamnavulin",
+   "drawable": "bm_bottle_tamnavulin",
+   "svg": "svg/tamnavulin.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "templeton",
+   "brandId": "ffe3d0c4-720b-58ca-a6f3-3cf94826288b",
+   "canonicalName": "Templeton",
+   "drawable": "bm_bottle_templeton",
+   "svg": "svg/templeton.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "the_chita",
+   "brandId": "ee815569-d763-56d4-8787-46242515ea00",
+   "canonicalName": "The Chita",
+   "drawable": "bm_bottle_the_chita",
+   "svg": "svg/the_chita.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "the_ileach",
+   "brandId": "61ed7966-1a14-51aa-a360-061bbbbf9b4b",
+   "canonicalName": "The Ileach",
+   "drawable": "bm_bottle_the_ileach",
+   "svg": "svg/the_ileach.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "the_maltman",
+   "brandId": "b68faf1f-5133-55a3-9c9f-cb319f54e6d9",
+   "canonicalName": "The Maltman",
+   "drawable": "bm_bottle_the_maltman",
+   "svg": "svg/the_maltman.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "the_nectar",
+   "brandId": "ce4574f0-60c5-54e2-9dc5-7238d2cc045a",
+   "canonicalName": "The Nectar",
+   "drawable": "bm_bottle_the_nectar",
+   "svg": "svg/the_nectar.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "the_singleton",
+   "brandId": "c40fc544-34ec-5317-bf61-21e8b7cd4788",
+   "canonicalName": "The Singleton",
+   "drawable": "bm_bottle_the_singleton",
+   "svg": "svg/the_singleton.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "the_whisky_agency",
+   "brandId": "7af2eaed-3e2d-5ca1-8657-b1d20d627e0c",
+   "canonicalName": "The Whisky Agency",
+   "drawable": "bm_bottle_the_whisky_agency",
+   "svg": "svg/the_whisky_agency.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "tomatin",
+   "brandId": "c9462066-f38d-5395-9944-2a9df362b879",
+   "canonicalName": "Tomatin",
+   "drawable": "bm_bottle_tomatin",
+   "svg": "svg/tomatin.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "tsunuki",
+   "brandId": "259e05fd-5c56-5f0c-8abe-fdaa79cc5003",
+   "canonicalName": "Mars Tsunuki",
+   "drawable": "bm_bottle_tsunuki",
+   "svg": "svg/tsunuki.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "virginia_distillery_co",
+   "brandId": "9fbb97bd-9444-5899-944e-57f3ac1a9183",
+   "canonicalName": "Virginia Distillery Co.",
+   "drawable": "bm_bottle_virginia_distillery_co",
+   "svg": "svg/virginia_distillery_co.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "weller",
+   "brandId": "3b2210d9-8d4b-5bfa-ae3c-a5579e80a2b1",
+   "canonicalName": "Weller",
+   "drawable": "bm_bottle_weller",
+   "svg": "svg/weller.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "whiskynavi",
+   "brandId": "16a0841f-5100-565b-b02c-9575115c41ee",
+   "canonicalName": "Whiskynavi",
+   "drawable": "bm_bottle_whiskynavi",
+   "svg": "svg/whiskynavi.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "whistlepig",
+   "brandId": "08dcde6f-fd84-5eb7-bbb0-a2469e4dd679",
+   "canonicalName": "WhistlePig",
+   "drawable": "bm_bottle_whistlepig",
+   "svg": "svg/whistlepig.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "widow_jane",
+   "brandId": "4941751a-cb05-50a1-add2-fe78fdb9acad",
+   "canonicalName": "Widow Jane",
+   "drawable": "bm_bottle_widow_jane",
+   "svg": "svg/widow_jane.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "wild_turkey",
+   "brandId": "2a02f45e-da7c-5e21-8244-f8d964b6250c",
+   "canonicalName": "Wild Turkey",
+   "drawable": "bm_bottle_wild_turkey",
+   "svg": "svg/wild_turkey.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "wildmoor",
+   "brandId": "3a1dd10f-c8c9-5c4a-ada6-f7d1f7aa0bc7",
+   "canonicalName": "Wildmoor",
+   "drawable": "bm_bottle_wildmoor",
+   "svg": "svg/wildmoor.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "willett",
+   "brandId": "f070a52a-9818-52de-9a65-5873a2a7e5b0",
+   "canonicalName": "Willett",
+   "drawable": "bm_bottle_willett",
+   "svg": "svg/willett.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "wilson_morgan",
+   "brandId": "63884927-dd59-5a1a-8c86-46df46faae3e",
+   "canonicalName": "Wilson & Morgan",
+   "drawable": "bm_bottle_wilson_morgan",
+   "svg": "svg/wilson_morgan.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "woodford",
+   "brandId": "6304295c-fbe0-5560-80dd-e00f806feeaf",
+   "canonicalName": "Woodford Reserve",
+   "drawable": "bm_bottle_woodford",
+   "svg": "svg/woodford.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "yamazaki",
+   "brandId": "ae5485f0-184d-5cd8-9de3-c5c90a25bea3",
+   "canonicalName": "Yamazaki",
+   "drawable": "bm_bottle_yamazaki",
+   "svg": "svg/yamazaki.svg",
+   "confidence": "medium"
+  },
+  {
+   "key": "yellow_rose",
+   "brandId": "f927208f-0484-5156-a5f5-94f584e38a8f",
+   "canonicalName": "Yellow Rose",
+   "drawable": "bm_bottle_yellow_rose",
+   "svg": "svg/yellow_rose.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "yellowstone",
+   "brandId": "5eb36692-d62f-599d-a7b2-839c140132c4",
+   "canonicalName": "Yellowstone",
+   "drawable": "bm_bottle_yellowstone",
+   "svg": "svg/yellowstone.svg",
+   "confidence": "high"
+  },
+  {
+   "key": "yoichi",
+   "brandId": "e3190a3f-9973-58dd-a743-a47ceb07ccf0",
+   "canonicalName": "Yoichi",
+   "drawable": "bm_bottle_yoichi",
+   "svg": "svg/yoichi.svg",
+   "confidence": "medium"
+  }
+ ]
+}

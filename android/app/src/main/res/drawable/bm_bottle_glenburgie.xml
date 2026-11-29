@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Glenburgie (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glenburgie.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#D0C7BA"
+        android:pathData="M16.6 13 H23.4 V17.5 H16.6 Z" />
+    <path
+        android:fillColor="#C8923F"
+        android:pathData="M16.6 17.5 H23.4 V20 C23.4 22.5 28.5 23 28.5 27 V60 Q28.5 61.5 27 61.5 H13 Q11.5 61.5 11.5 60 V27 C11.5 23 16.6 22.5 16.6 20 Z" />
+    <path
+        android:fillColor="#7E9DB8"
+        android:pathData="M11.5 30.4H28.5V35.4H11.5Z" />
+    <path
+        android:fillColor="#ECEAE4"
+        android:pathData="M11.5 35.4H28.5V48.5H11.5Z" />
+    <path
+        android:fillColor="#7E9DB8"
+        android:pathData="M11.5 48.5H28.5V49.7H11.5Z" />
+    <path
+        android:fillColor="#4A525C"
+        android:pathData="M17.4 1.5 H22.6 Q23.6 1.5 23.6 2.5 V14 H16.4 V2.5 Q16.4 1.5 17.4 1.5 Z" />
+</vector>

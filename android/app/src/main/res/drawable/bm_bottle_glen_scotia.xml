@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Glen Scotia (docs/bottle_icons/README.md, source docs/bottle_icons/svg/glen_scotia.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.2 17 H22.8 V21 L32.5 25 Q34 25.8 34 27.5 V29 H6 V27.5 Q6 25.8 7.5 25 L17.2 21 Z" />
+    <path
+        android:fillColor="#B0702A"
+        android:pathData="M6 29 H34 V58.5 Q34 61.5 31 61.5 H9 Q6 61.5 6 58.5 Z" />
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M6 57.5 H34 V58.5 Q34 61.5 31 61.5 H9 Q6 61.5 6 58.5 Z" />
+    <path
+        android:fillColor="#2E7F7A"
+        android:pathData="M8.8 34H31.2A0.8 0.8 0 0 1 32 34.8V51.2A0.8 0.8 0 0 1 31.2 52H8.8A0.8 0.8 0 0 1 8 51.2V34.8A0.8 0.8 0 0 1 8.8 34Z" />
+    <path
+        android:fillColor="#C9A24E"
+        android:pathData="M8 35.4H32V36.6H8Z" />
+    <path
+        android:fillColor="#C9A24E"
+        android:pathData="M8 49.4H32V50.6H8Z" />
+    <path
+        android:fillColor="#C9A24E"
+        android:pathData="M16.6 15.6H23.4V17.6H16.6Z" />
+    <path
+        android:fillColor="#8A5A34"
+        android:pathData="M16 9.5 H24 Q25.2 9.5 25.2 10.7 V15.8 H14.8 V10.7 Q14.8 9.5 16 9.5 Z" />
+</vector>

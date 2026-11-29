@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: The Dalmore (docs/bottle_icons/README.md, source docs/bottle_icons/svg/dalmore.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C4BAB4"
+        android:pathData="M15.8 16.5 H24.2 V20 C29.5 20.8 35 23 35 30 V31 H5 V30 C5 23 10.5 20.8 15.8 20 Z" />
+    <path
+        android:fillColor="#6E2416"
+        android:pathData="M5.1 29 H34.9 L35 30 V58.3 Q35 61.5 31.8 61.5 H8.2 Q5 61.5 5 58.3 V30 Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M7.3 39H32.7A0.8 0.8 0 0 1 33.5 39.8V54.2A0.8 0.8 0 0 1 32.7 55H7.3A0.8 0.8 0 0 1 6.5 54.2V39.8A0.8 0.8 0 0 1 7.3 39Z" />
+    <path
+        android:fillColor="#C9CCD0"
+        android:pathData="M6.5 52.6H33.5V53.1H6.5Z" />
+    <path
+        android:fillColor="#3C3836"
+        android:pathData="M16.4 9.5 H23.6 Q25 9.5 25 10.9 V17 H15 V10.9 Q15 9.5 16.4 9.5 Z" />
+</vector>

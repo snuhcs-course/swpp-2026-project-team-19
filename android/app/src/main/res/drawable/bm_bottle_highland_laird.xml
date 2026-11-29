@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Highland Laird (docs/bottle_icons/README.md, source docs/bottle_icons/svg/highland_laird.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M16.9 12H23.1V18H16.9Z" />
+    <path
+        android:fillColor="#8A3E26"
+        android:pathData="M16.9 17.5 H23.1 V19.5 C23.1 22.5 29 23 29 27.5 V60 Q29 61.5 27.5 61.5 H12.5 Q11 61.5 11 60 V27.5 C11 23 16.9 22.5 16.9 19.5 Z" />
+    <path
+        android:fillColor="#E6E1D3"
+        android:pathData="M12 31H28A0.4 0.4 0 0 1 28.4 31.4V54.6A0.4 0.4 0 0 1 28 55H12A0.4 0.4 0 0 1 11.6 54.6V31.4A0.4 0.4 0 0 1 12 31Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M11.6 34.5H28.4V35.3H11.6Z" />
+    <path
+        android:fillColor="#46403A"
+        android:pathData="M17.2 3.5 H22.8 Q23.6 3.5 23.6 4.3 V13.3 H16.4 V4.3 Q16.4 3.5 17.2 3.5 Z" />
+</vector>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Weller (docs/bottle_icons/README.md, source docs/bottle_icons/svg/weller.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C9BDAD"
+        android:pathData="M17.5 9.5 H22.5 V15 C22.5 18 29.5 18.5 29.5 23 V25 H10.5 V23 C10.5 18.5 17.5 18 17.5 15 Z" />
+    <path
+        android:fillColor="#B66E28"
+        android:pathData="M10.5 25 H29.5 V59 Q29.5 61.5 27 61.5 H13 Q10.5 61.5 10.5 59 Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M12.1 32H27.9A0.6 0.6 0 0 1 28.5 32.6V51.4A0.6 0.6 0 0 1 27.9 52H12.1A0.6 0.6 0 0 1 11.5 51.4V32.6A0.6 0.6 0 0 1 12.1 32Z" />
+    <path
+        android:fillColor="#2F6B45"
+        android:pathData="M11.5 34H28.5V35.3H11.5Z" />
+    <path
+        android:fillColor="#2F6B45"
+        android:pathData="M11.5 49H28.5V50.3H11.5Z" />
+    <path
+        android:fillColor="#2F6B45"
+        android:pathData="M17.5 9.5H22.5V14.5H17.5Z" />
+    <path
+        android:fillColor="#9A6A40"
+        android:pathData="M16.8 3 H23.2 Q24.3 3 24.3 4.1 V9.8 H15.7 V4.1 Q15.7 3 16.8 3 Z" />
+</vector>

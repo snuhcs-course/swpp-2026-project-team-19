@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Widow Jane (docs/bottle_icons/README.md, source docs/bottle_icons/svg/widow_jane.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M15.8 12.5 H24.2 V18.5 C24.2 20 30 20.5 30 25 V26 H10 V25 C10 20.5 15.8 20 15.8 18.5 Z" />
+    <path
+        android:fillColor="#9A3E1E"
+        android:pathData="M10 22.5 C11 21.3 13.5 20.8 15.8 20.3 H24.2 C26.5 20.8 29 21.3 30 22.5 V55.5 H10 Z" />
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M10 55.5 H30 V59 Q30 61.5 27.5 61.5 H12.5 Q10 61.5 10 59 Z" />
+    <path
+        android:fillColor="#ECE6D6"
+        android:pathData="M10 33.5H30V50H10Z" />
+    <path
+        android:fillColor="#4A423B"
+        android:pathData="M10 43H30V43.8H10Z" />
+    <path
+        android:fillColor="#3E3833"
+        android:pathData="M17 1.5 H23 Q24 1.5 24 2.5 V13.2 H16 V2.5 Q16 1.5 17 1.5 Z" />
+</vector>

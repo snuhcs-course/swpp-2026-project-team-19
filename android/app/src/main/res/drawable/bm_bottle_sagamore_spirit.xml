@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Sagamore Spirit (docs/bottle_icons/README.md, source docs/bottle_icons/svg/sagamore_spirit.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#CFC6BA"
+        android:pathData="M17.4 12 H22.6 V19 H30.5 Q31 19 31 19.6 V26 H9 V19.6 Q9 19 9.5 19 H17.4 Z" />
+    <path
+        android:fillColor="#A85A26"
+        android:pathData="M9 26 H31 V61 Q31 61.5 30.5 61.5 H9.5 Q9 61.5 9 61 Z" />
+    <path
+        android:fillColor="#EDE4D0"
+        android:pathData="M11 44H29V58H11Z" />
+    <path
+        android:fillColor="#7A2A32"
+        android:pathData="M11 45.5H29V46.7H11Z" />
+    <path
+        android:fillColor="#3F4A66"
+        android:pathData="M11 55H29V56.2H11Z" />
+    <path
+        android:fillColor="#7A2A32"
+        android:pathData="M17 8.5H23V15.5H17Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.6 3 H23.4 Q24.2 3 24.2 3.8 V9 H15.8 V3.8 Q15.8 3 16.6 3 Z" />
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottleMap bottle illustration: Oban (docs/bottle_icons/README.md, source docs/bottle_icons/svg/oban.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="64dp"
+    android:viewportWidth="40"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#C2B6A6"
+        android:pathData="M17.5 12 H22.5 V17 C22.5 21 31 22 31 28 V30 H9 V28 C9 22 17.5 21 17.5 17 Z" />
+    <path
+        android:fillColor="#B87A30"
+        android:pathData="M9 30 H31 V58.5 Q31 61.5 28 61.5 H12 Q9 61.5 9 58.5 Z" />
+    <path
+        android:fillColor="#EFE6D2"
+        android:pathData="M11.6 37H28.4A0.6 0.6 0 0 1 29 37.6V52.4A0.6 0.6 0 0 1 28.4 53H11.6A0.6 0.6 0 0 1 11 52.4V37.6A0.6 0.6 0 0 1 11.6 37Z" />
+    <path
+        android:fillColor="#8A2E22"
+        android:pathData="M11 50.5H29V51.5H11Z" />
+    <path
+        android:fillColor="#C9A45C"
+        android:pathData="M17.5 14H22.5V15.4H17.5Z" />
+    <path
+        android:fillColor="#3A332E"
+        android:pathData="M16.6 5.5 H23.4 Q24.4 5.5 24.4 6.5 V12.6 H15.6 V6.5 Q15.6 5.5 16.6 5.5 Z" />
+</vector>
