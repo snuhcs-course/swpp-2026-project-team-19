@@ -15,6 +15,8 @@ How the backend runs for the demo: one EC2 instance serving the API over HTTPS, 
 | IAM role (EC2 instance profile) | `bottlemap-ec2-role`, inline policy `bottlemap-s3-photos` |
 | EC2 instance / security group | `bottlemap-api` / `bottlemap-ec2` |
 | RDS instance / database / user | `bottlemap-db` / `bottlemap` / `bottlemap` |
+| CloudWatch alarm / SNS topic | `bottlemap-api-system-check-recover` / `bottlemap-alerts` |
+| Outside uptime check | UptimeRobot monitor `bottlemap-api ready` |
 
 Files used on the server are in [`deploy/`](deploy/): the systemd service, the watchdog (`watchdog.sh` with its service and timer), the Caddyfile, `env.production.example`, and `deploy.sh`.
 
@@ -49,6 +51,15 @@ Never commit or paste secrets (the RDS password, `GEMINI_API_KEY`, `NTS_SERVICE_
    - Connectivity: **Connect to an EC2 compute resource** → `bottlemap-api`. This sets up the security groups and keeps public access off.
    - Additional configuration → **Initial database name: `bottlemap`**.
    - Creation takes about 10–15 minutes. Note the endpoint (Connectivity & security tab).
+8. **Recovery alarm** (I5-P56). AWS moves the instance to other hardware when the host fails, keeping its Elastic IP and disk, and this alarm makes sure it does and tells us.
+   - EC2 → Instances → `bottlemap-api` → Actions → Instance settings → Change auto-recovery behavior: **Default** (on).
+   - Actions → Monitor and troubleshoot → Manage CloudWatch alarms → Create an alarm:
+     - Alarm notification: on, SNS topic `bottlemap-alerts`.
+     - Alarm action: on, **Recover**.
+     - Group samples by **Maximum**, type of data **Status check failed: system** (not instance or any: recovery only helps with a host failure), `>= 1`, 2 consecutive periods of 1 minute. Name it `bottlemap-api-system-check-recover`. The console then shows the threshold as `>= 0.99`, which is the same, since the metric is 0 or 1.
+   - SNS → Topics → `bottlemap-alerts` → Create subscription, protocol **Email**, one address each. A subscriber gets nothing until they confirm the "Subscription Confirmation" mail. Check it with Publish message on the topic.
+   - Do not test it with `aws cloudwatch set-alarm-state`: that can run the recover action for real. A host failure cannot be caused on purpose, so the check is that the alarm shows **OK** and a published test message arrives.
+   - The alarm is within CloudWatch's free 10 alarms. SNS cannot post to Discord itself (it sends its own JSON and a subscription confirmation that a Discord webhook cannot answer), so this alarm goes by e-mail only.
 
 ## 2. Server setup (SSH)
 
@@ -57,10 +68,10 @@ chmod 400 bottlemap-key.pem
 ssh -i bottlemap-key.pem ubuntu@<elastic-ip>
 ```
 
-**Swap and packages.** A small instance needs swap for `uv sync`.
+**Swap and packages.** A small instance needs swap: `uv sync` runs out of memory without it, and so can the API when several menu imports run at once (1 GiB of memory). The server has 2 GiB of swap since 2026-11-30 (it had 1 GiB before; I5-P56). To resize an existing swap file, `sudo swapoff /swapfile && sudo rm /swapfile`, then the first line below with the new size; the `fstab` line stays as it is.
 
 ```sh
-sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 sudo apt update && sudo apt install -y git curl caddy postgresql-client
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -116,7 +127,14 @@ journalctl -u bottlemap-api-watchdog -n 20               # checks that failed, a
 
 `deploy.sh` pulls the script with the code, so a change to `watchdog.sh` takes effect on the next deployment; a change to the two unit files needs the `cp` and `daemon-reload` again. The watchdog logs only failed checks (`readiness check failed (1/3)`) and restarts (`restarting bottlemap-api after 3 failed checks`, or `not restarting: last restart was ...` during the 10 minutes after one). During a database outage it restarts every 10 minutes, which does not fix the database and interrupts menu imports each time; to stop it while you work on the database, `sudo systemctl stop bottlemap-api-watchdog.timer`, and start it again afterwards.
 
-To check it once installed: `sudo systemctl kill -s STOP bottlemap-api` freezes the process without ending it, so systemd sees it running. Within about 3 minutes the journal shows the restart and `/health/ready` answers again. (The frozen process is killed by the restart.)
+To check it once installed: `sudo systemctl kill -s STOP bottlemap-api` freezes the process without ending it, so systemd sees it running. Within about 3 minutes the journal shows the restart and `/health/ready` answers again. (The frozen process is killed by the restart.) The check of 2026-11-30 is in [Recovery check](#recovery-check-i5-p56).
+
+**Outside check** (I5-P56). Restarts and the watchdog run on the instance, so they cannot report the instance itself being down. UptimeRobot (free plan) checks `https://bottlemap.o-r.kr/health/ready` from outside every 5 minutes and alerts when it does not answer `2xx`, and again when it answers again:
+
+- Monitor `bottlemap-api ready`, type HTTP(s), interval 5 minutes (the free plan's shortest), created 2026-11-30 03:10 KST.
+- Alerts go by e-mail to the account's address (the backend owner; the free plan has no other e-mail contacts) and to the team's Discord channel through a webhook. The webhook URL lets anyone post to the channel, so it is kept only in UptimeRobot, never in the repository or a chat.
+- The same integration also warns before the TLS certificate or the `o-r.kr` domain expires.
+- With a 5-minute interval, an outage shorter than about 5 minutes (a restart, or the watchdog's 3 minutes) may not be reported, and an alert comes up to about 5 minutes late.
 
 **HTTPS.**
 
@@ -152,6 +170,22 @@ uv run --no-sync --env-file .env python scripts/reset_demo.py --apply
 ```
 
 It deletes every menu import with its photos in S3, every menu board, every bar photo with its files in S3, and the bars, brands, products, and aliases added after seeding, then seeds the catalog and the Seorosang menu again. The first line of its output names the database, so check that it is RDS.
+
+### Recovery check (I5-P56)
+
+Done on the production server on 2026-11-30 between 03:47 and 04:02 KST (18:47 to 19:02 UTC on 11-29), with no menu import in progress (none `uploaded` or `processing` before, and no `Recovering` line after). One SSH window recorded `/health/ready` on `127.0.0.1` every second (`curl -m 2`; `000` means no answer), another followed `journalctl -u bottlemap-api -u bottlemap-api-watchdog -f`. Times below are KST.
+
+| Test | Command | No answer | Recovered by | Outside alert |
+|---|---|---|---|---|
+| Process killed | `sudo kill -9 <MainPID>` at 03:47:06 | 03:47:06 to 03:47:11, about 6 s | systemd: `Main process exited, code=killed, status=9/KILL`, restart scheduled 3 s later (`restart counter is at 1`), started 03:47:10 | none (shorter than the 5-minute check) |
+| Process frozen | `sudo kill -STOP <MainPID>` at about 03:48:45 | 03:48:45 to 03:51:11, about 2 min 27 s | watchdog: `readiness check failed` (1/3) 03:49:03, (2/3) 03:50:06, (3/3) 03:51:08, then `restarting bottlemap-api after 3 failed checks`; stopped and started again at 03:51:09 | none (shorter than the 5-minute check) |
+| Service down | `sudo systemctl stop bottlemap-api` at 03:51:43, `start` at 03:57:56 | 03:51:43 to 03:57:58, about 6 min 15 s | a person (`systemctl start`); the watchdog leaves a stopped service alone, as intended | UptimeRobot "down" at 03:57 and "up" at 04:02, both by e-mail and on Discord |
+
+- Every case came back without a person except the deliberate stop, and the frozen process was caught within the watchdog's 3 checks (2 min 27 s here, up to about 3 min).
+- The outside check reports an outage about 5 minutes after it starts and its end up to about 5 minutes after it ends. Outages that end within 5 minutes may go unreported.
+- `systemctl show -p NRestarts bottlemap-api` was `0` at the end: the manual `stop` and `start` reset the count, so the journal is the record of the automatic restart.
+- Recovery alarm, set up on 2026-11-30: auto-recovery behavior is **Default**, the alarm has both actions (Recover and the SNS topic `bottlemap-alerts`) and was **OK** at 03:39, the e-mail subscription (backend owner) is confirmed, and a test message published to the topic arrived.
+- Not tested: a host failure (the recovery alarm cannot be triggered on purpose) and a database restore (see [Rollback](#rollback)).
 
 ## 4. Redeploy
 
@@ -427,7 +461,7 @@ Even with extraction on, nothing extracted is published by itself: every import 
 ### Rollback
 
 - **Backend:** a failed deployment rolls itself back ([Rollback](#4-redeploy)). To undo a deployment that passed its checks but is wrong, `git revert` the commit on `main` and push; that deploys like any other change. Migrations are not reverted with the code; downgrade them by hand as described there.
-- **Database:** RDS automated backups are kept for **1 day** (backup window 19:40-20:10 UTC, checked on 2026-11-29), so the database can be restored to any point in the last 24 hours only; data loss found later cannot be undone this way. Before a risky migration or bulk change, take a manual snapshot (RDS console > `bottlemap-db` > Actions > Take snapshot), which is kept until it is deleted. A restore creates a new instance: set `POSTGRES_HOST` in `.env` to its endpoint (and any other `POSTGRES_*` value that changed) and restart. The backend builds its connection from these and reads no `DATABASE_URL`. Use it only for data loss, as it loses every write after the restore point.
+- **Database:** RDS automated backups are kept for **1 day** (backup window 19:40-20:10 UTC, checked on 2026-11-29), so the database can be restored to any point in the last 24 hours only; data loss found later cannot be undone this way. Before a risky migration or bulk change, take a manual snapshot (RDS console > `bottlemap-db` > Actions > Take snapshot), which is kept until it is deleted. A restore creates a new instance: set `POSTGRES_HOST` in `.env` to its endpoint (and any other `POSTGRES_*` value that changed) and restart. The backend builds its connection from these and reads no `DATABASE_URL`. A restore has not been practised yet (planned in I5-P56 and skipped). Use it only for data loss, as it loses every write after the restore point.
 - **App:** a release cannot be taken back from phones. Ship a fix build with a higher `versionCode` (roll forward), and turn the feature off with a switch above until it is out.
 - **Older app versions:** the server keeps answering every app version still in use. After Beta, API changes are backward compatible only: new fields may be added, but no path, field or error code that an older version uses is removed or changed.
 
@@ -441,10 +475,10 @@ Decided before release, so nobody has to argue about them during an incident.
 | Wrong menus published | Turn off LLM matching, and extraction (`MENU_EXTRACTOR=off`) if the wrong lines came from it. An operator removes the wrong items or sets the bar inactive (operator dashboard). Find out which lines were wrong before turning it on again. |
 | Data loss or corruption | Stop deploying. Roll the backend back, and restore the database only if the data cannot be fixed in place. |
 | AI cost or quota running out | If only the cost is the problem, lower `OPENROUTER_DAILY_PHOTO_LIMIT` first: photos over the limit go to the Gemini API. Even `1` lets one photo a day through OpenRouter, so to stop OpenRouter at once set `MENU_EXTRACTOR=gemini`. If the Gemini API quota is used up too, or AI has to stop at once, set `MENU_EXTRACTOR=off`. Owners can keep entering menus by hand. |
-| Server down or not ready | Automatic: restart and watchdog ([Server setup](#2-server-setup-ssh)). If it stays down, check the database and the last deployment. |
+| Server down or not ready | Automatic: restart and watchdog ([Server setup](#2-server-setup-ssh)), and recovery to other hardware when the host fails (the recovery alarm). The outside check alerts the backend owner by e-mail and the team on Discord when it lasts about 5 minutes. If it stays down, check the database and the last deployment. |
 
 The backend owner turns server switches on and off and rolls the backend back; the PM decides to halt or resume a release. Write each incident down with the time, what was turned off, and when it was turned on again.
 
 ## 8. Teardown
 
-When the project ends: delete the RDS instance (and any snapshots), terminate the EC2 instance, release the Elastic IP, empty and delete the S3 bucket, delete the IAM role and the `bottlemap-*` security groups, remove the DNS record, and delete the `production` environment (with its deploy, seed, and owner web upload keys) on GitHub.
+When the project ends: delete the RDS instance (and any snapshots), terminate the EC2 instance, release the Elastic IP, empty and delete the S3 bucket, delete the IAM role and the `bottlemap-*` security groups, remove the DNS record, delete the CloudWatch alarm `bottlemap-api-system-check-recover` and the SNS topic `bottlemap-alerts`, delete the UptimeRobot monitor and the Discord webhook, and delete the `production` environment (with its deploy, seed, and owner web upload keys) on GitHub.
