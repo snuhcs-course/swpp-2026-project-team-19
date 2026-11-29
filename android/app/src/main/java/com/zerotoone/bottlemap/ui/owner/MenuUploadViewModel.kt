@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 
-class MenuUploadViewModel(
+class MenuUploadViewModel @JvmOverloads constructor(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
     private val repository: com.zerotoone.bottlemap.data.OwnerRepository = OwnerRepositories.owner,

@@ -3,7 +3,9 @@ package com.zerotoone.bottlemap.ui.owner
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.zerotoone.bottlemap.data.OwnerApiFixture
 import com.zerotoone.bottlemap.network.*
@@ -16,6 +18,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
@@ -41,6 +44,22 @@ class MenuUploadViewModelTest {
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
         return Uri.fromFile(file)
+    }
+
+    @Test fun defaultSavedStateFactoryCreatesProductionConstructor() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            // Exercise the reflection path used by MenuUploadScreen's viewModel(),
+            // rather than the three-argument fake-repository test constructor.
+            val vm = ViewModelProvider(controller.get())[MenuUploadViewModel::class.java]
+            models += vm
+            assertTrue(vm.state.value.loadingBars)
+            // The main test dispatcher has not started the default repository
+            // request; cancel it before yielding so no real auth/API is touched.
+            vm.viewModelScope.cancel()
+        } finally {
+            controller.pause().stop().destroy()
+        }
     }
 
     @Test fun loadRestoresValidBarAndModeAndFailureCanRetry() = runTest {
