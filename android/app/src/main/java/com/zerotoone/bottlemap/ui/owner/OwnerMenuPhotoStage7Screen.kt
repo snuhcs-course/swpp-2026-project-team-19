@@ -4,6 +4,8 @@ import com.zerotoone.bottlemap.ui.common.userMessage
 import com.zerotoone.bottlemap.ui.common.ActionErrorNotices
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import java.io.File
 import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.network.BottleMapApiException
@@ -63,7 +65,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -132,9 +133,9 @@ internal fun MenuPhotoSteps(
         labels.forEachIndexed { i, label ->
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(Modifier.fillMaxWidth().height(2.dp)
-                    .background(if (failed && i == step) Color(0xFFFFB4AB) else if (i <= step) V4Color.primary else V4Color.line))
-                Text(label, color = if (failed && i == step) Color(0xFFFFB4AB) else if (i <= step) V4Color.primary else V4Color.sub,
-                    fontSize = 10.sp, maxLines = 1)
+                    .background(if (failed && i == step) BottleMapColors.error else if (i <= step) V4Color.primary else V4Color.line))
+                Text(label, color = if (failed && i == step) BottleMapColors.error else if (i <= step) V4Color.primary else V4Color.sub,
+                    fontSize = BottleMapTextSize.legacyStepLabel10, maxLines = 1)
             }
         }
     }
@@ -151,10 +152,10 @@ private fun MenuPhotoPrimary(
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = V4Color.primary,
             contentColor = V4Color.background,
-            disabledContainerColor = Color(0xFF65513C),
+            disabledContainerColor = BottleMapColors.legacyDisabledButtonBg,
             disabledContentColor = V4Color.sub)) {
         if (leadingIcon != null) { leadingIcon(); Spacer(Modifier.width(8.dp)) }
-        Text(label, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(label, fontWeight = FontWeight.Bold, fontSize = BottleMapTextSize.legacyButton15)
     }
 }
 
@@ -163,7 +164,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().height(49.dp),
         shape = RoundedCornerShape(8.dp), colors = ButtonDefaults.outlinedButtonColors(
             contentColor = V4Color.text)) {
-        Text(label, fontSize = 12.sp)
+        Text(label, fontSize = BottleMapTextSize.legacyButton12)
     }
 }
 
@@ -187,7 +188,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
             lineTo(4f*unit,19f*unit)
             close()
         }
-        val c = Color(0xFF211A14)
+        val c = BottleMapColors.onPrimary
         drawPath(outline,c,style=Stroke(width=1.5f*unit,cap=StrokeCap.Round,
             join=StrokeJoin.Round))
         drawCircle(c,radius=3.5f*unit,
@@ -291,7 +292,7 @@ internal fun MenuPhotoProcessingIllustration(
             quadraticBezierTo(35f * scale, 41f * scale, 35.2f * scale, 38.2f * scale)
             lineTo(38f * scale, 11f * scale)
         }
-        drawPath(rim, Color(0xFFC7BBB0), style = Stroke(
+        drawPath(rim, BottleMapColors.textSecondary, style = Stroke(
             width = 2f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
@@ -319,7 +320,7 @@ internal fun MenuPhotoProcessingIllustration(
                             horizontalAlignment=Alignment.CenterHorizontally) {
                             MenuPhotoSourceCameraIcon()
                             Spacer(Modifier.height(7.dp))
-                            Text("카메라",color=V4Color.primary,fontSize=14.sp)
+                            Text("카메라",color=V4Color.primary,fontSize=BottleMapTextSize.label)
                         }
                         Column(Modifier.weight(1f).fillMaxHeight()
                             .ownerQuietClick {
@@ -329,7 +330,7 @@ internal fun MenuPhotoProcessingIllustration(
                             horizontalAlignment=Alignment.CenterHorizontally) {
                             MenuPhotoSourceGalleryIcon()
                             Spacer(Modifier.height(7.dp))
-                            Text("갤러리",color=V4Color.primary,fontSize=14.sp)
+                            Text("갤러리",color=V4Color.primary,fontSize=BottleMapTextSize.label)
                         }
                     }
                 }
@@ -562,24 +563,24 @@ internal fun OwnerMenuPhotoSelectionScreen(
                     is MockOwnerLoadState.Error -> state.message
                     else -> "사진을 추가할 매장을 선택해 주세요."
                 }
-                Text(loadingMessage, color = V4Color.sub, fontSize = 12.sp)
+                Text(loadingMessage, color = V4Color.sub, fontSize = BottleMapTextSize.caption)
                 if (state is MockOwnerLoadState.Error || state == MockOwnerLoadState.NetworkUnavailable)
                     MenuPhotoSecondary("다시 시도", viewModel::retry)
             }
             Text("메뉴판 사진 선택",
-                fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                fontSize = BottleMapTextSize.screenTitle, fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif, color = V4Color.text)
-            Text("사진을 최대 15장까지 올릴 수 있어요.", fontSize = 12.sp, color = V4Color.sub)
+            Text("사진을 최대 15장까지 올릴 수 있어요.", fontSize = BottleMapTextSize.caption, color = V4Color.sub)
             if (active != null) {
                 Text("진행 중인 메뉴판 작업이 있어요. 먼저 기존 작업을 확인해 주세요.",
-                    color = V4Color.primary, fontSize = 12.sp)
+                    color = V4Color.primary, fontSize = BottleMapTextSize.caption)
                 MenuPhotoSecondary("기존 작업 확인", onJob)
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 photos.forEachIndexed { index, photo ->
                     Box(Modifier.width(112.dp).height(144.dp).testTag("stage7-photo-${index+1}")
-                        .background(Color(0xFFE9DDC9), RoundedCornerShape(7.dp))) {
+                        .background(BottleMapColors.legacyPhotoTileBg, RoundedCornerShape(7.dp))) {
                         val picture by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
                             initialValue=null,key1=photo.uri) {
                             value=withContext(Dispatchers.IO) {
@@ -590,12 +591,12 @@ internal fun OwnerMenuPhotoSelectionScreen(
                             Image(requireNotNull(picture), "메뉴판 사진 ${index+1}",
                                 Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         else Text("사진을 읽을 수 없어요", Modifier.align(Alignment.Center),
-                            color = V4Color.background, fontSize = 10.sp)
+                            color = V4Color.background, fontSize = BottleMapTextSize.legacyPhotoOverlay10)
                         Text((index + 1).toString(),
                             Modifier.align(Alignment.BottomStart).padding(5.dp)
                                 .background(V4Color.background, RoundedCornerShape(50))
                                 .padding(horizontal = 6.dp, vertical = 3.dp),
-                            color = V4Color.text, fontSize = 10.sp)
+                            color = V4Color.text, fontSize = BottleMapTextSize.legacyPhotoOverlay10)
                         Text("×", Modifier.align(Alignment.TopEnd)
                             .padding(4.dp).background(V4Color.background,
                                 RoundedCornerShape(50))
@@ -607,7 +608,7 @@ internal fun OwnerMenuPhotoSelectionScreen(
                                     store.delete(photo)
                                 error = null
                             }.padding(horizontal = 7.dp),
-                            color = V4Color.text, fontSize = 15.sp)
+                            color = V4Color.text, fontSize = BottleMapTextSize.legacyGlyph15)
                     }
                 }
                 if (photos.size < OWNER_MENU_MAX_PHOTOS) {
@@ -618,9 +619,9 @@ internal fun OwnerMenuPhotoSelectionScreen(
                         .testTag("stage7-photo-add"),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("+", color = V4Color.primary, fontSize = 28.sp,
+                        Text("+", color = V4Color.primary, fontSize = BottleMapTextSize.legacyGlyph28,
                             fontWeight = FontWeight.Light, lineHeight = 28.sp)
-                        Text("사진 추가", color = V4Color.sub, fontSize = 13.sp)
+                        Text("사진 추가", color = V4Color.sub, fontSize = BottleMapTextSize.legacyButton13)
                     }
                 } else {
                     // UAT 4.4: a 16th photo does not open the picker or alter the 15.
@@ -633,32 +634,32 @@ internal fun OwnerMenuPhotoSelectionScreen(
                         .testTag("stage7-photo-add-limit"),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("+", color = V4Color.sub, fontSize = 28.sp,
+                        Text("+", color = V4Color.sub, fontSize = BottleMapTextSize.legacyGlyph28,
                             fontWeight = FontWeight.Light, lineHeight = 28.sp)
-                        Text("사진 추가", color = V4Color.sub, fontSize = 13.sp)
+                        Text("사진 추가", color = V4Color.sub, fontSize = BottleMapTextSize.legacyButton13)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("메뉴판 순서대로 올려주세요.", color = V4Color.sub, fontSize = 12.sp)
-                Text("${photos.size}/15", color = V4Color.sub, fontSize = 12.sp)
+                Text("메뉴판 순서대로 올려주세요.", color = V4Color.sub, fontSize = BottleMapTextSize.caption)
+                Text("${photos.size}/15", color = V4Color.sub, fontSize = BottleMapTextSize.caption)
             }
             Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 listOf("한 장에 한 면씩, 글자와 가격이 잘리지 않게",
                     "빛 반사 없이 정면에서").forEach { guidance ->
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                        V4StrokeCheck(Modifier.size(16.dp), Color(0xFFB9DFC8))
-                        Text(guidance, color = V4Color.sub, fontSize = 13.sp)
+                        V4StrokeCheck(Modifier.size(16.dp), BottleMapColors.success)
+                        Text(guidance, color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta13)
                     }
                 }
             }
-            error?.let { Text(it, color = Color(0xFFFFB4AB), fontSize = 12.sp,
+            error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption,
                 modifier = Modifier.testTag("stage7-photo-error")) }
             if (photos.isNotEmpty() && !valid && error == null)
                 Text("사진이 손상되었거나 접근 권한이 만료됐어요. 다시 선택해 주세요.",
-                    color = Color(0xFFFFB4AB), fontSize = 12.sp)
+                    color = BottleMapColors.error, fontSize = BottleMapTextSize.caption)
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding()
             .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 14.dp)) {
@@ -727,13 +728,13 @@ internal fun OwnerMenuPhotoJobScreen(
                     failedToRead -> "메뉴판 작업을 불러오지 못했어요"
                     else -> "진행 중인 메뉴판 작업이 없어요"
                 }, color = V4Color.text, fontFamily = FontFamily.Serif,
-                    fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    fontSize = BottleMapTextSize.screenTitle, fontWeight = FontWeight.Bold)
                 Text(when(state) {
                     is MockOwnerLoadState.Error -> state.message
                     MockOwnerLoadState.Loading -> "저장된 메뉴판 작업을 확인하고 있어요."
                     MockOwnerLoadState.NetworkUnavailable -> ActionErrorNotices.NETWORK_MESSAGE
                     else -> "새 메뉴판 사진을 선택하거나 매장 관리로 돌아가 주세요."
-                }, color = V4Color.sub, fontSize = 14.sp)
+                }, color = V4Color.sub, fontSize = BottleMapTextSize.legacyBody14)
             }
             Column(Modifier.fillMaxWidth().navigationBarsPadding()
                 .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -798,14 +799,14 @@ internal fun OwnerMenuPhotoJobScreen(
             if (job?.status != MockImportStatus.FAILED) Text(if (job?.status == MockImportStatus.READY_FOR_REVIEW) "메뉴 확인 준비"
                 else "메뉴판 분석 중",
                 color = V4Color.text, fontFamily = FontFamily.Serif,
-                fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                fontSize = BottleMapTextSize.screenTitle, fontWeight = FontWeight.Bold)
             if (job?.status != MockImportStatus.FAILED) Text(
                 if (job?.status == MockImportStatus.PROCESSING ||
                     job?.status == MockImportStatus.UPLOADED) "다른 작업도 할 수 있어요."
                 else if (job?.status == MockImportStatus.READY_FOR_REVIEW)
                     "사진별 추출 작업이 준비됐어요. 항목 검수는 다음 단계에서 제공됩니다."
                 else "원래 게시된 메뉴는 변경되지 않았어요.",
-                color = V4Color.sub, fontSize = 12.sp)
+                color = V4Color.sub, fontSize = BottleMapTextSize.caption)
             Spacer(Modifier.weight(1f))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -819,7 +820,7 @@ internal fun OwnerMenuPhotoJobScreen(
                         if (job?.status == MockImportStatus.FAILED) {
                             // v4 p83: outlined exclamation inside the shaded 64dp disk.
                             Canvas(Modifier.size(26.dp).testTag("stage7-failed-icon")) {
-                                val accent = Color(0xFFFFB4AB)
+                                val accent = BottleMapColors.error
                                 val cx = size.width / 2f
                                 val cy = size.height / 2f
                                 drawCircle(accent, radius = size.minDimension * .44f,
@@ -835,7 +836,7 @@ internal fun OwnerMenuPhotoJobScreen(
                             V4StrokeCheck(Modifier.size(30.dp),V4Color.primary)
                         } else {
                             Text(if(job?.status==MockImportStatus.CANCELED)"×" else "·",
-                                color = V4Color.primary, fontSize = 30.sp)
+                                color = V4Color.primary, fontSize = BottleMapTextSize.legacyGlyph30)
                         }
                     }
                 }
@@ -848,7 +849,7 @@ internal fun OwnerMenuPhotoJobScreen(
                         "메뉴판을 읽고 있어요"
                     else -> "진행 중인 작업이 없어요"
                 }, color = V4Color.text, fontWeight = FontWeight.Bold,
-                    fontSize = if (job?.status == MockImportStatus.FAILED) 24.sp else 16.sp,
+                    fontSize = if (job?.status == MockImportStatus.FAILED) BottleMapTextSize.screenTitle else BottleMapTextSize.body,
                     textAlign = TextAlign.Center)
                 Text(when(job?.status) {
                     MockImportStatus.FAILED ->
@@ -860,10 +861,10 @@ internal fun OwnerMenuPhotoJobScreen(
                     else -> "매장 관리로 돌아갈 수 있어요."
                 }, color = if (job?.status in listOf(MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) V4Color.text else V4Color.sub,
                     fontWeight = if (job?.status in listOf(MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = if (job?.status in listOf(MockImportStatus.FAILED, MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) 16.sp else 14.sp,
+                    fontSize = if (job?.status in listOf(MockImportStatus.FAILED, MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) BottleMapTextSize.body else BottleMapTextSize.legacyBody14,
                     lineHeight = if (job?.status == MockImportStatus.FAILED) 24.sp else 20.sp,
                     textAlign = TextAlign.Center)
-                error?.let { Text(it, color = Color(0xFFFFB4AB), fontSize = 12.sp) }
+                error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption) }
             }
             Spacer(Modifier.weight(2f))
         }
@@ -876,7 +877,7 @@ internal fun OwnerMenuPhotoJobScreen(
                     onClick = onRetryPhotos)
             if (job?.status == MockImportStatus.FAILED) {
                 TextButton(onClick = onHome, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text("내 매장으로 돌아가기", color = V4Color.sub, fontSize = 14.sp)
+                    Text("내 매장으로 돌아가기", color = V4Color.sub, fontSize = BottleMapTextSize.label)
                 }
             } else MenuPhotoSecondary("내 매장으로 돌아가기", onHome)
         }

@@ -37,8 +37,11 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.owner.*
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.PublishBottleIllustrationColors
+import com.zerotoone.bottlemap.ui.theme.ReviewPaperIllustrationColors
 import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -187,7 +190,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     Button(onClick=click,enabled=enabled,modifier=Modifier.fillMaxWidth().height(55.dp),
         shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(
             containerColor=V4Color.primary,contentColor=V4Color.background)) {
-        Text(text,fontSize=15.sp,fontWeight=FontWeight.Bold)
+        Text(text,fontSize=BottleMapTextSize.legacyButton15,fontWeight=FontWeight.Bold)
     }
 }
 @Composable private fun St8Secondary(text: String, click:()->Unit) {
@@ -196,7 +199,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
         border=androidx.compose.foundation.BorderStroke(1.dp,V4Color.line),
         colors=ButtonDefaults.outlinedButtonColors(
             containerColor=V4Color.surface,contentColor=V4Color.text)) {
-        Text(text,fontSize=15.sp,fontWeight=FontWeight.Bold)
+        Text(text,fontSize=BottleMapTextSize.legacyButton15,fontWeight=FontWeight.Bold)
     }
 }
 @Composable private fun St8Field(text: String, value: String, change:(String)->Unit, digits:Boolean=false) {
@@ -208,13 +211,13 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
 @Composable private fun St8NewField(title:String, value:String,
     change:(String)->Unit, placeholder:String="",digits:Boolean=false) {
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Text(title,color=V4Color.sub,fontSize=12.sp)
+        Text(title,color=V4Color.sub,fontSize=BottleMapTextSize.legacyFieldLabel12)
         OutlinedTextField(value=value,onValueChange={
             change(if(digits)it.filter(Char::isDigit) else it)
         },modifier=Modifier.fillMaxWidth(),singleLine=true,
             keyboardOptions=KeyboardOptions(keyboardType=if(digits)
                 KeyboardType.Number else KeyboardType.Text),
-            placeholder={Text(placeholder,fontSize=15.sp)},
+            placeholder={Text(placeholder,fontSize=BottleMapTextSize.legacyInput15)},
             colors=OutlinedTextFieldDefaults.colors(
                 focusedTextColor=V4Color.text,unfocusedTextColor=V4Color.text,
                 focusedBorderColor=V4Color.primary,unfocusedBorderColor=V4Color.line,
@@ -236,7 +239,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                     if(i<=active)V4Color.primary else V4Color.line))
                 Spacer(Modifier.height(7.dp))
                 Text(label,color=if(i==active)V4Color.primary else V4Color.sub,
-                    fontSize=10.sp)
+                    fontSize=BottleMapTextSize.legacyStepLabel10)
             }
         }
     }
@@ -245,12 +248,12 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     secondLabel:String,secondCount:Int,secondSuffix:String="줄") {
     St8Card {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            Text(firstLabel,color=V4Color.sub,fontSize=14.sp)
+            Text(firstLabel,color=V4Color.sub,fontSize=BottleMapTextSize.legacyBody14)
             Text("${firstCount}${secondSuffix}",color=V4Color.text,fontWeight=FontWeight.Bold)
         }
         HorizontalDivider(color=V4Color.line)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            Text(secondLabel,color=V4Color.sub,fontSize=14.sp)
+            Text(secondLabel,color=V4Color.sub,fontSize=BottleMapTextSize.legacyBody14)
             Text("${secondCount}${secondSuffix}",color=V4Color.text,fontWeight=FontWeight.Bold)
         }
     }
@@ -276,16 +279,16 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     }
 }
 @Composable private fun V4PriceBadge(label: String, color:Color=V4Color.primary) {
-    Box(Modifier.background(Color(0xFF4A382A),RoundedCornerShape(100))
+    Box(Modifier.background(BottleMapColors.legacyPriceBadgeBg,RoundedCornerShape(100))
         .padding(horizontal=9.dp,vertical=3.dp)) {
-        Text(label,color=color,fontSize=11.sp,maxLines=1)
+        Text(label,color=color,fontSize=BottleMapTextSize.legacyBadge11,maxLines=1)
     }
 }
 @Composable private fun V4ReviewStateBadge(label: String) {
     val isSkip=label=="건너뜀"
-    Box(Modifier.background(if(isSkip)Color(0xFF423B36) else Color(0xFF463D34),
+    Box(Modifier.background(if(isSkip)BottleMapColors.legacyStateBadgeSkippedBg else BottleMapColors.legacyStateBadgeBg,
         RoundedCornerShape(100)).padding(horizontal=8.dp,vertical=3.dp)){
-        Text(label,color=V4Color.sub,fontSize=11.sp,maxLines=1)
+        Text(label,color=V4Color.sub,fontSize=BottleMapTextSize.legacyBadge11,maxLines=1)
     }
 }
 @Composable private fun V4ExistingPriceRow(
@@ -296,36 +299,36 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text(name,color=V4Color.text,fontSize=16.sp,maxLines=2)
+            Text(name,color=V4Color.text,fontSize=BottleMapTextSize.cardTitle,maxLines=2)
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(source,color=V4Color.sub,fontSize=11.sp)
-                if(different) V4PriceBadge("가격이 달라요",Color(0xFFD5B991))
+                Text(source,color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
+                if(different) V4PriceBadge("가격이 달라요",BottleMapColors.legacyPriceDiffBadgeText)
             }
         }
         Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(menuPrice?.let {
                     if(different) "메뉴판 %,d원".format(it) else "%,d원".format(it)
                 } ?:currentPrice?.let{"%,d원".format(it)} ?: "가격 확인 필요",
-                color=V4Color.text,fontSize=13.sp)
+                color=V4Color.text,fontSize=BottleMapTextSize.legacyPrice13)
             if(different)Text("지금 %,d원".format(currentPrice),
-                color=V4Color.sub,fontSize=13.sp,
+                color=V4Color.sub,fontSize=BottleMapTextSize.legacyPrice13,
                 textDecoration=TextDecoration.LineThrough)
         }
     }
     HorizontalDivider(color=V4Color.line)
 }
 @Composable private fun V4ExistingHint() {
-    Row(Modifier.fillMaxWidth().border(1.dp,Color(0xFF75583D),
-        RoundedCornerShape(12.dp)).background(Color(0xFF302822),RoundedCornerShape(12.dp))
+    Row(Modifier.fillMaxWidth().border(1.dp,BottleMapColors.legacyPriceNoticeBorder,
+        RoundedCornerShape(12.dp)).background(BottleMapColors.legacyPriceNoticeBg,RoundedCornerShape(12.dp))
         .padding(15.dp),horizontalArrangement=Arrangement.spacedBy(15.dp),
         verticalAlignment=Alignment.CenterVertically) {
         V4PencilIcon(Modifier.size(22.dp))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text("가격은 메뉴 직접 편집에서 바꿔요",
-                color=V4Color.text,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                color=V4Color.text,fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyNoticeTitle14)
             Text("확인을 다 끝낸 뒤 완료 화면에서 바로 갈 수 있어요.",
-                color=V4Color.sub,fontSize=11.sp)
+                color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
         }
     }
 }
@@ -334,12 +337,12 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),
         verticalAlignment=Alignment.CenterVertically) {
         Text(title,modifier=Modifier.weight(1f),color=V4Color.text,
-            fontSize=20.sp,fontWeight=FontWeight.Bold,maxLines=2)
+            fontSize=BottleMapTextSize.sectionTitle,fontWeight=FontWeight.Bold,maxLines=2)
         listOf("위스키가 아니에요","메뉴 전체 제외").forEach { label ->
             Box(Modifier.height(30.dp).border(1.dp,V4Color.primary,
                 RoundedCornerShape(100)).clickable(onClick=exclude)
                 .padding(horizontal=7.dp),contentAlignment=Alignment.Center) {
-                Text(label,color=V4Color.primary,fontSize=10.sp,maxLines=1)
+                Text(label,color=V4Color.primary,fontSize=BottleMapTextSize.legacyButton10,maxLines=1)
             }
         }
     }
@@ -348,10 +351,10 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     Box(Modifier.fillMaxWidth().height(48.dp)) {
         TextButton(onClick=back,modifier=Modifier.align(Alignment.CenterStart)
             .padding(start=14.dp).size(48.dp)) {
-            Text("←",color=V4Color.text,fontSize=26.sp)
+            Text("←",color=V4Color.text,fontSize=BottleMapTextSize.legacyGlyph26)
         }
         Text("${step} / ${total}",color=V4Color.sub,fontWeight=FontWeight.Bold,
-            fontSize=14.sp,modifier=Modifier.align(Alignment.Center))
+            fontSize=BottleMapTextSize.legacyStepLabel14,modifier=Modifier.align(Alignment.Center))
     }
 }
 /** Exit an in-progress photo review without modifying any review decision. */
@@ -390,13 +393,13 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
 @Composable private fun St8Bottle() {
     Canvas(Modifier.width(40.dp).height(53.dp)) {
         val u=size.width/40f
-        drawRect(Color(0xFFA86E36),topLeft=Offset(16f*u,8f*u),
+        drawRect(PublishBottleIllustrationColors.neck,topLeft=Offset(16f*u,8f*u),
             size=Size(8f*u,5f*u))
-        drawRoundRect(Color(0xFF986128),topLeft=Offset(11f*u,14f*u),
+        drawRoundRect(PublishBottleIllustrationColors.body,topLeft=Offset(11f*u,14f*u),
             size=Size(18f*u,35f*u),cornerRadius=androidx.compose.ui.geometry.CornerRadius(4f*u))
-        drawRoundRect(Color(0xFFDFC08C),topLeft=Offset(14f*u,27f*u),
+        drawRoundRect(PublishBottleIllustrationColors.label,topLeft=Offset(14f*u,27f*u),
             size=Size(12f*u,14f*u),cornerRadius=androidx.compose.ui.geometry.CornerRadius(1f*u))
-        drawRect(Color(0xFFC99D6B),topLeft=Offset(16f*u,5f*u),
+        drawRect(PublishBottleIllustrationColors.cap,topLeft=Offset(16f*u,5f*u),
             size=Size(8f*u,4f*u))
     }
 }
@@ -413,30 +416,30 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
         Text("메뉴판 ${photo.imageOrder} · ${ordinal.getOrElse(photoRow){(photoRow+1).toString()+"번째"}} 줄",
             modifier=Modifier.weight(1f).padding(bottom=1.dp)
                 .testTag("stage8-source-line-label"),
-            color=V4Color.sub,fontSize=12.sp)
+            color=V4Color.sub,fontSize=BottleMapTextSize.caption)
         St8ReviewHome(onLater)
     }
-    Row(Modifier.fillMaxWidth().heightIn(min=50.dp).background(Color(0xFFE7DDCB),
+    Row(Modifier.fillMaxWidth().heightIn(min=50.dp).background(ReviewPaperIllustrationColors.stripPaper,
         RoundedCornerShape(9.dp)).padding(horizontal=16.dp,vertical=10.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        Text(line.sourceText,color=Color(0xFF2A231D),fontSize=17.sp,
+        Text(line.sourceText,color=ReviewPaperIllustrationColors.stripText,fontSize=BottleMapTextSize.legacyPaperStrip17,
             fontWeight=FontWeight.Bold,maxLines=2)
         Canvas(Modifier.weight(1f).height(1.dp)) {
-            drawLine(Color(0xFFA99C8A),Offset.Zero,Offset(size.width,0f),
+            drawLine(ReviewPaperIllustrationColors.stripDash,Offset.Zero,Offset(size.width,0f),
                 strokeWidth=1.5.dp.toPx(),pathEffect=PathEffect.dashPathEffect(
                     floatArrayOf(3.dp.toPx(),3.dp.toPx())))
         }
         Text(if(price!=null&&price>0)"%,d".format(price)
             else (pour?.let{"${it}ml"} ?: "가격 확인 필요"),
-            color=Color(0xFF2A231D),fontSize=17.sp,fontWeight=FontWeight.Bold)
+            color=ReviewPaperIllustrationColors.stripText,fontSize=BottleMapTextSize.legacyPaperStrip17,fontWeight=FontWeight.Bold)
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
         verticalAlignment=Alignment.CenterVertically) {
         Text((if(price!=null&&price>0)"%,d원".format(price) else "가격 확인 필요")+
             (pour?.let{"  ${it}ml"} ?: ""),
-            color=V4Color.text,fontSize=14.sp)
+            color=V4Color.text,fontSize=BottleMapTextSize.legacyPrice14)
         TextButton(onClick=onPhoto,contentPadding=PaddingValues(0.dp)){
-            Text("원본 사진 보기",color=V4Color.sub,fontSize=14.sp)
+            Text("원본 사진 보기",color=V4Color.sub,fontSize=BottleMapTextSize.label)
         }
     }
 }
@@ -572,10 +575,10 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick=back,contentPadding=PaddingValues(0.dp),
                     modifier=Modifier.width(40.dp)) {
-                    Text("←",color=V4Color.text,fontSize=25.sp)
+                    Text("←",color=V4Color.text,fontSize=BottleMapTextSize.legacyGlyph25)
                 }
                 BasicTextField(value=catalogQuery,onValueChange={catalogQuery=it},
-                    singleLine=true,textStyle=TextStyle(color=V4Color.text,fontSize=16.sp),
+                    singleLine=true,textStyle=TextStyle(color=V4Color.text,fontSize=BottleMapTextSize.body),
                     modifier=Modifier.weight(1f).offset(y=7.dp)
                         .testTag("stage8-catalog-query"),
                     decorationBox={field ->
@@ -584,10 +587,10 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             .padding(horizontal=12.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(9.dp)){
-                            Text("⌕",color=V4Color.sub,fontSize=24.sp)
+                            Text("⌕",color=V4Color.sub,fontSize=BottleMapTextSize.legacyGlyph24)
                             Box(Modifier.weight(1f)) {
                                 if(catalogQuery.isBlank())
-                                    Text("메뉴 이름 검색",color=V4Color.sub,fontSize=16.sp)
+                                    Text("메뉴 이름 검색",color=V4Color.sub,fontSize=BottleMapTextSize.body)
                                 field()
                             }
                         }
@@ -625,14 +628,14 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         Column(Modifier.weight(1f)){
                             Box(Modifier.fillMaxWidth().height(3.dp).background(
                                 if(i<=2)V4Color.primary else V4Color.line))
-                            Text(label,color=V4Color.sub,fontSize=10.sp)
+                            Text(label,color=V4Color.sub,fontSize=BottleMapTextSize.legacyStepLabel10)
                         }
                     }
                 }
                 Text("메뉴판 "+counts!!.photos+"장 · "+counts.lines+"줄 인식",
-                    color=V4Color.sub,fontSize=13.sp)
+                    color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta13)
                 Text(counts.remaining.toString()+"줄 확인",color=V4Color.text,
-                    fontWeight=FontWeight.Bold,fontSize=26.sp)
+                    fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyHeroTitle26)
                 val bar=s.bars.firstOrNull{it.barId==barId}
                 LaunchedEffect(bar?.barId,bar?.defaultPourMl) {
                     if(bar!=null && bar.defaultPourMl==null) {
@@ -644,7 +647,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                         Text("기본 잔 용량",color=V4Color.text,fontWeight=FontWeight.Bold)
                         Text("${bar?.defaultPourMl ?: DEFAULT_OWNER_POUR_ML}ml",
-                            color=V4Color.sub,fontSize=12.sp)
+                            color=V4Color.sub,fontSize=BottleMapTextSize.caption)
                     }
                     var pour by rememberSaveable(barId){
                         mutableStateOf((bar?.defaultPourMl ?: DEFAULT_OWNER_POUR_ML).toString())
@@ -668,14 +671,14 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                                         keyboardController?.hide()
                                     } else error="1~999ml로 입력해 주세요."
                                 },contentAlignment=Alignment.Center) {
-                                Text("저장",color=V4Color.primary,fontSize=14.sp,
+                                Text("저장",color=V4Color.primary,fontSize=BottleMapTextSize.label,
                                     fontWeight=FontWeight.Medium)
                             }
                         }
                     }
                     Text("설정하지 않으면 30ml가 자동으로 적용돼요.",
-                        color=V4Color.sub,fontSize=11.sp)
-                    Text("용량 표시가 없는 잔에 적용해요.",color=V4Color.sub,fontSize=11.sp)
+                        color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
+                    Text("용량 표시가 없는 잔에 적용해요.",color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                 }
                 St8Card {
                     Text("자동 인식 신규 메뉴 "+counts.newCandidates+"줄 ›",
@@ -690,7 +693,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
             } else if(screen=="auto" || screen=="existing") {
                 Text(if(screen=="auto")"새로 더할 메뉴 "+counts!!.newCandidates+"줄"
                     else "이미 있는 메뉴 "+counts!!.existing+"줄",
-                    color=V4Color.text,fontSize=24.sp,fontWeight=FontWeight.Bold)
+                    color=V4Color.text,fontSize=BottleMapTextSize.screenTitle,fontWeight=FontWeight.Bold)
                 val existingIds=s.menuItems.filter {it.barId==job.barId}.map{it.productId}.toSet()
                 val subset=all.withIndex().filter{(_,entry)->
                     val line=entry.second
@@ -723,13 +726,13 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             Row(Modifier.fillMaxWidth(),
                                 horizontalArrangement=Arrangement.SpaceBetween,
                                 verticalAlignment=Alignment.CenterVertically) {
-                                Text(line.sourceText,color=V4Color.text,fontSize=17.sp,
+                                Text(line.sourceText,color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle17,
                                     modifier=Modifier.weight(1f))
                                 Text(found?.takeIf{it>0}?.let{"%,d원".format(it)}
-                                    ?: "가격 확인 필요",color=V4Color.text,fontSize=13.sp)
+                                    ?: "가격 확인 필요",color=V4Color.text,fontSize=BottleMapTextSize.legacyPrice13)
                             }
                             Text("메뉴판 ${entry.value.first.imageOrder} · 신규 등록 후보",
-                                color=V4Color.sub,fontSize=11.sp)
+                                color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                             HorizontalDivider(color=V4Color.line)
                         }
                     }
@@ -744,7 +747,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             ?.contains(q,ignoreCase=true)==true)
                 }
                 Text("카탈로그에서 찾은 메뉴 ${candidates.size}개",color=V4Color.sub,
-                    fontSize=12.sp)
+                    fontSize=BottleMapTextSize.caption)
                 candidates.forEach { product ->
                     Row(Modifier.fillMaxWidth()
                         .background(V4Color.surface,RoundedCornerShape(14.dp))
@@ -770,12 +773,12 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         Column(Modifier.weight(1f)) {
                             val brand=s.brands.firstOrNull {it.brandId==product.brandId}?.name
                             Text(brand ?: product.displayName,color=V4Color.text,
-                                fontSize=15.sp,fontWeight=FontWeight.Bold)
+                                fontSize=BottleMapTextSize.legacyCardTitle15,fontWeight=FontWeight.Bold)
                             Text(product.displayName.removePrefix((brand ?: "")+" "),
-                                color=V4Color.text,fontSize=13.sp)
+                                color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle13)
                             if(product.displayName.contains("Old No.7"))
                                 Text("이미 메뉴에 있을 수 있어요 · 선택 전 확인",
-                                    color=V4Color.sub,fontSize=11.sp)
+                                    color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                         }
                     }
                 }
@@ -816,20 +819,20 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             val visible=product.displayName
                             val split=visible.indexOf(' ')
                             Text(if(split>0) visible.substring(0,split) else visible,
-                                color=V4Color.text,fontSize=17.sp,fontWeight=FontWeight.Bold)
+                                color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle17,fontWeight=FontWeight.Bold)
                             Text(if(split>0) visible.substring(split+1) else
                                 (s.brands.firstOrNull {it.brandId==product.brandId}?.name.orEmpty()),
-                                color=V4Color.text,fontSize=15.sp)
+                                color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle15)
                             if(line.sourceText.contains("DR")) Text(
                                 "메뉴판의 'DR'을 풀어서 찾았어요",
-                                color=V4Color.sub,fontSize=11.sp)
+                                color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                             else if(product.displayName.contains("Rye",ignoreCase=true) &&
                                 !line.sourceText.contains("Rye",ignoreCase=true))
                                 Text("메뉴판엔 'Rye'가 안 적혀 있어요",
-                                    color=V4Color.sub,fontSize=11.sp)
+                                    color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                             else if(candidates.size>1)
                                 Text("메뉴판에 에디션 표기가 없어 함께 찾았어요",
-                                    color=V4Color.sub,fontSize=11.sp)
+                                    color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                         }
                     }
                 }
@@ -910,7 +913,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         HorizontalDivider(color=V4Color.line)
                         St8NewField("증류소",name,{name=it},placeholder="예: Caol Ila")
                         HorizontalDivider(color=V4Color.line)
-                        Text("숙성 연수",color=V4Color.sub,fontSize=12.sp)
+                        Text("숙성 연수",color=V4Color.sub,fontSize=BottleMapTextSize.legacyFieldLabel12)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),
                             verticalAlignment=Alignment.CenterVertically) {
                             OutlinedTextField(age,{
@@ -930,7 +933,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                                         RoundedCornerShape(7.dp))
                                     .clickable {noAge=!noAge;if(noAge)age=""},
                                     contentAlignment=Alignment.Center) {
-                                    Text("없음",color=V4Color.primary,fontSize=14.sp)
+                                    Text("없음",color=V4Color.primary,fontSize=BottleMapTextSize.label)
                                 }
                             }
                         }
@@ -948,13 +951,13 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         St8Bottle()
                         Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Text("등록될 이름",fontSize=12.sp,color=V4Color.sub)
-                            Text(brand.ifBlank{"병입사 미입력"},fontSize=17.sp,
+                            Text("등록될 이름",fontSize=BottleMapTextSize.legacyFieldLabel12,color=V4Color.sub)
+                            Text(brand.ifBlank{"병입사 미입력"},fontSize=BottleMapTextSize.legacyCardTitle17,
                                 color=V4Color.text,fontWeight=FontWeight.Bold)
                             Text(listOfNotNull(name.ifBlank{null},
                                 age.toIntOrNull()?.takeIf{!noAge}?.let{it.toString()+"년"},
                                 edition.trim().ifBlank{null}).joinToString(" ").ifBlank{"정보를 입력해 주세요"},
-                                color=V4Color.text,fontSize=15.sp)
+                                color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle15)
                         }
                     }
                 }
@@ -1097,11 +1100,11 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         horizontalArrangement=Arrangement.spacedBy(11.dp)) {
                         St8Bottle()
                         Column {
-                            Text("자동으로 찾은 메뉴",color=V4Color.sub,fontSize=11.sp)
+                            Text("자동으로 찾은 메뉴",color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                             Text(pendingNewDraft?.name ?:
                                 s.products.firstOrNull{it.productId==selectedProductId}?.displayName
                                     ?: line.sourceText,
-                                color=V4Color.text,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                                color=V4Color.text,fontSize=BottleMapTextSize.cardTitle,fontWeight=FontWeight.Bold)
                         }
                     }
                     val options=line.decision?.correctedOptions ?: line.options.ifEmpty {
@@ -1115,7 +1118,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         Text((o.label ?: "잔")+" · "+((o.pourMl ?:
                             (s.bars.firstOrNull{it.barId==barId}?.defaultPourMl
                                 ?: DEFAULT_OWNER_POUR_ML))?.let{"${it}ml"}
-                            ?: "용량 미표기")+" 가격",color=V4Color.sub,fontSize=13.sp)
+                            ?: "용량 미표기")+" 가격",color=V4Color.sub,fontSize=BottleMapTextSize.legacyFieldLabel13)
                         OutlinedTextField(prices.getOrElse(i){""},{
                             val filtered=it.filter(Char::isDigit).take(10)
                             prices=prices.toMutableList().apply{set(i,filtered)}
@@ -1147,9 +1150,9 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
             } else if(screen=="incomplete") {
                 St8PublishSteps(2)
                 Text("${counts!!.remaining}줄 남았어요",
-                    color=V4Color.text,fontSize=26.sp,fontWeight=FontWeight.Bold)
+                    color=V4Color.text,fontSize=BottleMapTextSize.legacyHeroTitle26,fontWeight=FontWeight.Bold)
                 Text("확인을 마치면 메뉴를 게시할 수 있어요.",
-                    color=V4Color.sub,fontSize=13.sp)
+                    color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta13)
                 St8CountCard("추가 예정",all.count {
                     it.second.kind==MockLineKind.PRODUCT &&
                         it.second.decision?.kind in listOf(
@@ -1158,27 +1161,27 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
             } else if(screen=="results") {
                 St8PublishSteps(3)
                 Text("확인한 메뉴판 내용",color=V4Color.text,
-                    fontSize=23.sp,fontWeight=FontWeight.Bold)
+                    fontSize=BottleMapTextSize.legacyHeroTitle23,fontWeight=FontWeight.Bold)
                 Text("읽은 ${counts!!.lines}줄 · 새로 추가 ${stage8ExpectedAddedCount(job,s)}개 · 건너뜀 ${all.count {
                     it.second.decision?.kind in listOf(
                         MockDecisionKind.EXCLUDE,MockDecisionKind.CONFIRM_NON_PRODUCT)
-                }}개",color=V4Color.sub,fontSize=12.sp)
+                }}개",color=V4Color.sub,fontSize=BottleMapTextSize.caption)
                 St8Card {
                     val auto=all.filter {(_,line)->stage8ConfirmedAutoMatch(line)}
                     Text("자동으로 찾은 신규 메뉴 ${auto.size}줄",color=V4Color.primary,
-                        fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacySectionLabel12)
                     auto.forEach {(_,line)->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                             Text(s.products.firstOrNull {it.productId==line.suggestedProductId}
                                 ?.displayName ?: line.sourceText,color=V4Color.text,
-                                fontSize=12.sp,modifier=Modifier.weight(1f))
+                                fontSize=BottleMapTextSize.legacyCardTitle12,modifier=Modifier.weight(1f))
                             V4ReviewStateBadge("확인됨")
                         }
                         HorizontalDivider(color=V4Color.line)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text("검수한 메뉴 ${counts.reviewed}줄",
-                        color=V4Color.primary,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        color=V4Color.primary,fontSize=BottleMapTextSize.legacySectionLabel12,fontWeight=FontWeight.Bold)
                     all.filter {it.second.decision!=null}.forEach { (_,line)->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
                             verticalAlignment=Alignment.CenterVertically) {
@@ -1186,7 +1189,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                                 s.products.firstOrNull{
                                     it.productId==line.decision?.productId
                                 }?.displayName ?: line.sourceText
-                            Text(name,color=V4Color.text,fontSize=12.sp,
+                            Text(name,color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle12,
                                 modifier=Modifier.weight(1f))
                             V4ReviewStateBadge(when(line.decision?.kind){
                                 MockDecisionKind.SELECT_PRODUCT->"확인됨"
@@ -1200,10 +1203,10 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                     Spacer(Modifier.height(4.dp))
                     val confirmedExisting=stage8ConfirmedExistingLines(job,s)
                     Text("이미 있는 메뉴 ${confirmedExisting.size}줄",
-                        color=V4Color.primary,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        color=V4Color.primary,fontSize=BottleMapTextSize.legacySectionLabel12,fontWeight=FontWeight.Bold)
                     confirmedExisting.forEach {line->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                            Text(line.sourceText,color=V4Color.text,fontSize=12.sp,
+                            Text(line.sourceText,color=V4Color.text,fontSize=BottleMapTextSize.legacyCardTitle12,
                                 modifier=Modifier.weight(1f))
                             V4ReviewStateBadge("건너뜀")
                         }
@@ -1212,8 +1215,8 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 }
             } else if(screen=="publish") {
                 St8PublishSteps(3)
-                Text("검수 완료",color=V4Color.sub,fontSize=12.sp)
-                Text("메뉴 게시",color=V4Color.text,fontSize=26.sp,
+                Text("검수 완료",color=V4Color.sub,fontSize=BottleMapTextSize.caption)
+                Text("메뉴 게시",color=V4Color.text,fontSize=BottleMapTextSize.legacyHeroTitle26,
                     fontWeight=FontWeight.Bold)
                 val selected=stage8ExpectedAddedCount(job,s)
                 val skipped=all.count {it.second.decision?.kind in listOf(
@@ -1221,70 +1224,70 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 St8CountCard("새로 추가",selected,"건너뜀",skipped,"개")
                 TextButton(onClick={visit("results")}) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                        Text("줄별 결과 보기",color=V4Color.primary,fontSize=14.sp)
-                        Text("›",color=V4Color.primary,fontSize=18.sp)
+                        Text("줄별 결과 보기",color=V4Color.primary,fontSize=BottleMapTextSize.label)
+                        Text("›",color=V4Color.primary,fontSize=BottleMapTextSize.legacyGlyph18)
                     }
                 }
             } else if(screen=="done") {
                 St8PublishSteps(3)
                 Spacer(Modifier.height(80.dp))
                 Box(Modifier.align(Alignment.CenterHorizontally).size(72.dp)
-                    .background(Color(0xFF245740),RoundedCornerShape(50)),
+                    .background(BottleMapColors.legacyPublishDoneDiskBg,RoundedCornerShape(50)),
                     contentAlignment=Alignment.Center) {
-                    V4StrokeCheck(Modifier.size(32.dp),Color(0xFFE6FFF2))
+                    V4StrokeCheck(Modifier.size(32.dp),BottleMapColors.legacyPublishDoneCheck)
                 }
                 val added=job.publishedAddedCount ?: 0
                 val skipped=all.count{it.second.decision?.kind in listOf(
                     MockDecisionKind.EXCLUDE,MockDecisionKind.CONFIRM_NON_PRODUCT)}
                 Text("메뉴에 ${added}개를 더했어요",
-                    color=V4Color.text,fontSize=23.sp,fontWeight=FontWeight.Bold,
+                    color=V4Color.text,fontSize=BottleMapTextSize.legacyHeroTitle23,fontWeight=FontWeight.Bold,
                     modifier=Modifier.align(Alignment.CenterHorizontally))
                 Text((s.bars.firstOrNull{it.barId==barId}?.name ?: "매장")+
                     " · 메뉴 게시 완료",color=V4Color.sub,
-                    fontSize=13.sp,modifier=Modifier.align(Alignment.CenterHorizontally))
+                    fontSize=BottleMapTextSize.legacyMeta13,modifier=Modifier.align(Alignment.CenterHorizontally))
                 St8Card {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                        Text("새로 더한 메뉴",color=V4Color.sub,fontSize=14.sp)
+                        Text("새로 더한 메뉴",color=V4Color.sub,fontSize=BottleMapTextSize.legacyBody14)
                         Text("${added}개",color=V4Color.text,fontWeight=FontWeight.Bold)
                     }
                     HorizontalDivider(color=V4Color.line)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                        Text("카탈로그에 새로 등록",color=V4Color.sub,fontSize=14.sp)
+                        Text("카탈로그에 새로 등록",color=V4Color.sub,fontSize=BottleMapTextSize.legacyBody14)
                         Text("${job.publishedNewProductCount ?: 0}개",
                             color=V4Color.text,fontWeight=FontWeight.Bold)
                     }
                     HorizontalDivider(color=V4Color.line)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                        Text("건너뛴 줄",color=V4Color.sub,fontSize=14.sp)
+                        Text("건너뛴 줄",color=V4Color.sub,fontSize=BottleMapTextSize.legacyBody14)
                         Text("${skipped}개",color=V4Color.text,fontWeight=FontWeight.Bold)
                     }
                 }
                 val changed=stage8RetainedPriceMismatchCount(job,s)
                 if(changed>0) Row(Modifier.fillMaxWidth()
-                    .border(1.dp,Color(0xFF75583D),RoundedCornerShape(12.dp))
-                    .background(Color(0xFF302822),RoundedCornerShape(12.dp))
+                    .border(1.dp,BottleMapColors.legacyPriceNoticeBorder,RoundedCornerShape(12.dp))
+                    .background(BottleMapColors.legacyPriceNoticeBg,RoundedCornerShape(12.dp))
                     .clickable(onClick=onHome).padding(15.dp),
                     verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(14.dp)){
                     V4PencilIcon(Modifier.size(24.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text("메뉴판과 가격이 다른 메뉴 ${changed}개",
-                            color=V4Color.text,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                            color=V4Color.text,fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyNoticeTitle14)
                         Text("자동 반영하지 못한 가격이에요. 눌러서 직접 수정해 주세요.",
-                            color=V4Color.sub,fontSize=12.sp)
+                            color=V4Color.sub,fontSize=BottleMapTextSize.caption)
                     }
-                    Text("›",color=V4Color.sub,fontSize=21.sp)
+                    Text("›",color=V4Color.sub,fontSize=BottleMapTextSize.legacyGlyph21)
                 }
             } else if(screen=="publishFailed") {
-                Column(Modifier.fillMaxWidth().background(Color(0xFF492927),
+                Column(Modifier.fillMaxWidth().background(BottleMapColors.legacyPublishFailedBg,
                     RoundedCornerShape(12.dp)).padding(15.dp),
                     verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("ⓘ  메뉴에 더하지 못했어요",color=Color(0xFFFFB4AB),
-                        fontSize=15.sp,fontWeight=FontWeight.Bold)
+                    Text("ⓘ  메뉴에 더하지 못했어요",color=BottleMapColors.error,
+                        fontSize=BottleMapTextSize.legacyNoticeTitle15,fontWeight=FontWeight.Bold)
                     Text("인터넷 연결을 확인해 주세요. 확인한 내용은 그대로 있어요.",
-                        color=V4Color.text,fontSize=12.sp)
+                        color=V4Color.text,fontSize=BottleMapTextSize.caption)
                 }
-                Text("게시 실패",color=V4Color.text,fontSize=25.sp,
+                Text("게시 실패",color=V4Color.text,fontSize=BottleMapTextSize.legacyHeroTitle25,
                     fontWeight=FontWeight.Bold)
                 St8CountCard("메뉴에 새로 더하는 줄",all.count{
                     it.second.decision?.kind in listOf(
@@ -1292,7 +1295,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                     "건너뛰는 줄",all.count{it.second.decision?.kind in listOf(
                         MockDecisionKind.EXCLUDE,MockDecisionKind.CONFIRM_NON_PRODUCT)},"개")
             }
-            error?.let{Text(it,color=Color(0xFFFFB4AB),fontSize=12.sp)}
+            error?.let{Text(it,color=BottleMapColors.error,fontSize=BottleMapTextSize.caption)}
         }
         // Item pages use the source-header home icon for "나중에 하기".
         // Do not allocate an empty bottom bar under New/Product/Price screens.
@@ -1487,7 +1490,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 .padding(horizontal=12.dp,vertical=11.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                Text("원본 사진 보기",color=V4Color.text,fontSize=15.sp,
+                Text("원본 사진 보기",color=V4Color.text,fontSize=BottleMapTextSize.legacyTopBarTitle15,
                     fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
                 if(bitmap==null) {
                     Box(Modifier.size(imageWidth,imageHeight),
@@ -1500,7 +1503,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         Image(requireNotNull(bitmap),contentDescription="원본 메뉴판",
                             modifier=Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
                         if(box!=null && box.size==4)Canvas(Modifier.fillMaxSize()) {
-                            drawRect(Color(0xFFFFBC74),
+                            drawRect(BottleMapColors.legacySourceBoxHighlight,
                                 topLeft=Offset(size.width*box[0]/1000f,
                                     size.height*box[1]/1000f),
                                 size=Size(size.width*(box[2]-box[0])/1000f,
@@ -1510,7 +1513,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                     }
                 }
                 TextButton(onClick=dismiss) {
-                    Text("닫기",color=V4Color.sub,fontSize=14.sp)
+                    Text("닫기",color=V4Color.sub,fontSize=BottleMapTextSize.label)
                 }
             }
         }
