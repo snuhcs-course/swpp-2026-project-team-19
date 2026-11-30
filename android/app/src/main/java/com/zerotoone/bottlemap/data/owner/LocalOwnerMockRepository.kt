@@ -240,6 +240,7 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
             openingDateIso = draft.openingDateIso.ifBlank { null },
             contactPhone = draft.contactPhone.ifBlank { null },
             storePhone = draft.storePhone.ifBlank { null },
+            phonePublic = draft.phonePublic == true,
             registrationPhotos = listOfNotNull(draft.certificatePhoto) + draft.applicantGallery + draft.initialMenuPhotos,
         )
         s.copy(
@@ -279,7 +280,10 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
             }
             s.copy(
                 applications = approved,
-                bars = if (s.bars.none { it.barId == bar.barId }) s.bars + bar else s.bars,
+                bars = if (s.bars.none { it.barId == bar.barId }) s.bars + bar.copy(
+                    phonePublic = if (a.kind == MockApplicationKind.NEW_BAR) a.phonePublic
+                        else s.existingBarCandidates.first { it.barId == bar.barId }.phonePublic,
+                ) else s.bars,
                 existingBarCandidates = s.existingBarCandidates.filterNot { it.barId == bar.barId },
                 selectedBarId = bar.barId,
             ) to Unit
@@ -1010,8 +1014,8 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
     override fun preview(barId: String, nowEpochMs: Long): MockPreview? = synchronized(lock) {
         val s = snapshot()
         val bar = s.bars.firstOrNull { it.barId == barId } ?: return@synchronized null
-        val visible = s.menuItems.filter { it.barId == barId && !it.soldOut }
-        MockPreview(bar, visible, s.products.filter { p -> visible.any { it.productId == p.productId } }, nowEpochMs)
+        val visible = s.menuItems.filter { it.barId == barId }
+        MockPreview(bar.copy(phone=bar.phone.takeIf{bar.phonePublic}), visible, s.products.filter { p -> visible.any { it.productId == p.productId } }, nowEpochMs)
     }
 }
 

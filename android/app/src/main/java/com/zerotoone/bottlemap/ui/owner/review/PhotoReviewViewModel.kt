@@ -645,7 +645,7 @@ class PhotoReviewViewModel(
                 repository.publish(state)
                 publicationConfirmed()
                 _publishOutcome.value = PublishOutcome.Success(
-                    summary, newWhisky, repository.publishedAddedCount())
+                    summary, repository.hasNewWhiskyAfterPublish(newWhisky), repository.publishedAddedCount())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: ReviewDraftConflictException) {
@@ -694,7 +694,7 @@ class PhotoReviewViewModel(
                 when (repository.checkPublishedStatus()) {
                     true -> {
                         publicationConfirmed()
-                        _publishOutcome.value = PublishOutcome.Success(result.summary, result.newWhisky,
+                        _publishOutcome.value = PublishOutcome.Success(result.summary, repository.hasNewWhiskyAfterPublish(result.newWhisky),
                             repository.publishedAddedCount())
                     }
                     false -> if (retryWhenReady && result.reason == PublishFailure.NETWORK &&

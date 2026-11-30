@@ -102,7 +102,7 @@ internal fun P18Message(title: String, description: String, action: String,
 @Composable
 internal fun P18SearchField(
     query: String, onQuery: (String) -> Unit, onSubmit: () -> Unit,
-    placeholder: String = "위스키 이름", modifier: Modifier = Modifier,
+    placeholder: String = "매장 또는 위스키 검색", modifier: Modifier = Modifier,
     focused: Boolean = true,
     focusRequestToken: Int = 0,
 ) {

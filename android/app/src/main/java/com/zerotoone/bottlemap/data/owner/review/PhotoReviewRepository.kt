@@ -99,4 +99,7 @@ interface PhotoReviewRepository {
      * Null must NEVER be replaced by an optimistic local estimate.
      */
     fun publishedAddedCount(): Int? = null
+
+    /** Mock fallback describes fixture decisions. Live must use acknowledged server counts. */
+    fun hasNewWhiskyAfterPublish(mockDecision:Boolean):Boolean = mockDecision
 }

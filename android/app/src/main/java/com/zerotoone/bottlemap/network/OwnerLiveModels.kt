@@ -24,6 +24,7 @@ data class OwnedBarDto(
     val photos: List<BarPhotoDto> = emptyList(),
     val currentMenu: OwnedMenuStateDto? = null,
     val activeMenuImport: OwnedMenuImportDto? = null,
+    val phonePublic: Boolean = true,
 )
 data class MyOwnedBarsDto(val items: List<OwnedBarDto> = emptyList())
 data class OwnerApplicationBarDto(
@@ -31,6 +32,7 @@ data class OwnerApplicationBarDto(
 )
 data class OwnerApplicationProposedBarDto(
     val name: String, val address: String, val phone: String? = null,
+    val phonePublic: Boolean = true,
 )
 data class OwnerBusinessVerificationDto(val result: String)
 
@@ -62,6 +64,8 @@ data class OwnerApplicationDto(
     val applicantNote: String? = null,
     val coverPhoto: OwnerApplicationCoverPhotoDto? = null,
     val menuPhotos: List<OwnerApplicationMenuPhotoDto> = emptyList(),
+    // Null means the server response did not verify consent; never infer false on retry.
+    val contactPhonePublic: Boolean? = null,
 )
 data class MyOwnerApplicationsDto(val items: List<OwnerApplicationDto> = emptyList())
 

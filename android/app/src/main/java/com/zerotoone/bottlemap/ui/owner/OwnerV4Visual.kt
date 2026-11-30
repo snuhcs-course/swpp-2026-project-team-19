@@ -78,10 +78,16 @@ internal fun V4FormField(
     placeholder: String = "",
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
-    testTag: String? = null
+    testTag: String? = null,
+    labelTrailing: (@Composable ()->Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, color = V4Color.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        if(labelTrailing==null) Text(label, color = V4Color.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.SpaceBetween) {
+            Text(label,color=V4Color.text,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+            labelTrailing()
+        }
         BasicTextField(
             value = value, onValueChange = onValueChange,
             singleLine = singleLine,

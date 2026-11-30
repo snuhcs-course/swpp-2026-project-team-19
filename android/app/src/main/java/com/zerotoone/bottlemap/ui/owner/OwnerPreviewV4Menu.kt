@@ -58,7 +58,7 @@ internal fun OwnerPreviewV4Menu(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var openCategories by rememberSaveable { mutableStateOf(listOf("위스키")) }
-    val details = preview?.visibleMenu.orEmpty().filterNot { it.soldOut }.map { item ->
+    val details = preview?.visibleMenu.orEmpty().map { item ->
         val product = preview?.products?.firstOrNull { it.productId == item.productId }
         item to product
     }
@@ -116,7 +116,7 @@ internal fun OwnerPreviewV4Menu(
                         group.value.forEachIndexed { index, (item, product) ->
                             OwnerMenuFlatRow(
                                 item = item, product = product, brandName = group.key,
-                                nowEpochMs = nowEpochMs, showStatus = false
+                                nowEpochMs = nowEpochMs, showStatus = item.soldOut
                             )
                             if (index < group.value.lastIndex)
                                 HorizontalDivider(color = V4Color.line, thickness = 1.dp)

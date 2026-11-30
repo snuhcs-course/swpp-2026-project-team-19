@@ -1459,5 +1459,19 @@ class PhotoReviewViewModelTest {
             assertFalse(PhotoReviewEvent.Leave in events)
         }
 
+    @Test fun finalServerResultControlsNewWhiskyNoticeInsteadOfLocalReviewDecision() = runTest(dispatcher) {
+        val base=MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
+        for(serverHasNewWhisky in listOf(false,true)) {
+            val repository=object:PhotoReviewRepository by base {
+                override suspend fun publish(state:PhotoReviewState)=Unit
+                override fun hasNewWhiskyAfterPublish(mockDecision:Boolean)=serverHasNewWhisky
+            }
+            val subject=PhotoReviewViewModel(repository)
+            subject.requestPublish()
+            subject.confirmPublish()
+            assertEquals(serverHasNewWhisky,
+                (subject.publishOutcome.value as PublishOutcome.Success).newWhisky)
+        }
+    }
 }
 

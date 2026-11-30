@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.rememberDatePickerState
 import com.zerotoone.bottlemap.ui.auth.AccountHeader
 import com.zerotoone.bottlemap.ui.theme.BottleMapShapes
@@ -66,17 +67,18 @@ fun OwnerActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     secondary: Boolean = false,
+    minimumHeight: Dp? = null,
 ) {
     val shape = BottleMapShapes.button
     if (secondary) {
         OutlinedButton(
             onClick = onClick, enabled = enabled, shape = shape,
-            modifier = modifier.defaultMinSize(minHeight = BottleMapSizes.secondaryButtonMinHeight),
+            modifier = modifier.defaultMinSize(minHeight = minimumHeight ?: BottleMapSizes.secondaryButtonMinHeight),
         ) { Text(label) }
     } else {
         Button(
             onClick = onClick, enabled = enabled, shape = shape,
-            modifier = modifier.defaultMinSize(minHeight = BottleMapSizes.primaryButtonMinHeight),
+            modifier = modifier.defaultMinSize(minHeight = minimumHeight ?: BottleMapSizes.primaryButtonMinHeight),
         ) { Text(label) }
     }
 }

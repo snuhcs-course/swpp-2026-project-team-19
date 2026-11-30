@@ -81,6 +81,7 @@ data class SearchResultDto(
     val options: List<SearchOptionDto> = emptyList(),
     val menuUpdatedAt: String,
     val coverThumbnailUrl: String? = null,
+    val soldOut: Boolean = false,
 )
 
 data class SearchBarsResponseDto(

@@ -192,4 +192,94 @@ class LiveOwnerScreenRepositoryTest {
         repo.cancelOperatingExceptionLive("bar")
         assertEquals(1, f.callsTo("removeOperatingException").size)
     }
+    @Test fun hiddenPhoneIsLoadedSavedAndRetainedWithoutChangingContactConsent() = runTest {
+        val f=OwnerApiFixture()
+        f.bars=f.bars.map { it.copy(phone="0200000000",phonePublic=false) }
+        val repo=repository(f)
+        assertFalse(repo.snapshot().bars.single().phonePublic)
+        assertEquals("0200000000",repo.snapshot().bars.single().phone)
+        f.handlers["updateOwnedBar"] = { args ->
+            @Suppress("UNCHECKED_CAST") val body=args.last() as Map<String,Any?>
+            f.bars=f.bars.map { it.copy(phonePublic=body["phonePublic"] as? Boolean ?: it.phonePublic) }
+            f.bars.single()
+        }
+        for(public in listOf(true,false)) {
+            repo.saveBarLive(repo.snapshot().bars.single().copy(phonePublic=public))
+            assertEquals(public,repo.snapshot().bars.single().phonePublic)
+            assertEquals("0200000000",repo.snapshot().bars.single().phone)
+        }
+        assertEquals(listOf(mapOf("phonePublic" to true),mapOf("phonePublic" to false)),
+            f.callsTo("updateOwnedBar").map { it.args.last() })
+    }
+    @Test fun existingApplicationRetryPreservesChangedDraftAfterAttachmentFailure() = runTest {
+        val f=OwnerApiFixture()
+        val repo=repository(f)
+        val file=java.io.File(app.cacheDir,"existing-consent-menu.png")
+        val bitmap=android.graphics.Bitmap.createBitmap(16,16,android.graphics.Bitmap.Config.ARGB_8888)
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+        bitmap.recycle()
+        try {
+            val draft=MockRegistrationDraft(kind=MockApplicationKind.EXISTING_BAR,existingBarId="candidate",
+                businessNumberDigits="1234567891",contactPhone="0200000000",storePhone="0200000000",phonePublic=false,
+                initialMenuPhotos=listOf(MockPhoto("menu",android.net.Uri.fromFile(file).toString(),MockPhotoKind.MENU_CAPTURE)))
+            val response=OwnerApplicationDto("claim","existing_bar","pending",
+                bar=OwnerApplicationBarDto("candidate","Bar","Seoul"),businessRegistrationNumber=draft.businessNumberDigits,
+                contactPhone=draft.contactPhone,contactPhonePublic=false,
+                applicantNote=com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(draft),
+                createdAt="2026-11-29T00:00:00Z")
+            f.handlers["applyForBar"] = { f.applications=listOf(response); response }
+            f.handlers["uploadApplicationMenuPhotos"] = { throw BottleMapApiException(code="NETWORK_ERROR",message="offline") }
+            repo.saveRegistrationDraft(draft)
+            try {repo.submitRegistrationDraftLive();fail("upload must fail")}
+            catch(expected:BottleMapApiException) {assertEquals("NETWORK_ERROR",expected.code)}
+            @Suppress("UNCHECKED_CAST") val body=f.callsTo("applyForBar").single().args.last() as Map<String,Any?>
+            assertEquals(false,body["contactPhonePublic"])
+            assertEquals(response.applicantNote,body["applicantNote"])
+            assertFalse((body["applicantNote"] as String).contains(com.zerotoone.bottlemap.ui.owner.EXISTING_PUBLIC_PHONE_NOTE))
+            for(changed in listOf(draft.copy(phonePublic=true),draft.copy(storePhone="0211112222"),
+                draft.copy(contactPhone="01011112222"))) {
+                repo.saveRegistrationDraft(changed)
+                try {repo.submitRegistrationDraftLive();fail("changed phone/consent must not be acknowledged")}
+                catch(expected:com.zerotoone.bottlemap.ui.common.UserInputException) {
+                    assertTrue(expected.message!!.contains("이미 제출된"))
+                }
+                assertEquals(changed,repo.snapshot().registrationDraft)
+            }
+            assertEquals(1,f.callsTo("applyForBar").size)
+            assertEquals(1,f.callsTo("uploadApplicationMenuPhotos").size)
+            // The unchanged choice resumes the pending application without another POST.
+            repo.saveRegistrationDraft(draft)
+            f.handlers["uploadApplicationMenuPhotos"] = { response }
+            repo.submitRegistrationDraftLive()
+            assertEquals(1,f.callsTo("applyForBar").size)
+            assertEquals(2,f.callsTo("uploadApplicationMenuPhotos").size)
+            assertNull(repo.snapshot().registrationDraft)
+            assertFalse(repo.snapshot().applications.single().phonePublic)
+            assertEquals(draft.storePhone,repo.snapshot().applications.single().storePhone)
+        } finally { file.delete() }
+    }
+    @Test fun declinedApplicationConsentIsSubmittedAndMappedBack() = runTest {
+        val f=OwnerApiFixture()
+        val repo=repository(f)
+        val file=java.io.File(app.cacheDir,"phone-consent-cover.png")
+        val bitmap=android.graphics.Bitmap.createBitmap(16,16,android.graphics.Bitmap.Config.ARGB_8888)
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+        val response=OwnerApplicationDto("private-application","new_bar","pending",
+            proposedBar=OwnerApplicationProposedBarDto("New bar","Seoul","0200000000",false),
+            createdAt="2026-11-29T00:00:00Z")
+        f.handlers["applyForBar"] = { f.applications=listOf(response); response }
+        f.handlers["uploadApplicationCoverPhoto"] = { response }
+        repo.saveRegistrationDraft(MockRegistrationDraft(proposedBarName="New bar",proposedBarAddress="Seoul",
+            businessNumberDigits="1234567891",contactPhone="01000000000",storePhone="0200000000",phonePublic=false,
+            applicantGallery=listOf(MockPhoto("cover",android.net.Uri.fromFile(file).toString(),MockPhotoKind.BAR_GALLERY))))
+        repo.submitRegistrationDraftLive()
+        @Suppress("UNCHECKED_CAST") val body=f.callsTo("applyForBar").single().args.last() as Map<String,Any?>
+        @Suppress("UNCHECKED_CAST") val proposed=body["proposedBar"] as Map<String,Any?>
+        assertEquals(false,proposed["phonePublic"])
+        assertEquals("0200000000",proposed["phone"])
+        assertEquals(false,body["contactPhonePublic"])
+        assertFalse(repo.snapshot().applications.single().phonePublic)
+        assertNull(repo.snapshot().registrationDraft)
+        file.delete()
+    }
 }

@@ -51,6 +51,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -126,6 +128,7 @@ fun OwnerInfoHtmlV4Screen(
     var intro by rememberSaveable(bar?.barId) { mutableStateOf(bar?.description.orEmpty()) }
     var address by rememberSaveable(bar?.barId) { mutableStateOf(bar?.address.orEmpty()) }
     var phone by rememberSaveable(bar?.barId) { mutableStateOf(bar?.phone.orEmpty()) }
+    var phonePublic by rememberSaveable(bar?.barId) { mutableStateOf(bar?.phonePublic ?: false) }
     var pour by rememberSaveable(bar?.barId) {
         mutableStateOf(bar?.defaultPourMl?.toString().orEmpty())
     }
@@ -149,7 +152,7 @@ fun OwnerInfoHtmlV4Screen(
     var discardPrompt by rememberSaveable { mutableStateOf(false) }
     val hasEdits = bar != null && (
         name != bar.name || intro != bar.description.orEmpty() ||
-        address != bar.address || phone != bar.phone.orEmpty() ||
+        address != bar.address || phone != bar.phone.orEmpty() || phonePublic!=bar.phonePublic ||
         pour != bar.defaultPourMl?.toString().orEmpty() ||
         selectedTags != bar.tags || weekly != bar.weeklyHours
     )
@@ -239,7 +242,13 @@ fun OwnerInfoHtmlV4Screen(
                     pour = it.filter(Char::isDigit).take(3); error = null
                 }, placeholder = "예: 30", keyboardType = KeyboardType.Number)
                 V4FormField("전화번호", phone, { phone = it.take(30); error = null },
-                    keyboardType = KeyboardType.Phone)
+                    keyboardType = KeyboardType.Phone, labelTrailing = {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text("공개",color=V4Color.sub,fontSize=13.sp)
+                            Checkbox(checked=phonePublic,onCheckedChange={phonePublic=it;error=null},
+                                enabled=!saving,modifier=Modifier.testTag("owner-info-phone-public").semantics { contentDescription="전화번호 공개" })
+                        }
+                    })
                 V4FormField("주소", address, { address = it; error = null })
                 Box(Modifier.fillMaxWidth().height(38.dp)
                     .background(V4Color.elevated, RoundedCornerShape(8.dp))
@@ -389,7 +398,7 @@ fun OwnerInfoHtmlV4Screen(
                 Button(onClick = {
                     if(!saving) {
                         val modified=withBarInfo(bar,name,intro,address,phone,pour)
-                            .copy(tags=selectedTags)
+                            .copy(tags=selectedTags,phonePublic=phonePublic)
                         saving=true
                         saveScope.launch {
                             try {

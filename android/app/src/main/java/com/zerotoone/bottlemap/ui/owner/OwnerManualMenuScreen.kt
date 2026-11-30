@@ -589,7 +589,7 @@ internal fun OwnerManualMenuScreen(
             message = when(action) {
                 "delete" -> "삭제하면 고객 메뉴에서도 바로 사라집니다."
                 "reset" -> "모든 메뉴와 용량·가격 정보가 삭제됩니다."
-                else -> "품절 메뉴는 고객에게 숨겨지며 판매 재개 시 다시 공개됩니다."
+                else -> "품절로 표시해요. 판매 재개 시 상태가 바뀌어요."
             },
             confirmLabel = when(action) {
                 "delete" -> "삭제하기"

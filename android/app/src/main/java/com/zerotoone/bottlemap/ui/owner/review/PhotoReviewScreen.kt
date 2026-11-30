@@ -667,7 +667,7 @@ private fun PublicationResultScreen(
                             modifier = Modifier.testTag("review-result-added-count"))
                     }
                     if (newWhisky) PublicationNote("새로운 위스키 안내",
-                        "새로 등록한 위스키는 운영자가 확인한 뒤부터 위스키 검색에 나와요.", critical = false)
+                        "BottleMap에 처음 등록되는 위스키가 있어요. 운영자가 확인한 후에 검색돼요.", critical = false)
                 }
                 if (failure == PublishFailure.UNKNOWN || failure == PublishFailure.SERVER)
                     PublicationNote(null,

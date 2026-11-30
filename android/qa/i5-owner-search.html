@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy S23 · I5 P32/P33/P45/P46 검증</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#211e1b;color:#f2ede8}body{max-width:900px;margin:32px auto;padding:0 20px;line-height:1.7}h1{font-size:25px}h2{font-size:20px;margin-top:32px}p{color:#c7bbb0}pre{background:#302b27;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px}button,select,textarea{font:inherit;min-height:46px;border:1px solid #786a60;border-radius:8px;background:#302b27;color:inherit;padding:8px 12px}button{cursor:pointer;background:#c99d6b;color:#211a14;font-weight:700}label{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #51473f}textarea{width:100%;box-sizing:border-box;min-height:110px}small{display:block;color:#c7bbb0}#copy-result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:20px;color:#c7bbb0}input[type=checkbox]{width:22px;height:22px;accent-color:#c99d6b}label>span{display:flex;gap:12px;align-items:start}@media(max-width:550px){label{grid-template-columns:1fr}body{margin-top:20px}}
+</style>
+<h1>Galaxy S23 실기기 검증</h1>
+<p>브랜치: <code>feature/i5-p32-p33-p45-p46-approved-ux</code><br>각 항목의 체크는 통과를 뜻합니다. 실패는 선택 상자에서 기록하세요. 결과 전체를 한 번에 복사해 채팅에 붙여넣을 수 있습니다.</p>
+<pre>git fetch origin
+git switch feature/i5-p32-p33-p45-p46-approved-ux
+git pull --ff-only
+.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"</pre>
+<p>실제 USB Galaxy S23을 사용하고 앱 데이터는 유지하세요. 백엔드 #235 배포 후 검증합니다. 매장 번호는 유지하고 phonePublic으로 공개 여부만 바꿉니다. 고객 메뉴는 includeSoldOut=true로 품절 항목도 조회합니다.</p>
+<div id="checks"></div>
+<h2>메모</h2><textarea id="notes" aria-label="검증 메모" placeholder="실패 재현 절차·기대 결과·실제 결과 (실제 연락처·로그인 정보는 적지 마세요)"></textarea>
+<p><button id="copy">결과 복사</button> <span id="status" role="status" aria-live="polite"></span></p><pre id="copy-result" hidden></pre>
+<script>
+const groups=[['P32 · 전화번호 공개',[
+'매장 전화번호 입력 후 다음: 하단 팝업에 왼쪽 나중에 / 오른쪽 동의가 나란히 표시되고 두 버튼의 크기가 나중에 버튼 기준으로 같다.',
+'동의 후 신청 확인으로 이동한다. 번호 수정·연락용 번호 변경 후에는 바뀐 번호에 다시 동의한다.',
+'나중에로 실제 신청이 접수된다. 승인 후 번호는 유지되고 공개 체크는 해제되어 있으며 고객에게 번호가 보이지 않는다.',
+'승인된 매장 정보의 전화번호 제목 오른쪽에 공개 체크박스가 있다. 취소·뒤로·재진입 시 저장하지 않은 변경을 확정하지 않는다.',
+'승인 후 공개를 해제하고 저장·재진입해도 번호가 유지되고 체크는 꺼져 있다. 고객에게 번호가 숨겨지고 다시 공개·저장하면 보인다.'
+]],['P33 · 게시 완료',[
+'새 위스키가 있는 확인된 게시 응답: 새로운 위스키 안내 / BottleMap에 처음 등록되는 위스키가 있어요. 운영자가 확인한 후에 검색돼요.',
+'새 위스키가 없는 응답에서는 안내가 없다. 게시 실패나 결과 불명 상태에서 게시 완료를 표시하지 않는다.'
+]],['P45 · 품절',[
+'위스키 검색에서 판매 중 매장이 먼저, 품절 매장이 나중이다. 가격순·거리순을 바꿔도 순서를 유지한다.',
+'고객 메뉴의 품절 배지가 위스키 이름 바로 오른쪽 같은 줄에 있다. 검색/지도 카드의 배지도 매장명 옆에 있다. 가격·용량과 상세 진입은 유지된다.',
+'판매 중만·모두 품절·등록 매장 없음이 서로 구분된다.',
+'비로그인/customer 상세에서 판매 중·품절 메뉴가 함께 보이고 모두 품절이어도 메뉴판이 남는다. 이름 옆 품절 배지·가격·용량·순서가 유지되고 고객 수정 버튼은 없다.'
+]],['P46 · 통합 검색과 회귀',[
+'다른 종류의 결과가 없을 때 정확한 위스키는 판매 매장으로, 유일하게 정확한 매장은 상세로 연결된다.',
+'위스키 후보 여러 개·매장 후보 여러 개·두 종류 함께·둘 다 없음에서 적절한 목록/빈 결과 화면을 보인다.',
+'매장 결과를 누르면 상세로 연결된다. 상세/선택 결과에서 뒤로 가면 검색어와 후보·스크롤을 유지하고 정확 매장 자동 이동이 반복되지 않는다.',
+'로딩·네트워크 오류·다시 시도·검색어 변경에서 이전 결과가 섞이지 않는다. 한 요청 실패도 전체 오류로 재시도한다.',
+'키보드 검색·스크롤·큰 글꼴·백그라운드 복귀가 동작하고 기존 고객 검색·지도·바 상세·로그인 흐름이 유지된다.'
+]]];
+let rows=[];let n=0;const host=document.querySelector('#checks');
+for(const [title,items] of groups){const h=document.createElement('h2');h.textContent=title;host.append(h);for(const text of items){n++;const label=document.createElement('label');const span=document.createElement('span');const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label',n+'. '+text);const copy=document.createElement('span');copy.textContent=n+'. '+text;span.append(check,copy);const select=document.createElement('select');select.setAttribute('aria-label',n+'번 결과');for(const [value,name] of [['pending','미확인'],['pass','통과'],['fail','실패'],['blocked','서버 대기']]){const o=document.createElement('option');o.value=value;o.textContent=name;select.append(o)}check.onchange=()=>{select.value=check.checked?'pass':'pending'};select.onchange=()=>{check.checked=select.value==='pass'};label.append(span,select);host.append(label);rows.push({text,select})}}
+document.querySelector('#copy').onclick=async()=>{const marks={pass:'[x] 통과',pending:'[ ] 미확인',fail:'[!] 실패',blocked:'[ ] 서버 대기'};const result=['Galaxy S23 실기기 검증 결과','브랜치: feature/i5-p32-p33-p45-p46-approved-ux','기기: Galaxy S23','',...rows.map(({text,select},i)=>`${marks[select.value]} ${i+1}. ${text}`),'','메모: '+document.querySelector('#notes').value].join('\n');const output=document.querySelector('#copy-result');output.textContent=result;output.hidden=false;try{await navigator.clipboard.writeText(result);document.querySelector('#status').textContent='복사했어요.'}catch{document.querySelector('#status').textContent='아래 결과 전체를 선택해서 복사해 주세요.'}};
+</script></html>
