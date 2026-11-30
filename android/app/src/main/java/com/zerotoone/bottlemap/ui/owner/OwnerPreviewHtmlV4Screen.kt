@@ -49,7 +49,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -65,10 +64,12 @@ import com.zerotoone.bottlemap.data.owner.MockExceptionKind
 import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
 import com.zerotoone.bottlemap.ui.common.OwnerHeader
 import com.zerotoone.bottlemap.ui.common.OwnerLoading
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapSpacing
 import com.zerotoone.bottlemap.ui.customer.P18InlineBarMap
 import com.zerotoone.bottlemap.ui.customer.P18Back
 import com.zerotoone.bottlemap.ui.customer.P18ScrollTopButton
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /**
  * Customer-side MOCK preview, not the API-backed customer detail screen.
@@ -168,13 +169,13 @@ fun OwnerPreviewHtmlV4Screen(
                             horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier.testTag("owner-preview-manage"),
                     ) {
-                        Text("← 관리", color = V4Color.sub, fontSize = 11.sp)
+                        Text("← 관리", color = V4Color.sub, fontSize = BottleMapTextSize.legacyButton11)
                     }
                 }
                 Box(
                     Modifier.fillMaxWidth().height(185.dp)
                         .clip(RoundedCornerShape(11.dp))
-                        .background(Color(0xFF4A382A))
+                        .background(BottleMapColors.legacyPhotoPlaceholderBg)
                         .pointerInput(photoCount, safeIndex) {
                             detectHorizontalDragGestures(
                                 onDragStart = { drag = 0f },
@@ -219,7 +220,7 @@ fun OwnerPreviewHtmlV4Screen(
                     }
                 }
                 bar.description?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = V4Color.sub, fontSize = 12.sp)
+                    Text(it, color = V4Color.sub, fontSize = BottleMapTextSize.caption)
                 }
                 if (bar.tags.isNotEmpty()) {
                     FlowRow(Modifier.fillMaxWidth(),
@@ -230,7 +231,7 @@ fun OwnerPreviewHtmlV4Screen(
                                 RoundedCornerShape(50))
                                 .border(1.dp, V4Color.line, RoundedCornerShape(50))
                                 .padding(horizontal = 9.dp, vertical = 4.dp)) {
-                                Text(tag, color = V4Color.text, fontSize = 11.sp)
+                                Text(tag, color = V4Color.text, fontSize = BottleMapTextSize.legacyTag11)
                             }
                         }
                     }
@@ -243,7 +244,7 @@ fun OwnerPreviewHtmlV4Screen(
                         verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.zIndex(2f)) {
                             Text(homeOperatingState(bar, now),
-                                color = V4Color.positive, fontSize = 12.sp,
+                                color = V4Color.positive, fontSize = BottleMapTextSize.caption,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .ownerQuietClick(enabled = customerNote != null) {
@@ -265,7 +266,7 @@ fun OwnerPreviewHtmlV4Screen(
                             }
                         }
                         ownerPreviewNextText(bar, now).takeIf { it.isNotEmpty() }?.let {
-                            Text(it, color = V4Color.sub, fontSize = 11.sp,
+                            Text(it, color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11,
                                 maxLines = 1)
                         }
                         Canvas(Modifier.size(22.dp)
@@ -309,7 +310,7 @@ fun OwnerPreviewHtmlV4Screen(
                                 }
                                 Row(Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(label, color = V4Color.sub, fontSize = 11.sp,
+                                    Text(label, color = V4Color.sub, fontSize = BottleMapTextSize.legacyFieldLabel11,
                                         fontWeight = FontWeight.Bold)
                                     Text(when {
                                         setting == null -> "미설정"
@@ -323,7 +324,7 @@ fun OwnerPreviewHtmlV4Screen(
                                                 if (setting.closesNextDay) "익일 " else "",
                                                 end / 60, end % 60)
                                         }
-                                    }, color = V4Color.text, fontSize = 11.sp)
+                                    }, color = V4Color.text, fontSize = BottleMapTextSize.legacyBody11)
                                 }
                             }
                         }
@@ -340,7 +341,7 @@ fun OwnerPreviewHtmlV4Screen(
                                 horizontalArrangement = Arrangement.spacedBy(9.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 V4PreviewGlyph("location", Modifier.size(17.dp), accent = true)
-                                Text(bar.address, color = V4Color.text, fontSize = 12.sp,
+                                Text(bar.address, color = V4Color.text, fontSize = BottleMapTextSize.caption,
                                     modifier = Modifier.weight(1f))
                                 V4PreviewCopy("복사", { clipboard.setText(AnnotatedString(bar.address)) })
                             }
@@ -354,7 +355,7 @@ fun OwnerPreviewHtmlV4Screen(
                             verticalAlignment = Alignment.CenterVertically) {
                             V4PreviewGlyph("phone", Modifier.size(17.dp), accent = true)
                             Text(bar.phone.takeIf { bar.phonePublic } ?: "전화번호 정보 없음",
-                                color = V4Color.text, fontSize = 12.sp,
+                                color = V4Color.text, fontSize = BottleMapTextSize.caption,
                                 modifier = Modifier.weight(1f))
                             V4PreviewCopy("복사", {
                                 clipboard.setText(AnnotatedString(bar.phone.takeIf { bar.phonePublic }.orEmpty()))
@@ -385,13 +386,13 @@ fun OwnerPreviewHtmlV4Screen(
  */
 @Composable
 private fun OwnerStatusNoteBubble(note: String, modifier: Modifier = Modifier) {
-    val fill = Color(0xFF403832)
-    val outline = Color(0xFF786A60)
+    val fill = BottleMapColors.surfaceVariant
+    val outline = BottleMapColors.outline
     Column(modifier.widthIn(max = 270.dp)) {
         Box(Modifier.background(fill, RoundedCornerShape(12.dp))
             .border(1.dp, outline, RoundedCornerShape(12.dp))
             .padding(horizontal = 13.dp, vertical = 11.dp)) {
-            Text(note, color = V4Color.text, fontSize = 13.sp,
+            Text(note, color = V4Color.text, fontSize = BottleMapTextSize.legacyBody13,
                 lineHeight = 19.sp, modifier = Modifier.testTag("owner-preview-status-note"))
         }
         Canvas(Modifier.padding(start = 19.dp).size(width = 12.dp, height = 7.dp)) {
@@ -419,7 +420,7 @@ private fun V4PreviewSmallButton(label: String, kind: String, onClick: () -> Uni
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         V4PreviewGlyph(kind, Modifier.size(15.dp))
-        Text(label, fontSize = 11.sp, color = V4Color.text, maxLines = 1)
+        Text(label, fontSize = BottleMapTextSize.legacyTag11, color = V4Color.text, maxLines = 1)
     }
 }
 
@@ -429,7 +430,7 @@ private fun V4PreviewCopy(label: String, onClick: () -> Unit, enabled: Boolean =
         .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
         .ownerQuietClick(enabled = enabled, onClick = onClick)
         .padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Text(label, fontSize = 11.sp,
+        Text(label, fontSize = BottleMapTextSize.legacyButton11,
             color = if (enabled) V4Color.primary else V4Color.sub)
     }
 }

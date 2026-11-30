@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import java.io.File
 import androidx.core.content.FileProvider
 import androidx.activity.compose.BackHandler
@@ -23,7 +25,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -663,8 +664,8 @@ fun OwnerOnboardingScreen(
     ) {
         Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=28.dp),
             verticalArrangement=Arrangement.spacedBy(16.dp)) {
-            Text("전화번호를 공개할까요?",fontSize=18.sp,fontWeight=FontWeight.SemiBold)
-            Text("승인 후 매장 정보에서 바꿀 수 있어요.",fontSize=14.sp,color=RegistrationV4.secondary)
+            Text("전화번호를 공개할까요?",fontSize=BottleMapTextSize.legacySectionTitle18,fontWeight=FontWeight.SemiBold)
+            Text("승인 후 매장 정보에서 바꿀 수 있어요.",fontSize=BottleMapTextSize.legacyBody14,color=RegistrationV4.secondary)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 OwnerActionButton("나중에",{
                     save((latestDraft()?:draft).copy(phonePublic=false))
@@ -689,9 +690,9 @@ fun OwnerOnboardingScreen(
         Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=28.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text("사업자등록증 사진",color=RegistrationV4.text,
-                fontWeight=FontWeight.SemiBold,fontSize=18.sp)
+                fontWeight=FontWeight.SemiBold,fontSize=BottleMapTextSize.legacySectionTitle18)
             Text("글자가 잘 보이게, 네 모서리가 모두 나오게 찍어 주세요.",
-                color=RegistrationV4.secondary,fontSize=14.sp)
+                color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14)
             Row(Modifier.fillMaxWidth().heightIn(min=56.dp)
                 .ownerQuietClick {
                     showCertificateSheet=false
@@ -710,7 +711,7 @@ fun OwnerOnboardingScreen(
                 },verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(16.dp)) {
                 RegistrationGlyph("camera")
-                Text("바로 찍기",fontSize=16.sp,color=RegistrationV4.text)
+                Text("바로 찍기",fontSize=BottleMapTextSize.legacyButton16,color=RegistrationV4.text)
             }
             Row(Modifier.fillMaxWidth().heightIn(min=56.dp)
                 .ownerQuietClick {
@@ -720,7 +721,7 @@ fun OwnerOnboardingScreen(
                 },verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(16.dp)) {
                 RegistrationGlyph("picture")
-                Text("앨범에서 고르기",fontSize=16.sp,color=RegistrationV4.text)
+                Text("앨범에서 고르기",fontSize=BottleMapTextSize.legacyButton16,color=RegistrationV4.text)
             }
         }
     }
@@ -818,11 +819,11 @@ fun OwnerOnboardingScreen(
                         },"000-00-00000",keyboard=KeyboardType.Number,
                             tag="registration-business-number",highlight=true)
                         Text("숫자 10자리. 하이픈은 자동으로 들어가요.",
-                            fontSize=12.sp,color=RegistrationV4.secondary)
+                            fontSize=BottleMapTextSize.caption,color=RegistrationV4.secondary)
                         if(draft.businessNumberDigits.length==10 &&
                             !validBusinessRegistrationNumber(draft.businessNumberDigits))
                             Text("번호를 다시 확인해 주세요. 사업자등록증의 10자리와 같아야 해요.",
-                                fontSize=12.sp,color=RegistrationV4.error)
+                                fontSize=BottleMapTextSize.caption,color=RegistrationV4.error)
                     }
                     RegPage.REP -> {
                         OwnerV4Question("대표자 성명을\n알려주세요","사업자등록증에 적힌 이름 그대로 입력해 주세요.")
@@ -848,7 +849,7 @@ fun OwnerOnboardingScreen(
                             tag="registration-opening-date",highlight=true)
                         if(draft.openingDateIso.length==10 && !validOpeningDate(draft.openingDateIso))
                             Text("날짜를 다시 확인해 주세요. 오늘 이후 날짜는 넣을 수 없어요.",
-                                fontSize=12.sp,color=RegistrationV4.error)
+                                fontSize=BottleMapTextSize.caption,color=RegistrationV4.error)
                         Spacer(Modifier.height(0.dp))
                         OwnerV4Previous("대표자 성명",draft.representativeName){go(RegPage.REP)}
                         OwnerV4Previous("사업자등록번호",bnFormat(draft.businessNumberDigits)){go(RegPage.BN)}
@@ -920,11 +921,11 @@ fun OwnerOnboardingScreen(
                                 .padding(16.dp),
                                 verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                 Text("BottleMap에 이미 등록된 매장이 있어요",
-                                    color=RegistrationV4.text,fontSize=14.sp)
+                                    color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyBody14)
                                 Text(candidate.name + " · " + candidate.address,
-                                    color=RegistrationV4.secondary,fontSize=12.sp)
+                                    color=RegistrationV4.secondary,fontSize=BottleMapTextSize.caption)
                                 Text("이미 업주가 등록된 매장입니다. 운영자에게 문의해 주세요.",
-                                    color=RegistrationV4.secondary,fontSize=12.sp,
+                                    color=RegistrationV4.secondary,fontSize=BottleMapTextSize.caption,
                                     modifier=Modifier.testTag("registration-bar-already-owned"))
                             }
                         }
@@ -969,12 +970,12 @@ fun OwnerOnboardingScreen(
                                 Box(Modifier.align(Alignment.BottomEnd).padding(10.dp)
                                     .background(RegistrationV4.bg,RoundedCornerShape(20.dp))
                                     .padding(horizontal=12.dp,vertical=8.dp)) {
-                                    Text("바꾸기",color=RegistrationV4.text,fontSize=14.sp)
+                                    Text("바꾸기",color=RegistrationV4.text,fontSize=BottleMapTextSize.label)
                                 }
                             } else Column(horizontalAlignment=Alignment.CenterHorizontally,
                                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                 RegistrationGlyph("camera",color=RegistrationV4.primary)
-                                Text("사진 올리기",color=RegistrationV4.secondary,fontSize=14.sp)
+                                Text("사진 올리기",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.label)
                             }
                         }
                         Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -1005,7 +1006,7 @@ fun OwnerOnboardingScreen(
                                     save(registrationUseContactPhone(draft))
                                 }.testTag("registration-use-contact-phone"),
                                 contentAlignment=Alignment.Center) {
-                                Text("연락용 번호와 같아요",color=RegistrationV4.primary,fontSize=12.sp,
+                                Text("연락용 번호와 같아요",color=RegistrationV4.primary,fontSize=BottleMapTextSize.legacyButton12,
                                     fontWeight=FontWeight.SemiBold)
                             }
                         }
@@ -1024,14 +1025,14 @@ fun OwnerOnboardingScreen(
                             photoItems.forEachIndexed { index,photo ->
                                 Box(Modifier.width(112.dp).height(144.dp)
                                     .clip(RoundedCornerShape(7.dp))
-                                    .background(Color(0xFFE9DDC9),RoundedCornerShape(7.dp))
+                                    .background(BottleMapColors.legacyPhotoTileBg,RoundedCornerShape(7.dp))
                                     .testTag("registration-menu-photo-${index+1}")) {
                                     OwnerV4Thumbnail(photo.uri,Modifier.fillMaxSize())
                                     Text((index+1).toString(),
                                         Modifier.align(Alignment.BottomStart).padding(5.dp)
                                             .background(RegistrationV4.bg,RoundedCornerShape(50))
                                             .padding(horizontal=6.dp,vertical=3.dp),
-                                        color=RegistrationV4.text,fontSize=10.sp)
+                                        color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyPhotoOverlay10)
                                     Text("×",Modifier.align(Alignment.TopEnd).padding(4.dp)
                                         .background(RegistrationV4.bg,RoundedCornerShape(50))
                                         .ownerQuietClick {
@@ -1053,7 +1054,7 @@ fun OwnerOnboardingScreen(
                                                 deleteOwnedRegistrationMenuCapture(ctx,Uri.parse(photo.uri))
                                         }.testTag("registration-remove-menu-$index")
                                         .padding(horizontal=7.dp),
-                                        color=RegistrationV4.text,fontSize=15.sp)
+                                        color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyGlyph15)
                                 }
                             }
                             if(photoItems.size<15) {
@@ -1064,17 +1065,17 @@ fun OwnerOnboardingScreen(
                                     .testTag("registration-add-menu"),
                                     verticalArrangement=Arrangement.Center,
                                     horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Text("+",color=RegistrationV4.primary,fontSize=28.sp,
+                                    Text("+",color=RegistrationV4.primary,fontSize=BottleMapTextSize.legacyGlyph28,
                                         fontWeight=FontWeight.Light,lineHeight=28.sp)
-                                    Text("사진 추가",color=RegistrationV4.secondary,fontSize=13.sp)
+                                    Text("사진 추가",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyButton13)
                                 }
                             }
                         }
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                             Text("메뉴판 순서대로 올려 주세요",
-                                fontSize=12.sp,color=RegistrationV4.secondary)
+                                fontSize=BottleMapTextSize.caption,color=RegistrationV4.secondary)
                             Text(photoItems.size.toString()+"/15",
-                                fontSize=12.sp,color=RegistrationV4.secondary)
+                                fontSize=BottleMapTextSize.caption,color=RegistrationV4.secondary)
                         }
                         Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                             RegistrationHint("한 장에 한 면씩, 글자와 가격이 잘리지 않게")
@@ -1175,7 +1176,7 @@ fun OwnerOnboardingScreen(
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(screen==RegPage.REVIEW) {
                     error?.let {
-                        Text(it,color=MaterialTheme.colorScheme.error,fontSize=13.sp,
+                        Text(it,color=MaterialTheme.colorScheme.error,fontSize=BottleMapTextSize.legacyError13,
                             modifier=Modifier.testTag("registration-submit-error"))
                     }
                 }
@@ -1190,12 +1191,12 @@ fun OwnerOnboardingScreen(
 }
 @Composable private fun OwnerV4Panel(value:String) {
     Box(Modifier.fillMaxWidth().background(RegistrationV4.surface,RoundedCornerShape(16.dp))
-        .padding(16.dp)){Text(value,color=RegistrationV4.text,fontSize=14.sp)}
+        .padding(16.dp)){Text(value,color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyInput14)}
 }
 @Composable private fun OwnerV4Previous(label:String,value:String,action:()->Unit) {
     Column(Modifier.fillMaxWidth().ownerQuietClick(onClick=action).padding(vertical=8.dp)){
-        Text(label,fontSize=12.sp,color=RegistrationV4.secondary)
-        Text(value,fontSize=16.sp,color=RegistrationV4.text)
+        Text(label,fontSize=BottleMapTextSize.legacyFieldLabel12,color=RegistrationV4.secondary)
+        Text(value,fontSize=BottleMapTextSize.body,color=RegistrationV4.text)
         Spacer(Modifier.height(8.dp))
         HorizontalDivider(color=RegistrationV4.border)
     }

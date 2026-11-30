@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Screen-specific ACTION_FIRST v4 CSS port. All sizes are dp equivalents of
  * the 360-wide HTML phone, not default Material outlined-field/alert styling. */
@@ -52,16 +54,16 @@ internal fun Modifier.registrationDashedBorder(radius:Dp=16.dp):Modifier =
     }
 
 internal object RegistrationV4 {
-    val bg=Color(0xFF211E1B)
-    val surface=Color(0xFF302B27)
-    val elevated=Color(0xFF3A332E)
-    val primary=Color(0xFFC99D6B)
-    val onPrimary=Color(0xFF211A14)
-    val text=Color(0xFFF2EDE8)
-    val secondary=Color(0xFFC7BBB0)
-    val muted=Color(0xFFB9AEA4)
-    val border=Color(0xFF51473F)
-    val error=Color(0xFFFFB4AB)
+    val bg get()=BottleMapColors.canvas
+    val surface get()=BottleMapColors.surface
+    val elevated get()=BottleMapColors.surfaceElevated
+    val primary get()=BottleMapColors.primary
+    val onPrimary get()=BottleMapColors.onPrimary
+    val text get()=BottleMapColors.textPrimary
+    val secondary get()=BottleMapColors.textSecondary
+    val muted get()=BottleMapColors.textMuted
+    val border get()=BottleMapColors.outlineVariant
+    val error get()=BottleMapColors.error
 }
 @Composable
 internal fun RegistrationBackBar(back:()->Unit) {
@@ -92,7 +94,7 @@ internal fun RegistrationProgress(stage:Int) {
         }
     }
     Text("$stage/4 "+listOf("사업자 정보","매장 정보","메뉴판","확인")[stage-1],
-        color=RegistrationV4.secondary,fontSize=12.sp,lineHeight=18.sp,
+        color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyStepLabel12,lineHeight=18.sp,
         modifier=Modifier.padding(start=20.dp,top=8.dp))
 }
 @Composable
@@ -101,19 +103,19 @@ internal fun RegistrationHeading(title:String, subtitle:String?=null) {
         Text(title,style=androidx.compose.material3.MaterialTheme.typography.headlineSmall,
             color=RegistrationV4.text,lineHeight=32.sp)
         if(!subtitle.isNullOrBlank())
-            Text(subtitle,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
+            Text(subtitle,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=21.sp)
     }
 }
 @Composable
 internal fun RegistrationButton(title:String,enabled:Boolean=true,onClick:()->Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min=56.dp)
         .clip(RoundedCornerShape(12.dp))
-        .background(if(enabled)RegistrationV4.primary else Color(0xFF403832))
+        .background(if(enabled)RegistrationV4.primary else BottleMapColors.surfaceVariant)
         .ownerQuietClick(enabled=enabled,onClick=onClick)
         .testTag("registration-primary"),
         contentAlignment=Alignment.Center) {
         Text(title,color=if(enabled)RegistrationV4.onPrimary else RegistrationV4.muted,
-            fontWeight=FontWeight.SemiBold,fontSize=16.sp,lineHeight=24.sp)
+            fontWeight=FontWeight.SemiBold,fontSize=BottleMapTextSize.legacyButton16,lineHeight=24.sp)
     }
 }
 @Composable
@@ -233,14 +235,14 @@ internal fun RegistrationIntro() {
                         .background(RegistrationV4.border))
                     Box(Modifier.size(32.dp).background(RegistrationV4.elevated,CircleShape),
                         contentAlignment=Alignment.Center) {
-                        Text((i+1).toString(),fontSize=14.sp,fontWeight=FontWeight.SemiBold,
+                        Text((i+1).toString(),fontSize=BottleMapTextSize.legacyStepLabel14,fontWeight=FontWeight.SemiBold,
                             color=RegistrationV4.secondary)
                     }
                 }
                 Column(Modifier.padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                    Text(title,fontSize=16.sp,lineHeight=24.sp,fontWeight=FontWeight.SemiBold,
+                    Text(title,fontSize=BottleMapTextSize.cardTitle,lineHeight=24.sp,fontWeight=FontWeight.SemiBold,
                         color=RegistrationV4.text)
-                    Text(subtitle,fontSize=14.sp,lineHeight=20.sp,color=RegistrationV4.secondary)
+                    Text(subtitle,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp,color=RegistrationV4.secondary)
                 }
             }
         }
@@ -248,14 +250,14 @@ internal fun RegistrationIntro() {
     Column(Modifier.fillMaxWidth().padding(top=4.dp)
         .background(RegistrationV4.surface,RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("미리 준비해 주세요",fontSize=14.sp,fontWeight=FontWeight.SemiBold,
+        Text("미리 준비해 주세요",fontSize=BottleMapTextSize.legacyCardTitle14,fontWeight=FontWeight.SemiBold,
             color=RegistrationV4.text,lineHeight=21.sp)
         listOf("document" to "사업자등록증","picture" to "가게 사진 1장",
             "menu" to "메뉴판 사진").forEach { (kind,text)->
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 RegistrationGlyph(kind)
-                Text(text,fontSize=14.sp,lineHeight=21.sp,color=RegistrationV4.secondary)
+                Text(text,fontSize=BottleMapTextSize.legacyBody14,lineHeight=21.sp,color=RegistrationV4.secondary)
             }
         }
     }
@@ -280,13 +282,13 @@ internal fun RegistrationChoice(
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text(title,color=RegistrationV4.text,fontWeight=FontWeight.SemiBold,
-                    fontSize=16.sp,lineHeight=24.sp)
-                if(tag!=null) Box(Modifier.background(Color(0xFF503C29),RoundedCornerShape(12.dp))
+                    fontSize=BottleMapTextSize.cardTitle,lineHeight=24.sp)
+                if(tag!=null) Box(Modifier.background(BottleMapColors.primaryContainer,RoundedCornerShape(12.dp))
                     .padding(horizontal=8.dp,vertical=1.dp)) {
-                    Text(tag,color=Color(0xFFF7DFBF),fontSize=12.sp,lineHeight=18.sp)
+                    Text(tag,color=BottleMapColors.onPrimaryContainer,fontSize=BottleMapTextSize.featureTag,lineHeight=18.sp)
                 }
             }
-            Text(subtitle,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp)
+            Text(subtitle,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
         }
         RegistrationGlyph("chevron",color=RegistrationV4.secondary)
     }
@@ -300,7 +302,7 @@ internal fun RegistrationInput(
 ) {
     var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        if(label!=null) Text(label,color=RegistrationV4.secondary,fontSize=12.sp,lineHeight=18.sp)
+        if(label!=null) Text(label,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyFieldLabel12,lineHeight=18.sp)
         if(readonly) {
             Box(Modifier.fillMaxWidth().heightIn(min=56.dp)
                 .background(RegistrationV4.surface,RoundedCornerShape(12.dp))
@@ -308,7 +310,7 @@ internal fun RegistrationInput(
                 .then(if(onClick!=null)Modifier.ownerQuietClick(onClick=onClick) else Modifier)
                 .padding(horizontal=16.dp),contentAlignment=Alignment.CenterStart) {
                 Text(value.ifEmpty{placeholder},color=if(value.isEmpty())RegistrationV4.muted
-                    else RegistrationV4.text,fontSize=16.sp,lineHeight=24.sp)
+                    else RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp)
             }
         } else {
             BasicTextField(value=value,onValueChange=onChange,singleLine=true,
@@ -320,11 +322,11 @@ internal fun RegistrationInput(
                         RoundedCornerShape(12.dp))
                     .onFocusChanged { focused=it.isFocused }
                     .padding(horizontal=16.dp),
-                textStyle=TextStyle(color=RegistrationV4.text,fontSize=16.sp,lineHeight=24.sp),
+                textStyle=TextStyle(color=RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp),
                 decorationBox={inner->
                     Box(Modifier.fillMaxWidth().height(56.dp),contentAlignment=Alignment.CenterStart) {
                         if(value.isEmpty())Text(placeholder,color=RegistrationV4.muted,
-                            fontSize=16.sp,lineHeight=24.sp)
+                            fontSize=BottleMapTextSize.body,lineHeight=24.sp)
                         inner()
                     }
                 })
@@ -337,10 +339,10 @@ internal fun RegistrationRow(label:String,value:String,onEdit:(()->Unit)?=null,h
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(label,modifier=Modifier.width(92.dp),color=RegistrationV4.secondary,
-            fontSize=14.sp,lineHeight=21.sp)
+            fontSize=BottleMapTextSize.legacyFieldLabel14,lineHeight=21.sp)
         Column(Modifier.weight(1f),horizontalAlignment=Alignment.End) {
-            Text(value,fontSize=15.sp,color=RegistrationV4.text,lineHeight=22.sp,textAlign=TextAlign.End)
-            if(hint!=null) Text(hint,fontSize=11.sp,color=RegistrationV4.secondary,lineHeight=17.sp,textAlign=TextAlign.End)
+            Text(value,fontSize=BottleMapTextSize.legacyBody15,color=RegistrationV4.text,lineHeight=22.sp,textAlign=TextAlign.End)
+            if(hint!=null) Text(hint,fontSize=BottleMapTextSize.legacyFieldMessage11,color=RegistrationV4.secondary,lineHeight=17.sp,textAlign=TextAlign.End)
         }
         if(onEdit!=null) Box(Modifier.size(width=48.dp,height=48.dp)
             .ownerQuietClick(onClick=onEdit)
@@ -350,7 +352,7 @@ internal fun RegistrationRow(label:String,value:String,onEdit:(()->Unit)?=null,h
                     .padding(horizontal=6.dp,vertical=3.dp),
                 contentAlignment=Alignment.Center
             ) {
-                Text("수정",fontSize=14.sp,lineHeight=20.sp,color=RegistrationV4.primary)
+                Text("수정",fontSize=BottleMapTextSize.label,lineHeight=20.sp,color=RegistrationV4.primary)
             }
         }
     }
@@ -382,7 +384,7 @@ internal fun RegistrationCenterContent(
             style=androidx.compose.material3.MaterialTheme.typography.headlineSmall,
             lineHeight=32.sp,textAlign=TextAlign.Center)
         Text(subtitle,color=RegistrationV4.secondary,
-            fontSize=14.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
+            fontSize=BottleMapTextSize.legacyBody14,lineHeight=21.sp,textAlign=TextAlign.Center)
     }
 }
 
@@ -390,19 +392,19 @@ internal fun RegistrationCenterContent(
 internal fun RegistrationHint(text:String) {
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.Top,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        RegistrationGlyph("check",color=Color(0xFFB9DFC8),size=16.dp)
-        Text(text,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp)
+        RegistrationGlyph("check",color=BottleMapColors.success,size=16.dp)
+        Text(text,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
     }
 }
 @Composable
 internal fun RegistrationVisibility(public:Boolean) {
-    Row(Modifier.background(if(public)Color(0xFF503C29) else RegistrationV4.elevated,
+    Row(Modifier.background(if(public)BottleMapColors.primaryContainer else RegistrationV4.elevated,
         RoundedCornerShape(20.dp)).padding(horizontal=8.dp,vertical=5.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        val color=if(public)Color(0xFFF7DFBF) else RegistrationV4.secondary
+        val color=if(public)BottleMapColors.onPrimaryContainer else RegistrationV4.secondary
         RegistrationGlyph(if(public)"store" else "user",color=color,size=16.dp)
         Text(if(public)"손님에게 보여요" else "운영팀만 봐요",
-            color=color,fontSize=12.sp,lineHeight=18.sp)
+            color=color,fontSize=BottleMapTextSize.legacyBadge12,lineHeight=18.sp)
     }
 }
