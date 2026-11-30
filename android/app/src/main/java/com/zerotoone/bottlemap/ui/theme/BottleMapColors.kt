@@ -739,11 +739,14 @@ object P18BottleIllustrationColors {
  * OwnerSharedMenuRow), normal and sold-out. Illustration values, not theme roles.
  */
 object MenuThumbnailIllustrationColors {
-    val background: Color = Color(0xFF40352C)
+    /** Tile behind the bottle. Follows the theme: a dark tile on a light page read as a hole (stage 3). */
+    val background: Color @Composable @ReadOnlyComposable
+        get() = if (LocalBottleMapColors.current.isDark) Color(0xFF40352C) else Color(0xFFEADFCB)
     val bottle: Color = Color(0xFF658C7A)
     val cap: Color = Color(0xFF967F58)
     val label: Color = Color(0xFFE1D2B5)
-    val soldOutBackground: Color = Color(0xFF363636)
+    val soldOutBackground: Color @Composable @ReadOnlyComposable
+        get() = if (LocalBottleMapColors.current.isDark) Color(0xFF363636) else Color(0xFFE4E4E4)
     val soldOutBottle: Color = Color(0xFF888888)
     val soldOutCap: Color = Color(0xFF999999)
     val soldOutLabel: Color = Color(0xFFB7B7B7)
