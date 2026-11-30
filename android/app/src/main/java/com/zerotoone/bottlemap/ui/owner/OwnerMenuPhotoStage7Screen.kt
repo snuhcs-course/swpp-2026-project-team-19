@@ -174,6 +174,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
  */
 /** Hand-drawn thin-outline camera from v4 PDF p83, not a platform emoji. */
 @Composable private fun MenuPhotoCameraIcon() {
+    val bmOnPrimary = BottleMapColors.onPrimary
     Canvas(Modifier.size(24.dp).testTag("stage7-retry-camera-icon")) {
         val unit = size.width / 24f
         // Exact action-first v4 icon path: M4 8h3l2-3h6l2 3h3v11H4z.
@@ -188,7 +189,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
             lineTo(4f*unit,19f*unit)
             close()
         }
-        val c = BottleMapColors.onPrimary
+        val c = bmOnPrimary
         drawPath(outline,c,style=Stroke(width=1.5f*unit,cap=StrokeCap.Round,
             join=StrokeJoin.Round))
         drawCircle(c,radius=3.5f*unit,
@@ -199,18 +200,20 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
 
 /** Compact line icons for the image-source popup, matching the reference camera/photo composition. */
 @Composable private fun MenuPhotoSourceCameraIcon() {
+    val v4Text = V4Color.text
     Canvas(Modifier.size(35.dp)) {
         val u=size.width/32f
-        drawRoundRect(V4Color.text,topLeft=Offset(3f*u,3f*u),
+        drawRoundRect(v4Text,topLeft=Offset(3f*u,3f*u),
             size=androidx.compose.ui.geometry.Size(26f*u,26f*u),
             cornerRadius=androidx.compose.ui.geometry.CornerRadius(4.5f*u),
             style=Stroke(width=2f*u))
-        drawCircle(V4Color.text,6f*u,Offset(16f*u,16f*u),
+        drawCircle(v4Text,6f*u,Offset(16f*u,16f*u),
             style=Stroke(width=2f*u))
-        drawCircle(V4Color.text,1.7f*u,Offset(24.5f*u,8f*u))
+        drawCircle(v4Text,1.7f*u,Offset(24.5f*u,8f*u))
     }
 }
 @Composable private fun MenuPhotoSourceGalleryIcon() {
+    val v4Text = V4Color.text
     Canvas(Modifier.size(35.dp)) {
         val u=size.width/32f
         val back=Path().apply {
@@ -219,7 +222,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
             lineTo(23f*u,1f*u)
             lineTo(25f*u,10f*u)
         }
-        drawPath(back,V4Color.text,style=Stroke(width=2f*u,
+        drawPath(back,v4Text,style=Stroke(width=2f*u,
             join=StrokeJoin.Round,cap=StrokeCap.Round))
         val frame=Path().apply {
             moveTo(10f*u,12f*u)
@@ -228,7 +231,7 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
             lineTo(10f*u,29f*u)
             close()
         }
-        drawPath(frame,V4Color.text,style=Stroke(width=2f*u,
+        drawPath(frame,v4Text,style=Stroke(width=2f*u,
             join=StrokeJoin.Round,cap=StrokeCap.Round))
         val hills=Path().apply {
             moveTo(12f*u,26f*u)
@@ -238,8 +241,8 @@ private fun MenuPhotoSecondary(label: String, onClick: () -> Unit) {
             lineTo(27f*u,26f*u)
             close()
         }
-        drawPath(hills,V4Color.text)
-        drawCircle(V4Color.text,1.4f*u,Offset(16f*u,16f*u))
+        drawPath(hills,v4Text)
+        drawCircle(v4Text,1.4f*u,Offset(16f*u,16f*u))
     }
 }
 @Composable
@@ -247,6 +250,8 @@ internal fun MenuPhotoProcessingIllustration(
     diameter: androidx.compose.ui.unit.Dp = 96.dp,
     tag: String = "stage7-processing-glass"
 ) {
+    val v4Primary = V4Color.primary
+    val bmTextSecondary = BottleMapColors.textSecondary
     // ACTION_FIRST v4: the wave moves inside a clipped glass, not the glass itself.
     // Keep the progress motion decorative; it must not imply a completed OCR line.
     val transition = rememberInfiniteTransition(label = "menu-photo-liquid")
@@ -283,7 +288,7 @@ internal fun MenuPhotoProcessingIllustration(
             lineTo(-12f * scale, 48f * scale)
             close()
         }
-        clipPath(glassInterior) { drawPath(liquid, V4Color.primary) }
+        clipPath(glassInterior) { drawPath(liquid, v4Primary) }
         val rim = Path().apply {
             moveTo(10f * scale, 11f * scale)
             lineTo(12.8f * scale, 38.2f * scale)
@@ -292,7 +297,7 @@ internal fun MenuPhotoProcessingIllustration(
             quadraticBezierTo(35f * scale, 41f * scale, 35.2f * scale, 38.2f * scale)
             lineTo(38f * scale, 11f * scale)
         }
-        drawPath(rim, BottleMapColors.textSecondary, style = Stroke(
+        drawPath(rim, bmTextSecondary, style = Stroke(
             width = 2f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
@@ -710,6 +715,7 @@ internal fun OwnerMenuPhotoJobScreen(
     onReview: () -> Unit = {},
     fixture: MockPhotoExtractionSource = MockPhotoExtractionSource { emptyList() },
 ) {
+    val bmError = BottleMapColors.error
     val job = stage7CurrentJob(state)
     // A failed repository read is not an OCR extraction failure. Keep Stage 7's
     // existing layout, but do not manufacture a processing job while data loads.
@@ -820,7 +826,7 @@ internal fun OwnerMenuPhotoJobScreen(
                         if (job?.status == MockImportStatus.FAILED) {
                             // v4 p83: outlined exclamation inside the shaded 64dp disk.
                             Canvas(Modifier.size(26.dp).testTag("stage7-failed-icon")) {
-                                val accent = BottleMapColors.error
+                                val accent = bmError
                                 val cx = size.width / 2f
                                 val cy = size.height / 2f
                                 drawCircle(accent, radius = size.minDimension * .44f,

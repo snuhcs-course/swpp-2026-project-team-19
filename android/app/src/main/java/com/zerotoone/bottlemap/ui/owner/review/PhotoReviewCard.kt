@@ -201,9 +201,10 @@ private fun OcrSummary(x: ReviewItem) {
 
 @Composable
 private fun IssueList(content: @Composable () -> Unit) {
+    val reviewIssueDivider = ReviewColor.issueDivider
     Column(
         Modifier.fillMaxWidth()
-            .drawBehind { drawLine(ReviewColor.issueDivider, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .drawBehind { drawLine(reviewIssueDivider, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = 12.dp, end = 12.dp, top = 5.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) { content() }
@@ -308,15 +309,16 @@ private fun SelectionHead(title: String, enabled: Boolean, onConfirm: () -> Unit
 /** `.candidate-secondary-actions`: full-width text rows with a chevron. */
 @Composable
 private fun SecondaryActions(actions: List<Pair<String, () -> Unit>>) {
+    val uxLine = UxColor.line
     Column(
         Modifier.fillMaxWidth().padding(top = 4.dp)
-            .drawBehind { drawLine(UxColor.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+            .drawBehind { drawLine(uxLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
     ) {
         actions.forEach { (label, action) ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 46.dp)
                     .drawBehind {
-                        drawLine(UxColor.line, Offset(0f, size.height - 0.5.dp.toPx()),
+                        drawLine(uxLine, Offset(0f, size.height - 0.5.dp.toPx()),
                             Offset(size.width, size.height - 0.5.dp.toPx()), 1.dp.toPx())
                     }
                     .quietClick(onClick = action)
@@ -613,10 +615,11 @@ private fun CatalogSearch(x: ReviewItem, vm: PhotoReviewViewModel) {
 
 @Composable
 private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewViewModel, focus: ReviewFocus) {
+    val uxLine = UxColor.line
     val other = x.type == ReviewItemType.OTHER
     Column(
         Modifier.fillMaxWidth().background(ReviewColor.detailsBg)
-            .drawBehind { drawLine(UxColor.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .drawBehind { drawLine(uxLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 14.dp)
             .testTag("review-details-${x.id}"),
         verticalArrangement = Arrangement.spacedBy(13.dp),

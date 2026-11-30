@@ -37,6 +37,8 @@ internal enum class OwnerVerifyOutcome { MISMATCH, UNAVAILABLE, LIMIT }
 
 @Composable
 internal fun RegistrationVerifyException(outcome:OwnerVerifyOutcome) {
+    val bmOnPrimaryContainer = BottleMapColors.onPrimaryContainer
+    val bmOnErrorContainer = BottleMapColors.onErrorContainer
     val error=outcome==OwnerVerifyOutcome.MISMATCH
     val headline=when(outcome) {
         OwnerVerifyOutcome.MISMATCH -> "사업자 정보가\n맞지 않아요"
@@ -58,7 +60,7 @@ internal fun RegistrationVerifyException(outcome:OwnerVerifyOutcome) {
             else BottleMapColors.primaryContainer,CircleShape),contentAlignment=Alignment.Center) {
             Canvas(Modifier.size(32.dp)) {
                 val u=size.width/24f
-                val fg=if(error)BottleMapColors.onErrorContainer else BottleMapColors.onPrimaryContainer
+                val fg=if(error)bmOnErrorContainer else bmOnPrimaryContainer
                 if(error) {
                     drawLine(fg,Offset(5f*u,5f*u),Offset(19f*u,19f*u),
                         strokeWidth=2.4f*u,cap=StrokeCap.Round)

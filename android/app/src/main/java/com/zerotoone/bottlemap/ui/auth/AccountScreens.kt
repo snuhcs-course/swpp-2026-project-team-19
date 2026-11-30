@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.OwnerRepository
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
+import com.zerotoone.bottlemap.ui.common.ThemeToggleButton
 import com.zerotoone.bottlemap.ui.customer.P18Bg
 import com.zerotoone.bottlemap.ui.customer.P18Surface
 import com.zerotoone.bottlemap.ui.customer.P18Elevated
@@ -133,7 +134,7 @@ fun AccountScreen(
         text={Text("이 기능은 준비 중이에요.")},
         confirmButton={TextButton(onClick={infoDialog=null}) {Text("확인")}})
     Column(Modifier.fillMaxSize().background(P18Bg).testTag("customer-my-page")) {
-        AccountHeader("내 정보",onBack)
+        AccountHeader("내 정보",onBack) { ThemeToggleButton() }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start=20.dp,end=20.dp,top=17.dp,bottom=30.dp),
             verticalArrangement=Arrangement.spacedBy(0.dp)) {
@@ -303,7 +304,7 @@ fun GoogleLoginScreen(
                 GoogleSignInButton(viewModel=authViewModel,
                     enabled=state is AuthUiState.Guest || state is AuthUiState.SignInError)
                 Box(Modifier.fillMaxWidth().height(52.dp)
-                    .border(1.dp,com.zerotoone.bottlemap.ui.theme.BottleMapPalette.outline,
+                    .border(1.dp,com.zerotoone.bottlemap.ui.theme.BottleMapColors.outline,
                         RoundedCornerShape(12.dp))
                     .clickable(enabled = !isSigningOut, onClick=onContinueGuest),
                     contentAlignment=Alignment.Center) {
@@ -316,17 +317,25 @@ fun GoogleLoginScreen(
     }
 }
 
-/** Explicit P18 correction: back icon consumes 48dp at the exact original x=8. */
+/**
+ * Explicit P18 correction: back icon consumes 48dp at the exact original x=8. An optional
+ * [trailing] 48dp action (the theme button on 내 정보) sits at the mirrored x=8 from the end.
+ */
 @Composable
-internal fun AccountHeader(title:String,onBack:()->Unit,backEnabled:Boolean=true) {
+internal fun AccountHeader(title:String,onBack:()->Unit,backEnabled:Boolean=true,
+    trailing:(@Composable ()->Unit)?=null) {
     Row(Modifier.fillMaxWidth().height(72.dp)
-        .padding(start=8.dp,end=20.dp,top=8.dp,bottom=8.dp),
+        .padding(start=8.dp,end=if(trailing==null)20.dp else 8.dp,top=8.dp,bottom=8.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         if(backEnabled) P18Back(onBack) else Spacer(Modifier.size(48.dp))
         Text(title,color=P18Text,fontSize=BottleMapTextSize.legacySheetTitle18,lineHeight=26.sp,
             fontFamily=MaterialTheme.typography.headlineSmall.fontFamily,
             fontWeight=FontWeight.Bold)
+        if(trailing!=null) {
+            Spacer(Modifier.weight(1f))
+            trailing()
+        }
     }
 }
 

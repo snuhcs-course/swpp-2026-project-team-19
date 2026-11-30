@@ -958,7 +958,7 @@ fun OwnerOnboardingScreen(
                         Box(Modifier.fillMaxWidth().aspectRatio(4f/3f)
                             .clip(RoundedCornerShape(16.dp))
                             .background(RegistrationV4.surface)
-                            .then(if(cover==null)Modifier.registrationDashedBorder(16.dp)
+                            .then(if(cover==null)Modifier.registrationDashedBorder(RegistrationV4.muted,16.dp)
                                 else Modifier)
                             .ownerQuietClick {
                                 coverPicker.launch(PickVisualMediaRequest(

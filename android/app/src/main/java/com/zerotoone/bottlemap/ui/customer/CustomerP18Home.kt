@@ -1,6 +1,7 @@
 
 package com.zerotoone.bottlemap.ui.customer
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
@@ -45,7 +46,6 @@ import com.zerotoone.bottlemap.data.Repositories
 import com.zerotoone.bottlemap.network.PopularProductDto
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.UxToast
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
@@ -236,7 +236,7 @@ internal fun CustomerP18Home(
                         Box(Modifier.height(40.dp)
                             .background(if(recent.isEmpty())P18Bg else P18Surface,
                                 RoundedCornerShape(20.dp))
-                            .border(1.dp,if(recent.isEmpty())BottleMapPalette.outline else P18Line,
+                            .border(1.dp,if(recent.isEmpty())BottleMapColors.outline else P18Line,
                                 RoundedCornerShape(20.dp))
                             .clickable {launch(term,if(recent.isEmpty())"input" else "recent")}
                             .padding(horizontal=14.dp),

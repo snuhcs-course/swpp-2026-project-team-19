@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.customer
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -40,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.LOADING_FEEDBACK_DELAY_MS
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import kotlin.math.min
 
 /** P18 02: three staggered ice cubes fall into an amber-filled outlined tumbler (2.4s loop). */
@@ -52,6 +52,8 @@ internal fun P18IceGlass(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
         label = "threeIceDrops",
     )
+    val gold = P18Gold
+    val muted = P18Muted
     Canvas(modifier.size(64.dp).testTag("customer-animated-glass")) {
         val unit = min(size.width, size.height) / 24f
         val ox = (size.width - 24f * unit) / 2f
@@ -76,7 +78,7 @@ internal fun P18IceGlass(modifier: Modifier = Modifier) {
                     }
                     lineTo(40f,24f); lineTo(-3f,24f); close()
                 }
-                drawPath(wave,P18Gold)
+                drawPath(wave,gold)
             }
             val cubes = listOf(Offset(8.9f,16.75f),Offset(15.1f,16.75f),Offset(12f,10.8f))
             cubes.forEachIndexed { index, target ->
@@ -88,7 +90,7 @@ internal fun P18IceGlass(modifier: Modifier = Modifier) {
                     val y = target.y - (1f - falling) * 7f
                     withTransform({ rotate(listOf(-5f,6f,12f)[index],Offset(target.x,y)) }) {
                         drawRoundRect(
-                            color=P18Muted, topLeft=Offset(target.x-1.9f,y-1.9f),
+                            color=muted, topLeft=Offset(target.x-1.9f,y-1.9f),
                             size=Size(3.8f,3.8f), cornerRadius=CornerRadius(.9f,.9f),
                             style=Stroke(width=1.5f,cap=StrokeCap.Round),
                         )
@@ -100,7 +102,7 @@ internal fun P18IceGlass(modifier: Modifier = Modifier) {
                 quadraticTo(4.75f,21f,6.5f,21f); lineTo(17.5f,21f)
                 quadraticTo(19.25f,21f,19.25f,19.25f);lineTo(20.5f,6.5f)
             }
-            drawPath(outline,P18Muted,style=Stroke(width=1.5f,cap=StrokeCap.Round))
+            drawPath(outline,muted,style=Stroke(width=1.5f,cap=StrokeCap.Round))
         }
     }
 }
@@ -155,13 +157,15 @@ internal fun P18ModeButton(
         .padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         if(mode=="지도") BmIcon(BmIconId.MAP,null,Modifier.size(20.dp),tint=P18Text)
-        else Canvas(Modifier.size(20.dp)) {
+        else {
             val line = P18Text
-            val stroke=1.5.dp.toPx()
-            for(y in listOf(.28f,.5f,.72f)) {
-                drawCircle(line,radius=stroke*.7f,center=Offset(size.width*.18f,size.height*y))
-                drawLine(line,Offset(size.width*.35f,size.height*y),
-                    Offset(size.width*.85f,size.height*y),strokeWidth=stroke,cap=StrokeCap.Round)
+            Canvas(Modifier.size(20.dp)) {
+                val stroke=1.5.dp.toPx()
+                for(y in listOf(.28f,.5f,.72f)) {
+                    drawCircle(line,radius=stroke*.7f,center=Offset(size.width*.18f,size.height*y))
+                    drawLine(line,Offset(size.width*.35f,size.height*y),
+                        Offset(size.width*.85f,size.height*y),strokeWidth=stroke,cap=StrokeCap.Round)
+                }
             }
         }
         Text(mode,color=P18Text,fontSize=BottleMapTextSize.legacyButton13,fontWeight=FontWeight.SemiBold)
@@ -174,11 +178,12 @@ internal fun P18SortTrigger(label:String,onClick:()->Unit,modifier:Modifier=Modi
         .padding(end=8.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         Text(label,color=P18Text,fontSize=BottleMapTextSize.label,fontWeight=FontWeight.Medium)
+        val chevron=P18Text
         Canvas(Modifier.size(width=14.dp,height=11.dp)) {
             val w=1.7.dp.toPx()
-            drawLine(P18Text,Offset(size.width*.12f,size.height*.30f),
+            drawLine(chevron,Offset(size.width*.12f,size.height*.30f),
                 Offset(size.width*.50f,size.height*.73f),strokeWidth=w,cap=StrokeCap.Round)
-            drawLine(P18Text,Offset(size.width*.50f,size.height*.73f),
+            drawLine(chevron,Offset(size.width*.50f,size.height*.73f),
                 Offset(size.width*.88f,size.height*.30f),strokeWidth=w,cap=StrokeCap.Round)
         }
     }
@@ -186,11 +191,12 @@ internal fun P18SortTrigger(label:String,onClick:()->Unit,modifier:Modifier=Modi
 
 @Composable
 internal fun P18SortTick() {
+    val gold=P18Gold
     Canvas(Modifier.size(22.dp)) {
         val w=3.dp.toPx()
-        drawLine(P18Gold,Offset(size.width*.15f,size.height*.52f),
+        drawLine(gold,Offset(size.width*.15f,size.height*.52f),
             Offset(size.width*.40f,size.height*.76f),strokeWidth=w,cap=StrokeCap.Round)
-        drawLine(P18Gold,Offset(size.width*.40f,size.height*.76f),
+        drawLine(gold,Offset(size.width*.40f,size.height*.76f),
             Offset(size.width*.86f,size.height*.23f),strokeWidth=w,cap=StrokeCap.Round)
     }
 }
@@ -213,23 +219,24 @@ internal fun P18FailureBody(
                     fontWeight=FontWeight.SemiBold)
             } else if(icon == BmIconId.SEARCH) {
                 // 03-e1: crossed magnifier, not a generic empty-state icon.
+                val muted=P18Muted
                 Canvas(Modifier.size(48.dp)) {
                     val stroke=1.2.dp.toPx()
                     val center=Offset(size.width*.42f,size.height*.44f)
-                    drawCircle(P18Muted,size.width*.27f,center,
+                    drawCircle(muted,size.width*.27f,center,
                         style=Stroke(width=stroke,cap=StrokeCap.Round))
-                    drawLine(P18Muted,Offset(size.width*.61f,size.height*.63f),
+                    drawLine(muted,Offset(size.width*.61f,size.height*.63f),
                         Offset(size.width*.85f,size.height*.85f),
                         strokeWidth=stroke,cap=StrokeCap.Round)
-                    drawLine(P18Muted,Offset(size.width*.33f,size.height*.34f),
+                    drawLine(muted,Offset(size.width*.33f,size.height*.34f),
                         Offset(size.width*.51f,size.height*.52f),
                         strokeWidth=stroke,cap=StrokeCap.Round)
-                    drawLine(P18Muted,Offset(size.width*.51f,size.height*.34f),
+                    drawLine(muted,Offset(size.width*.51f,size.height*.34f),
                         Offset(size.width*.33f,size.height*.52f),
                         strokeWidth=stroke,cap=StrokeCap.Round)
                 }
             } else BmIcon(icon,null,Modifier.size(48.dp),
-                tint=if(icon==BmIconId.ERROR) BottleMapPalette.error else P18Muted)
+                tint=if(icon==BmIconId.ERROR) BottleMapColors.error else P18Muted)
             Text(title,color=P18Text,
                 style=MaterialTheme.typography.headlineSmall,
                 fontSize=BottleMapTextSize.legacyHeroTitle22,lineHeight=30.sp,textAlign=TextAlign.Center)
@@ -245,11 +252,11 @@ internal fun P18FailureBody(
                 verticalAlignment=Alignment.CenterVertically) {
                 if(primary && button=="다시 시도") {
                     BmIcon(BmIconId.RETRY,null,Modifier.size(22.dp),
-                        tint=BottleMapPalette.onPrimary)
+                        tint=BottleMapColors.onPrimary)
                 }
                 Text(button,fontSize=BottleMapTextSize.legacyButton16,lineHeight=23.sp,
                     fontWeight=FontWeight.SemiBold,
-                    color=if(primary)BottleMapPalette.onPrimary else P18Text)
+                    color=if(primary)BottleMapColors.onPrimary else P18Text)
             }
         }
     }
@@ -272,7 +279,7 @@ internal fun P18LocationBanner(onEnable:()->Unit,modifier:Modifier=Modifier,
             .clickable(onClick=onEnable).padding(horizontal=14.dp),
             contentAlignment=Alignment.Center) {
             Text(if(locationFailed)"다시 시도" else "위치 켜기",
-                color=BottleMapPalette.onPrimary,fontSize=BottleMapTextSize.label,
+                color=BottleMapColors.onPrimary,fontSize=BottleMapTextSize.label,
                 fontWeight=FontWeight.SemiBold)
         }
     }

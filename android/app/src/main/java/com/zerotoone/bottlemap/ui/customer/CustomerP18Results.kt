@@ -74,7 +74,6 @@ import com.zerotoone.bottlemap.network.SearchBarsResponseDto
 import com.zerotoone.bottlemap.network.SearchResultDto
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.GlassFillLoading
@@ -742,7 +741,7 @@ private fun P18ResultsMap(
                 .padding(start=20.dp,end=20.dp,top=10.dp,bottom=10.dp),
                 horizontalAlignment=Alignment.CenterHorizontally) {
                 Box(Modifier.width(36.dp).height(4.dp)
-                    .background(BottleMapPalette.outline,RoundedCornerShape(4.dp)))
+                    .background(BottleMapColors.outline,RoundedCornerShape(4.dp)))
                 Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=2.dp),
                     verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {

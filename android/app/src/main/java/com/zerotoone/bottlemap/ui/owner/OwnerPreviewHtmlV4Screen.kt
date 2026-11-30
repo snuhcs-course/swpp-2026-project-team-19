@@ -84,6 +84,7 @@ fun OwnerPreviewHtmlV4Screen(
     onBack: () -> Unit,
     onManage: () -> Unit = onBack,
 ) {
+    val v4Primary = V4Color.primary
     val bar = ownerInfoBar(state)?.second
     var photoIndex by rememberSaveable(bar?.barId) { mutableIntStateOf(0) }
     var fullImage by rememberSaveable { mutableStateOf(false) }
@@ -279,11 +280,11 @@ fun OwnerPreviewHtmlV4Screen(
                             val leftY = if (expanded == "hours") 0.65f else 0.35f
                             val centerY = if (expanded == "hours") 0.35f else 0.65f
                             val stroke = 2.dp.toPx()
-                            drawLine(V4Color.primary,
+                            drawLine(v4Primary,
                                 Offset(size.width * .18f, size.height * leftY),
                                 Offset(size.width * .50f, size.height * centerY),
                                 strokeWidth = stroke, cap = StrokeCap.Round)
-                            drawLine(V4Color.primary,
+                            drawLine(v4Primary,
                                 Offset(size.width * .50f, size.height * centerY),
                                 Offset(size.width * .82f, size.height * leftY),
                                 strokeWidth = stroke, cap = StrokeCap.Round)
@@ -438,9 +439,11 @@ private fun V4PreviewCopy(label: String, onClick: () -> Unit, enabled: Boolean =
 /** Matching line-art glyphs for HTML-v4. The supplied brand-logo ZIP has no map/phone icons. */
 @Composable
 private fun V4PreviewGlyph(kind: String, modifier: Modifier = Modifier, accent: Boolean = false) {
+    val v4Sub = V4Color.sub
+    val v4Primary = V4Color.primary
     Canvas(modifier) {
         val u = size.minDimension / 24f
-        val tint = if (accent) V4Color.primary else V4Color.sub
+        val tint = if (accent) v4Primary else v4Sub
         val path = Path()
         if (kind == "location") {
             path.moveTo(12*u, 22*u)

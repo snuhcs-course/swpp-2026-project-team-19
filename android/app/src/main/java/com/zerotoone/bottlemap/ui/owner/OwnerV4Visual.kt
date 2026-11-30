@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import com.zerotoone.bottlemap.ui.auth.AccountHeader
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -61,14 +63,14 @@ internal fun Modifier.ownerQuietClick(
 
 /** Exact manager HTML CSS palette (ACTION_FIRST_v4 MANAGER_DOCUMENT). */
 internal object V4Color {
-    val background get() = BottleMapColors.canvas
-    val surface get() = BottleMapColors.surface
-    val elevated get() = BottleMapColors.surfaceElevated
-    val primary get() = BottleMapColors.primary
-    val text get() = BottleMapColors.textPrimary
-    val sub get() = BottleMapColors.textSecondary
-    val line get() = BottleMapColors.outlineVariant
-    val positive get() = BottleMapColors.success
+    val background: Color @Composable @ReadOnlyComposable get() = BottleMapColors.canvas
+    val surface: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surface
+    val elevated: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceElevated
+    val primary: Color @Composable @ReadOnlyComposable get() = BottleMapColors.primary
+    val text: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textPrimary
+    val sub: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textSecondary
+    val line: Color @Composable @ReadOnlyComposable get() = BottleMapColors.outlineVariant
+    val positive: Color @Composable @ReadOnlyComposable get() = BottleMapColors.success
 }
 @Composable
 internal fun V4FormField(
@@ -129,13 +131,14 @@ internal fun V4CompactCheck(label: String, checked: Boolean, onChange: (Boolean)
             V4Color.elevated, RoundedCornerShape(4.dp))
             .border(1.dp, V4Color.line, RoundedCornerShape(4.dp)),
             contentAlignment = Alignment.Center) {
+            val checkColor = V4Color.background
             if (checked) Canvas(Modifier.size(11.dp)) {
                 val check = Path().apply {
                     moveTo(size.width * 0.14f, size.height * 0.50f)
                     lineTo(size.width * 0.40f, size.height * 0.72f)
                     lineTo(size.width * 0.87f, size.height * 0.25f)
                 }
-                drawPath(check, V4Color.background, style = Stroke(
+                drawPath(check, checkColor, style = Stroke(
                     width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }

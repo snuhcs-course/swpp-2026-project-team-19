@@ -359,6 +359,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
 }
 /** Exit an in-progress photo review without modifying any review decision. */
 @Composable private fun St8ReviewHome(onLater:()->Unit) {
+    val v4Primary = V4Color.primary
     // The reference icon has a nearly square silhouette and rounded corners.
     // Its visual bottom shares the extracted-line label's bottom alignment.
     Box(Modifier.size(31.dp).testTag("stage8-review-home")
@@ -384,7 +385,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 quadraticBezierTo(18.6f*u,21.7f*u,18.6f*u,20.7f*u)
                 lineTo(18.6f*u,10.7f*u)
             }
-            drawPath(home,V4Color.primary,style=Stroke(
+            drawPath(home,v4Primary,style=Stroke(
                 width=2.35f*u,cap=androidx.compose.ui.graphics.StrokeCap.Round,
                 join=androidx.compose.ui.graphics.StrokeJoin.Round))
         }
@@ -1437,6 +1438,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
 @Composable private fun Stage8SourcePhoto(
     photo: MockPhotoExtraction, box: List<Int>?, dismiss:()->Unit
 ) {
+    val bmLegacySourceBoxHighlight = BottleMapColors.legacySourceBoxHighlight
     val context=LocalContext.current
     val result by produceState<Pair<Boolean,androidx.compose.ui.graphics.ImageBitmap?>>(
         initialValue=false to null,key1=photo.sourceUri) {
@@ -1503,7 +1505,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                         Image(requireNotNull(bitmap),contentDescription="원본 메뉴판",
                             modifier=Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
                         if(box!=null && box.size==4)Canvas(Modifier.fillMaxSize()) {
-                            drawRect(BottleMapColors.legacySourceBoxHighlight,
+                            drawRect(bmLegacySourceBoxHighlight,
                                 topLeft=Offset(size.width*box[0]/1000f,
                                     size.height*box[1]/1000f),
                                 size=Size(size.width*(box[2]-box[0])/1000f,

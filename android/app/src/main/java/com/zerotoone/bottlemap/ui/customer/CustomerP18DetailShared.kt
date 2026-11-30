@@ -37,7 +37,7 @@ import com.zerotoone.bottlemap.data.MapBar
 import com.zerotoone.bottlemap.data.NearbyCoordinate
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import com.zerotoone.bottlemap.ui.theme.MenuThumbnailIllustrationColors
 import java.time.Instant
@@ -65,9 +65,9 @@ internal fun P18DetailCategoryChevron(
 /** Directly mirrors OwnerPreviewHtmlV4Screen.V4PreviewGlyph dimensions/path. */
 @Composable
 internal fun P18PreviewGlyph(kind:String,modifier:Modifier=Modifier,accent:Boolean=false) {
+    val tint=if(accent)P18Gold else P18Muted
     Canvas(modifier) {
         val u=size.minDimension/24f
-        val tint=if(accent)P18Gold else P18Muted
         val path=Path()
         if(kind=="location") {
             path.moveTo(12*u,22*u)
@@ -199,6 +199,8 @@ internal fun P18OwnerParityMenuRow(
     val rowHeight=(maxOf(66f,(item.options.size*16+10).toFloat())*fontScale).dp
     Box(Modifier.fillMaxWidth().height(rowHeight)) {
         if(highlighted) {
+            val elevated=P18Elevated
+            val gold=P18Gold
             // Extend the highlight BEYOND the fixed content slots, not into them.
             // Avoids a gold border visually colliding with price/volume or bottle.
             Box(Modifier.fillMaxSize().drawBehind {
@@ -208,9 +210,9 @@ internal fun P18OwnerParityMenuRow(
                 val shape=CornerRadius(9.dp.toPx())
                 val bounds=Size(size.width+2*extend,size.height)
                 val origin=Offset(-extend,0f)
-                drawRoundRect(P18Elevated,topLeft=origin,size=bounds,
+                drawRoundRect(elevated,topLeft=origin,size=bounds,
                     cornerRadius=shape)
-                drawRoundRect(P18Gold,topLeft=origin,size=bounds,
+                drawRoundRect(gold,topLeft=origin,size=bounds,
                     cornerRadius=shape,style=Stroke(width=1.5.dp.toPx()))
             })
         } else Box(Modifier.fillMaxSize().background(P18Bg))
@@ -245,7 +247,7 @@ internal fun P18OwnerParityMenuRow(
                         .padding(horizontal=6.dp,vertical=1.dp)) {
                         Text("찾은 메뉴",fontSize=BottleMapTextSize.legacyBadge10Half,
                             lineHeight=15.sp,fontWeight=FontWeight.Bold,
-                            color=BottleMapPalette.onPrimary)
+                            color=BottleMapColors.onPrimary)
                     }
                 }
             }

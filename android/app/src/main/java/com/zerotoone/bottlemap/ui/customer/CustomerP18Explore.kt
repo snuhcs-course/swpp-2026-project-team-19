@@ -67,7 +67,7 @@ import com.zerotoone.bottlemap.data.roundedDistanceMeters
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -586,7 +586,7 @@ internal fun CustomerP18Explore(
                     verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     BmIcon(BmIconId.SEARCH,null,Modifier.size(20.dp),tint=P18Muted)
-                    Text("역 · 매장 이름 · 주소",color=BottleMapPalette.textMuted,
+                    Text("역 · 매장 이름 · 주소",color=BottleMapColors.textMuted,
                         fontSize=BottleMapTextSize.legacyHint15,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
                 P18ModeButton(if(listVisible)"지도" else "목록",
@@ -634,7 +634,7 @@ private fun P18MapErrorCard(
         Row(verticalAlignment=Alignment.Top,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(error)BmIcon(BmIconId.ERROR,null,Modifier.size(22.dp),
-                tint=BottleMapPalette.error)
+                tint=BottleMapColors.error)
             Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text(title,color=P18Text,fontSize=BottleMapTextSize.cardTitle,
                     lineHeight=24.sp,fontWeight=FontWeight.SemiBold)

@@ -1154,6 +1154,7 @@ private fun ManualTopButton(label: String, danger: Boolean, onClick: () -> Unit)
 
 @Composable
 private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit) {
+    val v4Text = V4Color.text
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyFieldLabel13,
             fontWeight = FontWeight.SemiBold)
@@ -1172,15 +1173,15 @@ private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit)
             Text(display, modifier = Modifier.weight(1f), color = V4Color.text,
                 fontSize = BottleMapTextSize.legacyInput13)
             Canvas(Modifier.size(17.dp)) {
-                drawRoundRect(V4Color.text, topLeft = Offset(2.dp.toPx(), 3.dp.toPx()),
+                drawRoundRect(v4Text, topLeft = Offset(2.dp.toPx(), 3.dp.toPx()),
                     size = Size(13.dp.toPx(), 12.dp.toPx()),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()),
                     style = Stroke(1.5.dp.toPx()))
-                drawLine(V4Color.text, Offset(2.dp.toPx(), 7.dp.toPx()),
+                drawLine(v4Text, Offset(2.dp.toPx(), 7.dp.toPx()),
                     Offset(15.dp.toPx(), 7.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-                drawLine(V4Color.text, Offset(6.dp.toPx(), 1.dp.toPx()),
+                drawLine(v4Text, Offset(6.dp.toPx(), 1.dp.toPx()),
                     Offset(6.dp.toPx(), 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-                drawLine(V4Color.text, Offset(11.dp.toPx(), 1.dp.toPx()),
+                drawLine(v4Text, Offset(11.dp.toPx(), 1.dp.toPx()),
                     Offset(11.dp.toPx(), 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
             }
         }

@@ -307,10 +307,11 @@ private fun ReviewAppBar(onBack: () -> Unit, step: Int = 2) {
 
 @Composable
 private fun ReviewHead(s: PhotoReviewState, stats: ReviewStats, vm: PhotoReviewViewModel) {
+    val uxLine = UxColor.line
     Column(
         Modifier.fillMaxWidth().background(UxColor.bg)
             .drawBehind {
-                drawLine(UxColor.line, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()),
+                drawLine(uxLine, Offset(0f, size.height - 0.5.dp.toPx()), Offset(size.width, size.height - 0.5.dp.toPx()),
                     1.dp.toPx())
             }
             .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 13.dp),
@@ -329,7 +330,7 @@ private fun ReviewHead(s: PhotoReviewState, stats: ReviewStats, vm: PhotoReviewV
                 "게시 제외" to stats.excluded.size).forEachIndexed { i, (label, count) ->
                 Column(
                     Modifier.weight(1f).drawBehind {
-                        if (i < 2) drawLine(UxColor.line, Offset(size.width - 0.5.dp.toPx(), 0f),
+                        if (i < 2) drawLine(uxLine, Offset(size.width - 0.5.dp.toPx(), 0f),
                             Offset(size.width - 0.5.dp.toPx(), size.height), 1.dp.toPx())
                     }.testTag("review-count-$i"),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -414,6 +415,7 @@ private fun AllDoneRow(onJump: () -> Unit) {
 
 @Composable
 private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
+    val uxLine = UxColor.line
     val savingPour by vm.savingDefaultPour.collectAsStateWithLifecycle()
     val draftProblem by vm.draftProblem.collectAsStateWithLifecycle()
     val draftOversized by vm.draftOversized.collectAsStateWithLifecycle()
@@ -422,7 +424,7 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
     val canSubmit = stats.canPublish && !savingPour && draftProblem == null
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 43.dp)
-            .drawBehind { drawLine(UxColor.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .drawBehind { drawLine(uxLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(top = 18.dp)
             .testTag("review-publish-end"),
     ) {

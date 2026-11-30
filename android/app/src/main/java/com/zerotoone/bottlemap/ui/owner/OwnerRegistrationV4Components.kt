@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,10 +44,10 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Screen-specific ACTION_FIRST v4 CSS port. All sizes are dp equivalents of
  * the 360-wide HTML phone, not default Material outlined-field/alert styling. */
-internal fun Modifier.registrationDashedBorder(radius:Dp=16.dp):Modifier =
+internal fun Modifier.registrationDashedBorder(color:Color,radius:Dp=16.dp):Modifier =
     this.drawWithContent {
         drawContent()
-        drawRoundRect(color=RegistrationV4.muted,
+        drawRoundRect(color=color,
             cornerRadius=CornerRadius(radius.toPx()),
             style=Stroke(width=1.5.dp.toPx(),
                 pathEffect=PathEffect.dashPathEffect(
@@ -54,16 +55,16 @@ internal fun Modifier.registrationDashedBorder(radius:Dp=16.dp):Modifier =
     }
 
 internal object RegistrationV4 {
-    val bg get()=BottleMapColors.canvas
-    val surface get()=BottleMapColors.surface
-    val elevated get()=BottleMapColors.surfaceElevated
-    val primary get()=BottleMapColors.primary
-    val onPrimary get()=BottleMapColors.onPrimary
-    val text get()=BottleMapColors.textPrimary
-    val secondary get()=BottleMapColors.textSecondary
-    val muted get()=BottleMapColors.textMuted
-    val border get()=BottleMapColors.outlineVariant
-    val error get()=BottleMapColors.error
+    val bg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.canvas
+    val surface: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surface
+    val elevated: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceElevated
+    val primary: Color @Composable @ReadOnlyComposable get() = BottleMapColors.primary
+    val onPrimary: Color @Composable @ReadOnlyComposable get() = BottleMapColors.onPrimary
+    val text: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textPrimary
+    val secondary: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textSecondary
+    val muted: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textMuted
+    val border: Color @Composable @ReadOnlyComposable get() = BottleMapColors.outlineVariant
+    val error: Color @Composable @ReadOnlyComposable get() = BottleMapColors.error
 }
 @Composable
 internal fun RegistrationBackBar(back:()->Unit) {
@@ -72,13 +73,14 @@ internal fun RegistrationBackBar(back:()->Unit) {
         Box(Modifier.size(48.dp).ownerQuietClick(onClick=back)
             .semantics { contentDescription="뒤로가기" }.testTag("registration-back"),
             contentAlignment=Alignment.Center) {
+            val line=RegistrationV4.text
             Canvas(Modifier.size(20.dp)) {
                 val p=Path().apply {
                     moveTo(size.width*0.62f,size.height*0.18f)
                     lineTo(size.width*0.31f,size.height*0.50f)
                     lineTo(size.width*0.62f,size.height*0.82f)
                 }
-                drawPath(p, RegistrationV4.text,
+                drawPath(p, line,
                     style=Stroke(1.75.dp.toPx(),cap=StrokeCap.Round,join=StrokeJoin.Round))
             }
         }

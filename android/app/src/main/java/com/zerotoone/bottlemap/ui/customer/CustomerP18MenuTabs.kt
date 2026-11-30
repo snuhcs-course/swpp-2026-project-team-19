@@ -64,7 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.common.brandBottleDrawable
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import java.text.NumberFormat
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -130,7 +130,7 @@ internal fun P18MenuTypeChips(
                     contentAlignment=Alignment.Center) {
                     Text("${tab.title} ${counts[tab] ?: 0}",fontSize=12.sp,maxLines=1,
                         fontWeight=if(on)FontWeight.Bold else FontWeight.Normal,
-                        color=if(on)BottleMapPalette.onPrimary else P18Text)
+                        color=if(on)BottleMapColors.onPrimary else P18Text)
                 }
             }
         }
@@ -144,7 +144,7 @@ internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
     Row {
         listOf(false,true).forEach { shelf ->
             val on=shelf==shelfMode
-            val tint=if(on)BottleMapPalette.onPrimary else P18Text
+            val tint=if(on)BottleMapColors.onPrimary else P18Text
             val corner=if(shelf)RoundedCornerShape(topEnd=8.dp,bottomEnd=8.dp)
                 else RoundedCornerShape(topStart=8.dp,bottomStart=8.dp)
             Box(Modifier.size(48.dp)
@@ -382,11 +382,11 @@ internal fun P18MenuList(
 @Composable
 private fun P18BoardDiscountBadge(option:BarMenuOptionUiModel,now:ZonedDateTime) {
     if(!p18DiscountActive(option,now.toInstant())) return
-    Box(Modifier.background(BottleMapPalette.primaryContainer,RoundedCornerShape(3.dp))
+    Box(Modifier.background(BottleMapColors.primaryContainer,RoundedCornerShape(3.dp))
         .border(1.dp,P18Gold,RoundedCornerShape(3.dp))
         .padding(horizontal=3.dp,vertical=2.dp)
         .testTag("customer-board-discount")) {
-        Text("할인",color=BottleMapPalette.onPrimaryContainer,fontSize=9.sp,lineHeight=10.sp,maxLines=1)
+        Text("할인",color=BottleMapColors.onPrimaryContainer,fontSize=9.sp,lineHeight=10.sp,maxLines=1)
     }
 }
 

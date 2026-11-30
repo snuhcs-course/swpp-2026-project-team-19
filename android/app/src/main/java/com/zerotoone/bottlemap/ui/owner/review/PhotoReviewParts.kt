@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner.review
 
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,26 +56,26 @@ import kotlin.math.sin
 
 /** Review-screen colours from the v18 CSS that are not palette roles. */
 internal object ReviewColor {
-    val pendingBorder get() = BottleMapColors.legacyReviewPendingBorder
-    val issueDivider get() = BottleMapColors.legacyReviewIssueDivider
-    val pourPanelBorder get() = BottleMapColors.legacyReviewPourPanelBorder
-    val pourPanelBg get() = BottleMapColors.legacyReviewPourPanelBg
-    val detailsBg get() = BottleMapColors.legacyReviewDetailsBg
-    val detailNameBg get() = BottleMapColors.legacyReviewDetailNameBg
-    val selectedBg get() = BottleMapColors.legacyReviewSelectedBg
-    val selectedText get() = BottleMapColors.legacyReviewSelectedText
-    val primaryChoiceBorder get() = BottleMapColors.legacyReviewPrimaryChoiceBorder
-    val primaryChoiceText get() = BottleMapColors.legacyReviewPrimaryChoiceText
-    val publishBorder get() = BottleMapColors.legacyReviewPublishBorder
-    val publishBg get() = BottleMapColors.legacyReviewPublishBg
-    val publishProgress get() = BottleMapColors.legacyReviewPublishProgress
-    val mergeNotice get() = BottleMapColors.legacyReviewMergeNoticeText
-    val mergeButtonBg get() = BottleMapColors.legacyReviewMergeButtonBg
-    val excludeBg get() = BottleMapColors.legacyReviewExcludeBg
-    val excludeBorder get() = BottleMapColors.legacyReviewExcludeBorder
-    val excludeText get() = BottleMapColors.legacyReviewExcludeText
-    val categoryBorder get() = BottleMapColors.legacyReviewCategoryBorder
-    val sourceBorder get() = BottleMapColors.legacyReviewSourceBorder
+    val pendingBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPendingBorder
+    val issueDivider: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewIssueDivider
+    val pourPanelBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPourPanelBorder
+    val pourPanelBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPourPanelBg
+    val detailsBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewDetailsBg
+    val detailNameBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewDetailNameBg
+    val selectedBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewSelectedBg
+    val selectedText: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewSelectedText
+    val primaryChoiceBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPrimaryChoiceBorder
+    val primaryChoiceText: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPrimaryChoiceText
+    val publishBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPublishBorder
+    val publishBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPublishBg
+    val publishProgress: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewPublishProgress
+    val mergeNotice: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewMergeNoticeText
+    val mergeButtonBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewMergeButtonBg
+    val excludeBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewExcludeBg
+    val excludeBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewExcludeBorder
+    val excludeText: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewExcludeText
+    val categoryBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewCategoryBorder
+    val sourceBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyReviewSourceBorder
     val sourceFocusBorder get() = ReviewPaperIllustrationColors.focusBorder
     val sourceFocusFill get() = ReviewPaperIllustrationColors.focusFill
     val sourceFocusText get() = ReviewPaperIllustrationColors.focusText
@@ -85,9 +86,9 @@ internal object ReviewColor {
     val paperB get() = ReviewPaperIllustrationColors.paperB
     val paperC get() = ReviewPaperIllustrationColors.paperC
     val paperLine get() = ReviewPaperIllustrationColors.paperLine
-    val photoBackdrop get() = BottleMapColors.legacyPhotoViewerBackdrop
-    val sheetScrim get() = BottleMapColors.legacySheetScrim
-    val checkboxOff get() = BottleMapColors.legacyCheckboxOffBg
+    val photoBackdrop: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyPhotoViewerBackdrop
+    val sheetScrim: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacySheetScrim
+    val checkboxOff: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyCheckboxOffBg
 }
 
 /**

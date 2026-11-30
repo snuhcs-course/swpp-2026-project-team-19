@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.common
 
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /**
@@ -39,26 +39,26 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
  * and are kept here, named by their role, instead of as literals in the screens.
  */
 object UxColor {
-    val bg get() = BottleMapPalette.canvas
-    val surface get() = BottleMapPalette.surface
-    val elevated get() = BottleMapPalette.surfaceElevated
-    val variant get() = BottleMapPalette.surfaceVariant
-    val gold get() = BottleMapPalette.primary
-    val goldOn get() = BottleMapPalette.onPrimary
-    val text get() = BottleMapPalette.textPrimary
-    val sub get() = BottleMapPalette.textSecondary
-    val muted get() = BottleMapPalette.textMuted
-    val line get() = BottleMapPalette.outlineVariant
-    val outline get() = BottleMapPalette.outline
-    val error get() = BottleMapPalette.error
-    val success get() = BottleMapPalette.success
+    val bg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.canvas
+    val surface: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surface
+    val elevated: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceElevated
+    val variant: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceVariant
+    val gold: Color @Composable @ReadOnlyComposable get() = BottleMapColors.primary
+    val goldOn: Color @Composable @ReadOnlyComposable get() = BottleMapColors.onPrimary
+    val text: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textPrimary
+    val sub: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textSecondary
+    val muted: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textMuted
+    val line: Color @Composable @ReadOnlyComposable get() = BottleMapColors.outlineVariant
+    val outline: Color @Composable @ReadOnlyComposable get() = BottleMapColors.outline
+    val error: Color @Composable @ReadOnlyComposable get() = BottleMapColors.error
+    val success: Color @Composable @ReadOnlyComposable get() = BottleMapColors.success
 
-    val goldHover get() = BottleMapColors.legacyPrimaryHover
-    val toastBg get() = BottleMapColors.legacyToastBg
-    val toastBorder get() = BottleMapColors.legacyToastBorder
-    val toastText get() = BottleMapColors.legacyToastText
-    val alertBg get() = BottleMapColors.legacyAlertBg
-    val alertBorder get() = BottleMapColors.legacyAlertBorder
+    val goldHover: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyPrimaryHover
+    val toastBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyToastBg
+    val toastBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyToastBorder
+    val toastText: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyToastText
+    val alertBg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyAlertBg
+    val alertBorder: Color @Composable @ReadOnlyComposable get() = BottleMapColors.legacyAlertBorder
 }
 
 /** Pretendard role (utilitarian text). Falls back to the theme's body font. */
