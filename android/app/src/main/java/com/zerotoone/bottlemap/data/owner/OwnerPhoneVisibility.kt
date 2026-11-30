@@ -10,8 +10,14 @@ internal fun requireLiveApplicationPhoneConsent(draft:MockRegistrationDraft) {
 
 /** A retry must not acknowledge an older pending application's different privacy choice. */
 internal fun requirePendingApplicationPhone(application: com.zerotoone.bottlemap.network.OwnerApplicationDto, draft: MockRegistrationDraft) {
-    if(draft.kind==MockApplicationKind.NEW_BAR &&
-        (application.proposedBar?.phonePublic!=draft.phonePublic ||
-            application.proposedBar?.phone.orEmpty()!=draft.storePhone))
+    val matches = when(draft.kind) {
+        MockApplicationKind.NEW_BAR -> application.proposedBar?.phonePublic == draft.phonePublic &&
+            application.proposedBar?.phone.orEmpty() == draft.storePhone
+        MockApplicationKind.EXISTING_BAR -> draft.phonePublic != null &&
+            application.applicantNote == com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(draft) &&
+            application.contactPhone == draft.contactPhone &&
+            application.contactPhonePublic == (draft.phonePublic == true && draft.storePhone == draft.contactPhone)
+    }
+    if(!matches)
         throw UserInputException("이미 제출된 신청의 전화번호 설정이 달라요. 신청 상태를 확인해 주세요.")
 }

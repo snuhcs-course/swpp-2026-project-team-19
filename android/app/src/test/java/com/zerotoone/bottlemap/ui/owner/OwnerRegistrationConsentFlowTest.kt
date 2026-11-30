@@ -35,13 +35,22 @@ class OwnerRegistrationConsentFlowTest {
     }
     @Test fun existingPublicNumberIsAnExplicitOperatorProposalNotPrivateContactSubstitution() {
         val draft=MockRegistrationDraft(kind=MockApplicationKind.EXISTING_BAR,
-            contactPhone="01012345678",storePhone="025551234")
+            contactPhone="01012345678",storePhone="025551234",phonePublic=true)
         val note=existingBarPublicPhoneNote(draft)!!
         assertTrue(note.contains("운영자 검토 후 반영"))
         assertEquals("025551234",existingBarPhoneFromNote(note))
         assertFalse(note.contains(draft.contactPhone))
         assertNull(existingBarPublicPhoneNote(draft.copy(kind=MockApplicationKind.NEW_BAR)))
         assertNull(existingBarPhoneFromNote("arbitrary server note"))
+    }
+    @Test fun declinedExistingNumberIsRetainedWithoutARequestToExposeIt() {
+        val draft=MockRegistrationDraft(kind=MockApplicationKind.EXISTING_BAR,
+            storePhone="025551234",phonePublic=false)
+        val note=existingBarPublicPhoneNote(draft)!!
+        assertTrue(note.startsWith(EXISTING_PRIVATE_PHONE_NOTE))
+        assertFalse(note.contains(EXISTING_PUBLIC_PHONE_NOTE))
+        assertEquals(draft.storePhone,existingBarPhoneFromNote(note))
+        assertNull(existingBarPublicPhoneNote(draft.copy(phonePublic=null)))
     }
     @Test fun neitherRequiredNumberMayBeBlankAndContactIsNotRestrictedToMobile() {
         assertNotNull(registrationPhoneError(MockRegistrationDraft(contactPhone="01012345678")))

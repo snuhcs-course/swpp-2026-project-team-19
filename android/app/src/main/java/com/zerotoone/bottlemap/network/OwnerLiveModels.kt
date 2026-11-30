@@ -64,6 +64,8 @@ data class OwnerApplicationDto(
     val applicantNote: String? = null,
     val coverPhoto: OwnerApplicationCoverPhotoDto? = null,
     val menuPhotos: List<OwnerApplicationMenuPhotoDto> = emptyList(),
+    // Null means the server response did not verify consent; never infer false on retry.
+    val contactPhonePublic: Boolean? = null,
 )
 data class MyOwnerApplicationsDto(val items: List<OwnerApplicationDto> = emptyList())
 

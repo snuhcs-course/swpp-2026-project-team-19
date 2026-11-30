@@ -42,3 +42,9 @@ Previous-head CI follow-up: Android CI passed, but Owner Compose UI CI failed tw
 2026-11-30 integration follow-up: previous head c1a2be8b passed Android, Compose and AI CI. Phone visibility live guards were replaced with actual API integration after backend #235. Re-run the focused checklist against the deployed backend. Further PR merges are reserved for the user.
 
 Read-only deployment check: https://bottlemap.o-r.kr/openapi.json exposes the new customer-menu includeSoldOut query, BarDetail.phonePublic and ProposedBarInput.phonePublic. This confirms schema availability, not a real private-phone write or device QA.
+
+## Codex review follow-up (2026-11-30)
+
+All three unresolved functional findings are Fix items. Existing-bar application notes now distinguish consent from decline while retaining the submitted number in the operator-only note. Retry validation compares that note, contactPhone and the explicitly returned contactPhonePublic before reusing a pending application; missing consent evidence also fails safely without clearing the newer draft. Unchanged retries still reuse the application after attachment failure. Existing-bar application approval does not change the existing bar's phonePublic (API 3.11.2); the Mock now preserves the stored candidate's setting for both applicant choices. New-bar approval still copies the application choice. No new API field or backend behavior is introduced.
+
+The separate privacy / FE-BE human-review thread was already resolved by yhaeul. Focused device checks were added to qa/i5-owner-search-retest.html. Local verification results and new commit CI status are recorded in the PR; device checks remain pending until the user reports them.

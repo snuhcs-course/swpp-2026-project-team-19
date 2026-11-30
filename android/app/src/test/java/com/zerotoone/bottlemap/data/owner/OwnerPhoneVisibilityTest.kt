@@ -45,4 +45,40 @@ class OwnerPhoneVisibilityTest {
         assertEquals("REVIEW",registrationResumePage(draft))
         assertEquals("REVIEW",registrationResumePage(draft.copy(phonePublic=false)))
     }
+    @Test fun existingRetryRequiresVerifiedContactConsentAndMatchingPhoneProposal() {
+        for(public in listOf(false,true)) {
+            val draft=MockRegistrationDraft(kind=MockApplicationKind.EXISTING_BAR,
+                storePhone="0200000000",contactPhone="0200000000",phonePublic=public)
+            val application=com.zerotoone.bottlemap.network.OwnerApplicationDto("a","existing_bar","pending",
+                createdAt="2026-11-29T00:00:00Z",contactPhone=draft.contactPhone,contactPhonePublic=public,
+                applicantNote=com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(draft))
+            requirePendingApplicationPhone(application,draft)
+            for(changed in listOf(
+                application.copy(contactPhonePublic=!public),
+                application.copy(contactPhonePublic=null),
+                application.copy(contactPhone="01011112222"),
+                application.copy(applicantNote=null),
+                application.copy(applicantNote=com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(
+                    draft.copy(storePhone="0211112222"))),
+                application.copy(applicantNote=com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(
+                    draft.copy(phonePublic=!public))),
+            )) {
+                try {requirePendingApplicationPhone(changed,draft);fail("unverified or changed choice")}
+                catch(expected:UserInputException) {assertTrue(expected.message!!.contains("이미 제출된"))}
+            }
+        }
+    }
+    @Test fun existingMockApprovalRetainsCandidateVisibilityForEitherApplicantChoice() {
+        for(candidatePublic in listOf(false,true)) for(applicantPublic in listOf(false,true)) {
+            val candidate=bar.copy(phonePublic=candidatePublic)
+            val store=InMemoryMockOwnerStateStore(MockOwnerSnapshot(existingBarCandidates=listOf(candidate)))
+            val repo=LocalOwnerMockRepository(store)
+            repo.registerApplication(MockOwnerApplication("a",MockApplicationKind.EXISTING_BAR,
+                MockApplicationStatus.PENDING,"Bar",barId="b",phonePublic=applicantPublic))
+            // The caller cannot override the persisted candidate's visibility either.
+            repo.approveForFixture("a",candidate.copy(phonePublic=!candidatePublic))
+            val restored=(LocalOwnerMockRepository(store).state.value as MockOwnerLoadState.Ready).snapshot
+            assertEquals(candidatePublic,restored.bars.single().phonePublic)
+        }
+    }
 }

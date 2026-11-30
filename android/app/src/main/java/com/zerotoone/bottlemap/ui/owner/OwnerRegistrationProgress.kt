@@ -133,14 +133,17 @@ internal fun registrationUseContactPhone(draft: MockRegistrationDraft): MockRegi
     draft.copy(storePhone = draft.contactPhone, storePhoneMatchesContact = true, phonePublic=null)
 
 internal const val EXISTING_PUBLIC_PHONE_NOTE = "고객 공개용 매장 전화번호(운영자 검토 후 반영): "
+internal const val EXISTING_PRIVATE_PHONE_NOTE = "비공개 매장 전화번호(고객 공개 미동의, 운영자 확인용): "
 internal fun existingBarPublicPhoneNote(draft: MockRegistrationDraft): String? =
-    if (draft.kind == MockApplicationKind.EXISTING_BAR)
-        EXISTING_PUBLIC_PHONE_NOTE + formatOwnerPhone(draft.storePhone) else null
-internal fun existingBarPhoneFromNote(note: String?): String? = note
-    ?.takeIf { it.startsWith(EXISTING_PUBLIC_PHONE_NOTE) }
-    ?.removePrefix(EXISTING_PUBLIC_PHONE_NOTE)?.trim()
-    ?.takeIf { it.isNotBlank() && validOwnerPhone(it) }
-    ?.let(::ownerPhoneDigits)
+    if (draft.kind == MockApplicationKind.EXISTING_BAR && draft.phonePublic != null)
+        (if (draft.phonePublic) EXISTING_PUBLIC_PHONE_NOTE else EXISTING_PRIVATE_PHONE_NOTE) +
+            formatOwnerPhone(draft.storePhone) else null
+internal fun existingBarPhoneFromNote(note: String?): String? {
+    val prefix = listOf(EXISTING_PUBLIC_PHONE_NOTE, EXISTING_PRIVATE_PHONE_NOTE)
+        .firstOrNull { note?.startsWith(it) == true } ?: return null
+    return note?.removePrefix(prefix)?.trim()
+        ?.takeIf { it.isNotBlank() && validOwnerPhone(it) }?.let(::ownerPhoneDigits)
+}
 
 internal fun registrationPhoneError(draft: MockRegistrationDraft): String? = when {
     draft.contactPhone.isBlank() || !validOwnerPhone(draft.contactPhone) -> "연락받을 번호를 확인해 주세요."

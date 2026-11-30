@@ -280,7 +280,10 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
             }
             s.copy(
                 applications = approved,
-                bars = if (s.bars.none { it.barId == bar.barId }) s.bars + bar.copy(phonePublic=a.phonePublic) else s.bars,
+                bars = if (s.bars.none { it.barId == bar.barId }) s.bars + bar.copy(
+                    phonePublic = if (a.kind == MockApplicationKind.NEW_BAR) a.phonePublic
+                        else s.existingBarCandidates.first { it.barId == bar.barId }.phonePublic,
+                ) else s.bars,
                 existingBarCandidates = s.existingBarCandidates.filterNot { it.barId == bar.barId },
                 selectedBarId = bar.barId,
             ) to Unit

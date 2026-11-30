@@ -41,6 +41,14 @@ class OwnerPreapplicationContractTest {
         )?.coverPhoto)
     }
 
+    @Test fun existingApplicationConsentDoesNotConfuseMissingWithDeclined() {
+        val adapter=ApiClient.moshi.adapter(OwnerApplicationDto::class.java)
+        val base=""""applicationId":"a","applicationType":"existing_bar","status":"pending","createdAt":"2026-11-03T00:00:00Z""""
+        assertEquals(false,adapter.fromJson("{$base,\"contactPhonePublic\":false}")?.contactPhonePublic)
+        assertEquals(true,adapter.fromJson("{$base,\"contactPhonePublic\":true}")?.contactPhonePublic)
+        assertNull(adapter.fromJson("{$base}")?.contactPhonePublic)
+    }
+
     @Test fun routePathsMatchCurrentContract() {
         val functions=OwnerApi::class.java.declaredMethods.associateBy { it.name }
         assertEquals("api/owner-applications/business-verification",

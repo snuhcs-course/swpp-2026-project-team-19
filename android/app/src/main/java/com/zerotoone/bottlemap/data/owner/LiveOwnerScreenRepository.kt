@@ -308,7 +308,8 @@ class LiveOwnerScreenRepository(
         businessNumberDigits = app.businessRegistrationNumber,
         openingDateIso = app.openingDate,
         contactPhone = app.contactPhone,
-        phonePublic = app.proposedBar?.phonePublic ?: true,
+        phonePublic = app.proposedBar?.phonePublic ?:
+            (app.applicantNote?.startsWith(com.zerotoone.bottlemap.ui.owner.EXISTING_PRIVATE_PHONE_NOTE) != true),
         storePhone = app.proposedBar?.phone ?: com.zerotoone.bottlemap.ui.owner.existingBarPhoneFromNote(app.applicantNote),
         rejectionReason = app.rejectionReason,
         submittedAtEpochMs = timestamp(app.createdAt) ?: 0L,
@@ -949,7 +950,7 @@ class LiveOwnerScreenRepository(
         if(draft.kind == MockApplicationKind.EXISTING_BAR) {
             body["barId"] = requireNotNull(draft.existingBarId)
             // Existing schema accepts applicantNote, not proposedBar.phone for an existing bar.
-            // The Android owner explicitly chose operator review/manual reflection of this proposal.
+            // Preserve the applicant's choice in the operator-only note; never request public use after decline.
             body["applicantNote"] = com.zerotoone.bottlemap.ui.owner.existingBarPublicPhoneNote(draft)
         } else {
             body["proposedBar"] = mapOf(
