@@ -113,7 +113,10 @@ def format_message(notices: list[_Notice], bar_names: dict[UUID, str], admin_url
 @event.listens_for(Session, "before_commit")
 def _prepare(session: Session) -> None:
     # The bar names are read here, while the transaction can still run queries, and only when the
-    # notices will be sent.
+    # notices will be sent. Releasing a savepoint fires this too; only the outermost commit counts,
+    # as the outer transaction can still roll back.
+    if session.in_nested_transaction():
+        return
     pending = session.info.get(PENDING_KEY)
     binding = _binding.get()
     if not pending or binding is None:
@@ -126,6 +129,8 @@ def _prepare(session: Session) -> None:
 
 @event.listens_for(Session, "after_commit")
 def _send(session: Session) -> None:
+    if session.in_nested_transaction():  # a released savepoint, not the outermost commit
+        return
     session.info.pop(PENDING_KEY, None)
     message = session.info.pop(MESSAGE_KEY, None)
     binding = _binding.get()

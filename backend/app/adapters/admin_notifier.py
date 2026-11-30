@@ -43,12 +43,13 @@ class DiscordAdminNotifier:
             json={"content": text, "allowed_mentions": {"parse": []}},
             timeout=TIMEOUT_S,
         )
-        if response.is_error:
+        # Only 2xx is delivered: httpx does not follow a redirect, so a 3xx means Discord never got it.
+        if not response.is_success:
             raise AdminNotifyFailed(f"HTTP {response.status_code}")
 
 
 class AdminNotifyFailed(Exception):
-    """The webhook answered with an error status. The message has the status only."""
+    """The webhook answered with a status other than 2xx. The message has the status only."""
 
 
 def load_admin_notifier() -> AdminNotifier | None:

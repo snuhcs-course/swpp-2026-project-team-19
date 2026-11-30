@@ -240,6 +240,8 @@ def test_the_discord_notifier_posts_the_text_without_mentions(monkeypatch):
     ("answer", "logged"),
     [
         (httpx.Response(404), "HTTP 404"),
+        # httpx does not follow redirects, so the message never reached Discord.
+        (httpx.Response(301, headers={"Location": "https://example.com/elsewhere"}), "HTTP 301"),
         (httpx.ConnectError("could not reach " + WEBHOOK), "ConnectError"),
         (httpx.ReadTimeout("read timeout on " + WEBHOOK), "timed out after 3 s"),
     ],
@@ -324,6 +326,28 @@ def test_a_rolled_back_check_sends_nothing_and_a_savepoint_keeps_the_rest(db_ses
         savepoint = db_session.begin_nested()
         raise_check(db_session, items[2], "이름", CheckReason.UNLINKED)
         savepoint.rollback()
+        db_session.commit()
+
+    assert sent == ["[BottleMap 운영] 처리할 일이 생겼습니다.\n- 메뉴 확인 요청 1건: Seorosang\n" + ADMIN_URL]
+
+
+def test_a_released_savepoint_waits_for_the_outer_commit(db_session):
+    bar_ = make_bar(db_session, "Seorosang")
+    items = [unlinked_item(db_session, bar_, key) for key in ("a", "b")]
+    db_session.commit()
+
+    with bound() as sent:
+        # Released, but the outer transaction rolls back: nothing happened, so nothing is sent.
+        with db_session.begin_nested():
+            raise_check(db_session, items[0], "이름", CheckReason.UNLINKED)
+        assert sent == []
+        db_session.rollback()
+        assert sent == []
+
+        # Released, then the outer transaction commits: sent once, then.
+        with db_session.begin_nested():
+            raise_check(db_session, items[1], "이름", CheckReason.UNLINKED)
+        assert sent == []
         db_session.commit()
 
     assert sent == ["[BottleMap 운영] 처리할 일이 생겼습니다.\n- 메뉴 확인 요청 1건: Seorosang\n" + ADMIN_URL]
