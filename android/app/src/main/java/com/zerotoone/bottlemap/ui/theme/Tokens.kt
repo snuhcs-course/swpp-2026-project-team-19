@@ -33,6 +33,11 @@ import androidx.compose.ui.unit.sp
  *
  * Baseline: Compose + Material 3, namespace com.zerotoone.bottlemap.
  * Validate the package, theme integration and current Gradle versions in repo.
+ *
+ * Screen code reads colours and text sizes through the role-named tokens in
+ * BottleMapColors.kt and BottleMapTextSize.kt (which point here for approved roles and
+ * hold legacy-preserving values for the rest), not through literals.
+ * See docs/ui-review/1-tokens/token-map.md.
  */
 object BottleMapPalette {
     // Cocoa Charcoal - never a pure-black default canvas.
