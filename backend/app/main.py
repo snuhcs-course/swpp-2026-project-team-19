@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.admin import mount_admin
-from app.api.deps import get_image_storage, get_matching_llm_layer, get_menu_extractor
+from app.api.deps import get_admin_notifier, get_image_storage, get_matching_llm_layer, get_menu_extractor
 from app.api.router import api_router
 from app.core.access_log import strip_location_from_access_log
 from app.core.auth_config import load_supabase_auth_settings
@@ -87,6 +87,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     load_supabase_auth_settings()
     # Missing or invalid business number keys stop the server, instead of failing every owner application.
     get_business_number_cipher()
+    # A DISCORD_ADMIN_WEBHOOK_URL that is not an https URL stops the server; an empty one turns the notices off.
+    get_admin_notifier()
     # Leave a trace in the server log while anyone can get a token from POST /api/auth/temp-login.
     warn_if_temporary_login_is_on()
     # Pin the reported version to the code this process loaded.

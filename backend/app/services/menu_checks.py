@@ -12,6 +12,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import BarMenuItem, CheckReason, CheckStatus, MenuItemCheck, MenuItemCheckReason
+from app.services.admin_notices import note_menu_check
 
 
 def open_check(session: Session, item_id: UUID) -> MenuItemCheck | None:
@@ -35,6 +36,8 @@ def raise_check(
     if check is None:
         check = MenuItemCheck(bar_id=item.bar_id, bar_menu_item_id=item.id, display_name=display_name)
         session.add(check)
+        # New work for operators (I5-A5); sent only once this transaction commits.
+        note_menu_check(session, item.bar_id)
     else:
         check.display_name = display_name
         if any(

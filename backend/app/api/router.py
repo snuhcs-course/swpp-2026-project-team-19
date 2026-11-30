@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.deps import bind_admin_notices
 from app.api.routes.auth import router as auth_router
 from app.api.routes.bar_photos import router as bar_photos_router
 from app.api.routes.bars import router as bars_router
@@ -14,7 +15,8 @@ from app.api.routes.request_limits import router as request_limits_router
 from app.api.routes.search import router as search_router
 from app.api.routes.users import router as users_router
 
-api_router = APIRouter()
+# Every API request may produce notices of new operator work (I5-A5); this sends them after the response.
+api_router = APIRouter(dependencies=[Depends(bind_admin_notices)])
 api_router.include_router(auth_router, prefix="/api")
 api_router.include_router(users_router)
 api_router.include_router(bars_router)
