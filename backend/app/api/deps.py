@@ -9,8 +9,9 @@ from pathlib import Path
 
 import boto3
 from botocore.config import Config
-from fastapi import Depends, Request
+from fastapi import BackgroundTasks, Depends, Request
 
+from app.adapters.admin_notifier import AdminNotifier, load_admin_notifier, send_quietly
 from app.adapters.business_verification import BusinessVerifier
 from app.adapters.certificate_ocr import CertificateOcr
 from app.adapters.extraction import MenuExtractor, MockMenuExtractor
@@ -20,6 +21,7 @@ from app.adapters.storage import ImageStorage, LocalImageStorage, S3ImageStorage
 from app.core.errors import ApiError
 from app.matching.llm_layer import LLMLayerConfig
 from app.matching.tool_config import MatchingLayerConfig, ToolLayerConfig
+from app.services import admin_notices
 from app.services.business_check import RecentBusinessChecks
 from app.services.image_links import ImageLinks
 from app.services.request_limits import DailyRequestLimiter, InMemoryDailyLimiter, utc_now
@@ -221,3 +223,20 @@ def get_recent_business_checks() -> RecentBusinessChecks:
 def get_clock() -> Callable[[], datetime]:
     """The current time (aware, UTC). Tests override it to move across midnight KST."""
     return utc_now
+
+
+@lru_cache(maxsize=1)
+def get_admin_notifier() -> AdminNotifier | None:
+    """Discord notices of new operator work (I5-A5), or None when DISCORD_ADMIN_WEBHOOK_URL is empty.
+    Read once and checked at start-up; change the setting with a restart. Tests override it."""
+    return load_admin_notifier()
+
+
+async def bind_admin_notices(
+    request: Request, background_tasks: BackgroundTasks, notifier: AdminNotifier | None = Depends(get_admin_notifier)
+) -> None:
+    """Send the notices this request's commits produce (app.services.admin_notices) as background tasks,
+    after the response. An async dependency so that the binding is set in the request's own context,
+    which the endpoint (run in a worker thread) inherits."""
+    schedule = None if notifier is None else (lambda message: background_tasks.add_task(send_quietly, notifier, message))
+    admin_notices.bind(schedule, f"{request.base_url}admin/")

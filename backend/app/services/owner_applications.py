@@ -57,6 +57,7 @@ from app.schemas.owner_application import (
     SharedNumberApplication,
     SharedNumberDetails,
 )
+from app.services.admin_notices import note_owner_application
 from app.services.bar_menu import bar_not_found
 from app.services.bar_photo_image import process_photo
 from app.services.bar_photos import PHOTO_CONTENT_TYPE
@@ -133,6 +134,8 @@ def submit_application(
         if existing is None:
             raise
         raise _application_exists(existing) from None
+    # New work for operators (I5-A5); sent only once this commit succeeds.
+    note_owner_application(session, application)
     session.commit()
     return application
 

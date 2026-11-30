@@ -95,6 +95,17 @@ def no_nts_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NTS_SERVICE_KEY", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def no_discord_webhook(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Never post to Discord, even when .env has the webhook; tests that need notices fake the notifier."""
+    from app.api.deps import get_admin_notifier
+
+    monkeypatch.delenv("DISCORD_ADMIN_WEBHOOK_URL", raising=False)
+    get_admin_notifier.cache_clear()
+    yield
+    get_admin_notifier.cache_clear()
+
+
 @pytest.fixture(scope="session")
 def db_engine() -> Iterator[Engine]:
     test_database = os.getenv("POSTGRES_TEST_DATABASE")
