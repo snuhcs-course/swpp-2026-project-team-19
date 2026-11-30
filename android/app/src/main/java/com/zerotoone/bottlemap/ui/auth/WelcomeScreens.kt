@@ -56,6 +56,7 @@ import com.zerotoone.bottlemap.ui.common.UxMainButton
 import com.zerotoone.bottlemap.ui.common.UxSecondaryButton
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /**
  * Whether the first-launch welcome was completed. Kept apart from the auth session: a
@@ -119,7 +120,7 @@ fun WelcomeScreen(
                         Modifier.size(width = 79.dp, height = 97.dp).testTag("welcome-pin"),
                         contentScale = ContentScale.Fit, alignment = Alignment.BottomStart)
                     Text("Find the bottle first,\nthen the bar.",
-                        style = uxText(28f, 700, UxColor.text, 1.27f, serif = true, letterSpacing = (-0.9).sp),
+                        style = uxText(BottleMapTextSize.display.value, 700, UxColor.text, 1.27f, serif = true, letterSpacing = (-0.9).sp),
                         modifier = Modifier.fillMaxWidth().testTag("welcome-headline"))
                 }
                 UxMainButton("Google로 계속", { enter(onGoogle) }, Modifier.testTag("welcome-google"), ageChecked && !busy)
@@ -128,10 +129,10 @@ fun WelcomeScreen(
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
-                    Text("사장님이신가요?", style = uxText(12f, 400, UxColor.muted))
+                    Text("사장님이신가요?", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted))
                     Box(Modifier.heightIn(min = 48.dp).quietClick(ageChecked && !busy) { enter(onOwner) }
                         .testTag("welcome-owner"), contentAlignment = Alignment.Center) {
-                        Text("매장 등록하기", style = uxText(12f, 700, UxColor.gold))
+                        Text("매장 등록하기", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold))
                     }
                 }
 
@@ -146,7 +147,7 @@ fun WelcomeScreen(
                         WelcomeCheck("사용 기록 보내기", usageEnabled, { privacy.setUsageEnabled(it) },
                             "welcome-usage-consent", narrow)
                         Text("사용 기록은 앱 개선에 사용해요.",
-                            style = uxText(11f, 400, UxColor.muted),
+                            style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted),
                             modifier = Modifier.padding(start = 25.dp),
                             textAlign = TextAlign.Start)
                     }
@@ -154,7 +155,7 @@ fun WelcomeScreen(
 
                 Box(Modifier.fillMaxWidth().padding(top = 5.dp),
                     contentAlignment = Alignment.Center) {
-                    Text("개인정보처리방침", style = uxText(11f, 400, UxColor.sub),
+                    Text("개인정보처리방침", style = uxText(BottleMapTextSize.legacyButton11.value, 400, UxColor.sub),
                         textDecoration = TextDecoration.Underline,
                         modifier = Modifier.quietClick { openPrivacyPolicy(context, onNotice) }
                             .padding(6.dp).testTag("welcome-privacy"))
@@ -175,7 +176,7 @@ private fun WelcomeCheck(label: String, checked: Boolean, onChecked: (Boolean) -
             contentAlignment = Alignment.Center) {
             if(checked) BmLineIcon(BmLineIconId.CHECK,14.dp,UxColor.goldOn)
         }
-        Text(label, style = uxText(if(narrow) 11f else 12f, 500, UxColor.text))
+        Text(label, style = uxText(if(narrow) BottleMapTextSize.legacyCheckLabel11.value else BottleMapTextSize.legacyCheckLabel12.value, 500, UxColor.text))
     }
 }
 
@@ -183,7 +184,7 @@ private fun WelcomeCheck(label: String, checked: Boolean, onChecked: (Boolean) -
 private fun InlineAlert(message: String) {
     Box(Modifier.fillMaxWidth().background(UxColor.alertBg, RoundedCornerShape(10.dp))
         .border(1.dp, UxColor.alertBorder, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 11.dp)) {
-        Text(message, style = uxText(12f, 400, UxColor.error))
+        Text(message, style = uxText(BottleMapTextSize.caption.value, 400, UxColor.error))
     }
 }
 
@@ -207,7 +208,7 @@ fun LoginErrorScreen(
                 contentAlignment = Alignment.Center) {
                 BmLineIcon(BmLineIconId.BACK, 19.dp, UxColor.sub)
             }
-            Text("로그인", style = uxText(17f, 750, letterSpacing = (-0.45).sp))
+            Text("로그인", style = uxText(BottleMapTextSize.legacyTopBarTitle17.value, 750, letterSpacing = (-0.45).sp))
         }
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
@@ -219,7 +220,7 @@ fun LoginErrorScreen(
                 .border(1.dp, UxColor.line, CircleShape), contentAlignment = Alignment.Center) {
                 BmLineIcon(BmLineIconId.ALERT, 28.dp, UxColor.error)
             }
-            Text(title, style = uxText(23f, 700, lineHeight = 1.4f, serif = true), textAlign = TextAlign.Center,
+            Text(title, style = uxText(BottleMapTextSize.legacyHeroTitle23.value, 700, lineHeight = 1.4f, serif = true), textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 342.dp).testTag("login-error-title"))
             Column(Modifier.fillMaxWidth().padding(top = 15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 UxMainButton("다시 시도", onRetry, Modifier.testTag("login-error-retry"), enabled = !busy)

@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /**
  * Colours of BottleMap_Minimal_UX_v18.html. The eight principal roles are the Tokens.kt
@@ -51,12 +53,12 @@ object UxColor {
     val error get() = BottleMapPalette.error
     val success get() = BottleMapPalette.success
 
-    val goldHover = Color(0xFFD9AD7D)
-    val toastBg = Color(0xFF483829)
-    val toastBorder = Color(0xFF8D6A4B)
-    val toastText = Color(0xFFF3E3CE)
-    val alertBg = Color(0xFF49312E)
-    val alertBorder = Color(0xFF795149)
+    val goldHover get() = BottleMapColors.legacyPrimaryHover
+    val toastBg get() = BottleMapColors.legacyToastBg
+    val toastBorder get() = BottleMapColors.legacyToastBorder
+    val toastText get() = BottleMapColors.legacyToastText
+    val alertBg get() = BottleMapColors.legacyAlertBg
+    val alertBorder get() = BottleMapColors.legacyAlertBorder
 }
 
 /** Pretendard role (utilitarian text). Falls back to the theme's body font. */
@@ -97,7 +99,7 @@ fun UxMainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = uxText(15f, 750, UxColor.goldOn))
+        Text(text, style = uxText(BottleMapTextSize.legacyButton15.value, 750, UxColor.goldOn))
     }
 }
 
@@ -112,7 +114,7 @@ fun UxSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = uxText(15f, 750, UxColor.text))
+        Text(text, style = uxText(BottleMapTextSize.legacyButton15.value, 750, UxColor.text))
     }
 }
 
@@ -127,7 +129,7 @@ fun UxToast(message: String, modifier: Modifier = Modifier) {
             .testTag("ux-toast"),
         horizontalArrangement = Arrangement.Start,
     ) {
-        Text(message, style = uxText(12f, 400, UxColor.toastText))
+        Text(message, style = uxText(BottleMapTextSize.caption.value, 400, UxColor.toastText))
     }
 }
 
