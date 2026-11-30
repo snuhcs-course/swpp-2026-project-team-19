@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -123,7 +124,7 @@ internal fun P18LoadingScene(text:String, onBack:()->Unit, modifier:Modifier=Mod
                 horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 P18IceGlass()
-                Text(text,color=P18Text,fontSize=16.sp,lineHeight=24.sp,
+                Text(text,color=P18Text,fontSize=BottleMapTextSize.body,lineHeight=24.sp,
                     textAlign=TextAlign.Center)
             }
         }
@@ -138,7 +139,7 @@ internal fun P18LoadingBody(text:String, modifier:Modifier=Modifier) {
         verticalArrangement=Arrangement.Center) {
         P18IceGlass()
         Spacer(Modifier.height(16.dp))
-        Text(text,color=P18Text,fontSize=16.sp,lineHeight=24.sp)
+        Text(text,color=P18Text,fontSize=BottleMapTextSize.body,lineHeight=24.sp)
     }
 }
 
@@ -163,7 +164,7 @@ internal fun P18ModeButton(
                     Offset(size.width*.85f,size.height*y),strokeWidth=stroke,cap=StrokeCap.Round)
             }
         }
-        Text(mode,color=P18Text,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+        Text(mode,color=P18Text,fontSize=BottleMapTextSize.legacyButton13,fontWeight=FontWeight.SemiBold)
     }
 }
 
@@ -172,7 +173,7 @@ internal fun P18SortTrigger(label:String,onClick:()->Unit,modifier:Modifier=Modi
     Row(modifier.heightIn(min=48.dp).clickable(onClick=onClick)
         .padding(end=8.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        Text(label,color=P18Text,fontSize=14.sp,fontWeight=FontWeight.Medium)
+        Text(label,color=P18Text,fontSize=BottleMapTextSize.label,fontWeight=FontWeight.Medium)
         Canvas(Modifier.size(width=14.dp,height=11.dp)) {
             val w=1.7.dp.toPx()
             drawLine(P18Text,Offset(size.width*.12f,size.height*.30f),
@@ -208,7 +209,7 @@ internal fun P18FailureBody(
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(productName!=null) {
                 P18Bottle(productName)
-                Text(productName,color=P18Muted,fontSize=14.sp,
+                Text(productName,color=P18Muted,fontSize=BottleMapTextSize.legacyBody14,
                     fontWeight=FontWeight.SemiBold)
             } else if(icon == BmIconId.SEARCH) {
                 // 03-e1: crossed magnifier, not a generic empty-state icon.
@@ -231,8 +232,8 @@ internal fun P18FailureBody(
                 tint=if(icon==BmIconId.ERROR) BottleMapPalette.error else P18Muted)
             Text(title,color=P18Text,
                 style=MaterialTheme.typography.headlineSmall,
-                fontSize=22.sp,lineHeight=30.sp,textAlign=TextAlign.Center)
-            Text(description,color=P18Muted,fontSize=15.sp,lineHeight=23.sp,
+                fontSize=BottleMapTextSize.legacyHeroTitle22,lineHeight=30.sp,textAlign=TextAlign.Center)
+            Text(description,color=P18Muted,fontSize=BottleMapTextSize.legacyBody15,lineHeight=23.sp,
                 textAlign=TextAlign.Center)
         }
         Box(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=24.dp,top=12.dp)) {
@@ -246,7 +247,7 @@ internal fun P18FailureBody(
                     BmIcon(BmIconId.RETRY,null,Modifier.size(22.dp),
                         tint=BottleMapPalette.onPrimary)
                 }
-                Text(button,fontSize=16.sp,lineHeight=23.sp,
+                Text(button,fontSize=BottleMapTextSize.legacyButton16,lineHeight=23.sp,
                     fontWeight=FontWeight.SemiBold,
                     color=if(primary)BottleMapPalette.onPrimary else P18Text)
             }
@@ -265,13 +266,13 @@ internal fun P18LocationBanner(onEnable:()->Unit,modifier:Modifier=Modifier,
         BmIcon(BmIconId.BAR_PIN,null,Modifier.size(20.dp),tint=P18Muted)
         Text(if(locationFailed)"현재 위치를 확인하지 못했어요. 다시 시도해 주세요."
             else "위치를 켜면 거리와 가까운 순을 볼 수 있어요",
-            Modifier.weight(1f),color=P18Text,fontSize=14.sp,lineHeight=20.sp)
+            Modifier.weight(1f),color=P18Text,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
         Box(Modifier.heightIn(min=48.dp)
             .background(P18Gold,RoundedCornerShape(10.dp))
             .clickable(onClick=onEnable).padding(horizontal=14.dp),
             contentAlignment=Alignment.Center) {
             Text(if(locationFailed)"다시 시도" else "위치 켜기",
-                color=BottleMapPalette.onPrimary,fontSize=14.sp,
+                color=BottleMapPalette.onPrimary,fontSize=BottleMapTextSize.label,
                 fontWeight=FontWeight.SemiBold)
         }
     }

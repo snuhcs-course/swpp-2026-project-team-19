@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -78,7 +79,7 @@ internal fun P18Action(label: String, onClick: () -> Unit,
         .then(if (primary) Modifier else Modifier.border(1.dp, P18Line, RoundedCornerShape(12.dp)))
         .clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        Text(label, fontSize = BottleMapTextSize.label, fontWeight = FontWeight.SemiBold,
             color = if (primary) BottleMapPalette.onPrimary else P18Text)
     }
 }
@@ -92,7 +93,7 @@ internal fun P18Message(title: String, description: String, action: String,
         Text(title, style = MaterialTheme.typography.headlineSmall, color = P18Text,
             lineHeight = 32.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Text(description, color = P18Muted, fontSize = 14.sp, lineHeight = 21.sp,
+        Text(description, color = P18Muted, fontSize = BottleMapTextSize.legacyBody14, lineHeight = 21.sp,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         P18Action(action, onAction, primary = true, modifier = Modifier.fillMaxWidth())
@@ -129,10 +130,10 @@ internal fun P18SearchField(
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BmIcon(BmIconId.SEARCH, null, Modifier.size(24.dp).clickable { submit() }, tint = P18Muted)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (query.isEmpty()) Text(placeholder, fontSize = 16.sp, color = BottleMapPalette.textMuted)
+            if (query.isEmpty()) Text(placeholder, fontSize = BottleMapTextSize.body, color = BottleMapPalette.textMuted)
             BasicTextField(query, onValueChange = { onQuery(it.take(100)) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).testTag("customer-search-field"),
-                singleLine = true, textStyle = TextStyle(color = P18Text, fontSize = 16.sp),
+                singleLine = true, textStyle = TextStyle(color = P18Text, fontSize = BottleMapTextSize.body),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }))
         }

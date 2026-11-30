@@ -73,10 +73,12 @@ import com.zerotoone.bottlemap.network.MatchedProductDto
 import com.zerotoone.bottlemap.network.SearchBarsResponseDto
 import com.zerotoone.bottlemap.network.SearchResultDto
 import com.zerotoone.bottlemap.ui.common.BmIcon
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.GlassFillLoading
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -295,27 +297,27 @@ internal fun P18BarRow(
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(row.barName,color=if(row.soldOut) androidx.compose.ui.graphics.Color(0xFFB1B1B1) else P18Text,fontSize=16.sp,lineHeight=23.sp,
+                Text(row.barName,color=if(row.soldOut) BottleMapColors.legacySoldOutTextPrimary else P18Text,fontSize=BottleMapTextSize.cardTitle,lineHeight=23.sp,
                     fontWeight=FontWeight.SemiBold,
                     modifier=Modifier.weight(1f,false),maxLines=1,
                     overflow=TextOverflow.Ellipsis)
                 if(row.soldOut) P18SoldOutBadge()
                 if(showDistance && row.distanceMeters!=null) {
-                    Text(p18Distance(row.distanceMeters),color=P18Muted,fontSize=12.sp)
+                    Text(p18Distance(row.distanceMeters),color=P18Muted,fontSize=BottleMapTextSize.caption)
                 }
             }
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 if(serving!=null) {
                     Text(p18Price(p18EffectivePrice(serving.priceKrw,serving.discount,at)),
-                        color=if(row.soldOut) androidx.compose.ui.graphics.Color(0xFFB1B1B1) else P18Text,
-                        fontWeight=FontWeight.SemiBold,fontSize=16.sp)
+                        color=if(row.soldOut) BottleMapColors.legacySoldOutTextPrimary else P18Text,
+                        fontWeight=FontWeight.SemiBold,fontSize=BottleMapTextSize.price)
                     Text(servingDisplayLabel(serving.pourMl,serving.optionLabel),
-                        color=P18Muted,fontSize=13.sp)
-                } else Text("가격·용량 정보 없음",color=P18Muted,fontSize=13.sp)
+                        color=P18Muted,fontSize=BottleMapTextSize.pourAmount)
+                } else Text("가격·용량 정보 없음",color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13)
             }
             Text("메뉴 ${p18MenuUpdated(row.menuUpdatedAt)} 기준",
-                color=P18Muted,fontSize=12.sp,lineHeight=18.sp)
+                color=P18Muted,fontSize=BottleMapTextSize.caption,lineHeight=18.sp)
         }
         if(!row.coverThumbnailUrl.isNullOrBlank())
             P18RemoteBarPhoto(row.coverThumbnailUrl,Modifier.size(64.dp)
@@ -338,13 +340,13 @@ internal fun P18SortPicker(
         containerColor=P18Surface,contentColor=P18Text) {
         Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=24.dp),
             verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Text("정렬",color=P18Text,fontSize=20.sp,fontWeight=FontWeight.SemiBold,
+            Text("정렬",color=P18Text,fontSize=BottleMapTextSize.sectionTitle,fontWeight=FontWeight.SemiBold,
                 modifier=Modifier.padding(bottom=12.dp))
             p18AvailableSorts(hasLocation,allowPrice).forEach { item ->
                 Row(Modifier.fillMaxWidth().height(56.dp)
                     .clickable{onChoose(item)},verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.SpaceBetween) {
-                    Text(item.label,color=if(sort==item)P18Gold else P18Text,fontSize=16.sp)
+                    Text(item.label,color=if(sort==item)P18Gold else P18Text,fontSize=BottleMapTextSize.body)
                     if(item==sort) P18SortTick()
                 }
             }
@@ -568,7 +570,7 @@ internal fun CustomerP18Results(
                     if(choices.isEmpty()) "어떤 매장인가요?" else "어떤 ${initialQuery.orEmpty()}인가요?",
                     modifier=Modifier.padding(start=20.dp,end=20.dp,top=8.dp,bottom=12.dp),
                     style=MaterialTheme.typography.headlineSmall,
-                    fontSize=24.sp,lineHeight=32.sp,color=P18Text)
+                    fontSize=BottleMapTextSize.screenTitle,lineHeight=32.sp,color=P18Text)
                 LazyColumn(Modifier.fillMaxSize().padding(horizontal=20.dp),state=candidateListState) {
                     if(barMatches.isNotEmpty()) {
                         if(choices.isNotEmpty()) item { P18SearchSectionTitle("매장",barMatches.size) }
@@ -584,12 +586,12 @@ internal fun CustomerP18Results(
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                             P18Bottle(product.displayName,24.dp,38.dp)
-                            Text(product.displayName,Modifier.weight(1f),fontSize=16.sp,
+                            Text(product.displayName,Modifier.weight(1f),fontSize=BottleMapTextSize.cardTitle,
                                 fontWeight=FontWeight.SemiBold,color=P18Text)
                             Text(if(product.resultCount==0)"파는 매장 없음"
                                 else "매장 ${product.resultCount}곳",
-                                color=P18Muted,fontSize=13.sp)
-                            Text("›",color=P18Muted,fontSize=20.sp)
+                                color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13)
+                            Text("›",color=P18Muted,fontSize=BottleMapTextSize.legacyGlyph20)
                         }
                         Box(Modifier.fillMaxWidth().height(1.dp).background(P18Line))
                     }
@@ -641,9 +643,9 @@ internal fun CustomerP18Results(
                         P18Bottle(product?.displayName.orEmpty())
                         Column {
                             Text(product?.displayName.orEmpty(),color=P18Gold,
-                                fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+                                fontWeight=FontWeight.SemiBold,fontSize=BottleMapTextSize.legacyCardTitle14)
                             Text("판매 중 ${items.count { !it.soldOut }}곳 · 품절 ${items.count { it.soldOut }}곳",color=P18Text,
-                                style=MaterialTheme.typography.headlineSmall,fontSize=24.sp)
+                                style=MaterialTheme.typography.headlineSmall,fontSize=BottleMapTextSize.screenTitle)
                         }
                     }
                     if(userLocation==null &&
@@ -728,8 +730,8 @@ private fun P18ResultsMap(
                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 P18Bottle(name,16.dp,26.dp)
                 Text(name,Modifier.weight(1f),color=P18Text,
-                    fontSize=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                Text("${items.size}곳",color=P18Muted,fontSize=13.sp)
+                    fontSize=BottleMapTextSize.legacyCardTitle15,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text("${items.size}곳",color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13)
             }
             P18ModeButton("목록",onList,dark=true)
         }
@@ -749,12 +751,12 @@ private fun P18ResultsMap(
                         Row(verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             Text(selectedItem.barName,Modifier.weight(1f,false),
-                                color=P18Text,fontSize=16.sp,fontWeight=FontWeight.SemiBold,
+                                color=P18Text,fontSize=BottleMapTextSize.cardTitle,fontWeight=FontWeight.SemiBold,
                                 maxLines=1,overflow=TextOverflow.Ellipsis)
                             if(selectedItem.soldOut) P18SoldOutBadge()
                             if(userLocation!=null && selectedItem.distanceMeters!=null)
                                 Text(p18Distance(selectedItem.distanceMeters),
-                                    color=P18Muted,fontSize=12.sp)
+                                    color=P18Muted,fontSize=BottleMapTextSize.caption)
                         }
                         if(selectedTags.isNotEmpty()) Row(
                             horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -762,7 +764,7 @@ private fun P18ResultsMap(
                                 Box(Modifier.background(P18Elevated,RoundedCornerShape(50))
                                     .border(1.dp,P18Line,RoundedCornerShape(50))
                                     .padding(horizontal=8.dp,vertical=2.dp)) {
-                                    Text(tag,color=P18Text,fontSize=11.sp)
+                                    Text(tag,color=P18Text,fontSize=BottleMapTextSize.legacyTag11)
                                 }
                             }
                         }
@@ -771,12 +773,12 @@ private fun P18ResultsMap(
                             horizontalArrangement=Arrangement.spacedBy(6.dp),
                             verticalAlignment=Alignment.CenterVertically) {
                             Text(p18Price(p18EffectivePrice(serving.priceKrw,serving.discount,at)),
-                                color=P18Text,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                                color=P18Text,fontSize=BottleMapTextSize.price,fontWeight=FontWeight.SemiBold)
                             Text(servingDisplayLabel(serving.pourMl,serving.optionLabel),
-                                color=P18Muted,fontSize=13.sp)
+                                color=P18Muted,fontSize=BottleMapTextSize.pourAmount)
                         }
                         Text("메뉴 ${p18MenuUpdated(selectedItem.menuUpdatedAt)} 기준",
-                            color=P18Muted,fontSize=12.sp)
+                            color=P18Muted,fontSize=BottleMapTextSize.caption)
                     }
                     if(!selectedItem.coverThumbnailUrl.isNullOrBlank())
                         P18RemoteBarPhoto(selectedItem.coverThumbnailUrl,
@@ -818,9 +820,9 @@ private fun P18ResultSearchField(query: String, onQuery: (String) -> Unit, onSub
         .border(1.dp,if(focused)P18Gold else P18Line,RoundedCornerShape(12.dp))
         .padding(start=12.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
         Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) {
-            if(query.isEmpty()) Text("위스키 이름을 입력해 보세요",fontSize=14.sp,color=P18Muted)
+            if(query.isEmpty()) Text("위스키 이름을 입력해 보세요",fontSize=BottleMapTextSize.legacyHint14,color=P18Muted)
             BasicTextField(query,{onQuery(it.take(100))},singleLine=true,
-                textStyle=MaterialTheme.typography.bodyMedium.copy(color=P18Text,fontSize=14.sp),
+                textStyle=MaterialTheme.typography.bodyMedium.copy(color=P18Text,fontSize=BottleMapTextSize.legacyInput14),
                 cursorBrush=androidx.compose.ui.graphics.SolidColor(P18Gold),
                 modifier=Modifier.fillMaxWidth().padding(vertical=8.dp).focusRequester(focus)
                     .onFocusChanged {focused=it.isFocused}.testTag("customer-search-field"),

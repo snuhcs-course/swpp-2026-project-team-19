@@ -47,6 +47,7 @@ import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.ui.common.BmIconId
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -196,7 +197,7 @@ internal fun CustomerP18Home(
                     contentScale = ContentScale.Fit,
                 )
                 Text("BottleMap", style = MaterialTheme.typography.headlineSmall,
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold, color = P18Gold)
+                    fontSize = BottleMapTextSize.legacyBrandWordmark18, fontWeight = FontWeight.Bold, color = P18Gold)
             }
             if (onAccount != null) Box(Modifier.size(48.dp).clickable(onClick=onAccount)
                 .testTag("customer-account-entry"), contentAlignment=Alignment.Center) {
@@ -210,7 +211,7 @@ internal fun CustomerP18Home(
                 verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 Text("어떤 위스키를\n마실까요?",
                     style=MaterialTheme.typography.headlineSmall,
-                    fontSize=24.sp,lineHeight=32.sp,color=P18Text)
+                    fontSize=BottleMapTextSize.screenTitle,lineHeight=32.sp,color=P18Text)
                 P18SearchField(search, { search = it; searchNotice = null },
                     { launch(search, "input") }, modifier = Modifier.fillMaxWidth())
             }
@@ -220,13 +221,13 @@ internal fun CustomerP18Home(
                     Row(Modifier.fillMaxWidth().heightIn(min=40.dp),
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.SpaceBetween) {
-                        Text("최근 검색",fontSize=14.sp,color=P18Muted)
+                        Text("최근 검색",fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
                         TextButton(onClick={ clearP18Recents(context); recent=emptyList() }) {
-                            Text("모두 지우기",fontSize=13.sp,color=P18Muted)
+                            Text("모두 지우기",fontSize=BottleMapTextSize.legacyButton13,color=P18Muted)
                         }
                     }
                 } else {
-                    Text("이렇게 찾아보세요",fontSize=14.sp,color=P18Muted)
+                    Text("이렇게 찾아보세요",fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -240,7 +241,7 @@ internal fun CustomerP18Home(
                             .clickable {launch(term,if(recent.isEmpty())"input" else "recent")}
                             .padding(horizontal=14.dp),
                             contentAlignment=Alignment.Center) {
-                            Text(term,color=P18Text,fontSize=14.sp,fontWeight=FontWeight.Medium,
+                            Text(term,color=P18Text,fontSize=BottleMapTextSize.label,fontWeight=FontWeight.Medium,
                                 maxLines=1)
                         }
                     }
@@ -250,7 +251,7 @@ internal fun CustomerP18Home(
                 val items=(popular as? P18PopularState.Ready)?.items.orEmpty()
                 if (items.isNotEmpty()) {
                     Text("요즘 많이 찾는 위스키",
-                        Modifier.padding(horizontal=20.dp),fontSize=16.sp,
+                        Modifier.padding(horizontal=20.dp),fontSize=BottleMapTextSize.legacySectionTitle16,
                         fontWeight=FontWeight.SemiBold,color=P18Text)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
                         .padding(horizontal=20.dp),
@@ -266,11 +267,11 @@ internal fun CustomerP18Home(
                                 P18Bottle(product.displayName)
                                 Column(horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                    Text(product.displayName,color=P18Text,fontSize=14.sp,
+                                    Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
                                         lineHeight=20.sp,fontWeight=FontWeight.SemiBold,
                                         textAlign=TextAlign.Center)
                                     Text("매장 ${product.barCount}곳",color=P18Muted,
-                                        fontSize=12.sp,lineHeight=18.sp,
+                                        fontSize=BottleMapTextSize.caption,lineHeight=18.sp,
                                         textAlign=TextAlign.Center)
                                 }
                             }
@@ -280,7 +281,7 @@ internal fun CustomerP18Home(
                     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),
                         horizontalArrangement=Arrangement.SpaceBetween,
                         verticalAlignment=Alignment.CenterVertically) {
-                        Text("요즘 많이 찾는 위스키",color=P18Muted,fontSize=16.sp)
+                        Text("요즘 많이 찾는 위스키",color=P18Muted,fontSize=BottleMapTextSize.legacySectionTitle16)
                         TextButton(onClick={popularViewModel.load(force=true)}) {
                             Text("다시 시도",color=P18Gold)
                         }
@@ -288,11 +289,11 @@ internal fun CustomerP18Home(
                 } else {
                     // Loading/empty only: preserve the accepted successful cards.
                     Text("요즘 많이 찾는 위스키",Modifier.padding(horizontal=20.dp),
-                        color=P18Muted,fontSize=16.sp)
+                        color=P18Muted,fontSize=BottleMapTextSize.legacySectionTitle16)
                     Text(requireNotNull(p18PopularPlaceholder(popular)),
                         Modifier.padding(horizontal=20.dp)
                             .testTag("customer-popular-placeholder"),
-                        color=P18Muted,fontSize=13.sp)
+                        color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp)
@@ -306,12 +307,12 @@ internal fun CustomerP18Home(
                     BmIcon(BmIconId.MAP,null,Modifier.size(24.dp),tint=P18Gold)
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                    Text("지도로 보기",color=P18Text,fontSize=16.sp,
+                    Text("지도로 보기",color=P18Text,fontSize=BottleMapTextSize.cardTitle,
                         fontWeight=FontWeight.SemiBold)
                     Text("지도를 움직여 매장과 메뉴를 찾아요",color=P18Muted,
-                        fontSize=13.sp,lineHeight=20.sp)
+                        fontSize=BottleMapTextSize.legacyMeta13,lineHeight=20.sp)
                 }
-                Text("›",fontSize=22.sp,color=P18Muted)
+                Text("›",fontSize=BottleMapTextSize.legacyGlyph22,color=P18Muted)
             }
         }
     }

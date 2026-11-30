@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
@@ -67,7 +66,9 @@ import com.zerotoone.bottlemap.data.NearbyCoordinate
 import com.zerotoone.bottlemap.data.roundedDistanceMeters
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -319,11 +320,11 @@ internal fun CustomerP18Explore(
         Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=24.dp),
             verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Text(if(errorLocation)"위치 서비스가 꺼져 있어요" else "위치 권한이 꺼져 있어요",
-                fontSize=20.sp,lineHeight=28.sp,fontWeight=FontWeight.SemiBold,color=P18Text)
+                fontSize=BottleMapTextSize.sectionTitle,lineHeight=28.sp,fontWeight=FontWeight.SemiBold,color=P18Text)
             Text(if(errorLocation)
                 "위치 설정을 확인하면 가까운 매장과 거리를 볼 수 있어요. 위치 없이도 지도를 움직여 찾을 수 있어요."
                 else "설정에서 위치를 허용하면 가까운 매장과 거리를 볼 수 있어요. 위치 없이도 지도를 움직여 찾을 수 있어요.",
-                fontSize=14.sp,lineHeight=21.sp,color=P18Muted)
+                fontSize=BottleMapTextSize.legacyBody14,lineHeight=21.sp,color=P18Muted)
             P18Action(if(errorLocation)"위치 설정 열기" else "설정 열기",{
                 context.startActivity(if(errorLocation)
                     Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS) else
@@ -335,7 +336,7 @@ internal fun CustomerP18Explore(
             Box(Modifier.fillMaxWidth().height(48.dp).clickable {
                 locationDenied=false;errorLocation=false
             },contentAlignment=Alignment.Center) {
-                Text("위치 없이 둘러보기",color=P18Muted,fontSize=14.sp,
+                Text("위치 없이 둘러보기",color=P18Muted,fontSize=BottleMapTextSize.label,
                     fontWeight=FontWeight.Medium)
             }
         }
@@ -387,7 +388,7 @@ internal fun CustomerP18Explore(
                 Row(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,top=16.dp,bottom=4.dp),
                     horizontalArrangement=Arrangement.SpaceBetween,
                     verticalAlignment=Alignment.CenterVertically) {
-                    Text("이 지도 영역의 매장 ${ordered.size}곳",fontSize=18.sp,
+                    Text("이 지도 영역의 매장 ${ordered.size}곳",fontSize=BottleMapTextSize.legacySectionTitle18,
                         fontWeight=FontWeight.SemiBold,color=P18Text)
                     P18SortTrigger(sort.label,
                         {showSort=true})
@@ -428,7 +429,7 @@ internal fun CustomerP18Explore(
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         BmIcon(BmIconId.SEARCH,null,Modifier.size(18.dp),tint=P18Gold)
-                        Text("지도를 확대하면 매장이 보여요",color=P18Text,fontSize=14.sp)
+                        Text("지도를 확대하면 매장이 보여요",color=P18Text,fontSize=BottleMapTextSize.legacyBody14)
                     }
                 }
                 P18ExploreState.Error -> {
@@ -471,7 +472,7 @@ internal fun CustomerP18Explore(
                                 else P18Photo(size=54.dp)
                                 Column(Modifier.weight(1f),
                                     verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                    Text(bar.name,color=P18Text,fontSize=14.sp,
+                                    Text(bar.name,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
                                         fontWeight=FontWeight.SemiBold,maxLines=1,
                                         overflow=TextOverflow.Ellipsis)
                                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -484,7 +485,7 @@ internal fun CustomerP18Explore(
                                     .clickable { viewModel.openingBar(); onOpenBar(bar.barId) },
                                     contentAlignment=Alignment.Center) {
                                     // White right-pointing arrow, replacing "보기".
-                                    P18DetailCategoryChevron(open=false,color=Color.White,
+                                    P18DetailCategoryChevron(open=false,color=BottleMapColors.legacyBarCardChevron,
                                         modifier=Modifier.graphicsLayer { rotationZ=-90f })
                                 }
                             }
@@ -501,11 +502,11 @@ internal fun CustomerP18Explore(
                     else -> 12.dp
                 },end=12.dp)
                 .size(42.dp)
-                .background(androidx.compose.ui.graphics.Color.White,CircleShape)
-                .border(1.5.dp,Color.Black,CircleShape)
+                .background(BottleMapColors.legacyMapControlBg,CircleShape)
+                .border(1.5.dp,BottleMapColors.legacyMapControlContent,CircleShape)
                 .clickable(onClick=::requestCurrentLocation)
                 .testTag("customer-map-recenter"),contentAlignment=Alignment.Center) {
-                BmIcon(BmIconId.LOCATION,"내 위치로",Modifier.size(21.dp),tint=Color.Black)
+                BmIcon(BmIconId.LOCATION,"내 위치로",Modifier.size(21.dp),tint=BottleMapColors.legacyMapControlContent)
             }
         }
         if(searchVisible) {
@@ -517,7 +518,7 @@ internal fun CustomerP18Explore(
                 .testTag("customer-map-place-search")) {
                 when(val result=placeState) {
                     MapPlaceSearchState.Idle -> Text("역, 매장 이름 또는 주소를 입력해 주세요.",
-                        Modifier.padding(20.dp),color=P18Muted,fontSize=14.sp)
+                        Modifier.padding(20.dp),color=P18Muted,fontSize=BottleMapTextSize.legacyBody14)
                     MapPlaceSearchState.Loading -> Box(Modifier.fillMaxWidth().padding(32.dp),
                         contentAlignment=Alignment.Center) {
                         CircularProgressIndicator(color=P18Gold)
@@ -532,7 +533,7 @@ internal fun CustomerP18Explore(
                             listOf("등록된 매장" to registered,"장소" to locations).forEach{ (header,places)->
                                 if(places.isNotEmpty()) {
                                     item {Text(header,Modifier.padding(top=20.dp,bottom=4.dp),
-                                        color=P18Muted,fontSize=14.sp)}
+                                        color=P18Muted,fontSize=BottleMapTextSize.legacySectionLabel14)}
                                     items(places){place->
                                         Row(Modifier.fillMaxWidth().heightIn(min=64.dp)
                                             .clickable{
@@ -552,9 +553,9 @@ internal fun CustomerP18Explore(
                                             }
                                             Column(Modifier.weight(1f),
                                                 verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                                Text(place.name,color=P18Text,fontSize=16.sp,
+                                                Text(place.name,color=P18Text,fontSize=BottleMapTextSize.cardTitle,
                                                     fontWeight=FontWeight.SemiBold)
-                                                Text(place.address,color=P18Muted,fontSize=13.sp,
+                                                Text(place.address,color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13,
                                                     maxLines=1,overflow=TextOverflow.Ellipsis)
                                             }
                                         }
@@ -586,7 +587,7 @@ internal fun CustomerP18Explore(
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     BmIcon(BmIconId.SEARCH,null,Modifier.size(20.dp),tint=P18Muted)
                     Text("역 · 매장 이름 · 주소",color=BottleMapPalette.textMuted,
-                        fontSize=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        fontSize=BottleMapTextSize.legacyHint15,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
                 P18ModeButton(if(listVisible)"지도" else "목록",
                     {listVisible=!listVisible},dark=!listVisible)
@@ -605,11 +606,11 @@ private fun P18BrowseRow(bar:MapBar,origin:NearbyCoordinate?,tags:List<String>,
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text(bar.name,color=P18Text,fontSize=16.sp,fontWeight=FontWeight.SemiBold,
+                Text(bar.name,color=P18Text,fontSize=BottleMapTextSize.cardTitle,fontWeight=FontWeight.SemiBold,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 origin?.let {Text(p18Distance(
                     roundedDistanceMeters(it,bar.location)),
-                    fontSize=12.sp,color=P18Muted)}
+                    fontSize=BottleMapTextSize.caption,color=P18Muted)}
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 tags.take(2).forEach { tag -> P18BrowseTag(tag) }
@@ -635,9 +636,9 @@ private fun P18MapErrorCard(
             if(error)BmIcon(BmIconId.ERROR,null,Modifier.size(22.dp),
                 tint=BottleMapPalette.error)
             Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(title,color=P18Text,fontSize=16.sp,
+                Text(title,color=P18Text,fontSize=BottleMapTextSize.cardTitle,
                     lineHeight=24.sp,fontWeight=FontWeight.SemiBold)
-                Text(description,color=P18Muted,fontSize=14.sp,lineHeight=20.sp)
+                Text(description,color=P18Muted,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
             }
         }
         P18Action(action,onAction,primary=true,
@@ -650,7 +651,7 @@ private fun P18BrowseTag(tag:String) {
     Box(Modifier.background(P18Elevated,RoundedCornerShape(50))
         .border(1.dp,P18Line,RoundedCornerShape(50))
         .padding(horizontal=8.dp,vertical=3.dp)) {
-        Text(tag,color=P18Text,fontSize=11.sp,maxLines=1,
+        Text(tag,color=P18Text,fontSize=BottleMapTextSize.legacyTag11,maxLines=1,
             overflow=TextOverflow.Ellipsis)
     }
 }
@@ -664,11 +665,11 @@ private fun P18PlaceNoMatches() {
             horizontalArrangement=Arrangement.Center) {
             BmIcon(BmIconId.BAR_PIN,null,Modifier.size(20.dp),tint=P18Muted)
             Spacer(Modifier.width(8.dp))
-            Text("장소를 찾지 못했어요.",fontSize=14.sp,color=P18Text,
+            Text("장소를 찾지 못했어요.",fontSize=BottleMapTextSize.legacyBody14,color=P18Text,
                 fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
         }
         Text("역 이름, 매장 이름, 주소로 다시 찾아보세요.",
-            color=P18Muted,fontSize=12.sp,lineHeight=18.sp,
+            color=P18Muted,fontSize=BottleMapTextSize.caption,lineHeight=18.sp,
             textAlign=TextAlign.Center)
     }
 }
