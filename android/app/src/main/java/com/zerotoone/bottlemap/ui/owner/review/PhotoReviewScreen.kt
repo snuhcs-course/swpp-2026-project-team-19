@@ -62,6 +62,8 @@ import com.zerotoone.bottlemap.ui.common.uxText
 import com.zerotoone.bottlemap.ui.owner.MenuPhotoProcessingIllustration
 import com.zerotoone.bottlemap.ui.owner.MenuPhotoSteps
 import com.zerotoone.bottlemap.ui.owner.V4Toolbar
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -203,7 +205,7 @@ fun PhotoReviewScreen(
             PhotoReviewLoad.Applied -> Box(Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center) {
                 Text("게시된 메뉴판이에요. 메뉴 관리로 돌아가고 있어요.",
-                    style = uxText(13f, 400, UxColor.sub))
+                    style = uxText(BottleMapTextSize.legacyMeta13.value, 400, UxColor.sub))
             }
             PhotoReviewLoad.Loading -> Column(Modifier.fillMaxSize()) {
                 ReviewAppBar(vm::leave)
@@ -237,7 +239,7 @@ fun PhotoReviewScreen(
                                 }
                             }
                             is ReviewRow.Empty -> item(row.key) {
-                                Text("항목이 없어요.", style = uxText(12f, 400, UxColor.muted),
+                                Text("항목이 없어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
                                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)
                                         .padding(horizontal = 12.dp, vertical = 8.dp))
                             }
@@ -315,10 +317,10 @@ private fun ReviewHead(s: PhotoReviewState, stats: ReviewStats, vm: PhotoReviewV
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 39.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("메뉴 검수", style = uxText(17f, 700, letterSpacing = (-0.3).sp))
+            Text("메뉴 검수", style = uxText(BottleMapTextSize.legacyTopBarTitle17.value, 700, letterSpacing = (-0.3).sp))
             Box(Modifier.heightIn(min = 48.dp).quietClick(onClick = vm::leave).padding(8.dp).testTag("review-later"),
                 contentAlignment = Alignment.Center) {
-                Text("나중에 하기", style = uxText(12f, 750, UxColor.gold))
+                Text("나중에 하기", style = uxText(BottleMapTextSize.legacyButton12.value, 750, UxColor.gold))
             }
         }
         if (stats.noDefault) DefaultPourPanel(s, vm)
@@ -333,8 +335,8 @@ private fun ReviewHead(s: PhotoReviewState, stats: ReviewStats, vm: PhotoReviewV
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(label, style = uxText(10f, 400, UxColor.muted))
-                    Text(count.toString(), style = uxText(20f, 750))
+                    Text(label, style = uxText(BottleMapTextSize.legacyMeta10.value, 400, UxColor.muted))
+                    Text(count.toString(), style = uxText(BottleMapTextSize.legacyStatValue20.value, 750))
                 }
             }
         }
@@ -353,19 +355,19 @@ private fun DefaultPourPanel(s: PhotoReviewState, vm: PhotoReviewViewModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("기본 잔 용량", style = uxText(13f, 750), modifier = Modifier.weight(1f))
+        Text("기본 잔 용량", style = uxText(BottleMapTextSize.legacyFieldLabel13.value, 750), modifier = Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             ReviewField(s.draftDefaultPourText, vm::typeDefaultPour,
-                Modifier.width(85.dp).testTag("review-default-pour-input"), placeholder = "예: 30", fontSize = 14f,
+                Modifier.width(85.dp).testTag("review-default-pour-input"), placeholder = "예: 30", fontSize = BottleMapTextSize.legacyInput14.value,
                 minHeight = 44.dp, radius = 9.dp, paddingStart = 10.dp, paddingEnd = 10.dp,
                 keyboardType = KeyboardType.Number, onImeAction = { vm.saveDefaultPour(s.draftDefaultPourText) })
-            Text("ml", style = uxText(12f, 400, UxColor.sub))
+            Text("ml", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.sub))
             Box(Modifier.heightIn(min = 44.dp).background(UxColor.gold, RoundedCornerShape(9.dp))
                 .quietClick(enabled = !saving) { vm.saveDefaultPour(s.draftDefaultPourText) }
                 .padding(horizontal = 14.dp, vertical = 8.dp).testTag("review-default-pour-save"),
                 contentAlignment = Alignment.Center) {
                 Text(if (saving) "저장 중" else "저장",
-                    style = uxText(12f, 750, UxColor.goldOn))
+                    style = uxText(BottleMapTextSize.legacyButton12.value, 750, UxColor.goldOn))
             }
         }
     }
@@ -384,9 +386,9 @@ private fun GroupHeading(group: ReviewGroup, count: Int, open: Boolean, onToggle
         Box(Modifier.size(width = 30.dp, height = 43.dp), contentAlignment = Alignment.Center) {
             BmLineIcon(if (open) BmLineIconId.DOWN else BmLineIconId.ARROW, 17.dp, UxColor.sub)
         }
-        Text(groupTitles.getValue(group), style = uxText(15f, 750))
+        Text(groupTitles.getValue(group), style = uxText(BottleMapTextSize.legacySectionLabel15.value, 750))
         Box(Modifier.background(UxColor.elevated, RoundedCornerShape(20.dp)).padding(horizontal = 8.dp, vertical = 1.dp)) {
-            Text(count.toString(), style = uxText(11f, 400, UxColor.sub))
+            Text(count.toString(), style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
         }
     }
 }
@@ -400,11 +402,11 @@ private fun AllDoneRow(onJump: () -> Unit) {
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BmLineIcon(BmLineIconId.CHECK_CIRCLE, 17.dp, UxColor.success)
-            Text("모두 확인했어요.", style = uxText(12f, 400, UxColor.sub), maxLines = 1)
+            Text("모두 확인했어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.sub), maxLines = 1)
         }
         Row(Modifier.heightIn(min = 48.dp).quietClick(onClick = onJump).padding(vertical = 4.dp).testTag("review-jump-publish"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("게시하기로 이동", style = uxText(12f, 700, UxColor.gold), maxLines = 1)
+            Text("게시하기로 이동", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold), maxLines = 1)
             BmLineIcon(BmLineIconId.DOWN, 16.dp, UxColor.gold)
         }
     }
@@ -424,9 +426,9 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
             .padding(top = 18.dp)
             .testTag("review-publish-end"),
     ) {
-        Text("게시하기", style = uxText(15f, 700), modifier = Modifier.padding(bottom = 9.dp))
+        Text("게시하기", style = uxText(BottleMapTextSize.legacySectionLabel15.value, 700), modifier = Modifier.padding(bottom = 9.dp))
         Text("위스키 ${stats.ready.size} · 그 외 메뉴 ${stats.other.size} · 제외 ${stats.excluded.size}",
-            style = uxText(11f, 400, UxColor.muted))
+            style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
         // CSS margins collapse: micro 9 / publish 18 -> 18; publish 14 / blocker 6 or 9 -> 14.
         val shape = RoundedCornerShape(12.dp)
         BoxWithConstraints(
@@ -442,21 +444,21 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
                 .width(maxWidth * (stats.percent / 100f))
                 .background(if (canSubmit) UxColor.gold else ReviewColor.publishProgress))
             Text(if (canSubmit) "게시하기" else if (savingPour) "용량 저장 중" else "검수 ${stats.done}/${stats.total} 완료",
-                style = uxText(15f, 750, if (canSubmit) UxColor.goldOn else UxColor.text))
+                style = uxText(BottleMapTextSize.legacyButton15.value, 750, if (canSubmit) UxColor.goldOn else UxColor.text))
         }
         when {
             draftProblem != null -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(draftProblem.orEmpty(), style = uxText(12f, 450, UxColor.error),
+                Text(draftProblem.orEmpty(), style = uxText(BottleMapTextSize.caption.value, 450, UxColor.error),
                     modifier = Modifier.testTag("review-draft-error"))
                 if (draftOversized) Text(
                     "검수 입력을 줄이면 서버 저장을 다시 시도할 수 있어요.",
-                    style = uxText(11f, 400, UxColor.muted))
+                    style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
             }
-            savingPour -> Text("기본 잔 용량을 저장하는 중이에요.", style = uxText(12f, 450, UxColor.muted))
-            stats.noDefault -> Text("매장 기본 잔 용량을 입력해주세요.", style = uxText(12f, 400, UxColor.error, lineHeight = 1.65f),
+            savingPour -> Text("기본 잔 용량을 저장하는 중이에요.", style = uxText(BottleMapTextSize.caption.value, 450, UxColor.muted))
+            stats.noDefault -> Text("매장 기본 잔 용량을 입력해주세요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.error, lineHeight = 1.65f),
                 modifier = Modifier.padding(horizontal = 1.dp, vertical = 4.dp).testTag("review-publish-blocker"))
             stats.pending.isNotEmpty() -> Text("확인이 필요한 메뉴 ${stats.pending.size}개를 먼저 검수해 주세요.",
-                style = uxText(11f, 400, UxColor.muted), modifier = Modifier.testTag("review-publish-blocker"))
+                style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted), modifier = Modifier.testTag("review-publish-blocker"))
         }
     }
 }
@@ -492,8 +494,8 @@ private fun BottomSheetLayer(title: String, body: String, confirm: String, onCan
         ) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 19.dp).size(width = 41.dp, height = 4.dp)
                 .background(UxColor.outline, RoundedCornerShape(10.dp)))
-            Text(title, style = uxText(21f, 700, serif = true), modifier = Modifier.padding(vertical = 10.dp))
-            Text(body, style = uxText(13f, 400, UxColor.sub, lineHeight = 1.65f), modifier = Modifier.padding(bottom = 16.dp))
+            Text(title, style = uxText(BottleMapTextSize.legacySheetTitle21.value, 700, serif = true), modifier = Modifier.padding(vertical = 10.dp))
+            Text(body, style = uxText(BottleMapTextSize.legacyMeta13.value, 400, UxColor.sub, lineHeight = 1.65f), modifier = Modifier.padding(bottom = 16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 UxSecondaryButton("취소", onCancel, Modifier.weight(1f).testTag("$tag-cancel"),
                     enabled = !busy)
@@ -527,7 +529,7 @@ private fun SourcePhotoModal(s: PhotoReviewState, modal: ReviewModal, vm: PhotoR
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (hasBox) "${photo}번째 장 ${line}번째 줄" else "${photo}번째 장", style = uxText(16f, 760),
+                Text(if (hasBox) "${photo}번째 장 ${line}번째 줄" else "${photo}번째 장", style = uxText(BottleMapTextSize.legacyTopBarTitle16.value, 760),
                     modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).quietClick(onClick = vm::dismissModal)
                     .semantics { contentDescription = "닫기" }.testTag("review-photo-close"),
@@ -540,7 +542,7 @@ private fun SourcePhotoModal(s: PhotoReviewState, modal: ReviewModal, vm: PhotoR
                 sourcePhotoUrl = merged?.sourcePhotoUrl ?: original.sourcePhotoUrl,
                 sourceBox = merged?.sourceBox ?: original.sourceBox,
                 refreshSourceUrl = { vm.refreshSourcePhotoUrl(merged?.sourceItemId ?: original.id) })
-            if (!hasBox) Text("사진에서 메뉴 위치를 특정하지 못했어요.", style = uxText(11f, 400, UxColor.sub),
+            if (!hasBox) Text("사진에서 메뉴 위치를 특정하지 못했어요.", style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub),
                 modifier = Modifier.padding(top = 10.dp))
         }
     }
@@ -612,16 +614,16 @@ private fun PublicationResultScreen(
         else -> UxColor.error
     }
     val iconBg = when {
-        success -> androidx.compose.ui.graphics.Color(0xFF263A30)
+        success -> BottleMapColors.legacyReviewResultSuccessBg
         busy -> UxColor.elevated
-        failure == PublishFailure.UNKNOWN -> androidx.compose.ui.graphics.Color(0xFF3F3225)
-        else -> androidx.compose.ui.graphics.Color(0xFF3E2928)
+        failure == PublishFailure.UNKNOWN -> BottleMapColors.legacyReviewResultWarningBg
+        else -> BottleMapColors.legacyReviewResultErrorBg
     }
     val iconBorder = when {
-        success -> androidx.compose.ui.graphics.Color(0xFF456D55)
-        failure == PublishFailure.UNKNOWN -> androidx.compose.ui.graphics.Color(0xFF725638)
+        success -> BottleMapColors.legacyReviewResultSuccessBorder
+        failure == PublishFailure.UNKNOWN -> BottleMapColors.legacyReviewResultWarningBorder
         busy -> UxColor.outline
-        else -> androidx.compose.ui.graphics.Color(0xFF78514D)
+        else -> BottleMapColors.legacyReviewResultErrorBorder
     }
     Column(Modifier.fillMaxSize().testTag("review-publish-result")) {
         ReviewAppBar(if (busy) ({}) else onBack, step = 3)
@@ -646,12 +648,12 @@ private fun PublicationResultScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(title, style = uxText(25f, 760, lineHeight = 1.4f),
+                Text(title, style = uxText(BottleMapTextSize.legacyHeroTitle25.value, 760, lineHeight = 1.4f),
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                Text(description, style = uxText(14f, 400, UxColor.sub, lineHeight = 1.7f),
+                Text(description, style = uxText(BottleMapTextSize.legacyBody14.value, 400, UxColor.sub, lineHeight = 1.7f),
                     modifier = Modifier.fillMaxWidth())
                 (result as? PublishOutcome.Failed)?.detail?.let { message ->
-                    Text(message, style = uxText(12f, 500, UxColor.error, lineHeight = 1.55f),
+                    Text(message, style = uxText(BottleMapTextSize.caption.value, 500, UxColor.error, lineHeight = 1.55f),
                         modifier = Modifier.fillMaxWidth().testTag("review-result-validation-detail"))
                 }
                 if (success) {
@@ -664,15 +666,15 @@ private fun PublicationResultScreen(
                         .padding(vertical = 17.dp, horizontal = 4.dp)) {
                         names.forEachIndexed { index, name ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(name, style = uxText(11f, 400, UxColor.sub))
+                                Text(name, style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
                                 Spacer(Modifier.height(3.dp))
-                                Text(values[index].toString(), style = uxText(22f, 750))
+                                Text(values[index].toString(), style = uxText(BottleMapTextSize.legacyStatValue22.value, 750))
                             }
                         }
                     }
                     (result as? PublishOutcome.Success)?.confirmedAddedCount?.let { added ->
                         Text("새로 더한 메뉴 ${added}개 · 건너뛴 줄 ${summary.excluded.size}개",
-                            style = uxText(12f, 500, UxColor.sub),
+                            style = uxText(BottleMapTextSize.caption.value, 500, UxColor.sub),
                             modifier = Modifier.testTag("review-result-added-count"))
                     }
                     if (newWhisky) PublicationNote("새로운 위스키 안내",
@@ -723,10 +725,10 @@ private fun PublicationResultScreen(
 @Composable
 private fun PublicationNote(title: String?, content: String, critical: Boolean) {
     val shape = RoundedCornerShape(12.dp)
-    val background = if (critical) androidx.compose.ui.graphics.Color(0xFF3A2926)
-        else androidx.compose.ui.graphics.Color(0xFF362B21)
-    val outline = if (critical) androidx.compose.ui.graphics.Color(0xFF80514C)
-        else androidx.compose.ui.graphics.Color(0xFF6C5136)
+    val background = if (critical) BottleMapColors.legacyCriticalNoticeBg
+        else BottleMapColors.legacyNoticeBg
+    val outline = if (critical) BottleMapColors.legacyCriticalNoticeBorder
+        else BottleMapColors.legacyNoticeBorder
     Row(Modifier.fillMaxWidth().background(background, shape).border(1.dp, outline, shape)
         .padding(horizontal = 15.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(11.dp),
@@ -734,11 +736,11 @@ private fun PublicationNote(title: String?, content: String, critical: Boolean) 
         BmLineIcon(BmLineIconId.ALERT, 18.dp,
             if (critical) UxColor.error else UxColor.gold)
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (title != null) Text(title, style = uxText(12f, 760,
-                if (critical) UxColor.error else androidx.compose.ui.graphics.Color(0xFFF3D4AF)))
-            Text(content, style = uxText(12f, 400,
-                if (critical) androidx.compose.ui.graphics.Color(0xFFFFD7D1)
-                else androidx.compose.ui.graphics.Color(0xFFF1D5B3), lineHeight = 1.7f))
+            if (title != null) Text(title, style = uxText(BottleMapTextSize.legacyNoticeTitle12.value, 760,
+                if (critical) UxColor.error else BottleMapColors.legacyNoticeTitle))
+            Text(content, style = uxText(BottleMapTextSize.caption.value, 400,
+                if (critical) BottleMapColors.legacyCriticalNoticeText
+                else BottleMapColors.legacyNoticeText, lineHeight = 1.7f))
         }
     }
 }
@@ -757,13 +759,13 @@ internal fun PhotoReviewLoadError(message: String, onRetry: () -> Unit, onLeave:
                 Box(Modifier.size(84.dp)
                     .background(UxColor.elevated, RoundedCornerShape(50)),
                     contentAlignment = Alignment.Center) {
-                    Text("!", style = uxText(44f, 700, UxColor.error),
+                    Text("!", style = uxText(BottleMapTextSize.legacyGlyph44.value, 700, UxColor.error),
                         modifier = Modifier.testTag("review-load-error-symbol"))
                 }
                 Text("검수 정보를\n불러오지 못했어요",
-                    style = uxText(25f, 700, UxColor.text, serif = true),
+                    style = uxText(BottleMapTextSize.legacyHeroTitle25.value, 700, UxColor.text, serif = true),
                     textAlign = TextAlign.Center)
-                Text(message, style = uxText(13f, 450, UxColor.sub),
+                Text(message, style = uxText(BottleMapTextSize.legacyMeta13.value, 450, UxColor.sub),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.testTag("review-load-error-message"))
             }

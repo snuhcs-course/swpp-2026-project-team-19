@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.zerotoone.bottlemap.data.owner.sampledBitmapSize
 import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.uxText
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -115,7 +116,7 @@ internal fun RealReviewSourceVisual(
         } else {
             Text(if (loaded.first) "원본 사진을 열 수 없어요."
                 else "원본 사진을 불러오고 있어요.",
-                style = uxText(11f, 400, UxColor.sub))
+                style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
         }
     }
 }

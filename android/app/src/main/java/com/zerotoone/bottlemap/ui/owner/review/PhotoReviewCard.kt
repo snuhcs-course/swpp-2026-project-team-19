@@ -38,6 +38,7 @@ import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules.OptionField
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Focus targets of one card's name editors, created by the screen. */
 internal class ReviewFocus(val reviewName: (String) -> FocusRequester, val detailName: (String) -> FocusRequester)
@@ -81,16 +82,16 @@ internal fun ReviewCard(
                     BmLineIcon(if (x.expanded) BmLineIconId.DOWN else BmLineIconId.ARROW, 17.dp, UxColor.sub)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(x.name.ifBlank { "이름 입력 필요" }, style = uxText(13.5f, 720))
+                    Text(x.name.ifBlank { "이름 입력 필요" }, style = uxText(BottleMapTextSize.legacyCardTitle13Half.value, 720))
                     PhotoReviewRules.mergedNotice(x)?.let {
-                        Text(it, style = uxText(10.5f, 580, ReviewColor.mergeNotice, lineHeight = 1.45f),
+                        Text(it, style = uxText(BottleMapTextSize.legacyNotice10Half.value, 580, ReviewColor.mergeNotice, lineHeight = 1.45f),
                             modifier = Modifier.padding(top = 5.dp))
                     }
                 }
                 Text(
                     if (x.conflictPrices.isNotEmpty() && x.conflictChoice == null) "-"
                     else won(PhotoReviewRules.itemDisplayPrice(x)),
-                    style = uxText(13f, 740, UxColor.gold), maxLines = 1, textAlign = TextAlign.End,
+                    style = uxText(BottleMapTextSize.legacyPrice13.value, 740, UxColor.gold), maxLines = 1, textAlign = TextAlign.End,
                 )
             }
         }
@@ -116,14 +117,14 @@ private fun SourceCrop(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewVi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(location, style = uxText(11f, 400, UxColor.muted, lineHeight = 1.4f), modifier = Modifier.weight(1f))
+            Text(location, style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted, lineHeight = 1.4f), modifier = Modifier.weight(1f))
             Box(
                 Modifier.heightIn(min = 44.dp).quietClick { vm.toggleExpanded(x.id) }
                     .padding(horizontal = 2.dp, vertical = 8.dp)
                     .testTag("review-toggle-${x.id}"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (x.expanded) "접기" else "펼치기", style = uxText(12f, 750, UxColor.gold))
+                Text(if (x.expanded) "접기" else "펼치기", style = uxText(BottleMapTextSize.legacyButton12.value, 750, UxColor.gold))
             }
         }
         SourceVisual(
@@ -143,7 +144,7 @@ private fun SourceCrop(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewVi
                 else "${source.photoIndex}번째 장 · 위치 정보 없음"
             Column(Modifier.fillMaxWidth().padding(vertical = 5.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(sourceLocation, style = uxText(11f, 400, UxColor.muted, lineHeight = 1.4f))
+                Text(sourceLocation, style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted, lineHeight = 1.4f))
                 SourceVisual(
                     raw = source.raw,
                     hasBox = source.hasSourceBox,
@@ -161,9 +162,9 @@ private fun SourceCrop(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewVi
             Column(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 9.dp, bottom = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(x.recognizedName.ifBlank { x.name.ifBlank { "이름 미인식" } },
-                    style = uxText(12f, 730))
+                    style = uxText(BottleMapTextSize.legacyCardTitle12.value, 730))
                 PhotoReviewRules.mergedNotice(x)?.let { notice ->
-                    Text(notice, style = uxText(10.5f, 630, ReviewColor.mergeNotice, lineHeight = 1.45f))
+                    Text(notice, style = uxText(BottleMapTextSize.legacyNotice10Half.value, 630, ReviewColor.mergeNotice, lineHeight = 1.45f))
                 }
             }
         } else OcrSummary(x)
@@ -176,9 +177,9 @@ private fun OcrSummary(x: ReviewItem) {
         val offersMax = maxWidth * 0.56f
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(x.recognizedName.ifBlank { x.name.ifBlank { "이름 미인식" } }, style = uxText(12f, 730))
+                Text(x.recognizedName.ifBlank { x.name.ifBlank { "이름 미인식" } }, style = uxText(BottleMapTextSize.legacyCardTitle12.value, 730))
                 PhotoReviewRules.mergedNotice(x)?.let {
-                    Text(it, style = uxText(10.5f, 630, ReviewColor.mergeNotice, lineHeight = 1.45f))
+                    Text(it, style = uxText(BottleMapTextSize.legacyNotice10Half.value, 630, ReviewColor.mergeNotice, lineHeight = 1.45f))
                 }
             }
             Column(Modifier.widthIn(max = offersMax), horizontalAlignment = Alignment.End,
@@ -187,9 +188,9 @@ private fun OcrSummary(x: ReviewItem) {
                     Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.Bottom) {
                         val volume = PhotoReviewRules.offerVolumeLabel(
                             o, if (x.volumeSource == VolumeSource.DEFAULT) x.volume else null)
-                        if (volume.isNotEmpty()) Text(volume, style = uxText(11f, 400, UxColor.muted, lineHeight = 1.5f))
+                        if (volume.isNotEmpty()) Text(volume, style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted, lineHeight = 1.5f))
                         PhotoReviewRules.offerPriceLabel(x, o)?.let {
-                            Text(it, style = uxText(11.5f, 750, lineHeight = 1.5f), maxLines = 1)
+                            Text(it, style = uxText(BottleMapTextSize.legacyPrice11Half.value, 750, lineHeight = 1.5f), maxLines = 1)
                         }
                     }
                 }
@@ -216,7 +217,7 @@ private fun IssueRow(label: String, content: @Composable () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, style = uxText(11f, 680, UxColor.sub), modifier = Modifier.weight(1f).widthIn(min = 70.dp))
+        Text(label, style = uxText(BottleMapTextSize.legacyFieldLabel11.value, 680, UxColor.sub), modifier = Modifier.weight(1f).widthIn(min = 70.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             content()
         }
@@ -233,10 +234,10 @@ private fun MenuConfirmRow(
     tag: String,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(label, style = uxText(12f, 680, UxColor.sub, lineHeight = 1.45f))
+        Text(label, style = uxText(BottleMapTextSize.legacyFieldLabel12.value, 680, UxColor.sub, lineHeight = 1.45f))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(name, style = uxText(12.5f, 700, lineHeight = 1.5f), modifier = Modifier.weight(1f))
+            Text(name, style = uxText(BottleMapTextSize.legacyCardTitle12Half.value, 700, lineHeight = 1.5f), modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ReviewChoice(first.first, first.second, minHeight = 43.dp, verticalPadding = 9.dp,
                     testTag = "$tag-first")
@@ -250,7 +251,7 @@ private fun MenuConfirmRow(
 @Composable
 private fun NameEditorRow(label: String, x: ReviewItem, vm: PhotoReviewViewModel, focus: ReviewFocus) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = uxText(12f, 680, UxColor.sub, lineHeight = 1.45f))
+        Text(label, style = uxText(BottleMapTextSize.legacyFieldLabel12.value, 680, UxColor.sub, lineHeight = 1.45f))
         val value = x.reviewNameDraft ?: x.name
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ReviewField(
@@ -279,7 +280,7 @@ private fun NameEditorRow(label: String, x: ReviewItem, vm: PhotoReviewViewModel
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("review-name-save-${x.id}"),
                 contentAlignment = Alignment.Center,
-            ) { Text("저장", style = uxText(11f, 750, UxColor.goldOn)) }
+            ) { Text("저장", style = uxText(BottleMapTextSize.legacyButton11.value, 750, UxColor.goldOn)) }
         }
     }
 }
@@ -289,7 +290,7 @@ private fun NameEditorRow(label: String, x: ReviewItem, vm: PhotoReviewViewModel
 private fun SelectionHead(title: String, enabled: Boolean, onConfirm: () -> Unit, tag: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, style = uxText(12f, 680, UxColor.sub), modifier = Modifier.weight(1f))
+        Text(title, style = uxText(BottleMapTextSize.legacyFieldLabel12.value, 680, UxColor.sub), modifier = Modifier.weight(1f))
         val shape = RoundedCornerShape(9.dp)
         Box(
             Modifier.widthIn(min = 75.dp).heightIn(min = 43.dp)
@@ -300,7 +301,7 @@ private fun SelectionHead(title: String, enabled: Boolean, onConfirm: () -> Unit
                 .padding(horizontal = 14.dp, vertical = 8.dp)
                 .testTag(tag),
             contentAlignment = Alignment.Center,
-        ) { Text("확인", style = uxText(12f, 760, if (enabled) UxColor.goldOn else UxColor.muted)) }
+        ) { Text("확인", style = uxText(BottleMapTextSize.legacyButton12.value, 760, if (enabled) UxColor.goldOn else UxColor.muted)) }
     }
 }
 
@@ -324,7 +325,7 @@ private fun SecondaryActions(actions: List<Pair<String, () -> Unit>>) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(label, style = uxText(12f, 730, UxColor.gold))
+                Text(label, style = uxText(BottleMapTextSize.legacyButton12.value, 730, UxColor.gold))
                 BmLineIcon(BmLineIconId.ARROW, 14.dp, UxColor.gold)
             }
         }
@@ -339,9 +340,9 @@ private fun SelectableRow(text: String, selected: Boolean, onClick: () -> Unit, 
         Modifier.fillMaxWidth().heightIn(min = minHeight.dp)
             .background(if (selected) ReviewColor.selectedBg else UxColor.elevated, shape)
             .border(if (selected) 2.dp else 1.dp, if (selected) UxColor.gold else
-                if (fontSize >= 13f) UxColor.outline else UxColor.line, shape)
+                if (fontSize >= BottleMapTextSize.legacyOption13.value) UxColor.outline else UxColor.line, shape)
             .quietClick(enabled = enabled, onClick = onClick)
-            .padding(horizontal = if (fontSize >= 13f) 15.dp else 13.dp, vertical = padV.dp)
+            .padding(horizontal = if (fontSize >= BottleMapTextSize.legacyOption13.value) 15.dp else 13.dp, vertical = padV.dp)
             .semantics {
                 contentDescription = text + if (!enabled) ", 비활성 상품, 운영자에게 문의하세요"
                     else if (selected) ", 선택됨" else ""
@@ -369,10 +370,10 @@ private fun GroupedServingPriceChoices(x: ReviewItem, vm: PhotoReviewViewModel) 
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("가격을 선택해 주세요", style = uxText(11f, 680, UxColor.sub))
+                    Text("가격을 선택해 주세요", style = uxText(BottleMapTextSize.legacyFieldLabel11.value, 680, UxColor.sub))
                     Box(Modifier.background(ReviewColor.selectedBg, RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp)) {
-                        Text(size, style = uxText(10f, 760, ReviewColor.selectedText))
+                        Text(size, style = uxText(BottleMapTextSize.legacyBadge10.value, 760, ReviewColor.selectedText))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -390,7 +391,7 @@ private fun GroupedServingPriceChoices(x: ReviewItem, vm: PhotoReviewViewModel) 
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(if (candidate.existing) "기존" else "New",
-                                        style = uxText(9.5f, 800,
+                                        style = uxText(BottleMapTextSize.legacyBadge9Half.value, 800,
                                             if (candidate.existing) UxColor.sub else UxColor.goldOn))
                                 }
                             }
@@ -399,7 +400,7 @@ private fun GroupedServingPriceChoices(x: ReviewItem, vm: PhotoReviewViewModel) 
                                 { vm.chooseServingPrice(x.id, serving, candidate.priceKrw) },
                                 modifier = Modifier.fillMaxWidth(),
                                 selected = x.chosenServingPrices[serving] == candidate.priceKrw,
-                                minHeight = 46.dp, fontSize = 10f, horizontalPadding = 2.dp,
+                                minHeight = 46.dp, fontSize = BottleMapTextSize.legacyButton10.value, horizontalPadding = 2.dp,
                                 verticalPadding = 7.dp,
                                 testTag = "review-serving-price-${x.id}-$index",
                             )
@@ -429,7 +430,7 @@ private fun ReviewVolumeSelection(x: ReviewItem, vm: PhotoReviewViewModel) {
                 "$label  ${won(option.price)}",
                 key in x.chosenVolumeKeys,
                 { vm.toggleVolumeChoice(x.id, key) },
-                49, 12f, 9, 10, "review-volume-pick-${x.id}-$i",
+                49, BottleMapTextSize.legacyOption12.value, 9, 10, "review-volume-pick-${x.id}-$i",
             )
         }
     }
@@ -440,7 +441,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
     val id = x.id
     when (issue) {
         ReviewIssue.DETAIL_NAME -> IssueRow("메뉴 이름 수정 중") {
-            Text("세부사항에서 저장을 눌러 주세요.", style = uxText(11f, 400, UxColor.gold, lineHeight = 1.6f))
+            Text("세부사항에서 저장을 눌러 주세요.", style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.gold, lineHeight = 1.6f))
         }
         ReviewIssue.MATCH -> MenuConfirmRow(
             "메뉴를 확인해 주세요", x.candidates.firstOrNull()?.name ?: "추천 상품 없음",
@@ -460,7 +461,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     x.candidates.forEach { c ->
                         SelectableRow(c.name, x.selectedCandidateId == c.productId, { vm.chooseCandidate(id, c.productId) },
-                            48, 13f, 9, 12, "review-candidate-$id-${c.productId}")
+                            48, BottleMapTextSize.legacyOption13.value, 9, 12, "review-candidate-$id-${c.productId}")
                     }
                 }
                 SecondaryActions(listOf("다른 위스키 검색" to { vm.startCatalogSearch(id) },
@@ -476,7 +477,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
             GroupedServingPriceChoices(x, vm)
         else Row(Modifier.fillMaxWidth().heightIn(min = 37.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("가격을 선택해 주세요", style = uxText(10.5f, 680, UxColor.sub), maxLines = 1,
+            Text("가격을 선택해 주세요", style = uxText(BottleMapTextSize.legacyFieldLabel10Half.value, 680, UxColor.sub), maxLines = 1,
                 modifier = Modifier.width(106.dp).padding(top = 23.dp))
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(PriceChoice.OLD to x.oldPrice, PriceChoice.PHOTO to x.photoPrice).forEach { (choice, price) ->
@@ -485,7 +486,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
                             Box(Modifier.align(Alignment.CenterHorizontally).height(20.dp)
                                 .background(UxColor.gold, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp),
                                 contentAlignment = Alignment.Center) {
-                                Text("New", style = uxText(10f, 800, UxColor.goldOn, lineHeight = 1f))
+                                Text("New", style = uxText(BottleMapTextSize.legacyBadge10.value, 800, UxColor.goldOn, lineHeight = 1f))
                             }
                         } else Spacer(Modifier.height(20.dp))
                         ReviewChoice(won(price), { vm.choosePrice(id, choice) }, Modifier.fillMaxWidth(),
@@ -509,7 +510,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
         } else IssueRow("가격을 입력해 주세요") {
             ReviewField(x.draftPriceText, { vm.typeInlinePrice(id, it) },
                 Modifier.widthIn(min = 80.dp, max = 126.dp).testTag("review-price-input-$id"),
-                placeholder = "예: 15,000", fontSize = 12f, minHeight = 39.dp, radius = 9.dp,
+                placeholder = "예: 15,000", fontSize = BottleMapTextSize.legacyInput12.value, minHeight = 39.dp, radius = 9.dp,
                 paddingStart = 9.dp, paddingEnd = 9.dp, keyboardType = KeyboardType.Number,
                 onImeAction = { vm.commitInlinePrice(id) })
             SaveButton({ vm.commitInlinePrice(id) }, "review-price-save-$id")
@@ -517,7 +518,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
         ReviewIssue.VOLUME -> IssueRow("용량을 입력해 주세요") {
             ReviewField(x.draftVolumeText, { vm.typeInlineVolume(id, it) },
                 Modifier.widthIn(min = 80.dp, max = 126.dp).testTag("review-volume-input-$id"),
-                placeholder = "ml", fontSize = 12f, minHeight = 39.dp, radius = 9.dp,
+                placeholder = "ml", fontSize = BottleMapTextSize.legacyInput12.value, minHeight = 39.dp, radius = 9.dp,
                 paddingStart = 9.dp, paddingEnd = 9.dp, keyboardType = KeyboardType.Decimal,
                 onImeAction = { vm.commitInlineVolume(id) })
             SaveButton({ vm.commitInlineVolume(id) }, "review-volume-save-$id")
@@ -551,7 +552,7 @@ private fun SaveButton(onClick: () -> Unit, tag: String) {
         Modifier.heightIn(min = 48.dp).background(UxColor.gold, RoundedCornerShape(9.dp))
             .quietClick(onClick = onClick).padding(horizontal = 11.dp, vertical = 8.dp).testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { Text("저장", style = uxText(11f, 750, UxColor.goldOn)) }
+    ) { Text("저장", style = uxText(BottleMapTextSize.legacyButton11.value, 750, UxColor.goldOn)) }
 }
 
 @Composable
@@ -580,7 +581,7 @@ private fun CatalogSearch(x: ReviewItem, vm: PhotoReviewViewModel) {
                             SelectableRow(
                                 if (p.isActive) p.name else p.name + " · 비활성 (운영자 문의)",
                                 p.isActive && x.selectedSearchId == p.productId,
-                                { vm.selectSearchResult(id, p.productId) }, 50, 12f, 9, 10,
+                                { vm.selectSearchResult(id, p.productId) }, 50, BottleMapTextSize.legacyOption12.value, 9, 10,
                                 "review-search-result-$id-${p.productId}",
                                 weight = 400, enabled = p.isActive,
                             )
@@ -589,13 +590,13 @@ private fun CatalogSearch(x: ReviewItem, vm: PhotoReviewViewModel) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Text("검색된 위스키가 없어요.", style = uxText(12f, 400, UxColor.muted),
+                            Text("검색된 위스키가 없어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
                                 modifier = Modifier.weight(1f))
                             Box(Modifier.heightIn(min = 44.dp).quietClick { vm.registerAsNew(id) }
                                 .padding(start = 7.dp, end = 1.dp, top = 5.dp, bottom = 5.dp)
                                 .testTag("review-register-new-$id"),
                                 contentAlignment = Alignment.Center) {
-                                Text("새로 등록하기", style = uxText(12f, 750, UxColor.gold))
+                                Text("새로 등록하기", style = uxText(BottleMapTextSize.legacyButton12.value, 750, UxColor.gold))
                             }
                         }
                     }
@@ -621,7 +622,7 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
         verticalArrangement = Arrangement.spacedBy(13.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("메뉴 이름", style = uxText(11f, 400, UxColor.muted))
+            Text("메뉴 이름", style = uxText(BottleMapTextSize.legacyFieldLabel11.value, 400, UxColor.muted))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (x.detailNameEditing) {
@@ -634,7 +635,7 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
                         .background(ReviewColor.detailNameBg, RoundedCornerShape(9.dp))
                         .border(1.dp, UxColor.line, RoundedCornerShape(9.dp))
                         .padding(horizontal = 12.dp, vertical = 11.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(x.name.ifBlank { "이름 없음" }, style = uxText(13f, 400))
+                        Text(x.name.ifBlank { "이름 없음" }, style = uxText(BottleMapTextSize.legacyBody13.value, 400))
                     }
                 }
                 val saving = x.detailNameEditing
@@ -645,17 +646,17 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
                         .quietClick { if (saving) vm.saveDetailName(x.id) else vm.editDetailName(x.id) }
                         .testTag("review-detail-name-action-${x.id}"),
                     contentAlignment = Alignment.Center,
-                ) { Text(if (saving) "저장" else "수정", style = uxText(12f, 750, if (saving) UxColor.goldOn else UxColor.gold)) }
+                ) { Text(if (saving) "저장" else "수정", style = uxText(BottleMapTextSize.legacyButton12.value, 750, if (saving) UxColor.goldOn else UxColor.gold)) }
             }
-            if (x.detailNameEditing) Text("수정한 이름은 저장해야 적용돼요.", style = uxText(11f, 400, UxColor.gold))
+            if (x.detailNameEditing) Text("수정한 이름은 저장해야 적용돼요.", style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.gold))
         }
         if (other) {
             val entries = PhotoReviewRules.optionSummary(x)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("가격 옵션", style = uxText(12f, 750))
+                    Text("가격 옵션", style = uxText(BottleMapTextSize.legacyFieldLabel12.value, 750))
                     Text("${entries.size}/${PhotoReviewRules.MAX_OPTIONS}",
-                        style = uxText(11f, 400, UxColor.sub))
+                        style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
                 }
                 // Show a primary price input even for a zero-option OCR line.
                 if (x.primaryHasOption || entries.isEmpty()) {
@@ -720,7 +721,7 @@ private fun DetailAction(label: String, icon: BmLineIconId, modifier: Modifier, 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BmLineIcon(icon, 16.dp, color)
-        Text(label, style = uxText(11f, 700, color), textAlign = TextAlign.Center)
+        Text(label, style = uxText(BottleMapTextSize.legacyButton11.value, 700, color), textAlign = TextAlign.Center)
     }
 }
 
@@ -730,14 +731,14 @@ private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReview
     Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Text("용량별 가격", style = uxText(13f, 750))
-            Text("${options.size}/${PhotoReviewRules.MAX_PICKED_VOLUMES}", style = uxText(11f, 400, UxColor.sub))
+            Text("용량별 가격", style = uxText(BottleMapTextSize.legacyFieldLabel13.value, 750))
+            Text("${options.size}/${PhotoReviewRules.MAX_PICKED_VOLUMES}", style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
         }
         if (x.primaryHasOption) OptionCard(x, null, 1, vm)
         x.options.forEachIndexed { i, _ -> OptionCard(x, i, if (x.primaryHasOption) i + 2 else i + 1, vm) }
         if (options.isEmpty()) {
             Text("인식된 옵션이 없어요. 가격을 입력하거나 아래에서 추가할 수 있어요.",
-                style = uxText(11f, 400, UxColor.muted), modifier = Modifier.padding(vertical = 9.dp))
+                style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted), modifier = Modifier.padding(vertical = 9.dp))
         }
         if (options.size < PhotoReviewRules.MAX_PICKED_VOLUMES) {
             Box(
@@ -746,11 +747,11 @@ private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReview
                     .border(1.dp, UxColor.line, RoundedCornerShape(10.dp))
                     .quietClick { vm.addOption(x.id) }.padding(10.dp).testTag("review-add-option-${x.id}"),
                 contentAlignment = Alignment.Center,
-            ) { Text("＋ 용량 옵션 추가", style = uxText(11f, 680)) }
+            ) { Text("＋ 용량 옵션 추가", style = uxText(BottleMapTextSize.legacyButton11.value, 680)) }
         }
         if (x.volumeSource == VolumeSource.DEFAULT && !x.bottle) {
             Text("매장 기본 용량 ${numberText(if (x.volume > 0) x.volume else 0.0).ifEmpty { "0" }}ml 적용",
-                style = uxText(11f, 400, UxColor.muted))
+                style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
         }
     }
 }
@@ -770,11 +771,11 @@ private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewView
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Text("${seq}번 옵션", style = uxText(11f, 400, UxColor.sub))
+            Text("${seq}번 옵션", style = uxText(BottleMapTextSize.legacyFieldLabel11.value, 400, UxColor.sub))
             Box(Modifier.widthIn(min = 45.dp).heightIn(min = 40.dp).quietClick { vm.removeOption(x.id, index) }
                 .testTag("review-option-remove-${x.id}-${index ?: "main"}"),
                 contentAlignment = Alignment.CenterEnd) {
-                Text("제거", style = uxText(12f, 400, UxColor.gold))
+                Text("제거", style = uxText(BottleMapTextSize.legacyButton12.value, 400, UxColor.gold))
             }
         }
         Row(
@@ -785,7 +786,7 @@ private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewView
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             ReviewCheckbox(bottle)
-            Text("Bottle 판매", style = uxText(12f, 400))
+            Text("Bottle 판매", style = uxText(BottleMapTextSize.legacyCheckLabel12.value, 400))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!bottle) {
@@ -807,11 +808,11 @@ private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewView
 private fun OptionInput(label: String, value: String, placeholder: String, invalid: Boolean, message: String,
     modifier: Modifier, tag: String, onCommit: () -> Unit, onChange: (String) -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = uxText(12f, 650, UxColor.sub))
+        Text(label, style = uxText(BottleMapTextSize.legacyFieldLabel12.value, 650, UxColor.sub))
         ReviewField(value, onChange, Modifier.fillMaxWidth().testTag(tag), placeholder = placeholder,
             fontWeight = 650, minHeight = 47.dp, radius = 9.dp, border = UxColor.line, invalid = invalid, paddingStart = 11.dp,
             paddingEnd = 11.dp, keyboardType = KeyboardType.Number,
             onFocusLost = onCommit, onImeAction = onCommit)
-        if (invalid) Text(message, style = uxText(10f, 400, UxColor.muted, lineHeight = 1.45f))
+        if (invalid) Text(message, style = uxText(BottleMapTextSize.legacyFieldMessage10.value, 400, UxColor.muted, lineHeight = 1.45f))
     }
 }

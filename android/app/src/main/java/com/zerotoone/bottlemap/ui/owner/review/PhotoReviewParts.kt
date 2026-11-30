@@ -46,45 +46,48 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.ReviewPaperIllustrationColors
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 /** Review-screen colours from the v18 CSS that are not palette roles. */
 internal object ReviewColor {
-    val pendingBorder = Color(0xFF715640)
-    val issueDivider = Color(0x7551473F)
-    val pourPanelBorder = Color(0xFF927049)
-    val pourPanelBg = Color(0xFF3D3026)
-    val detailsBg = Color(0xFF292521)
-    val detailNameBg = Color(0xFF332D28)
-    val selectedBg = Color(0xFF5E4833)
-    val selectedText = Color(0xFFFFE0B8)
-    val primaryChoiceBorder = Color(0xFF9E7A54)
-    val primaryChoiceText = Color(0xFFFFDDB0)
-    val publishBorder = Color(0xFF735B43)
-    val publishBg = Color(0xFF332B25)
-    val publishProgress = Color(0xFF806044)
-    val mergeNotice = Color(0xFFE4C397)
-    val mergeButtonBg = Color(0xFF514236)
-    val excludeBg = Color(0xFF382925)
-    val excludeBorder = Color(0xFF745149)
-    val excludeText = Color(0xFFEBD5CE)
-    val categoryBorder = Color(0xFF806B55)
-    val sourceBorder = Color(0xFF87715E)
-    val sourceFocusBorder = Color(0xFF9D5435)
-    val sourceFocusFill = Color(0x11F1E6D1)
-    val sourceFocusText = Color(0xFF30251B)
-    val sheetPaper = Color(0xFFE9DDC5)
-    val sheetBorder = Color(0xFF9A8469)
-    val sheetText = Color(0xFF443326)
-    val paperA = Color(0xFFC7B59A)
-    val paperB = Color(0xFFE5D7BF)
-    val paperC = Color(0xFFAD9372)
-    val paperLine = Color(0x186B5947)
-    val photoBackdrop = Color(0xDE0B0909)
-    val sheetScrim = Color(0xCA100E0D)
-    val checkboxOff = Color(0xFF3B3B3B)
+    val pendingBorder get() = BottleMapColors.legacyReviewPendingBorder
+    val issueDivider get() = BottleMapColors.legacyReviewIssueDivider
+    val pourPanelBorder get() = BottleMapColors.legacyReviewPourPanelBorder
+    val pourPanelBg get() = BottleMapColors.legacyReviewPourPanelBg
+    val detailsBg get() = BottleMapColors.legacyReviewDetailsBg
+    val detailNameBg get() = BottleMapColors.legacyReviewDetailNameBg
+    val selectedBg get() = BottleMapColors.legacyReviewSelectedBg
+    val selectedText get() = BottleMapColors.legacyReviewSelectedText
+    val primaryChoiceBorder get() = BottleMapColors.legacyReviewPrimaryChoiceBorder
+    val primaryChoiceText get() = BottleMapColors.legacyReviewPrimaryChoiceText
+    val publishBorder get() = BottleMapColors.legacyReviewPublishBorder
+    val publishBg get() = BottleMapColors.legacyReviewPublishBg
+    val publishProgress get() = BottleMapColors.legacyReviewPublishProgress
+    val mergeNotice get() = BottleMapColors.legacyReviewMergeNoticeText
+    val mergeButtonBg get() = BottleMapColors.legacyReviewMergeButtonBg
+    val excludeBg get() = BottleMapColors.legacyReviewExcludeBg
+    val excludeBorder get() = BottleMapColors.legacyReviewExcludeBorder
+    val excludeText get() = BottleMapColors.legacyReviewExcludeText
+    val categoryBorder get() = BottleMapColors.legacyReviewCategoryBorder
+    val sourceBorder get() = BottleMapColors.legacyReviewSourceBorder
+    val sourceFocusBorder get() = ReviewPaperIllustrationColors.focusBorder
+    val sourceFocusFill get() = ReviewPaperIllustrationColors.focusFill
+    val sourceFocusText get() = ReviewPaperIllustrationColors.focusText
+    val sheetPaper get() = ReviewPaperIllustrationColors.sheetPaper
+    val sheetBorder get() = ReviewPaperIllustrationColors.sheetBorder
+    val sheetText get() = ReviewPaperIllustrationColors.sheetText
+    val paperA get() = ReviewPaperIllustrationColors.paperA
+    val paperB get() = ReviewPaperIllustrationColors.paperB
+    val paperC get() = ReviewPaperIllustrationColors.paperC
+    val paperLine get() = ReviewPaperIllustrationColors.paperLine
+    val photoBackdrop get() = BottleMapColors.legacyPhotoViewerBackdrop
+    val sheetScrim get() = BottleMapColors.legacySheetScrim
+    val checkboxOff get() = BottleMapColors.legacyCheckboxOffBg
 }
 
 /**
@@ -97,7 +100,7 @@ internal fun ReviewField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    fontSize: Float = 13f,
+    fontSize: Float = BottleMapTextSize.legacyInput13.value,
     fontWeight: Int = 400,
     minHeight: Dp = 48.dp,
     radius: Dp = 10.dp,
@@ -167,7 +170,7 @@ internal fun ReviewChoice(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     minHeight: Dp = 48.dp,
-    fontSize: Float = 11f,
+    fontSize: Float = BottleMapTextSize.legacyButton11.value,
     horizontalPadding: Dp = 10.dp,
     verticalPadding: Dp = 7.dp,
     textAlign: TextAlign = TextAlign.Center,
@@ -261,7 +264,7 @@ internal fun SourceVisual(
                     .border(1.7.dp, ReviewColor.sourceFocusBorder, RoundedCornerShape(3.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(raw, style = uxText(13f, 700, ReviewColor.sourceFocusText, lineHeight = 1.45f, serif = true,
+                Text(raw, style = uxText(BottleMapTextSize.legacyPaperMockFocusLine13.value, 700, ReviewColor.sourceFocusText, lineHeight = 1.45f, serif = true,
                     letterSpacing = 0.15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 2.dp))
             }
@@ -276,12 +279,12 @@ internal fun SourceVisual(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (large) 12.dp else 3.dp, Alignment.CenterVertically),
                 ) {
-                    Text("WHISKY · DRINKS", style = uxText(if (large) 16f else 10f, 700, ReviewColor.sheetText,
+                    Text("WHISKY · DRINKS", style = uxText(if (large) BottleMapTextSize.legacyPaperMockHeader16.value else BottleMapTextSize.legacyPaperMockHeader10.value, 700, ReviewColor.sheetText,
                         serif = true, letterSpacing = 1.sp))
-                    Text(raw, style = uxText(if (large) 12f else 8f, 700, ReviewColor.sheetText), maxLines = 1,
+                    Text(raw, style = uxText(if (large) BottleMapTextSize.legacyPaperMockLine12.value else BottleMapTextSize.legacyPaperMockLine8.value, 700, ReviewColor.sheetText), maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
                     Text(if (large) "— 메뉴판 모의 이미지 —" else "— 가격 및 상품 정보 —",
-                        style = uxText(if (large) 12f else 8f, 700, ReviewColor.sheetText), maxLines = 1)
+                        style = uxText(if (large) BottleMapTextSize.legacyPaperMockLine12.value else BottleMapTextSize.legacyPaperMockLine8.value, 700, ReviewColor.sheetText), maxLines = 1)
                 }
             }
         }
