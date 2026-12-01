@@ -36,10 +36,12 @@ def test_the_page_and_its_files_are_served(client):
     assert '<script src="checks.js" defer></script>' in page.text
     assert '<script src="limits.js" defer></script>' in page.text
     assert '<script src="bars.js" defer></script>' in page.text
+    assert '<script src="changes.js" defer></script>' in page.text
     assert client.get("/admin/app.js").status_code == 200
     assert client.get("/admin/checks.js").status_code == 200
     assert client.get("/admin/limits.js").status_code == 200
     assert client.get("/admin/bars.js").status_code == 200
+    assert client.get("/admin/changes.js").status_code == 200
     assert client.get("/admin/style.css").status_code == 200
 
 

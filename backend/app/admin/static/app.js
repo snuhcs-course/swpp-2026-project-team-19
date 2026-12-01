@@ -1,6 +1,7 @@
 // Operator dashboard for owner applications (API spec 3.11.4, 3.11.6-3.11.8, 3.11.13).
-// The menu item check tab (3.18) is in checks.js, the bar tab (3.4, 3.6, 3.7, 3.11.10) in bars.js and the
-// request count reset tab (3.11.19) in limits.js; they use the helpers here.
+// The menu item check tab (3.18) is in checks.js, the bar tab (3.4, 3.6, 3.7, 3.11.10) in bars.js, the bar
+// change request tab (3.20) in changes.js and the request count reset tab (3.11.19) in limits.js; they use the
+// helpers here.
 // Data from the API is always put on the page as text (textContent), never as HTML.
 "use strict";
 
@@ -232,6 +233,7 @@ function clearDashboard() {
   closeDetail();
   clearChecks();
   clearBars();
+  clearChanges();
   clearLimits();
 }
 
@@ -271,6 +273,7 @@ async function start() {
   loadList(true);
   if (location.hash === "#checks") selectTab("checks");
   else if (location.hash === "#bars") selectTab("bars");
+  else if (location.hash === "#changes") selectTab("changes");
   else if (location.hash === "#limits") selectTab("limits");
 }
 

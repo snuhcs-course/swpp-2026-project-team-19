@@ -225,3 +225,13 @@ ul.plain-list { margin: 0; padding-left: 18px; }
 code.id, input.id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .copyable { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 button.small { padding: 1px 8px; font-size: 12px; }
+
+/* Bar change requests (changes.js) */
+table.compare { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.compare thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.compare tbody th { color: var(--muted); font-weight: normal; white-space: nowrap; }
+.compare td.requested { font-weight: 600; }
+.map-label { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #fff; background: var(--muted); }
+.map-label.asked { background: var(--accent); }
+.map-label.found { background: var(--ok); }
