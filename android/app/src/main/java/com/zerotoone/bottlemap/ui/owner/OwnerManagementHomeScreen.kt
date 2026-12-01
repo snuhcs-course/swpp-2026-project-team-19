@@ -99,6 +99,7 @@ private fun OwnerManagerIcon(icon: BmIconId) {
 @Composable
 private fun OwnerQuickCard(
     modifier: Modifier, icon: BmIconId, title: String, footer: String, onClick: () -> Unit,
+    review: com.zerotoone.bottlemap.data.owner.OwnerBarChange? = null,
 ) {
     Surface(
         modifier = modifier.ownerQuietClick(onClick = onClick),
@@ -110,12 +111,15 @@ private fun OwnerQuickCard(
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                OwnerManagerIcon(icon)
-                Text(title, modifier = Modifier.weight(1f).testTag("owner-home-info-title"),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontSize = ownerHomeCardTitleSize,
-                    fontWeight = FontWeight.Bold, softWrap = true)
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    OwnerManagerIcon(icon)
+                    Text(title, modifier = Modifier.weight(1f).testTag("owner-home-info-title"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontSize = ownerHomeCardTitleSize,
+                        fontWeight = FontWeight.Bold, softWrap = true)
+                }
+                Box(Modifier.padding(start = 37.dp)) { OwnerBarChangeBadge(review) }
             }
             OwnerManagerFooter(footer, onClick)
         }
@@ -148,6 +152,7 @@ fun OwnerManagementHomeScreen(
     onMenu: () -> Unit,
     onAddBar: () -> Unit,
     onJob: (MockImportStatus) -> Unit,
+    onSettings: (() -> Unit)? = null,
 ) {
     val selected = activeBar(state)
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -155,8 +160,22 @@ fun OwnerManagementHomeScreen(
     var changingException by rememberSaveable { mutableStateOf(false) }
     val ownerScope=rememberCoroutineScope()
     val now = rememberOwnerNow()
+    val selectedBarId = selected?.second?.barId
+    androidx.compose.runtime.LaunchedEffect(selectedBarId) {
+        if (selectedBarId != null) try {
+            viewModel.loadBarChange(selectedBarId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            error = failure.actionErrorMessage("변경 요청을 불러오지 못했어요.")
+        }
+    }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        V4Toolbar(null, onBack)
+        if (onSettings == null) V4Toolbar(null, onBack) else V4Toolbar(null, onBack) {
+            androidx.compose.material3.IconButton(onClick = onSettings) {
+                BmIcon(BmIconId.SETTINGS, "매장 설정")
+            }
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = BottleMapSpacing.screenHorizontal),
@@ -211,7 +230,8 @@ fun OwnerManagementHomeScreen(
                             OwnerQuickCard(
                                 Modifier.weight(1f).heightIn(min = equalHeight)
                                     .testTag("owner-home-info-card"),
-                                BmIconId.MANAGE_BAR, "매장 정보 관리", "사진 · 소개 · 영업시간", onInfo
+                                BmIconId.MANAGE_BAR, "매장 정보 관리", "사진 · 소개 · 영업시간", onInfo,
+                                review = snapshot.barChangeRequests[bar.barId],
                             )
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = equalHeight)

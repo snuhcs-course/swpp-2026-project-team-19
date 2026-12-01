@@ -132,6 +132,8 @@ fun OwnerOnboardingScreen(
     var menuCapturePath by rememberSaveable { mutableStateOf<String?>(null) }
     var cancelId by remember { mutableStateOf<String?>(null) }
     var dismissId by remember { mutableStateOf<String?>(null) }
+    var dismissCanceledId by remember { mutableStateOf<String?>(null) }
+    var dismissClosedId by remember { mutableStateOf<String?>(null) }
     var activeApplicationId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingReview by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -618,6 +620,30 @@ fun OwnerOnboardingScreen(
             }
         }
     )
+    dismissCanceledId?.let { id ->
+        com.zerotoone.bottlemap.ui.common.OwnerBottomConfirmSheet(
+            title = "이 신청을 목록에서 삭제할까요?",
+            message = "내 매장 관리에서 이 카드가 사라져요. 같은 매장은 다시 신청할 수 있어요.",
+            confirmLabel = "목록에서 삭제", cancelLabel = "닫기",
+            onConfirm = {
+                runCatching { viewModel.dismissCanceledApplication(id) }
+                    .onSuccess { dismissCanceledId = null }.onFailure { error = it.actionErrorMessage() }
+            },
+            onDismiss = { dismissCanceledId = null },
+        )
+    }
+    dismissClosedId?.let { id ->
+        com.zerotoone.bottlemap.ui.common.OwnerBottomConfirmSheet(
+            title = "이 매장을 목록에서 삭제할까요?",
+            message = "폐업 처리된 매장 카드가 내 목록에서 사라져요.",
+            confirmLabel = "목록에서 삭제", cancelLabel = "닫기",
+            onConfirm = {
+                runCatching { viewModel.dismissClosedBarForFixture(id) }
+                    .onSuccess { dismissClosedId = null }.onFailure { error = it.actionErrorMessage() }
+            },
+            onDismiss = { dismissClosedId = null },
+        )
+    }
     if(showPhoneConsent && screen==RegPage.BARPHONE) ModalBottomSheet(
         onDismissRequest={showPhoneConsent=false},containerColor=RegistrationV4.surface,
         contentColor=RegistrationV4.text,
@@ -745,6 +771,8 @@ fun OwnerOnboardingScreen(
                             },
                             onCancel={id->cancelId=id},
                             onDismiss={id->dismissId=id},
+                            onDismissCanceled = { dismissCanceledId = it },
+                            onDismissClosed = { dismissClosedId = it },
                             onReapply={app->
                                 save(reapplicationDraftFromRejected(app))
                                 editingReview=false

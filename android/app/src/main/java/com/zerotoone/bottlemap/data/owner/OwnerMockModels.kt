@@ -21,6 +21,8 @@ data class MockOwnerSnapshot(
     val nextLocalId: Long = 1L,
     // Local Mock tombstones: canonical bar + product retains its menu-item ID after deletion/reset.
     val menuItemIdHistory: Map<String, String> = emptyMap(),
+    val barChangeRequests: Map<String, OwnerBarChange> = emptyMap(),
+    val dismissedClosedBarIds: Set<String> = emptySet(), // Mock only
 )
 
 data class MockBar(
@@ -40,6 +42,8 @@ data class MockBar(
     val lastMenuPublishedAtEpochMs: Long? = null, // Independent from owner verification; local Mock only
     // Mock only: keeping a private bar number is not in the live API contract.
     val phonePublic: Boolean = true,
+    val isPublic: Boolean = true,
+    val closedAtEpochMs: Long? = null, // Mock only: §3.7 has active/inactive, not permanent closure.
 )
 
 enum class MockPhotoKind { BAR_GALLERY, MENU_CAPTURE, REGISTRATION_ATTACHMENT }

@@ -47,29 +47,67 @@ class OwnerRepositoryHttpTest {
             val repository = loadOwner(server)
             val original = repository.readyBar()
 
-            server.respond("PATCH", barPath, barJson("Updated bar"))
-            server.respond("GET", "/api/me/bars", """{"items":[${barJson("Updated bar")}]}""")
-            repository.saveBarLive(original.copy(name = "Updated bar"))
-            assertEquals("Updated bar", repository.readyBar().name)
-            assertEquals(mapOf("name" to "Updated bar"), server.requestsTo("PATCH", barPath).single().json())
+            val updated = barJson("Test bar", "Updated description")
+            server.respond("PATCH", barPath, updated)
+            server.respond("GET", "/api/me/bars", """{"items":[$updated]}""")
+            repository.saveBarLive(original.copy(description = "Updated description"))
+            assertEquals("Updated description", repository.readyBar().description)
+            assertEquals(mapOf("description" to "Updated description"), server.requestsTo("PATCH", barPath).single().json())
 
             server.respond("PATCH", barPath, """
                 {"error":{"code":"VALIDATION_FAILED","message":"Invalid bar",
-                  "fieldErrors":[{"path":"name","code":"STRING_TOO_SHORT","message":"Name is required"}]}}
+                  "fieldErrors":[{"path":"description","code":"STRING_TOO_LONG","message":"Description is too long"}]}}
             """.trimIndent(), status = 422)
             val error = runCatching {
-                repository.saveBarLive(repository.readyBar().copy(name = ""))
+                repository.saveBarLive(repository.readyBar().copy(description = "x".repeat(101)))
             }.exceptionOrNull() as BottleMapApiException
             assertEquals(422, error.httpStatus)
             assertEquals("VALIDATION_FAILED", error.code)
-            assertEquals("name", error.fieldErrors.single().path)
-            assertEquals("STRING_TOO_SHORT", error.fieldErrors.single().code)
-            assertEquals("Updated bar", repository.readyBar().name)
+            assertEquals("description", error.fieldErrors.single().path)
+            assertEquals("STRING_TOO_LONG", error.fieldErrors.single().code)
+            assertEquals("Updated description", repository.readyBar().description)
             assertEquals(2, server.requestsTo("PATCH", barPath).size)
             assertTrue(server.requestsTo("GET", "$barPath/menu").isNotEmpty())
             assertOwnerRequests(server)
         }
     }
+
+    @Test
+    fun barChangeRequestUsesItsOwnRoutesAndDoesNotPublishThePendingName() = runTest {
+        FakeOwnerServer().use { server ->
+            serveOwnerAccount(server)
+            val repository = loadOwner(server)
+            val requestId = "00000000-0000-4000-8000-000000000005"
+            val path = "$barPath/change-requests"
+            val pending = """{"changeRequestId":"$requestId","barId":"$barId","status":"pending","requested":{"name":"New name"}}"""
+            server.respond("GET", path, """{"items":[]}""")
+            repository.loadBarChange(barId)
+            server.respond("POST", path, pending, status = 201)
+            repository.requestBarChange(barId, OwnerBarChangeFields(name = "New name"))
+            assertEquals(OwnerBarChangeStatus.PENDING, repository.readyChanges().getValue(barId).status)
+            assertEquals("Test bar", repository.readyBar().name)
+            assertEquals(mapOf("name" to "New name"), server.requestsTo("POST", path).single().json())
+            assertTrue(server.requestsTo("PATCH", barPath).isEmpty())
+
+            val canceled = pending.replace("pending", "canceled")
+            server.respond("POST", "/api/bar-change-requests/$requestId/cancel", canceled)
+            repository.cancelBarChange(repository.readyChanges().getValue(barId))
+            assertEquals(OwnerBarChangeStatus.CANCELED, repository.readyChanges().getValue(barId).status)
+            assertEquals("Test bar", repository.readyBar().name)
+
+            val approved = pending.replace("pending", "approved")
+                .replace(requestId, "00000000-0000-4000-8000-000000000006")
+            server.respond("GET", path, """{"items":[$approved]}""")
+            server.respond("GET", barPath, barJson("New name"))
+            repository.loadBarChange(barId)
+            assertEquals("New name", repository.readyBar().name)
+            assertEquals(OwnerBarChangeStatus.APPROVED, repository.readyChanges().getValue(barId).status)
+            assertOwnerRequests(server)
+        }
+    }
+
+    private fun LiveOwnerScreenRepository.readyChanges() =
+        (state.value as MockOwnerLoadState.Ready).snapshot.barChangeRequests
 
     @Test
     fun photoReviewSendsDraftVersionsAndPreservesLocalEditOnConflict() = runTest {
@@ -151,9 +189,9 @@ class OwnerRepositoryHttpTest {
         server.respond("GET", "$barPath/menu-imports", """{"items":[]}""")
     }
 
-    private fun barJson(name: String) = """
+    private fun barJson(name: String, description: String = "") = """
         {"barId":"$barId","name":"$name","address":"Seoul","latitude":37.0,"longitude":127.0,
-          "status":"active","defaultPourMl":30}
+          "status":"active","defaultPourMl":30,"description":"$description"}
     """.trimIndent()
 
     private fun reviewJson(draft: String = "null") = """

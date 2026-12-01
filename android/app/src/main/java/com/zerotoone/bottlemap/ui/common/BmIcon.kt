@@ -50,6 +50,7 @@ enum class BmIconId(internal val resId: Int) {
     REVIEW(R.drawable.ic_bm_review),
     PUBLISH(R.drawable.ic_bm_publish),
     MANAGE_BAR(R.drawable.ic_bm_manage_bar),
+    SETTINGS(R.drawable.ic_bm_settings),
     CERTIFICATE(R.drawable.ic_bm_certificate),
 }
 

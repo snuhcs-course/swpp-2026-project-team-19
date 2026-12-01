@@ -40,6 +40,8 @@ enum class OwnerPage(val group: OwnerFlowGroup, val htmlId: String, val title: S
     MGR_HOURS(OwnerFlowGroup.MANAGEMENT, "hours", "정규 영업시간"),
     MGR_TAGS(OwnerFlowGroup.MANAGEMENT, "tags", "매장 태그"),
     MGR_INFO(OwnerFlowGroup.MANAGEMENT, "info", "매장 정보"),
+    MGR_BASIC_INFO(OwnerFlowGroup.MANAGEMENT, "basicInfo", "매장 기본 정보"),
+    MGR_SETTINGS(OwnerFlowGroup.MANAGEMENT, "settings", "매장 설정"),
     MGR_PHOTOS(OwnerFlowGroup.MANAGEMENT, "photoEdit", "매장 사진 관리"),
     MGR_MENU(OwnerFlowGroup.MANAGEMENT, "menu", "메뉴 관리"),
     MGR_ITEM(OwnerFlowGroup.MANAGEMENT, "item", "메뉴 추가 · 수정"),

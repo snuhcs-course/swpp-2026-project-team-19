@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,8 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -68,6 +65,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.zerotoone.bottlemap.data.owner.MockBar
 import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
+import com.zerotoone.bottlemap.data.owner.visibleReview
 import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
 import com.zerotoone.bottlemap.data.owner.MockWeeklyHours
 import com.zerotoone.bottlemap.ui.common.OwnerActionButton
@@ -121,14 +119,11 @@ fun OwnerInfoHtmlV4Screen(
     viewModel: OwnerMockViewModel,
     onBack: () -> Unit,
     onPhotos: () -> Unit,
+    onBasicInfo: () -> Unit = {},
 ) {
     val selected = ownerInfoBar(state)
     val bar = selected?.second
-    var name by rememberSaveable(bar?.barId) { mutableStateOf(bar?.name.orEmpty()) }
     var intro by rememberSaveable(bar?.barId) { mutableStateOf(bar?.description.orEmpty()) }
-    var address by rememberSaveable(bar?.barId) { mutableStateOf(bar?.address.orEmpty()) }
-    var phone by rememberSaveable(bar?.barId) { mutableStateOf(bar?.phone.orEmpty()) }
-    var phonePublic by rememberSaveable(bar?.barId) { mutableStateOf(bar?.phonePublic ?: false) }
     var pour by rememberSaveable(bar?.barId) {
         mutableStateOf(bar?.defaultPourMl?.toString().orEmpty())
     }
@@ -145,14 +140,12 @@ fun OwnerInfoHtmlV4Screen(
     var wheelDay by rememberSaveable { mutableStateOf(0) }
     var wheelPart by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
-    var mapVisible by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by rememberSaveable { mutableStateOf(false) }
     val saveScope=rememberCoroutineScope()
     var discardPrompt by rememberSaveable { mutableStateOf(false) }
     val hasEdits = bar != null && (
-        name != bar.name || intro != bar.description.orEmpty() ||
-        address != bar.address || phone != bar.phone.orEmpty() || phonePublic!=bar.phonePublic ||
+        intro != bar.description.orEmpty() ||
         pour != bar.defaultPourMl?.toString().orEmpty() ||
         selectedTags != bar.tags || weekly != bar.weeklyHours
     )
@@ -182,12 +175,12 @@ fun OwnerInfoHtmlV4Screen(
     )
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val validation = barInfoError(name, intro, address, phone, pour)
+    val validation = bar?.let { barInfoError(it.name, intro, it.address, it.phone.orEmpty(), pour) }
         ?: weeklyHoursError(weekly)
     Column(Modifier.fillMaxSize().background(V4Color.background)) {
         V4Toolbar(null, ::requestExit)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            Modifier.weight(1f).verticalScroll(rememberScrollState())
                 .pointerInput(Unit) {
                     detectTapGestures(onTap = {
                         focusManager.clearFocus()
@@ -233,39 +226,35 @@ fun OwnerInfoHtmlV4Screen(
                 }
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(V4Color.line))
 
-                V4FormField("매장명", name, { name = it; error = null },
-                    testTag = "owner-info-name")
+                val request = selected.first.barChangeRequests[bar.barId].visibleReview()
+                Row(
+                    Modifier.fillMaxWidth().ownerQuietClick(onClick = onBasicInfo)
+                        .testTag("owner-info-basic"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text("매장 기본 정보", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            OwnerBarChangeBadge(request)
+                        }
+                        Text("매장명 · 주소 · 위치 · 전화번호", color = V4Color.sub, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = onBasicInfo) {
+                        Text(if (request != null) "보기 ›" else "편집 ›", color = V4Color.primary, fontSize = 12.sp)
+                    }
+                }
+                Spacer(Modifier.fillMaxWidth().height(1.dp).background(V4Color.line))
+                Text("소개 및 운영 정보", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 V4FormField("한 줄 소개", intro, {
                     intro = it.take(100); error = null
-                }, singleLine = false)
+                }, singleLine = false, testTag = "owner-info-intro")
                 V4FormField("매장 기본 잔 용량 (ml)", pour, {
                     pour = it.filter(Char::isDigit).take(3); error = null
                 }, placeholder = "예: 30", keyboardType = KeyboardType.Number)
-                V4FormField("전화번호", phone, { phone = it.take(30); error = null },
-                    keyboardType = KeyboardType.Phone, labelTrailing = {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Text("공개",color=V4Color.sub,fontSize=13.sp)
-                            Checkbox(checked=phonePublic,onCheckedChange={phonePublic=it;error=null},
-                                enabled=!saving,modifier=Modifier.testTag("owner-info-phone-public").semantics { contentDescription="전화번호 공개" })
-                        }
-                    })
-                V4FormField("주소", address, { address = it; error = null })
-                Box(Modifier.fillMaxWidth().height(38.dp)
-                    .background(V4Color.elevated, RoundedCornerShape(8.dp))
-                    .border(1.dp, V4Color.line, RoundedCornerShape(8.dp))
-                    .ownerQuietClick { mapVisible = !mapVisible },
-                    contentAlignment = Alignment.Center) {
-                    Text("⌖  " + (if (mapVisible) "위치 접기" else "위치 확인"),
-                        color = V4Color.text, fontSize = 12.sp)
-                }
-                if (mapVisible) {
-                    Box(Modifier.fillMaxWidth().height(155.dp)
-                        .background(V4Color.surface, RoundedCornerShape(8.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Text("위치 미리보기", color = V4Color.sub, fontSize = 12.sp)
-                    }
-                }
-
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(V4Color.line))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
@@ -395,10 +384,16 @@ fun OwnerInfoHtmlV4Screen(
                     Text(it, color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall)
                 }
+            }
+        }
+        if (bar != null) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
                 Button(onClick = {
                     if(!saving) {
-                        val modified=withBarInfo(bar,name,intro,address,phone,pour)
-                            .copy(tags=selectedTags,phonePublic=phonePublic)
+                        val modified=bar.copy(
+                            description=intro.trim().ifBlank { null },
+                            defaultPourMl=pour.toIntOrNull(), tags=selectedTags,
+                        )
                         saving=true
                         saveScope.launch {
                             try {
@@ -412,12 +407,11 @@ fun OwnerInfoHtmlV4Screen(
                         }
                     }
                 }, modifier = Modifier.fillMaxWidth().height(56.dp)
-                    .testTag("owner-info-save"), enabled = validation == null,
+                    .testTag("owner-info-save"), enabled = validation == null && hasEdits && !saving,
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = V4Color.primary, contentColor = V4Color.background)
                 ) { Text("저장하기", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
-                Spacer(Modifier.height(20.dp))
             }
         }
     }

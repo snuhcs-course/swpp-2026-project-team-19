@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.data.owner
 
+import com.zerotoone.bottlemap.network.BottleMapApiException
+
 import com.zerotoone.bottlemap.ui.common.userMessage
 import com.zerotoone.bottlemap.ui.common.isNetworkFailure
 import com.zerotoone.bottlemap.ui.common.notifyNetworkError
@@ -177,6 +179,8 @@ class LiveOwnerScreenRepository(
     private val local = LocalOwnerMockRepository(InMemoryMockOwnerStateStore())
     private var pendingApplicationId: String? = null
     private val pendingCoverStore = PendingOwnerCoverStore(app.noBackupFilesDir)
+    private val hiddenApplications = app.getSharedPreferences("owner_hidden_applications", Context.MODE_PRIVATE)
+    private val hiddenRejectedChanges = app.getSharedPreferences("owner_hidden_rejected_changes", Context.MODE_PRIVATE)
     @Volatile var pendingCoverWarning: String? = null
         private set
     @Volatile var lastRefreshWarning: String? = null
@@ -225,14 +229,22 @@ class LiveOwnerScreenRepository(
 
     private fun publishSnapshot(
         value: MockOwnerSnapshot, resetSessionDraft: Boolean = false,
+        keepBarChanges: Boolean = true,
     ) = synchronized(registrationDraftLock) {
         val current = when (val now = local.state.value) {
             is MockOwnerLoadState.Ready -> now.snapshot
             is MockOwnerLoadState.Empty -> now.snapshot
             else -> lastReadySnapshot
         }
-        val effective = if (resetSessionDraft) value
-            else keepLatestOwnerRegistrationDraft(value, current)
+        val effective = if (resetSessionDraft) value else {
+            val latest = keepLatestOwnerRegistrationDraft(value, current)
+            latest.copy(
+                barChangeRequests = (if (keepBarChanges) current.barChangeRequests else value.barChangeRequests)
+                    .filterKeys { id -> latest.bars.any { it.barId == id } },
+                dismissedApplicationIds = current.dismissedApplicationIds +
+                    sessionSubject?.let { hiddenApplications.getStringSet(it, emptySet()).orEmpty() }.orEmpty(),
+            )
+        }
         lastReadySnapshot = effective
         local.replaceFromBackend(effective)
     }
@@ -259,6 +271,7 @@ class LiveOwnerScreenRepository(
     private fun toBar(bar: OwnedBarDto): MockBar = MockBar(
         barId = bar.barId, name = bar.name, address = bar.address, phone = bar.phone,
         phonePublic = bar.phonePublic,
+        isPublic = bar.status == "active",
         latitude = bar.latitude, longitude = bar.longitude,
         description = bar.description, tags = bar.tags,
         defaultPourMl = bar.defaultPourMl ?: 30,
@@ -691,11 +704,9 @@ class LiveOwnerScreenRepository(
 
     private suspend fun persistBar(old: MockBar, bar: MockBar): Boolean {
         val changes = mutableMapOf<String, Any?>()
-        if(old.name != bar.name) changes["name"] = bar.name
-        requireMovedBarCoordinates(old, bar)?.let { (latitude, longitude) ->
-            changes["address"] = bar.address
-            changes["latitude"] = latitude
-            changes["longitude"] = longitude
+        require(old.name == bar.name && old.address == bar.address &&
+            old.latitude == bar.latitude && old.longitude == bar.longitude) {
+            "매장명, 주소, 위치는 매장 기본 정보에서 변경을 요청해 주세요."
         }
         if(old.phone != bar.phone) changes["phone"] = bar.phone
         if(old.phonePublic != bar.phonePublic) changes["phonePublic"] = bar.phonePublic
@@ -1390,6 +1401,107 @@ class LiveOwnerScreenRepository(
         error("매장 검색은 서버 검색 API를 사용해 주세요.")
     override fun dismissRejectedForFixture(applicationId: String) =
         local.dismissRejectedForFixture(applicationId)
+    override fun dismissCanceledApplication(applicationId: String) = synchronized(registrationDraftLock) {
+        val subject = checkNotNull(sessionSubject)
+        val current = snapshot()
+        require(current.applications.any { it.applicationId == applicationId && it.status == MockApplicationStatus.CANCELED })
+        val dismissed = hiddenApplications.getStringSet(subject, emptySet()).orEmpty() + applicationId
+        hiddenApplications.edit().putStringSet(subject, dismissed).apply()
+        publishSnapshot(current)
+    }
+
+    override fun closeBarForFixture(barId: String, closedAtEpochMs: Long) =
+        error("폐업 처리는 현재 서버에서 지원하지 않아요.")
+
+    override fun dismissClosedBarForFixture(barId: String) =
+        error("폐업 처리는 현재 서버에서 지원하지 않아요.")
+
+    private fun acceptBarChange(barId: String, result: com.zerotoone.bottlemap.network.BarChangeRequestDto?) {
+        val now = snapshot()
+        val changes = if (result == null) now.barChangeRequests - barId else {
+            check(result.barId == barId)
+            val fields = result.requested
+            val status = OwnerBarChangeStatus.valueOf(result.status.uppercase(java.util.Locale.ROOT))
+            now.barChangeRequests + (barId to OwnerBarChange(
+                result.changeRequestId, result.barId, status,
+                OwnerBarChangeFields(fields.name, fields.address, fields.latitude, fields.longitude),
+                result.rejectionReason,
+            ))
+        }
+        publishSnapshot(now.copy(barChangeRequests = changes), keepBarChanges = false)
+    }
+
+    private suspend fun refreshBarChange(barId: String, subject: String) {
+        val newest = remote.getBarChangeRequests(barId).firstOrNull()
+        if (accessToken()?.let(::sessionKey) != subject || sessionSubject != subject) return
+        if (newest?.status == "approved" && snapshot().barChangeRequests[barId]?.let {
+                it.id == newest.changeRequestId && it.status == OwnerBarChangeStatus.APPROVED
+            } != true) {
+            val bar = remote.getOwnedBar(barId)
+            if (accessToken()?.let(::sessionKey) != subject || sessionSubject != subject) return
+            acceptBar(bar)
+        }
+        val hidden = newest?.status == "rejected" &&
+            newest.changeRequestId in hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty()
+        acceptBarChange(barId, newest.takeUnless { hidden })
+    }
+
+    override suspend fun loadBarChange(barId: String) = writeMutex.withLock {
+        val subject = accessToken()?.let(::sessionKey) ?: return@withLock
+        if (sessionSubject == subject) refreshBarChange(barId, subject)
+    }
+
+    override suspend fun requestBarChange(barId: String, fields: OwnerBarChangeFields) = writeMutex.withLock {
+        require(!fields.phoneChanged)
+        val subject = checkNotNull(accessToken()?.let(::sessionKey))
+        check(sessionSubject == subject)
+        val body = com.zerotoone.bottlemap.network.BarChangeFieldsDto(
+            fields.name, fields.address, fields.latitude, fields.longitude,
+        )
+        try {
+            val result = remote.requestBarChange(barId, body)
+            if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+                check(result.status == "pending")
+                acceptBarChange(barId, result)
+            }
+        } catch (failure: BottleMapApiException) {
+            if (failure.code == "BAR_CHANGE_REQUEST_EXISTS") refreshBarChange(barId, subject)
+            throw failure
+        }
+    }
+
+    override suspend fun cancelBarChange(request: OwnerBarChange) = writeMutex.withLock {
+        val subject = checkNotNull(accessToken()?.let(::sessionKey))
+        check(sessionSubject == subject)
+        if (request.status == OwnerBarChangeStatus.REJECTED) {
+            // §3.20.4 rejects terminal requests. This hides only the owner's local card.
+            check(snapshot().barChangeRequests[request.barId] == request)
+            val hidden = hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty() + request.id
+            hiddenRejectedChanges.edit().putStringSet(subject, hidden).apply()
+            acceptBarChange(request.barId, null)
+            return@withLock
+        }
+        try {
+            val result = remote.cancelBarChange(request.id)
+            if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+                check(result.status == "canceled" && result.changeRequestId == request.id)
+                acceptBarChange(request.barId, result)
+            }
+        } catch (failure: BottleMapApiException) {
+            if (failure.code in setOf("INVALID_CHANGE_REQUEST_STATE", "BAR_CHANGE_REQUEST_NOT_FOUND")) {
+                refreshBarChange(request.barId, subject)
+            }
+            throw failure
+        }
+    }
+
+    override suspend fun setBarPublic(barId: String, public: Boolean) = confirmedWrite {
+        acceptBar(remote.updateBar(barId, mapOf("status" to if (public) "active" else "inactive")))
+    }
+
+    override suspend fun setBarPhonePublic(barId: String, public: Boolean) = confirmedWrite {
+        acceptBar(remote.updateBar(barId, mapOf("phonePublic" to public)))
+    }
     override fun saveBrand(brand: MockBrand) =
         error("브랜드는 메뉴 저장 시 함께 등록해 주세요.")
     override fun saveCatalogProduct(product: MockCatalogProduct) =

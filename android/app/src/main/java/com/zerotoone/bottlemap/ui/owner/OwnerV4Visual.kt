@@ -163,11 +163,12 @@ internal fun V4HourButton(text: String, onClick: ()->Unit, modifier: Modifier = 
 
 /** HTML top bar: small section caption next to a standalone back arrow. */
 @Composable
-internal fun V4Toolbar(title: String?, onBack: () -> Unit) {
+internal fun V4Toolbar(title: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
     // All owner back arrows use the same x/y, 48dp touch target and title style
     // as the account '내 정보' header. A blank title preserves back-only screens.
     Box(Modifier.fillMaxWidth().background(V4Color.background)) {
         AccountHeader(title.orEmpty(), onBack)
+        if (trailing != null) Box(Modifier.align(Alignment.CenterEnd)) { trailing() }
     }
 }
 

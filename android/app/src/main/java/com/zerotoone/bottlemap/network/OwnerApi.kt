@@ -46,6 +46,25 @@ interface OwnerApi {
         @Path("barId") barId: String,
     ): OwnedBarDto
 
+    @GET("api/bars/{barId}/change-requests")
+    suspend fun getBarChangeRequests(
+        @Header("Authorization") authorization: String,
+        @Path("barId") barId: String,
+    ): BarChangeRequestsDto
+
+    @POST("api/bars/{barId}/change-requests")
+    suspend fun requestBarChange(
+        @Header("Authorization") authorization: String,
+        @Path("barId") barId: String,
+        @Body body: BarChangeFieldsDto,
+    ): BarChangeRequestDto
+
+    @POST("api/bar-change-requests/{changeRequestId}/cancel")
+    suspend fun cancelBarChange(
+        @Header("Authorization") authorization: String,
+        @Path("changeRequestId") changeRequestId: String,
+    ): BarChangeRequestDto
+
     @retrofit2.http.PATCH("api/bars/{barId}")
     suspend fun updateOwnedBar(
         @Header("Authorization") authorization: String,

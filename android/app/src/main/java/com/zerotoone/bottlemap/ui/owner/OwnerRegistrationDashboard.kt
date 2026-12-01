@@ -28,21 +28,25 @@ internal fun OwnerRegistrationDashboard(
     onCancel: (String) -> Unit,
     onDismiss: (String) -> Unit,
     onReapply: (MockOwnerApplication) -> Unit,
+    onDismissCanceled: (String) -> Unit = {},
+    onDismissClosed: (String) -> Unit = {},
 ) {
+    val visibleBars = snapshot.bars.filterNot { it.barId in snapshot.dismissedClosedBarIds }
     val visible=snapshot.applications.filterNot {
         it.applicationId in snapshot.dismissedApplicationIds
     }.filterNot {
         it.status==MockApplicationStatus.APPROVED &&
             snapshot.bars.any { b -> b.barId==it.barId }
     }
-    if(snapshot.bars.isEmpty() && visible.isEmpty()){
+    if(visibleBars.isEmpty() && visible.isEmpty()){
         RegistrationIntro()
         Spacer(Modifier.height(16.dp))
         RegistrationButton("시작하기",onClick=onRegister)
         return
     }
-    if(snapshot.bars.isNotEmpty()){
-        snapshot.bars.forEach { bar ->
+    if(visibleBars.isNotEmpty()){
+        visibleBars.forEach { bar ->
+            val closedAt = bar.closedAtEpochMs
             Column(Modifier.fillMaxWidth()
                 .background(RegistrationV4.surface,RoundedCornerShape(16.dp))
                 .padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -51,15 +55,26 @@ internal fun OwnerRegistrationDashboard(
                     Text(bar.name,Modifier.weight(1f),fontSize=16.sp,lineHeight=24.sp,
                         color=RegistrationV4.text,fontWeight=FontWeight.SemiBold)
                     RegistrationDashboardBadge(
-                        if(snapshot.hasPublishedInitialReview(bar.barId))"승인됨" else "메뉴 확인 필요",
-                        "approved")
+                        when {
+                            closedAt != null -> "폐업"
+                            !bar.isPublic -> "일시 비공개"
+                            snapshot.hasPublishedInitialReview(bar.barId) -> "승인됨"
+                            else -> "메뉴 확인 필요"
+                        }, if (closedAt != null) "rejected" else "approved")
                 }
-                Text(bar.address,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
-                Spacer(Modifier.height(8.dp))
-                RegistrationDashboardAction(
-                    "매장 관리하기",
-                    primary=true,onClick={onManage(bar)}
-                )
+                if (closedAt != null) {
+                    val date = java.time.Instant.ofEpochMilli(closedAt)
+                        .atZone(java.time.ZoneId.of("Asia/Seoul"))
+                        .format(java.time.format.DateTimeFormatter.ofPattern("MM월 dd일", Locale.KOREAN))
+                    RegistrationEndedCardFooter("${date}에 폐업 처리 됐어요.") { onDismissClosed(bar.barId) }
+                } else {
+                    Text(bar.address,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
+                    Spacer(Modifier.height(8.dp))
+                    RegistrationDashboardAction(
+                        "매장 관리하기",
+                        primary=true,onClick={onManage(bar)}
+                    )
+                }
             }
         }
     }
@@ -98,8 +113,12 @@ internal fun OwnerRegistrationDashboard(
                     reviewTime!=null -> "${date}에 검토했어요"
                     else -> "${date}에 신청했어요"
                 }
-                Text(message,color=RegistrationV4.secondary,
-                    fontSize=14.sp,lineHeight=21.sp)
+                if (app.status == MockApplicationStatus.CANCELED) {
+                    RegistrationEndedCardFooter(message) { onDismissCanceled(app.applicationId) }
+                } else {
+                    Text(message,color=RegistrationV4.secondary,
+                        fontSize=14.sp,lineHeight=21.sp)
+                }
                 when(app.status){
                     MockApplicationStatus.PENDING -> {
                         Spacer(Modifier.height(12.dp))
@@ -154,9 +173,7 @@ internal fun OwnerRegistrationDashboard(
                             }
                         }
                     }
-                    MockApplicationStatus.CANCELED ->
-                        Text("신청이 취소됐어요.",fontSize=14.sp,
-                            color=RegistrationV4.secondary)
+                    MockApplicationStatus.CANCELED -> Unit
                     MockApplicationStatus.APPROVED ->
                         RegistrationDashboardAction("매장 관리하기",onClick={
                             snapshot.bars.firstOrNull{it.barId==app.barId}?.let(onManage)
@@ -173,6 +190,22 @@ internal fun OwnerRegistrationDashboard(
             horizontalArrangement=Arrangement.spacedBy(8.dp)){
             RegistrationGlyph("plus",color=RegistrationV4.primary,size=16.dp)
             Text("다른 매장 등록하기",fontSize=14.sp,color=RegistrationV4.text)
+        }
+    }
+}
+
+@Composable
+private fun RegistrationEndedCardFooter(message: String, onDelete: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(message, Modifier.weight(1f), color = RegistrationV4.secondary, fontSize = 14.sp)
+        Box(Modifier.heightIn(min = 44.dp).ownerQuietClick(onClick = onDelete),
+            contentAlignment = Alignment.Center) {
+            Box(Modifier.background(Color(0xFF693630), RoundedCornerShape(7.dp))
+                .border(1.dp, Color(0xFF7B453E), RoundedCornerShape(7.dp))
+                .padding(horizontal = 11.dp, vertical = 7.dp)) {
+                Text("삭제", color = Color(0xFFFFE8E5), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
