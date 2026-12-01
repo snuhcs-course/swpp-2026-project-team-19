@@ -1,4 +1,5 @@
-"""Discord notices of new operator work (I5-A5): a new owner application, a new menu item check.
+"""Discord notices of new operator work (I5-A5): a new owner application, a new menu item check, a new bar
+change request (spec 3.20).
 
 The notifier is a fake that records messages. The Discord implementation is tested with `httpx.post`
 replaced, so no test calls Discord.
@@ -6,21 +7,23 @@ replaced, so no test calls Discord.
 
 import logging
 from contextlib import contextmanager
+from uuid import uuid4
 
 import httpx
 import pytest
+from sqlalchemy import select
 
 from app.adapters import admin_notifier
 from app.adapters.admin_notifier import DiscordAdminNotifier, load_admin_notifier, send_quietly
 from app.adapters.business_verification import BusinessCheck
 from app.api import deps
 from app.main import app
-from app.models import BarMenuItem, BusinessStatus, CheckReason, MenuItemKind
+from app.models import BarMenuItem, BusinessStatus, CheckReason, MenuItemKind, User, UserType
 from app.services import admin_notices
 from app.services.business_check import RecentBusinessChecks
 from app.services.menu_checks import raise_check
 from app.services.request_limits import InMemoryDailyLimiter
-from tests.factories import make_bar, make_user, publish_menu
+from tests.factories import make_bar, make_owner, make_user, publish_menu
 from tests.review_support import make_glenfiddich
 from tests.test_menu_check_api import PUBLISHED, add_unlinked
 from tests.test_owner_applications_api import NOW, SUBJECT, FakeVerifier, apply, existing_bar_body, new_bar_body
@@ -185,6 +188,79 @@ def test_a_failed_menu_edit_sends_nothing(client, notifier, operator, seorosang)
 
     assert response.status_code == 409, response.text
     assert notifier.sent == []
+
+
+# Bar change requests (spec 3.20)
+
+NEW_PLACE = {"address": "서울특별시 관악구 신림로 2 3층", "latitude": 37.484102, "longitude": 126.929815}
+
+
+@pytest.fixture
+def owner(db_session, auth):
+    """`auth` as the current owner of Seorosang: (headers, bar)."""
+    bar = make_bar(db_session, "Seorosang")
+    reviewer = make_user(db_session, "reviewer-subject", user_type=UserType.OPERATOR)
+    make_owner(db_session, db_session.scalar(select(User).where(User.auth_subject == SUBJECT)), bar, reviewer)
+    return auth, bar
+
+
+@pytest.fixture
+def reviewer(db_session, supabase):
+    """Headers of a Supabase operator with a users row, who may approve and reject."""
+    make_user(db_session, "operator-subject", user_type=UserType.OPERATOR)
+    return {"Authorization": f"Bearer {supabase.token(sub='operator-subject')}"}
+
+
+def request_change(client, owner, body):
+    headers, bar = owner
+    return client.post(f"/api/bars/{bar.id}/change-requests", headers=headers, json=body)
+
+
+def test_a_change_request_names_the_bar_and_what_changes(client, notifier, owner):
+    response = request_change(client, owner, {"name": "신림 몰트 하우스", **NEW_PLACE})
+
+    assert response.status_code == 201, response.text
+    assert notifier.sent == [
+        "[BottleMap 운영] 처리할 일이 생겼습니다.\n- 업장 정보 변경 요청 (업장명, 주소, 위치): Seorosang\n" + ADMIN_URL
+    ]
+    # The current name only: the requested values are for /admin.
+    assert "신림" not in notifier.sent[0]
+    assert_no_private_data(notifier.sent[0])
+
+
+def test_a_location_correction_says_only_location(client, notifier, owner):
+    assert request_change(client, owner, {"latitude": 37.4791, "longitude": 126.951}).status_code == 201
+
+    assert "- 업장 정보 변경 요청 (위치): Seorosang" in notifier.sent[0]
+
+
+@pytest.mark.parametrize(
+    "body", [{"name": "Seorosang"}, {"address": "새 주소"}], ids=["no changes", "address without coordinates"]
+)
+def test_a_refused_change_request_sends_nothing(client, notifier, owner, body):
+    assert request_change(client, owner, body).status_code == 422
+
+    assert notifier.sent == []
+
+
+def test_only_a_new_request_sends(client, db_session, notifier, owner, reviewer):
+    headers, _ = owner
+    first = request_change(client, owner, {"name": "새 이름"}).json()
+    # A second request while one is pending is refused; canceling is the owner's own step.
+    assert request_change(client, owner, {"name": "또 다른 이름"}).status_code == 409
+    assert client.post(f"/api/bar-change-requests/{first['changeRequestId']}/cancel", headers=headers).status_code == 200
+    second = request_change(client, owner, {"name": "또 다른 이름"}).json()
+    assert len(notifier.sent) == 2
+
+    # Approving and rejecting are the operators' own work and send nothing.
+    rejected = client.post(
+        f"/api/bar-change-requests/{second['changeRequestId']}/reject", headers=reviewer, json={"reason": "확인 불가"}
+    )
+    third = request_change(client, owner, {"name": "세 번째 이름"}).json()
+    approved = client.post(f"/api/bar-change-requests/{third['changeRequestId']}/approve", headers=reviewer)
+
+    assert (rejected.status_code, approved.status_code) == (200, 200)
+    assert len(notifier.sent) == 3
 
 
 # Off, and failures
@@ -374,3 +450,22 @@ def test_a_long_or_missing_name_is_shortened():
 
     assert f"- 업주 신청 (새 업장): {'가' * 79}…" in message
     assert "- 메뉴 확인 요청 1건: (이름 없음)" in message
+
+
+def test_every_kind_of_one_commit_goes_in_one_message_in_order():
+    bar_id = uuid4()
+    notices = [
+        admin_notices._Notice("bar_change_request", bar_id, changed_fields=("업장명",)),
+        admin_notices._Notice("menu_check", bar_id),
+        admin_notices._Notice("owner_application", bar_id),
+    ]
+
+    message = admin_notices.format_message(notices, {bar_id: "Seorosang"}, ADMIN_URL)
+
+    assert message.splitlines() == [
+        "[BottleMap 운영] 처리할 일이 생겼습니다.",
+        "- 업주 신청 (기존 업장): Seorosang",
+        "- 메뉴 확인 요청 1건: Seorosang",
+        "- 업장 정보 변경 요청 (업장명): Seorosang",
+        ADMIN_URL,
+    ]

@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError, errorMessage, fieldErrorMessages } from "../api/errors";
-import { SummaryRow } from "../application/parts";
 import { OWNER_CONTACT_PHONE_PUBLIC_LABEL } from "../application/rules";
 import { OwnerScreen } from "../owner/OwnerScreen";
 import { ownerQueryKeys, useBar, useMyBars, useUpdateBar, type BarDetail, type OwnedBar } from "../owner/queries";
@@ -29,6 +28,7 @@ import {
   type BarInfoField,
   type BarInfoForm,
 } from "./barInfo";
+import { BarChangeSection } from "./BarChangeSection";
 import { BarQuery } from "./BarHomePage";
 import { HoursEditor } from "./HoursEditor";
 import { useLeaveGuard } from "./useLeaveGuard";
@@ -38,8 +38,8 @@ import styles from "./bar.module.css";
  * /owner/bars/:barId/info: the bar's description, phone, default pour, regular hours and tags
  * (android/.../ui/owner/OwnerInfoHtmlV4Screen.kt), saved together with PATCH /api/bars/{barId} (spec 3.7,
  * 3.15.1). The photos are shown here and edited on their own screen, where each change is saved at once
- * (/bars/:barId/photos), as in the app. Name and address are shown only: changing them will need an
- * operator's review, for the app and the web alike.
+ * (/bars/:barId/photos), as in the app. Name and address are not in this form: the owner asks an operator to
+ * change them (spec 3.20), on /bars/:barId/info/change, and their request in review is shown here.
  */
 export function BarInfoPage({ bar }: { bar: OwnedBar }) {
   const detail = useBar(bar.barId);
@@ -202,11 +202,7 @@ function BarInfoForm({ bar }: { bar: BarDetail }) {
             )}
           </section>
 
-          <section className={styles.section} aria-label="기본 정보">
-            <SummaryRow label="매장명" value={bar.name} />
-            <SummaryRow label="주소" value={bar.address} />
-            <p className={styles.hint}>매장명과 주소는 지금은 바꿀 수 없어요.</p>
-          </section>
+          <BarChangeSection bar={bar} />
 
           <TextArea
             label="한 줄 소개"

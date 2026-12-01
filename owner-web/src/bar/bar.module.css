@@ -440,3 +440,73 @@
   flex-direction: column;
   gap: var(--bm-space-xxs);
 }
+
+/* A bar change request in review (spec 3.20): on the info screen and the request screen. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-xs);
+  padding: var(--bm-space-sm);
+  border-radius: var(--bm-radius-medium);
+  background: var(--bm-color-surface-variant);
+}
+
+.reviewTitle {
+  margin: 0;
+  color: var(--bm-color-text-primary);
+  font-size: var(--bm-type-label);
+  line-height: var(--bm-type-label-line-height);
+}
+
+.reviewBadge {
+  display: inline-block;
+  margin-right: var(--bm-space-xxs);
+  padding: 0 var(--bm-space-xs);
+  border-radius: var(--bm-radius-pill);
+  background: var(--bm-color-primary-container);
+  color: var(--bm-color-on-primary-container);
+  font-weight: 600;
+}
+
+.reviewLines {
+  margin: 0;
+  padding-left: var(--bm-space-md);
+  color: var(--bm-color-text-secondary);
+  font-size: var(--bm-type-label);
+  line-height: var(--bm-type-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* The address picked for the request, with a way to keep the current one. */
+.picked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bm-space-xxs);
+}
+
+/* Address search results, as in the application's address step. */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--bm-min-touch-target);
+  padding: var(--bm-space-sm) var(--bm-space-md);
+  border: 1px solid var(--bm-color-outline-variant);
+  border-radius: var(--bm-radius-medium);
+  background: var(--bm-color-surface);
+  color: var(--bm-color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

@@ -130,14 +130,23 @@ def test_the_owner_edits_the_fields_sent(client, db_session, bar, owner):
     bar.phone = "02-000-0000"
     db_session.flush()
 
-    response = patch(client, owner, bar, {"name": "  관악 위스키 하우스 ", "phone": "02-111-2222"})
+    # The bar's own name with surrounding spaces is no change, so the owner may send it (spec 3.20).
+    response = patch(client, owner, bar, {"name": "  관악 위스키 바 ", "phone": "02-111-2222"})
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert set(body) == DETAIL_FIELDS
-    assert (body["name"], body["phone"], body["address"]) == ("관악 위스키 하우스", "02-111-2222", bar.address)
+    assert (body["name"], body["phone"], body["address"]) == ("관악 위스키 바", "02-111-2222", bar.address)
     stored = reload(db_session, bar)
-    assert (stored.name, stored.phone) == ("관악 위스키 하우스", "02-111-2222")
+    assert (stored.name, stored.phone) == ("관악 위스키 바", "02-111-2222")
+
+
+def test_the_operator_renames_the_bar(client, db_session, bar, operator):
+    response = patch(client, operator, bar, {"name": "  관악 위스키 하우스 "})
+
+    assert response.status_code == 200, response.text
+    assert response.json()["name"] == "관악 위스키 하우스"
+    assert reload(db_session, bar).name == "관악 위스키 하우스"
 
 
 @pytest.mark.parametrize("phone", [None, "   "])
@@ -152,10 +161,11 @@ def test_null_or_blank_phone_removes_it(client, db_session, bar, owner, phone):
     assert reload(db_session, bar).phone is None
 
 
-def test_a_new_address_moves_the_bar_with_its_coordinates(client, db_session, bar, owner):
+def test_a_new_address_moves_the_bar_with_its_coordinates(client, db_session, bar, operator):
+    # An owner asks for this with a change request (spec 3.20, test_bar_change_requests_api.py).
     body = {"address": "서울특별시 관악구 신림로 2", "latitude": 37.4812345, "longitude": 126.9523}
 
-    response = patch(client, owner, bar, body)
+    response = patch(client, operator, bar, body)
 
     assert response.status_code == 200, response.text
     stored = reload(db_session, bar)
@@ -164,8 +174,8 @@ def test_a_new_address_moves_the_bar_with_its_coordinates(client, db_session, ba
     assert (stored.latitude, stored.longitude) == (Decimal("37.481235"), Decimal("126.952300"))
 
 
-def test_coordinates_alone_correct_the_position(client, db_session, bar, owner):
-    response = patch(client, owner, bar, {"latitude": 37.5, "longitude": 127.0})
+def test_coordinates_alone_correct_the_position(client, db_session, bar, operator):
+    response = patch(client, operator, bar, {"latitude": 37.5, "longitude": 127.0})
 
     assert response.status_code == 200
     stored = reload(db_session, bar)
@@ -198,13 +208,13 @@ def test_the_operator_deactivates_the_bar(client, db_session, bar, operator):
 
 
 def test_the_owner_deactivates_the_bar_and_still_manages_it(client, db_session, bar, owner):
-    response = patch(client, owner, bar, {"status": "inactive", "name": "Renamed"})
+    response = patch(client, owner, bar, {"status": "inactive", "description": "잠시 쉽니다"})
 
     assert response.status_code == 200, response.text
-    assert (response.json()["status"], response.json()["name"]) == ("inactive", "Renamed")
+    assert (response.json()["status"], response.json()["description"]) == ("inactive", "잠시 쉽니다")
     assert reload(db_session, bar).status == BarStatus.INACTIVE
     # Customers no longer find it, and it takes no new upload (spec 3.7, 4.4).
-    assert client.get("/api/search/bar-names", params={"query": "Renamed"}).json()["items"] == []
+    assert client.get("/api/search/bar-names", params={"query": "관악"}).json()["items"] == []
     assert client.get(f"/api/bars/{bar.id}/menu").json()["error"]["code"] == "BAR_NOT_FOUND"
     upload = client.post(
         f"/api/bars/{bar.id}/menu-imports",
@@ -265,7 +275,12 @@ def test_a_former_owner_cannot_change_the_status(client, db_session, bar, owner)
         ({"longitude": 127.0}, [("latitude", "LAT_LNG_REQUIRED_TOGETHER")]),
         (
             {"address": "서울특별시 관악구 신림로 2"},
-            [("latitude", "COORDINATES_REQUIRED"), ("longitude", "COORDINATES_REQUIRED")],
+            # The owner's new address also needs approval (spec 3.20); every error comes at once.
+            [
+                ("latitude", "COORDINATES_REQUIRED"),
+                ("longitude", "COORDINATES_REQUIRED"),
+                ("address", "CHANGE_REQUIRES_APPROVAL"),
+            ],
         ),
     ],
 )

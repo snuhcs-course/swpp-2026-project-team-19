@@ -1,13 +1,17 @@
 /**
- * Address search for a new bar with the Kakao Maps JavaScript SDK, loaded the way the operator dashboard
- * loads it (backend/app/admin/static/app.js loadKakao), with the key from /owner/config.js. The owner can
- * always type the address instead: when there is no key, the SDK fails, or nothing is found.
+ * Address search with the Kakao Maps JavaScript SDK, loaded the way the operator dashboard loads it
+ * (backend/app/admin/static/app.js loadKakao), with the key from /owner/config.js. For a new bar the owner can
+ * always type the address instead: when there is no key, the SDK fails, or nothing is found. A change of an
+ * approved bar's address needs the place found here, since it carries the coordinates (spec 3.20.2).
  */
 export interface AddressResult {
   /** The road address (or the lot address when there is none), sent as proposedBar.address. */
   address: string;
   /** What was found: a place name, or the lot address under a road address. */
   label: string | null;
+  /** Where Kakao puts it (WGS84); a new bar's application does not send it, an address change does. */
+  latitude: number;
+  longitude: number;
 }
 
 interface KakaoServices {
@@ -19,14 +23,19 @@ interface KakaoServices {
     keywordSearch(query: string, callback: (result: PlaceResult[], status: string) => void): void;
   };
 }
+// Kakao gives x as the longitude and y as the latitude, both as text.
 interface GeocoderResult {
   address_name: string;
   road_address: { address_name: string } | null;
+  x: string;
+  y: string;
 }
 interface PlaceResult {
   place_name: string;
   address_name: string;
   road_address_name: string;
+  x: string;
+  y: string;
 }
 interface Kakao {
   maps: { load(callback: () => void): void; services: KakaoServices };
@@ -84,11 +93,16 @@ export async function searchAddress(key: string | null, query: string): Promise<
     ? byAddress.map((item) => ({
         address: item.road_address?.address_name || item.address_name,
         label: item.road_address ? item.address_name : null,
+        latitude: Number(item.y),
+        longitude: Number(item.x),
       }))
     : (await run<PlaceResult>((done) => new services.Places().keywordSearch(query, done), services.Status)).map((place) => ({
         address: place.road_address_name || place.address_name,
         label: place.place_name,
+        latitude: Number(place.y),
+        longitude: Number(place.x),
       }));
   const seen = new Set<string>();
-  return found.filter((item) => item.address && !seen.has(item.address) && seen.add(item.address)).slice(0, 10);
+  const placed = (item: AddressResult) => Number.isFinite(item.latitude) && Number.isFinite(item.longitude);
+  return found.filter((item) => item.address && placed(item) && !seen.has(item.address) && seen.add(item.address)).slice(0, 10);
 }

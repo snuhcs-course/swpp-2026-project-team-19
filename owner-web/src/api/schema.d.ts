@@ -173,6 +173,7 @@ export interface paths {
          *
          *     - `name` and `address` cannot be null. Surrounding spaces are removed.
          *     - `latitude` and `longitude` are sent together. A new `address` needs both, so the map position follows it; coordinates alone can correct the position.
+         *     - `name`, `address` and the coordinates change at once only for an operator. The owner asks for the change with `POST /api/bars/{barId}/change-requests`; a value of theirs that differs from the bar's fails the whole request with `CHANGE_REQUIRES_APPROVAL` on that field, while one equal to the bar's (coordinates compared at the 6 stored decimal places) is no change and is accepted.
          *     - `phone`: null or blank removes it.
          *     - `phonePublic`: whether customers see `phone` (default `true`). `false` hides it without removing it: customers then see no phone, not the owner's contact phone instead, while `phone` stays here and in the management screens. Left out keeps the current value; null is not allowed. Who may change it is the same as for `phone`.
          *     - `ownerContactPhonePublic`: whether customers see the current owner's application contact phone while the bar has no `phone`. The owner may send `true` or `false`; an operator only `false`, to withdraw it on the owner's request. null is not allowed. A change moves `updatedAt`.
@@ -510,6 +511,119 @@ export interface paths {
         get: operations["read_bar_photo_thumbnail_api_bar_photos__photoId__thumbnail_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bars/{barId}/change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A bar's change requests
+         * @description Operator or the bar's owner. Newest first, every status, without pages. An operator gets all of the bar's requests; an owner only the ones they made, not a former owner's. The owner screen shows "in review" while the first item is `pending`.
+         */
+        get: operations["read_bar_change_requests_api_bars__barId__change_requests_get"];
+        put?: never;
+        /**
+         * Ask an operator to change the bar's name, address or location
+         * @description The bar's current owner; inactive bars too. An owner's change to these fields takes effect only when an operator approves it (`PATCH /api/bars/{barId}` refuses it with `CHANGE_REQUIRES_APPROVAL`). Operators change them directly with that PATCH, so an operator who does not own the bar gets `403`.
+         *
+         *     - Send only the fields to change, with the rules of `PATCH /api/bars/{barId}`: none may be null, `latitude` and `longitude` come together, and a new `address` brings both.
+         *     - Only the values that differ from the bar's are stored, in `requested`; a new address keeps its coordinates. Nothing different is `NO_CHANGES`.
+         *     - One pending request per bar: cancel it to send another.
+         *     - Checks, first failure answering: token, bar (`404`), caller is an operator or the owner (`403`), field rules (`422`), under the bar row lock the caller is the current owner (`403`), no pending request (`409`), something differs (`422 NO_CHANGES`).
+         */
+        post: operations["post_bar_change_request_api_bars__barId__change_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bar-change-requests/{changeRequestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel your pending change request
+         * @description The owner who made the request; no request body. Someone else's request, an operator's call included, is `404`. A request already approved, rejected or canceled (also by the end of the ownership, `DELETE /api/bars/{barId}/owner`) is `409`.
+         */
+        post: operations["cancel_bar_change_request_api_bar_change_requests__changeRequestId__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bar-change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Change requests for operators to review
+         * @description Operator only. Requests of every bar, each with the bar's `current` values to compare. With the default `status=pending` they come oldest first, the order to work through them; other statuses come newest first.
+         *
+         *     Pages use a cursor: pass `nextCursor` as `cursor` with the same `status`; it is null on the last page. A cursor from another `status` is `INVALID_CURSOR`.
+         */
+        get: operations["read_change_requests_api_bar_change_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bar-change-requests/{changeRequestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a change request
+         * @description Operator only; no request body. Applies the `requested` values to the bar under its row lock, also when the bar is inactive or was changed meanwhile, and moves the bar's `updatedAt` when a value changed. `current` in the response shows the bar after the change.
+         *
+         *     - Checks, first failure answering: operator (`403`), the operator's users row and the request (`404`), its status (`409`).
+         */
+        post: operations["approve_bar_change_request_api_bar_change_requests__changeRequestId__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bar-change-requests/{changeRequestId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a change request
+         * @description Operator only. `reason` is shown to the owner as it is; the bar does not change. The owner may send a new request.
+         */
+        post: operations["reject_bar_change_request_api_bar_change_requests__changeRequestId__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1285,6 +1399,103 @@ export interface components {
             /** @description new_bar only: the confirmed bar, prefilled from `proposedBar` with coordinates added */
             bar?: components["schemas"]["BarInput"] | null;
         };
+        /** BarChangeRejectInput */
+        BarChangeRejectInput: {
+            /**
+             * Reason
+             * @description Shown to the owner as it is
+             */
+            reason: string;
+        };
+        /**
+         * BarChangeRequestInput
+         * @description The field rules are those of `PATCH /api/bars/{barId}` (3.7); which fields must come together is
+         *     checked by the service, with the same codes.
+         */
+        BarChangeRequestInput: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Address
+             * @description Send `latitude` and `longitude` with it
+             */
+            address?: string | null;
+            /**
+             * Latitude
+             * @description Sent together with `longitude`
+             */
+            latitude?: number | null;
+            /**
+             * Longitude
+             * @description Sent together with `latitude`
+             */
+            longitude?: number | null;
+        };
+        /** BarChangeRequestListResponse */
+        BarChangeRequestListResponse: {
+            /**
+             * Items
+             * @description Newest first
+             */
+            items: components["schemas"]["BarChangeRequestResponse"][];
+        };
+        /** BarChangeRequestPage */
+        BarChangeRequestPage: {
+            /**
+             * Items
+             * @description Oldest first for `status=pending` (processing order), newest first otherwise
+             */
+            items: components["schemas"]["BarChangeRequestResponse"][];
+            /**
+             * Nextcursor
+             * @description Pass as `cursor` with the same filters; null on the last page
+             */
+            nextCursor: string | null;
+        };
+        /** BarChangeRequestResponse */
+        BarChangeRequestResponse: {
+            /**
+             * Changerequestid
+             * Format: uuid
+             */
+            changeRequestId: string;
+            /**
+             * Barid
+             * Format: uuid
+             */
+            barId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "canceled";
+            /** @description Only the values that differed from the bar's when the request was made */
+            requested: components["schemas"]["RequestedBarValues"];
+            /** @description The bar's values now, to compare with `requested` */
+            current: components["schemas"]["CurrentBarValues"];
+            /** @description The owner who made the request */
+            requestedBy: components["schemas"]["ChangeRequester"];
+            /**
+             * Rejectionreason
+             * @description Set exactly when `status` is `rejected`
+             */
+            rejectionReason: string | null;
+            /**
+             * Reviewedat
+             * @description When an operator approved or rejected it
+             */
+            reviewedAt: string | null;
+            /**
+             * Canceledat
+             * @description When the owner canceled it, or the ownership ended and canceled it
+             */
+            canceledAt: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+        };
         /**
          * BarDetail
          * @description A bar with its management state (API spec 3.6); also the items of GET /api/me/bars (3.11.9).
@@ -1999,6 +2210,18 @@ export interface components {
              */
             decision: "apply" | "ignore";
         };
+        /** ChangeRequester */
+        ChangeRequester: {
+            /**
+             * Userid
+             * Format: uuid
+             */
+            userId: string;
+            /** Email */
+            email: string | null;
+            /** Displayname */
+            displayName: string | null;
+        };
         /** CheckBar */
         CheckBar: {
             /**
@@ -2221,6 +2444,28 @@ export interface components {
             product: components["schemas"]["NewProduct"];
             /** Aliases */
             aliases?: components["schemas"]["ProductAliasInput"][];
+        };
+        /** CurrentBarValues */
+        CurrentBarValues: {
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /**
+             * Latitude
+             * @description WGS84 latitude in decimal degrees; never null
+             */
+            latitude: number;
+            /**
+             * Longitude
+             * @description WGS84 longitude in decimal degrees; never null
+             */
+            longitude: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "inactive";
         };
         /** CurrentMenu */
         CurrentMenu: {
@@ -3540,6 +3785,29 @@ export interface components {
              */
             clearedCount: number;
         };
+        /** RequestedBarValues */
+        RequestedBarValues: {
+            /**
+             * Name
+             * @description The requested name; null when the name is not part of the request
+             */
+            name: string | null;
+            /**
+             * Address
+             * @description The requested address; null when it is not part of the request
+             */
+            address: string | null;
+            /**
+             * Latitude
+             * @description The requested coordinates; null when they are not part of the request. Always set with a requested `address`
+             */
+            latitude: number | null;
+            /**
+             * Longitude
+             * @description Set exactly when `latitude` is
+             */
+            longitude: number | null;
+        };
         /**
          * ResolutionStatus
          * @enum {string}
@@ -4822,7 +5090,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), `INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): `MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For `phonePublic`: `BOOL_TYPE`. For `ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), `BAR_OWNER_NOT_FOUND` (the bar has no current owner). */
+            /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), `CHANGE_REQUIRES_APPROVAL` (the owner sent a `name`, `address`, `latitude` or `longitude` that differs from the bar's), `INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): `MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For `phonePublic`: `BOOL_TYPE`. For `ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), `BAR_OWNER_NOT_FOUND` (the bar has no current owner). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6060,6 +6328,516 @@ export interface operations {
             };
             /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_bar_change_requests_api_bars__barId__change_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bar id (UUID) */
+                barId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestListResponse"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is neither an operator nor the bar's current owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_NOT_FOUND`: no such bar or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    post_bar_change_request_api_bars__barId__change_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bar id (UUID) */
+                barId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BarChangeRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestResponse"];
+                };
+            };
+            /** @description `INVALID_REQUEST`: a JSON body that cannot be read, or a multipart body whose structure is broken. Answered before authentication; an app bug, not a user error. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is not the bar's current owner (operators included). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_NOT_FOUND`: no such bar or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_CHANGE_REQUEST_EXISTS`: the bar already has a pending request; `details.changeRequestId`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate out of range, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, or `NO_CHANGES` (path `""`: nothing sent differs from the bar). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_bar_change_request_api_bar_change_requests__changeRequestId__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Change request id (UUID) */
+                changeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestResponse"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_CHANGE_REQUEST_NOT_FOUND`: no such request, someone else's, or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INVALID_CHANGE_REQUEST_STATE`: the request is not `pending`; `details.status` is its status. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_change_requests_api_bar_change_requests_get: {
+        parameters: {
+            query?: {
+                /** @description `pending`, `approved`, `rejected`, `canceled` or `all` */
+                status?: "pending" | "approved" | "rejected" | "canceled" | "all";
+                /** @description Maximum number of items per page */
+                limit?: number;
+                /** @description `nextCursor` of the previous page */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestPage"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is not an operator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: `status` not one of the values (`LITERAL_ERROR`); `limit` out of range; `cursor` `INVALID_CURSOR`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_bar_change_request_api_bar_change_requests__changeRequestId__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Change request id (UUID) */
+                changeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestResponse"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is not an operator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `USER_NOT_FOUND`: the operator has no users row (only a temporary-login operator can lack one; call `GET /api/me` and retry). `BAR_CHANGE_REQUEST_NOT_FOUND`: no such request, or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INVALID_CHANGE_REQUEST_STATE`: the request is not `pending`; `details.status` is its status. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_bar_change_request_api_bar_change_requests__changeRequestId__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Change request id (UUID) */
+                changeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BarChangeRejectInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarChangeRequestResponse"];
+                };
+            };
+            /** @description `INVALID_REQUEST`: a JSON body that cannot be read, or a multipart body whose structure is broken. Answered before authentication; an app bug, not a user error. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is not an operator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `USER_NOT_FOUND`: the operator has no users row (only a temporary-login operator can lack one; call `GET /api/me` and retry). `BAR_CHANGE_REQUEST_NOT_FOUND`: no such request, or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INVALID_CHANGE_REQUEST_STATE`: the request is not `pending`; `details.status` is its status. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: `reason` `MISSING`, `BLANK` (only spaces) or `STRING_TOO_LONG` (over 500). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

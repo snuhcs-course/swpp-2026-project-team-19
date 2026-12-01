@@ -163,7 +163,7 @@ def test_the_owner_and_an_operator_hide_and_show_the_phone(client, db_session, s
     assert customer_phone(client, bar) == (BAR_PHONE, "bar")
 
 
-@pytest.mark.parametrize("body", [{}, {"name": "새 이름"}, {"phone": "02-111-2222"}, {"phone": None}])
+@pytest.mark.parametrize("body", [{}, {"description": "조용한 바"}, {"phone": "02-111-2222"}, {"phone": None}])
 def test_leaving_it_out_keeps_a_hidden_phone_hidden(client, db_session, supabase, owner_user, operator, body):
     bar = owned_bar(db_session, owner_user, operator, phone=BAR_PHONE, public=False, consented=True)
 

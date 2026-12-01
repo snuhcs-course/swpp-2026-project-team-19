@@ -125,7 +125,11 @@ GET 활성 업장 전체 조회 (3.19)
 | `GET /api/menu-item-checks`, `POST /api/menu-item-checks/{checkId}/resolve` | | | | O |
 | `GET /api/bars`, `POST /api/bars`(지금은 구현하지 않음, 3.5) | | | | O |
 | `GET /api/bars/{barId}` | | | O | O |
-| `PATCH /api/bars/{barId}` | | | O | O |
+| `PATCH /api/bars/{barId}` | | | O (이름, 주소, 좌표는 바꿀 수 없음, 3.7) | O |
+| `POST /api/bars/{barId}/change-requests` | | | O | 그 업장의 업주일 때만 (3.20.2) |
+| `GET /api/bars/{barId}/change-requests` | | | 본인 요청만 | O |
+| `POST /api/bar-change-requests/{changeRequestId}/cancel` | | 본인 요청만 | 본인 요청만 | 본인 요청만 |
+| `GET /api/bar-change-requests`, `POST .../approve`, `POST .../reject` | | | | O |
 | `GET /api/bars/{barId}/menu-imports`, `POST /api/bars/{barId}/menu-imports` | | | O | O |
 | `POST /api/bars/{barId}/menu/items`, `PUT .../menu/items/{barMenuItemId}`, `DELETE .../menu/items/{barMenuItemId}`, `POST /api/bars/{barId}/menu/reset` | | | O | O |
 | `PUT /api/bars/{barId}/menu/items/{barMenuItemId}/sold-out`, `POST /api/bars/{barId}/menu/confirm` | | | O | O |
@@ -141,7 +145,7 @@ GET 활성 업장 전체 조회 (3.19)
 
 `/media/{key}`는 로컬 저장소를 쓰는 개발 환경에서만 있는 사진 파일 경로이며 API 계약이 아니다. 배포 서버(S3)에는 없다. 매장 사진은 이 경로가 아니라 `GET /api/bar-photos/{photoId}`와 `GET /api/bar-photos/{photoId}/thumbnail`(3.16.5)로 전달하며, 이 경로는 모든 환경에 있다.
 
-`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
+`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 업장 정보 변경 화면은 3.20의 API를 호출하며, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 업장 정보 변경 화면도 같은 키로 지금 위치와 요청한 위치를 지도에 함께 보여 주고, 요청한 주소의 위치를 찾아 요청한 좌표와의 거리를 보여 준다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
 
 인증이 필요한 요청에서 백엔드는 다음 순서로 검증한다. 단, JSON 본문을 읽을 수 없거나 multipart 본문의 구조(경계 문자열 등)가 깨졌으면 이 순서와 관계없이 먼저 `400 INVALID_REQUEST`다(9.2).
 
@@ -321,6 +325,12 @@ ignore
 | `DELETE` | `/api/bars/{barId}/owner` | 업주 해제 |
 | `GET` | `/api/menu-item-checks` | 운영자가 확인할 메뉴 항목 목록 |
 | `POST` | `/api/menu-item-checks/{checkId}/resolve` | 메뉴 항목 확인 처리 (상품 연결 등) |
+| `POST` | `/api/bars/{barId}/change-requests` | 업장 이름, 주소, 위치 변경 요청 (업주) |
+| `GET` | `/api/bars/{barId}/change-requests` | 업장의 변경 요청 목록 |
+| `POST` | `/api/bar-change-requests/{changeRequestId}/cancel` | 대기 중인 변경 요청 취소 (요청한 업주) |
+| `GET` | `/api/bar-change-requests` | operator의 변경 요청 목록 |
+| `POST` | `/api/bar-change-requests/{changeRequestId}/approve` | 변경 요청 승인과 업장 반영 |
+| `POST` | `/api/bar-change-requests/{changeRequestId}/reject` | 변경 요청 반려 |
 
 별도의 신규 브랜드·상품 생성 API는 두지 않는다. 신규 카탈로그 데이터는 `review-and-apply` 요청(8.5, 8.6)이나 메뉴 항목 직접 추가 요청(3.14.3) 안에서 제안하고, 그 요청의 트랜잭션에서 생성한다.
 
@@ -770,8 +780,8 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 
 | 필드 | 보낼 수 있는 사람 | 규칙 |
 |---|---|---|
-| `name`, `address` | operator, 업주 | `null`을 보낼 수 없다 |
-| `latitude`, `longitude` | operator, 업주 | 둘을 함께 보낸다. 하나만 보내면 `LAT_LNG_REQUIRED_TOGETHER` |
+| `name`, `address` | operator. 업주는 현재 값과 같을 때만 | `null`을 보낼 수 없다. 업주는 변경 요청(3.20)으로 바꾼다 |
+| `latitude`, `longitude` | operator. 업주는 현재 값과 같을 때만 | 둘을 함께 보낸다. 하나만 보내면 `LAT_LNG_REQUIRED_TOGETHER`. 업주는 변경 요청(3.20)으로 바꾼다 |
 | `phone` | operator, 업주 | `null`을 보내면 연락처를 지운다. 매장 전화번호가 있으면 `phonePublic = true`인 동안 고객에게 이 번호가 보이고, `false`인 동안은 아무 번호도 보이지 않는다. 지우면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9, 3.6의 `customerPhone`). 번호를 바꾸거나 지워도 `phonePublic`은 그대로다 |
 | `phonePublic` | operator, 업주 (`phone`과 같다) | 매장 전화번호를 고객에게 보여 줄지. `false`이면 번호를 지우지 않고 고객에게만 숨긴다. 이때 고객에게는 번호가 보이지 않으며, 업주 연락처로 대신하지 않는다(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 보내지 않으면 현재 값을 유지한다. 이 필드를 모르는 이전 빌드가 다른 필드만 고쳐도 숨긴 번호가 다시 보이지 않게 하기 위해서다 |
 | `description` | operator, 업주 | 한 줄 소개. 앞뒤 공백을 지운 뒤 100자 이하(줄바꿈도 한 글자로 센다). 공백뿐이면 `null`로 저장한다. `null`을 보내면 지운다. 줄바꿈을 허용하며, 서버는 HTML 이스케이프나 금칙어 검사 없이 받은 그대로 저장한다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
@@ -782,6 +792,8 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 | `status` | operator, 업주 | `active` 또는 `inactive`. 승인 단계 없이 바로 반영한다. 업주는 비활성 업장도 계속 관리하며(3.6, 3.11.9) 다시 `active`로 바꿀 수 있다. operator가 비활성화한 업장도 같다. 바꾼 사람은 기록하지 않는다 |
 
 - `address`를 바꿀 때는 `latitude`와 `longitude`도 함께 보낸다. 주소만 보내면 `422`이고 `fieldErrors[].code = COORDINATES_REQUIRED`다. 주소 없이 좌표만 바꿔 위치를 보정할 수는 있다.
+- 업장 이름, 주소, 좌표는 operator만 이 API로 바로 바꾼다. 업주가 보낸 `name`, `address`, `latitude`, `longitude`가 현재 값과 다르면 요청 전체를 반영하지 않고 `422 VALIDATION_FAILED`를 반환한다. 다른 값마다 `fieldErrors[].code = CHANGE_REQUIRES_APPROVAL`이고 `path`는 그 필드다. 다른 필드 오류와 함께 한 번에 온다. 업주는 변경 요청(3.20)을 보내 operator의 승인을 받는다. 같은 요청의 다른 필드는 업주도 보낼 수 있으므로 `403`이 아니라 필드 오류로 알린다(2.2의 `OPERATOR_ONLY`와 같은 이유).
+- 업주가 보낸 값이 현재 값과 같으면 바뀌는 것이 없으므로 받는다. 이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 저장하는 소수 6자리로 반올림한 뒤 비교한다. 그래서 모든 필드를 보내는 수정 화면도 이름, 주소, 좌표를 고치지 않았으면 그대로 저장된다. 비교는 업장 행을 잠근 뒤 다시 읽은 값과 하며, 같은 값은 업장에 쓰지 않는다. 업주가 화면을 연 뒤 operator가 바꾼 값을 업주의 예전 값이 되돌리지 않게 하기 위해서다. operator가 그 업장의 업주이기도 하면 operator로 본다.
 - `tags`와 `weeklyHours`도 `description`, `defaultPourMl`처럼 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 둘 다 `[]`이다.
 - 임시 휴무는 3.15.2, 매장 사진은 3.16으로 바꾼다. 이 API로 `operatingException`이나 `photos`를 보내면 `EXTRA_FORBIDDEN`이다.
 - 태그는 고객 검색(3.10, 3.12, 3.13)에 쓰지 않는다. 태그로 거르는 검색은 후속 작업이다.
@@ -797,7 +809,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 | `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
 | `403` | `FORBIDDEN` | operator도 해당 업장의 업주도 아님 | 3.1.5 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
-| `422` | `VALIDATION_FAILED` | 필드 규칙 위반(`phonePublic`의 `BOOL_TYPE`, `NULL_NOT_ALLOWED` 포함), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
+| `422` | `VALIDATION_FAILED` | 필드 규칙 위반(`phonePublic`의 `BOOL_TYPE`, `NULL_NOT_ALLOWED` 포함), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `CHANGE_REQUIRES_APPROVAL`(업주가 현재 값과 다른 `name`, `address`, `latitude`, `longitude`를 보냄. 수정 화면은 변경 요청(3.20)으로 안내), `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
 
 ### 3.8 업장별 메뉴 등록 작업 목록
 
@@ -1461,7 +1473,7 @@ POST /api/owner-applications/{id}/reject     → rejected, 신청 메뉴판 사�
 [승인 후 업주]
 GET /api/me/bars                             → 내가 관리하는 업장
 GET /api/bars/{barId}                        → activeMenuImport가 있으면 그 작업의 검수로 이동 (5장)
-업장 정보 수정(3.7), 메뉴 등록·검수·반영(3.8, 4~8장)
+업장 정보 수정(3.7), 업장 이름, 주소, 위치 변경 요청(3.20), 메뉴 등록·검수·반영(3.8, 4~8장)
 ```
 
 `OwnerApplicationStatus`
@@ -1932,7 +1944,7 @@ DELETE /api/bars/{barId}/owner
 Authorization: Bearer <access-token>
 ```
 
-operator와 해당 업장의 현재 업주가 호출할 수 있다. operator는 업주를 해제하고, 업주는 그 업장의 관리를 스스로 끝낸다. 요청 본문은 없다. 승인 단계 없이 업장의 현재 업주 관계를 바로 해제하고 `204 No Content`를 반환한다. 기록은 지우지 않고 해제 시각과 해제한 사람(operator, 또는 업주 본인)을 남긴다. 승인한 업주 신청은 `approved`로 남는다. 해제된 사용자는 다음 요청부터 그 업장의 업주 권한이 없고 `GET /api/me/bars`(3.11.9)에서도 그 업장이 빠지며, 같은 업장에 다시 업주 신청을 낼 수 있다(3.11.2). 매장 전화번호가 없어 고객에게 보이던 그 업주의 연락처(3.9)도 다음 요청부터 보이지 않는다. 비활성 업장도 해제할 수 있다. 해제해도 업장의 `status`는 바뀌지 않는다. 업장을 닫거나 숨기려면 3.7의 `status`를 따로 바꾼다. 업장에 진행 중인 메뉴 등록 작업은 그대로 남으며 operator나 새 업주가 이어서 처리할 수 있다.
+operator와 해당 업장의 현재 업주가 호출할 수 있다. operator는 업주를 해제하고, 업주는 그 업장의 관리를 스스로 끝낸다. 요청 본문은 없다. 승인 단계 없이 업장의 현재 업주 관계를 바로 해제하고 `204 No Content`를 반환한다. 기록은 지우지 않고 해제 시각과 해제한 사람(operator, 또는 업주 본인)을 남긴다. 승인한 업주 신청은 `approved`로 남는다. 해제된 사용자는 다음 요청부터 그 업장의 업주 권한이 없고 `GET /api/me/bars`(3.11.9)에서도 그 업장이 빠지며, 같은 업장에 다시 업주 신청을 낼 수 있다(3.11.2). 매장 전화번호가 없어 고객에게 보이던 그 업주의 연락처(3.9)도 다음 요청부터 보이지 않는다. 비활성 업장도 해제할 수 있다. 해제해도 업장의 `status`는 바뀌지 않는다. 업장을 닫거나 숨기려면 3.7의 `status`를 따로 바꾼다. 업장에 진행 중인 메뉴 등록 작업은 그대로 남으며 operator나 새 업주가 이어서 처리할 수 있다. 대기 중인 변경 요청(3.20)은 같은 트랜잭션에서 `canceled`가 된다(3.20.8).
 
 - 해제는 업장 행을 잠근 뒤 하고, 잠근 뒤 호출자 권한을 다시 확인한다(3.14.1). 업장 행을 잠그는 요청(메뉴 등록 작업 생성, 검수 반영, 메뉴 직접 편집, 품절, 판매 정보 확인, 임시 휴무, 매장 사진, 업주 해제)은 잠근 뒤 업주 권한을 다시 확인하므로, 해제보다 늦게 잠금을 잡은 이전 업주의 요청은 `403 FORBIDDEN`이다. 같은 업장의 `existing_bar` 신청 승인(3.11.7)과도 차례로 처리된다.
 - 업주가 응답을 받지 못해 다시 보내면 이미 업주가 아니므로 `403 FORBIDDEN`이다. operator가 이미 해제한 업장에 다시 보내면 `404 BAR_OWNER_NOT_FOUND`다.
@@ -3952,6 +3964,257 @@ Query 파라미터는 없다. 모르는 파라미터는 다른 공개 API처럼 
 
 항목 하나는 약 250바이트이므로 업장 20곳이면 약 5 KB, 2,000곳이면 약 500 KB다. Not now: 업장이 많아지면 지역 단위로 나눠 받는다.
 
+### 3.20 업장 정보 변경 요청
+
+업장 이름, 주소, 위치(좌표)는 고객 검색과 지도에 바로 쓰이므로, 업주가 바꾸면 operator가 승인한 뒤에 반영한다. 업주는 변경 요청을 보내고, operator는 웹 대시보드(`/admin`)에서 지금 값과 요청한 값을 비교해 승인하거나 반려한다. operator는 요청 없이 3.7로 바로 바꾼다.
+
+- 업주는 3.7로 이름, 주소, 좌표를 바꿀 수 없다. 현재 값과 다른 값을 보내면 `422`(`CHANGE_REQUIRES_APPROVAL`)이다(3.7).
+- 전화번호, 소개, 태그, 영업시간, 공개 여부 등 나머지 필드는 지금처럼 3.7로 바로 바꾼다.
+- 업장마다 대기 중(`pending`)인 요청은 하나다. 다른 값으로 바꾸려면 대기 중인 요청을 취소하고 다시 요청한다.
+- 요청 결과는 알림으로 보내지 않는다. 업주는 3.20.3으로 상태를 확인한다.
+
+```text
+[업주]
+POST /api/bars/{barId}/change-requests          → pending (3.20.2)
+GET /api/bars/{barId}/change-requests           → 상태 확인. 첫 항목이 pending이면 "검토 중" (3.20.3)
+POST /api/bar-change-requests/{id}/cancel       → canceled (pending일 때만, 3.20.4)
+
+[operator, 웹 대시보드]
+GET /api/bar-change-requests?status=pending     → 대기 목록. current와 requested를 비교 (3.20.5)
+POST /api/bar-change-requests/{id}/approve      → approved, 업장에 반영 (3.20.6)
+POST /api/bar-change-requests/{id}/reject       → rejected, 사유를 업주에게 보여 줌 (3.20.7)
+```
+
+`BarChangeRequestStatus`
+
+```text
+pending    operator 결정 대기
+approved   operator가 승인함. 요청한 값이 업장에 반영됨
+rejected   operator가 반려함. rejectionReason을 업주에게 보여 줌
+canceled   업주가 취소했거나, 업주 관계가 해제되어 함께 취소됨 (3.20.8)
+```
+
+`approved`, `rejected`, `canceled`는 최종 상태이며 다시 바뀌지 않는다.
+
+#### 3.20.1 변경 요청 응답 형식
+
+3.20의 API는 모두 다음 `BarChangeRequest` 형식으로 요청을 반환한다.
+
+```json
+{
+  "changeRequestId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
+  "barId": "22222222-2222-4222-8222-222222222222",
+  "status": "pending",
+  "requested": {
+    "name": null,
+    "address": "서울특별시 관악구 신림로 2 3층",
+    "latitude": 37.484102,
+    "longitude": 126.929815
+  },
+  "current": {
+    "name": "관악 위스키 바",
+    "address": "서울특별시 관악구 관악로 1 2층",
+    "latitude": 37.478321,
+    "longitude": 126.951234,
+    "status": "active"
+  },
+  "requestedBy": {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "email": "owner@example.com",
+    "displayName": "김사장"
+  },
+  "rejectionReason": null,
+  "reviewedAt": null,
+  "canceledAt": null,
+  "createdAt": "2026-12-01T08:00:00Z"
+}
+```
+
+| 필드 | 타입 | null 가능 | 설명 |
+|---|---|---|---|
+| `changeRequestId` | UUID 문자열 | 아니오 | |
+| `barId` | UUID 문자열 | 아니오 | |
+| `status` | `BarChangeRequestStatus` | 아니오 | |
+| `requested` | 객체 | 아니오 | 요청한 값. 요청할 때 업장의 값과 달랐던 것만 들어 있다 |
+| `requested.name` | 문자열 | 예 | 요청한 업장명. 요청하지 않았으면 `null` |
+| `requested.address` | 문자열 | 예 | 요청한 주소. 요청하지 않았으면 `null`. 값이 있으면 `latitude`, `longitude`도 있다 |
+| `requested.latitude`, `requested.longitude` | 숫자 | 예 | 요청한 좌표(WGS84, 소수 6자리까지). 요청하지 않았으면 둘 다 `null`. 새 주소를 요청하면 좌표가 업장과 같아도 들어 있다 |
+| `current` | 객체 | 아니오 | 지금 업장의 값. 응답을 만든 시각의 값이므로, 승인한 요청에서는 반영된 뒤의 값이다. 대시보드가 `requested`와 비교해 보여 준다 |
+| `current.name`, `current.address` | 문자열 | 아니오 | |
+| `current.latitude`, `current.longitude` | 숫자 | 아니오 | |
+| `current.status` | `active` \| `inactive` | 아니오 | 업장 활성 상태(3.7) |
+| `requestedBy` | 객체 | 아니오 | 요청한 업주. `email`, `displayName`은 3.2와 같으며 `null`일 수 있다 |
+| `rejectionReason` | 문자열 | 예 | 반려 사유. `status = rejected`일 때만 값이 있다 |
+| `reviewedAt` | RFC 3339 문자열 | 예 | operator가 승인하거나 반려한 시각 |
+| `canceledAt` | RFC 3339 문자열 | 예 | 업주가 취소했거나 업주 관계 해제로 취소된 시각 |
+| `createdAt` | RFC 3339 문자열 | 아니오 | 요청한 시각 |
+
+#### 3.20.2 변경 요청
+
+```http
+POST /api/bars/{barId}/change-requests
+Authorization: Bearer <access-token>
+Content-Type: application/json
+```
+
+해당 업장의 현재 업주만 호출할 수 있다. 비활성 업장도 요청할 수 있다. operator는 3.7로 바로 바꾸므로, 그 업장의 업주가 아닌 operator는 `403 FORBIDDEN`이다. operator가 그 업장의 업주이기도 하면 요청할 수 있다.
+
+바꿀 필드만 보낸다. 필드 규칙은 3.7과 같다.
+
+```json
+{
+  "address": "서울특별시 관악구 신림로 2 3층",
+  "latitude": 37.484102,
+  "longitude": 126.929815
+}
+```
+
+| 필드 | 규칙 |
+|---|---|
+| `name` | 앞뒤 공백을 지운 뒤 1~150자. `null`을 보낼 수 없다 |
+| `address` | 앞뒤 공백을 지운 뒤 1~500자. `null`을 보낼 수 없다. 보내면 `latitude`, `longitude`도 함께 보낸다(`COORDINATES_REQUIRED`) |
+| `latitude`, `longitude` | 둘을 함께 보낸다(`LAT_LNG_REQUIRED_TOGETHER`). 범위는 3.5와 같다. 주소 없이 좌표만 보내 위치를 보정할 수 있다 |
+
+- 백엔드는 보낸 값 중 지금 업장의 값과 다른 것만 저장한다. 비교 방법은 3.7과 같다(이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 소수 6자리로 반올림한 뒤). 다른 값이 하나도 없거나 본문이 `{}`이면 `422`이고 `fieldErrors[0]`은 `path = ""`, `code = NO_CHANGES`다.
+- 주소가 다르면 좌표가 지금 값과 같아도 함께 저장한다. 승인했을 때 지도 위치가 확인하지 않은 주소에 남지 않게 하기 위해서다.
+- 다른 필드(`phone` 등)를 보내면 `EXTRA_FORBIDDEN`이다. 그 필드는 3.7로 바꾼다.
+- 업장 행을 잠근 뒤 현재 업주인지 다시 확인하고 요청을 만든다. 업주 해제(3.11.10)보다 늦게 잠금을 잡은 이전 업주의 요청은 `403 FORBIDDEN`이다.
+
+`201 Created`, 본문은 `BarChangeRequest`(`status = pending`)다.
+
+백엔드는 다음 순서로 확인하고, 처음 걸린 단계의 오류를 반환한다.
+
+1. 업장 (`404 BAR_NOT_FOUND`)
+2. 호출자가 operator이거나 그 업장의 현재 업주인지 (`403 FORBIDDEN`, 2.2)
+3. 요청 형식과 필드 규칙 (`422 VALIDATION_FAILED`)
+4. 업장 행을 잠근 뒤 호출자가 현재 업주인지 (`403 FORBIDDEN`). 업주가 아닌 operator도 여기서 거절된다
+5. 대기 중인 요청 (`409 BAR_CHANGE_REQUEST_EXISTS`)
+6. 다른 값이 있는지 (`422 NO_CHANGES`)
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
+| `403` | `FORBIDDEN` | 그 업장의 현재 업주가 아님(업주가 아닌 operator 포함) | 3.1.5 |
+| `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
+| `409` | `BAR_CHANGE_REQUEST_EXISTS` | 업장에 대기 중인 요청이 이미 있음. `details.changeRequestId`에 그 요청 | 요청 목록(3.20.3)을 다시 불러 "검토 중"을 보여 주고, 다른 값으로 바꾸려면 취소한 뒤 다시 요청하게 함 |
+| `422` | `VALIDATION_FAILED` | 필드 규칙 위반, `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `EXTRA_FORBIDDEN`, `NO_CHANGES` | `fieldErrors` 표시. `NO_CHANGES`는 "지금 정보와 같아요" 안내 |
+
+#### 3.20.3 업장의 변경 요청 목록
+
+```http
+GET /api/bars/{barId}/change-requests
+Authorization: Bearer <access-token>
+```
+
+operator와 해당 업장의 현재 업주가 호출할 수 있다. 모든 상태의 요청을 최근 요청부터 반환하며 페이지네이션은 두지 않는다. operator는 그 업장의 요청을 모두 받고, 업주는 본인이 보낸 요청만 받는다. 새 업주에게 이전 업주의 요청과 연락처를 보여 주지 않기 위해서다. 요청이 없으면 `items = []`다.
+
+```json
+{
+  "items": [
+    { "changeRequestId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "status": "pending", "...": "BarChangeRequest 형식" }
+  ]
+}
+```
+
+업주 화면은 첫 항목이 `pending`이면 업장 정보 화면의 이름, 주소, 위치 옆에 "검토 중"과 요청한 값을 보여 주고 취소(3.20.4) 버튼을 둔다. 첫 항목이 `rejected`이면 `rejectionReason`을 보여 준다. 오류는 3.6의 `401`, `403`, `404`와 같다.
+
+#### 3.20.4 변경 요청 취소
+
+```http
+POST /api/bar-change-requests/{changeRequestId}/cancel
+Authorization: Bearer <access-token>
+```
+
+요청한 업주 본인만 호출할 수 있다. 요청 본문은 없다. `pending`이면 `canceled`로 바꾸고 `200 OK`로 `BarChangeRequest`를 반환한다. 업장은 바뀌지 않는다. 대기 중인 요청은 늘 현재 업주의 것이므로(3.20.8) 따로 업주 여부를 확인하지 않는다.
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 요청이 없거나, 본인의 요청이 아니거나(operator 포함), `changeRequestId`가 UUID 형식이 아님. 다른 사람의 요청이 있는지는 알려 주지 않는다. `details.changeRequestId` | 요청 목록 다시 조회 |
+| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이 아님. 이미 승인, 반려되었거나 업주 해제로 취소됨. `details.changeRequestId`, `details.status` | 요청 목록 다시 조회 |
+
+#### 3.20.5 operator의 변경 요청 목록
+
+```http
+GET /api/bar-change-requests?status=pending&limit=20&cursor=<cursor>
+Authorization: Bearer <access-token>
+```
+
+operator만 호출할 수 있다. 모든 업장의 요청을 반환한다.
+
+| Query | 필수 | 기본값 | 설명 |
+|---|---|---|---|
+| `status` | 아니오 | `pending` | `pending`, `approved`, `rejected`, `canceled`, `all` |
+| `limit` | 아니오 | `20` | 1~100 |
+| `cursor` | 아니오 | 없음 | 이전 응답의 `nextCursor`. 형식은 정하지 않으며, 같은 `status`로만 쓸 수 있다 |
+
+정렬은 `status = pending`이면 오래된 요청부터(처리 순서), 그 외에는 최근 요청부터다.
+
+```json
+{
+  "items": [
+    { "changeRequestId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "status": "pending", "...": "BarChangeRequest 형식" }
+  ],
+  "nextCursor": null
+}
+```
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `403` | `FORBIDDEN` | operator가 아님 | 3.1.5 |
+| `422` | `VALIDATION_FAILED` | 허용하지 않는 `status`(`LITERAL_ERROR`), `limit` 범위 밖, 읽을 수 없거나 다른 `status`에서 받은 `cursor`(`INVALID_CURSOR`) | 필터를 초기화하고 첫 페이지부터 다시 조회 |
+
+#### 3.20.6 변경 요청 승인
+
+```http
+POST /api/bar-change-requests/{changeRequestId}/approve
+Authorization: Bearer <access-token>
+```
+
+operator만 호출할 수 있다. 요청 본문은 없다. operator는 대시보드에서 `current`와 `requested`를 비교하고, 주소가 바뀌면 지도에서 새 좌표를 확인한 뒤 승인한다.
+
+- 업장 행을 잠근 뒤 `requested`에서 값이 있는 필드를 업장에 쓴다. 값이 실제로 바뀌면 업장의 `updatedAt`(3.6)이 바뀐다. 다음 요청부터 고객 검색, 지도, 업장 상세에 새 값이 나온다.
+- 비활성 업장도 승인할 수 있다. 업장의 `status`는 바뀌지 않는다.
+- 요청한 뒤 operator가 3.7로 업장을 바꿨더라도 승인하면 요청한 값이 반영된다. 이미 같은 값이면 아무것도 바뀌지 않고 요청만 `approved`가 된다.
+- 업주가 응답을 받은 뒤 업장을 다시 불러야 새 값이 보인다. 업주 화면은 요청 목록이나 업장 상세를 다시 조회한다.
+
+`200 OK`, 본문은 `BarChangeRequest`(`status = approved`)이며 `current`는 반영된 뒤의 값이다.
+
+백엔드는 다음 순서로 확인하고, 처음 걸린 단계의 오류를 반환한다.
+
+1. 호출자가 operator인지 (`403 FORBIDDEN`)
+2. 호출자의 `users` 행 (`404 USER_NOT_FOUND`). 승인한 operator를 기록해야 하기 때문이다. 3.11.7과 같다
+3. 요청 (`404 BAR_CHANGE_REQUEST_NOT_FOUND`)
+4. 업장 행과 요청 행을 잠근 뒤 상태 (`409 INVALID_CHANGE_REQUEST_STATE`)
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `403` | `FORBIDDEN` | operator가 아님 | 3.1.5 |
+| `404` | `USER_NOT_FOUND` | 호출한 operator의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도 |
+| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 요청이 없거나 `changeRequestId`가 UUID 형식이 아님 | 요청 목록 다시 조회 |
+| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이 아님. 업주가 그 사이에 취소했거나 업주 관계가 해제됨. `details.status` | 요청 목록 다시 조회 |
+
+#### 3.20.7 변경 요청 반려
+
+```http
+POST /api/bar-change-requests/{changeRequestId}/reject
+Authorization: Bearer <access-token>
+Content-Type: application/json
+```
+
+```json
+{
+  "reason": "간판의 업장명과 다릅니다. 사업자등록증의 상호를 확인해 주세요."
+}
+```
+
+operator만 호출할 수 있다. `reason`은 필수이며 앞뒤 공백을 지운 뒤 1~500자다. 업주에게 그대로 보여 준다. 업장은 바뀌지 않는다. 업주는 새 요청을 보낼 수 있다. `200 OK`, 본문은 `BarChangeRequest`(`status = rejected`)다. 오류는 3.20.6과 같고, `422 VALIDATION_FAILED`는 `reason`이 없거나(`MISSING`), 공백뿐이거나(`BLANK`), 500자를 넘을 때(`STRING_TOO_LONG`)다.
+
+#### 3.20.8 업주 해제와 업장 비활성화
+
+- **업주 해제(3.11.10)**: operator가 해제하든 업주가 스스로 관리를 끝내든, 같은 트랜잭션에서 그 업장의 대기 중인 요청을 `canceled`로 바꾼다. 다음 업주가 이전 업주의 요청을 물려받지 않게 하기 위해서다. 그래서 대기 중인 요청은 늘 그 업장의 현재 업주가 보낸 것이다. 이미 승인, 반려, 취소된 요청은 그대로 남는다.
+- **업장 비활성화(3.7의 `status = inactive`)**: 요청은 그대로 남는다. 업주는 비활성 업장도 계속 관리하고 다시 활성화할 수 있기 때문이다(3.7). 비활성 업장에서도 요청, 취소, 승인, 반려를 할 수 있다.
+- 요청, 취소, 승인, 반려와 업주 해제는 모두 업장 행을 먼저 잠그므로 차례로 처리된다. 해제보다 늦게 처리된 승인은 `409 INVALID_CHANGE_REQUEST_STATE`(`status = canceled`)다.
+
 ## 4. 메뉴 등록 요청
 
 ### 4.1 요청
@@ -5571,14 +5834,17 @@ API가 보내는 오류는 예상하지 못한 서버 오류(`500 INTERNAL_ERROR
 | `404` | `BAR_OWNER_NOT_FOUND` | operator의 업주 해제 대상 업장에 현재 업주가 없음 (3.11.10) | 업장 상세 재조회 |
 | `404` | `MENU_IMPORT_NOT_FOUND` | 등록 작업이 없음 | 작업 목록 이동 |
 | `404` | `MENU_ITEM_NOT_FOUND` | 직접 수정, 삭제할 항목이 현재 메뉴판에 없음. `details.barMenuItemId` (3.14) | 메뉴 다시 조회 |
+| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 변경 요청이 없거나, 취소하려는 요청이 본인의 것이 아님. `details.changeRequestId` (3.20) | 변경 요청 목록 다시 조회 |
 | `404` | `MENU_ITEM_CHECK_NOT_FOUND` | 운영자가 처리할 메뉴 항목 확인이 없음. `details.checkId` (3.18.3) | 확인 목록 다시 조회 |
 | `404` | `PHOTO_NOT_FOUND` | 삭제하거나 조회할 매장 사진이 없음. `details.photoId` (3.16) | 업장 상세 다시 조회 |
-| `404` | `USER_NOT_FOUND` | `GET /api/me`로 사용자를 만들기 전에 `PATCH /api/me`, `POST /api/owner-applications`, 업주 신청 승인과 거절(3.11.7, 3.11.8), 업주 해제(3.11.10) 호출. 요청 수 초기화(3.11.19)에서는 대상 `userId`의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도. 3.11.19는 사용자 id 확인 |
+| `404` | `USER_NOT_FOUND` | `GET /api/me`로 사용자를 만들기 전에 `PATCH /api/me`, `POST /api/owner-applications`, 업주 신청 승인과 거절(3.11.7, 3.11.8), 업주 해제(3.11.10), 변경 요청 승인과 반려(3.20.6, 3.20.7) 호출. 요청 수 초기화(3.11.19)에서는 대상 `userId`의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도. 3.11.19는 사용자 id 확인 |
 | `404` | `NOT_FOUND` | 존재하지 않는 경로, 또는 비활성화된 임시 로그인 호출 | 요청 경로·서버 설정 확인 |
 | `405` | `METHOD_NOT_ALLOWED` | 경로는 있지만 허용하지 않는 HTTP 메서드 | 요청 메서드 확인 |
 | `409` | `BAR_OWNER_EXISTS` | 이미 현재 업주가 있는 업장에 신청 또는 승인 (3.11) | 안내. operator는 해당 신청을 거절 |
 | `409` | `OWNER_APPLICATION_EXISTS` | 같은 업장, 또는 같은 사업자등록번호의 `new_bar`에 본인의 대기 중 신청이 있음 (3.11.2) | `details.applicationId`의 신청으로 이동 |
 | `409` | `INVALID_APPLICATION_STATE` | `pending`이 아닌 신청의 승인·거절·취소·다시 검증, 사진 변경 (3.11) | 신청 상세 재조회 |
+| `409` | `BAR_CHANGE_REQUEST_EXISTS` | 업장에 대기 중인 변경 요청이 이미 있는데 새로 요청함. `details.changeRequestId` (3.20.2) | 그 요청을 보여 주고, 바꾸려면 취소한 뒤 다시 요청하게 함 |
+| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이 아닌 변경 요청의 취소, 승인, 반려. `details.changeRequestId`, `details.status` (3.20) | 변경 요청 목록 다시 조회 |
 | `409` | `INVALID_APPLICATION_TYPE` | `existing_bar` 신청에 대표 사진을 올리거나 지움. `details.applicationType` (3.11.17) | 기존 업장의 사진은 승인 뒤 3.16으로 올림 |
 | `409` | `IDEMPOTENCY_KEY_REUSED` | 같은 키에 다른 요청 내용 | 새 키로 명시적 재요청 |
 | `409` | `ACTIVE_IMPORT_EXISTS` | 업장에 미완료 작업이 이미 있는데 새 작업을 올리거나(4.4) 메뉴를 직접 편집하거나(3.14) 운영자가 메뉴 항목 확인을 처리함(3.18.3). `details.menuImportId`, `details.status` | 기존 작업으로 이동하거나 취소(5.7) 후 다시 요청 |
@@ -5633,7 +5899,7 @@ API가 보내는 오류는 예상하지 못한 서버 오류(`500 INTERNAL_ERROR
 `fieldErrors`의 `code`와 `message`는 두 종류다.
 
 - **요청 형식 검증**(필수값, 길이, 숫자 범위, 허용 값 등): Pydantic 오류 종류를 대문자로 바꾼 값을 `code`로 쓴다. 예: `MISSING`, `STRING_TOO_LONG`, `STRING_TOO_SHORT`, `TOO_SHORT`, `TOO_LONG`, `GREATER_THAN`, `GREATER_THAN_EQUAL`, `LESS_THAN_EQUAL`, `LITERAL_ERROR`, `UUID_PARSING`, `INT_PARSING`, `FLOAT_PARSING`, `BOOL_TYPE`, `DATE_TYPE`, `DATE_FROM_DATETIME_PARSING`, `EXTRA_FORBIDDEN`, `UNION_TAG_NOT_FOUND`, `UNION_TAG_INVALID`, `TIMEZONE_AWARE`. `message`는 Pydantic의 영어 기본 문구다.
-- **업무 규칙 검증**: 백엔드가 정한 `code`와 한국어 `message`를 쓴다. 예: `BLANK`, `NOT_SEARCHABLE`, `LAT_LNG_REQUIRED_TOGETHER`, `INVALID_CURSOR`, `MISSING_ITEM`, `DUPLICATE_ITEM`, `UNKNOWN_ITEM`, `MISSING_CHANGE`, `DUPLICATE_CHANGE`, `UNKNOWN_CHANGE`, `UNKNOWN_OPTION`, `DUPLICATE_OPTION`, `DUPLICATE_OPTION_VALUES`, `EXACTLY_ONE_REQUIRED`, `PRODUCT_NOT_FOUND`, `PRODUCT_INACTIVE`, `BRAND_NOT_FOUND`, `CHANGE_WITHOUT_PRODUCT`, `NOT_NORMALIZABLE`, `INVALID_BUSINESS_NUMBER`, `DATE_IN_FUTURE`, `COORDINATES_REQUIRED`, `BOUNDS_INVERTED`, `BOUNDS_TOO_LARGE`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`, `DATE_IN_PAST`, `DATE_NOT_TODAY`, `END_BEFORE_START`, `IMAGE_DIMENSIONS_TOO_LARGE`, `DISCOUNT_NOT_LOWER`, `DISCOUNT_ENDED`, `RESOLUTION_NOT_ALLOWED`, `OPTION_PRICE_CONFLICT`, `OPERATOR_ONLY`, `OWNER_CONSENT_REQUIRED`, `BAR_OWNER_NOT_FOUND`(필드 오류로 올 때, 3.7).
+- **업무 규칙 검증**: 백엔드가 정한 `code`와 한국어 `message`를 쓴다. 예: `BLANK`, `NOT_SEARCHABLE`, `LAT_LNG_REQUIRED_TOGETHER`, `INVALID_CURSOR`, `MISSING_ITEM`, `DUPLICATE_ITEM`, `UNKNOWN_ITEM`, `MISSING_CHANGE`, `DUPLICATE_CHANGE`, `UNKNOWN_CHANGE`, `UNKNOWN_OPTION`, `DUPLICATE_OPTION`, `DUPLICATE_OPTION_VALUES`, `EXACTLY_ONE_REQUIRED`, `PRODUCT_NOT_FOUND`, `PRODUCT_INACTIVE`, `BRAND_NOT_FOUND`, `CHANGE_WITHOUT_PRODUCT`, `NOT_NORMALIZABLE`, `INVALID_BUSINESS_NUMBER`, `DATE_IN_FUTURE`, `COORDINATES_REQUIRED`, `BOUNDS_INVERTED`, `BOUNDS_TOO_LARGE`, `INVALID_CHARACTER`, `DUPLICATE_TAG`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`, `DATE_IN_PAST`, `DATE_NOT_TODAY`, `END_BEFORE_START`, `IMAGE_DIMENSIONS_TOO_LARGE`, `DISCOUNT_NOT_LOWER`, `DISCOUNT_ENDED`, `RESOLUTION_NOT_ALLOWED`, `OPTION_PRICE_CONFLICT`, `OPERATOR_ONLY`, `OWNER_CONSENT_REQUIRED`, `BAR_OWNER_NOT_FOUND`(필드 오류로 올 때, 3.7), `CHANGE_REQUIRES_APPROVAL`(3.7), `NO_CHANGES`(3.20.2).
 
 ### 9.4 검수 버전 충돌
 

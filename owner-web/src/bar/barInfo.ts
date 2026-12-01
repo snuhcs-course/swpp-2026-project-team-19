@@ -8,7 +8,7 @@ import { draftFromHours, hoursInput, sameHours, weeklyHoursError, type DayDraft 
  * - android/.../ui/owner/OwnerInfoHtmlV4Screen.kt: the form, its tag suggestions and when it counts as edited.
  * - android/.../data/owner/LiveOwnerScreenRepository.kt `persistBar`: only changed fields are sent.
  *
- * Name and address are shown but not edited here: changing them will go through an operator review later.
+ * Name and address are not edited here: the owner asks an operator to change them (spec 3.20, src/bar/barChange.ts).
  * The regular hours (spec 3.15.1) are in the same form and the same PATCH, as in the app (src/bar/weeklyHours.ts).
  */
 export type BarDetail = components["schemas"]["BarDetail"];
