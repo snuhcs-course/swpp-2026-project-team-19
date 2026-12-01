@@ -30,6 +30,7 @@ from app.schemas.bar_change_request import (
     CurrentBarValues,
     RequestedBarValues,
 )
+from app.services.admin_notices import note_bar_change_request
 from app.services.bar_access import forbidden, is_operator
 from app.services.users import caller_user_id, user_not_found
 
@@ -153,8 +154,21 @@ def create_change_request(
         longitude=coordinate(values["longitude"]) if with_coordinates else None,
     )
     session.add(change_request)
+    # Sent to the team after the commit, with the bar's current name (I5-A5).
+    note_bar_change_request(session, bar.id, _field_words(change_request))
     session.commit()
     return change_request_responses(session, [change_request])[0]
+
+
+def _field_words(change_request: BarChangeRequest) -> tuple[str, ...]:
+    words = []
+    if change_request.name is not None:
+        words.append("업장명")
+    if change_request.address is not None:
+        words.append("주소")
+    if change_request.latitude is not None:
+        words.append("위치")
+    return tuple(words)
 
 
 def list_bar_change_requests(
