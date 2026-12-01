@@ -20,6 +20,8 @@ export type MyApplications = Json<"/api/me/owner-applications", "get">;
 export type OwnerApplicationDetail = Json<"/api/owner-applications/{applicationId}", "get">;
 export type BarDetail = Json<"/api/bars/{barId}", "get">;
 export type BarUpdate = components["schemas"]["BarUpdateInput"];
+export type BarChangeRequest = components["schemas"]["BarChangeRequestResponse"];
+export type BarChangeRequestInput = components["schemas"]["BarChangeRequestInput"];
 
 export const ownerQueryKeys = {
   me: ["me"] as const,
@@ -29,6 +31,8 @@ export const ownerQueryKeys = {
   bar: (barId: string) => ["bars", barId] as const,
   // Not under ["bars", barId]: reading the bar again does not read its menu again.
   menu: (barId: string) => ["bar-menu", barId] as const,
+  // Not under ["bars", barId] either: saving the bar's other fields does not change its requests.
+  changeRequests: (barId: string) => ["bar-change-requests", barId] as const,
   catalogProducts: (query: string) => ["catalog", "products", query] as const,
   catalogBrands: (query: string) => ["catalog", "brands", query] as const,
 };
@@ -241,5 +245,51 @@ export function useCatalogBrands(query: string, enabled: boolean) {
     enabled,
     retry: false,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** GET /api/bars/{barId}/change-requests: the owner's requests to change the bar's name or address, newest first (spec 3.20.3). */
+export function useBarChangeRequests(barId: string) {
+  const { api } = useSession();
+  return useQuery({
+    queryKey: ownerQueryKeys.changeRequests(barId),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/bars/{barId}/change-requests", { params: { path: { barId } }, signal })),
+  });
+}
+
+/**
+ * POST /api/bars/{barId}/change-requests (spec 3.20.2). The requests are read again whatever the answer: on
+ * success to show the new one in review, on 409 to show the one already in review.
+ */
+export function useRequestBarChange(barId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: BarChangeRequestInput) =>
+      unwrap(await api.POST("/api/bars/{barId}/change-requests", { params: { path: { barId } }, body })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ownerQueryKeys.changeRequests(barId), refetchType: "all" }),
+  });
+}
+
+/**
+ * POST /api/bar-change-requests/{changeRequestId}/cancel (spec 3.20.4). The requests are read again whatever
+ * the answer: a 409 means an operator handled it meanwhile, and the bar too, since an approval changed it.
+ */
+export function useCancelBarChange(barId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changeRequestId: string) =>
+      unwrap(
+        await api.POST("/api/bar-change-requests/{changeRequestId}/cancel", { params: { path: { changeRequestId } } }),
+      ),
+    onSettled: async (_data, error) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ownerQueryKeys.changeRequests(barId), refetchType: "all" }),
+        error ? queryClient.invalidateQueries({ queryKey: ownerQueryKeys.bar(barId), refetchType: "all" }) : null,
+        error ? queryClient.invalidateQueries({ queryKey: ownerQueryKeys.myBars, refetchType: "all" }) : null,
+      ]);
+    },
   });
 }

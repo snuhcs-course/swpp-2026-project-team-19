@@ -358,7 +358,7 @@ describe("bar (spec 3.11.11)", () => {
   });
 
   it("fills the address from the Kakao search, or takes it as typed", async () => {
-    vi.mocked(searchAddress).mockResolvedValueOnce([{ address: "서울특별시 관악구 신림로 2", label: "신림 몰트 하우스" }]);
+    vi.mocked(searchAddress).mockResolvedValueOnce([{ address: "서울특별시 관악구 신림로 2", label: "신림 몰트 하우스", latitude: 37.484102, longitude: 126.929815 }]);
     seed("address", { address: "" , addressDetail: "" });
     const u = user();
     renderOwnerWeb("/apply/address");
