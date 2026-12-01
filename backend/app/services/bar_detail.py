@@ -16,7 +16,8 @@ from app.core.security import Principal
 from app.models import Bar, BarOwner, BarOwnerApplication, BarStatus, MenuBoard, MenuImport, User
 from app.schemas.bar import ActiveMenuImport, BarDetail, BarOwnerSummary, BarPhotoResponse, BarUpdateInput, CurrentMenu
 from app.schemas.bar_hours import OperatingException, WeeklyHours
-from app.services.bar_access import lock_bar_for_manager
+from app.services.bar_access import is_operator, lock_bar_for_manager
+from app.services.bar_change_requests import APPROVAL_FIELDS, approval_errors, location_errors
 from app.services.bar_hours import (
     operating_exceptions_by_bar,
     replace_weekly_hours,
@@ -51,18 +52,14 @@ def get_bar_detail(session: Session, bar: Bar, *, base_url: str) -> BarDetail:
 def update_bar(
     session: Session, bar: Bar, patch: BarUpdateInput, *, principal: Principal, base_url: str
 ) -> BarDetail:
-    """Change the fields that were sent (3.7). An operator and the owner may both change `status`."""
+    """Change the fields that were sent (3.7). An operator and the owner may both change `status`; the name,
+    address and coordinates only an operator, as an owner's change needs approval (3.20)."""
     sent = patch.model_fields_set
-    errors = []
-    if ("latitude" in sent) != ("longitude" in sent):
-        missing = "longitude" if "latitude" in sent else "latitude"
-        errors.append({"path": missing, "code": "LAT_LNG_REQUIRED_TOGETHER", "message": "위도와 경도는 함께 보내야 합니다."})
-    elif "address" in sent and "latitude" not in sent:
-        # A new address without coordinates would leave the bar's map position at the old address.
-        errors += [
-            {"path": path, "code": "COORDINATES_REQUIRED", "message": "주소를 바꾸면 위도와 경도도 함께 보내야 합니다."}
-            for path in ("latitude", "longitude")
-        ]
+    errors = location_errors(sent)
+    if not is_operator(session, principal):
+        # An owner changes the name, address and location through a change request (3.20); a value equal to
+        # the bar's is no change, so a form that sends every field still saves the others.
+        errors += approval_errors(bar, patch.model_dump(include=set(APPROVAL_FIELDS) & sent))
     if patch.tags is not None:
         errors += tag_errors(patch.tags)
     if patch.weeklyHours is not None:

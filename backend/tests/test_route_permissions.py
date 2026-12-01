@@ -42,7 +42,13 @@ class Route:
 
     @property
     def url(self) -> str:
-        return self.path.format(barId=MISSING_ID, menuImportId=MISSING_ID, applicationId=MISSING_ID, checkId=MISSING_ID)
+        return self.path.format(
+            barId=MISSING_ID,
+            menuImportId=MISSING_ID,
+            applicationId=MISSING_ID,
+            checkId=MISSING_ID,
+            changeRequestId=MISSING_ID,
+        )
 
 
 @dataclass(frozen=True)
@@ -92,12 +98,37 @@ OPERATOR_ONLY = [
     Route("post", "/api/owner-applications/{applicationId}/verify-business", {}, (404, "OWNER_APPLICATION_NOT_FOUND")),
     Route("get", "/api/menu-item-checks", {}, (200, None)),
     Route("post", "/api/menu-item-checks/{checkId}/resolve", {"json": {"resolution": "keep"}}, (404, "MENU_ITEM_CHECK_NOT_FOUND")),
+    Route("get", "/api/bar-change-requests", {}, (200, None)),
+    Route(
+        "post",
+        "/api/bar-change-requests/{changeRequestId}/approve",
+        {},
+        (404, "BAR_CHANGE_REQUEST_NOT_FOUND"),
+        (404, "USER_NOT_FOUND"),
+    ),
+    Route(
+        "post",
+        "/api/bar-change-requests/{changeRequestId}/reject",
+        {"json": {"reason": "주소를 확인할 수 없습니다."}},
+        (404, "BAR_CHANGE_REQUEST_NOT_FOUND"),
+        (404, "USER_NOT_FOUND"),
+    ),
     # Called with a missing user, so the shared limiter is left alone.
     Route("post", "/api/request-limits/reset", {"json": {"userId": MISSING_ID}}, (404, "USER_NOT_FOUND")),
 ]
 BAR_MANAGER = [
     ManagerRoute("get", "/api/bars/{barId}", {}, (404, "BAR_NOT_FOUND"), (200, None)),
     ManagerRoute("patch", "/api/bars/{barId}", {"json": {}}, (404, "BAR_NOT_FOUND"), (200, None)),
+    # Only the owner makes a change request: operators change the bar directly with PATCH.
+    ManagerRoute(
+        "post",
+        "/api/bars/{barId}/change-requests",
+        {"json": {"name": "Renamed Bar"}},
+        (404, "BAR_NOT_FOUND"),
+        (201, None),
+        {operator: (403, "FORBIDDEN") for operator in ("temporary operator", "Supabase operator")},
+    ),
+    ManagerRoute("get", "/api/bars/{barId}/change-requests", {}, (404, "BAR_NOT_FOUND"), (200, None)),
     # The target bar's owner ends their own ownership. An operator finds no owner on the target bar, and a
     # temporary-login operator needs a users row first, as who revoked the ownership is recorded.
     ManagerRoute(
@@ -205,7 +236,8 @@ CATALOG = [
 # (PATCH /api/me answers USER_NOT_FOUND without a row), test_auth_api.py, test_business_certificate_api.py,
 # test_business_check_api.py, test_my_bars_api.py, test_owner_applications_api.py (which also covers the
 # applicant-or-operator rule of GET /api/owner-applications/{applicationId}),
-# test_owner_application_menu_photos_api.py and test_owner_application_cover_photo_api.py.
+# test_owner_application_menu_photos_api.py, test_owner_application_cover_photo_api.py and
+# test_bar_change_requests_api.py (the requester-only rule of cancel).
 SIGNED_IN = {
     ("get", "/api/me"),
     ("patch", "/api/me"),
@@ -219,6 +251,7 @@ SIGNED_IN = {
     ("put", "/api/owner-applications/{applicationId}/cover-photo"),
     ("delete", "/api/owner-applications/{applicationId}/cover-photo"),
     ("get", "/api/me/bars"),
+    ("post", "/api/bar-change-requests/{changeRequestId}/cancel"),
 }
 # No token needed; tested in test_search_api.py, test_nearby_bars_api.py, test_map_bars_api.py,
 # test_all_bars_api.py, test_bar_names_api.py, test_popular_products_api.py, test_bar_menu_api.py

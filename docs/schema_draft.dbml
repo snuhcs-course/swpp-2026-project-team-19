@@ -167,6 +167,13 @@ Enum operating_exception_kind {
   vacation
 }
 
+Enum bar_change_request_status {
+  pending
+  approved
+  rejected
+  canceled
+}
+
 Table users {
   id uuid [pk]
   auth_subject varchar(255) [not null, unique, note: 'Supabase Auth user ID (the access token sub, a UUID string)']
@@ -381,6 +388,36 @@ Table bar_photos {
   file itself is not kept. The bucket stays private: GET /api/bar-photos/{photoId} and its /thumbnail read the files
   and serve them with a one-day cache lifetime. Deleting a photo deletes the row and then both stored files.
   Approving a new_bar application with a cover photo creates the new bar's first row from it.
+  '''
+}
+
+Table bar_change_requests {
+  id uuid [pk]
+  bar_id uuid [not null, ref: > bars.id]
+  requested_by_user_id uuid [not null, ref: > users.id, note: 'The owner who asked; always the current owner while pending']
+  name varchar(150) [note: 'Requested name; null when not requested']
+  address varchar(500) [note: 'Requested address; null when not requested. Comes with latitude and longitude']
+  latitude numeric(9,6) [note: 'Requested coordinates; null when not requested. Set together with longitude']
+  longitude numeric(9,6)
+  status bar_change_request_status [not null, default: 'pending']
+  rejection_reason varchar(500) [note: 'Shown to the owner; set exactly when rejected']
+  reviewed_by_user_id uuid [ref: > users.id, note: 'The operator who approved or rejected']
+  reviewed_at timestamptz [note: 'Set exactly when approved or rejected']
+  canceled_by_user_id uuid [ref: > users.id, note: 'The owner who canceled, or whoever ended the ownership (API 3.11.10)']
+  canceled_at timestamptz [note: 'Set exactly when canceled']
+  created_at timestamptz [not null]
+
+  indexes {
+    bar_id [unique, note: 'Partial: where status = pending, at most one pending request per bar']
+    (status, created_at)
+    (bar_id, created_at)
+  }
+
+  Note: '''
+  An owner's request to change their bar's name, address or coordinates, applied to bars only when an operator
+  approves it (API 3.20). Only the values that differed from the bar's are stored; at least one is set, and a new
+  address always comes with its coordinates. Ending the ownership cancels the pending request; deactivating the
+  bar does not. Operators change these fields directly with PATCH /api/bars/{barId} and make no requests.
   '''
 }
 
@@ -984,6 +1021,7 @@ TableGroup "Accounts and Bars" {
   bar_owner_applications
   bar_owner_application_menu_images
   bar_owners
+  bar_change_requests
 }
 
 TableGroup "Product Catalog" {

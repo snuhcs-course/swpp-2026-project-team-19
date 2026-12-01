@@ -72,6 +72,7 @@
 6. 거절하면 사유를 `rejection_reason`에 남긴다. 신청자는 대기 중인 신청을 직접 취소할 수 있다. 거절되거나 취소되면 신청 메뉴판 사진의 행과 파일, 대표 사진의 컬럼과 파일을 삭제한다. 거절되거나 취소된 사용자는 새 신청을 낼 수 있다.
 7. 승인된 업주는 자기 업장의 정보 수정과 메뉴 등록·검수·반영을 할 수 있다. 권한은 매 요청 `bar_owners`에서 확인하므로 승인이나 해제가 다음 요청부터 반영된다.
 8. 운영자는 업주 관계를 해제할 수 있다. 행을 지우지 않고 `revoked_at`을 기록한다.
+9. 업주가 업장 이름, 주소, 좌표를 바꾸려면 `bar_change_requests`에 변경 요청을 낸다(5.9). 운영자가 승인하면 같은 트랜잭션에서 `bars`에 반영한다. 운영자는 이 값들을 요청 없이 바로 바꾼다.
 
 구체적인 요청·응답 형식은 API 명세의 업주 신청과 승인 절을 따른다.
 
@@ -289,6 +290,19 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `keep` | 지금 연결이 맞다고 확인함 |
 | `mark_as_other` | 위스키가 아닌 메뉴로 바꿈(`bar_menu_items.kind = other`) |
 
+### 4.24 bar_change_request_status
+
+업장 정보 변경 요청의 상태다(API 명세 3.20).
+
+| 값 | 의미 |
+|---|---|
+| `pending` | 운영자 결정 대기. 업장당 하나만 있을 수 있다 |
+| `approved` | 운영자가 승인함. 요청한 값이 `bars`에 반영되었다 |
+| `rejected` | 운영자가 반려함. `rejection_reason`을 업주에게 보여 준다 |
+| `canceled` | 업주가 대기 중에 취소했거나, 업주 관계가 해제되어 함께 취소됨 |
+
+`approved`, `rejected`, `canceled`는 최종 상태이며 다시 바뀌지 않는다.
+
 ## 5 Accounts and Bars
 
 ### 5.1 users
@@ -391,7 +405,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `revoked_at` | `timestamptz`, nullable | `null` | 관계가 해제된 시각이다. 운영자가 해제하거나 업주가 스스로 관리를 끝낸 시각이다. `null`이면 현재 업주다. |
 | `revoked_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 또는 업주 본인 ID | 관계를 해제한 사람이다. 운영자가 해제하면 그 운영자, 업주가 스스로 관리를 끝내면 업주 본인이다(API 3.11.10). |
 
-**핵심 제약:** 한 업장에는 현재 업주(`revoked_at`이 `null`인 행)가 최대 한 명이다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `revoked_at IS NULL`)와 승인, 해제 시 업장 행 잠금으로 보장한다. 해제는 행을 지우지 않고 `revoked_at`을 기록해 이력을 남기며, `revoked_at`과 `revoked_by_user_id`는 함께 값이 있거나 함께 `null`이다. 업주가 되어도 `users.user_type`은 바뀌지 않는다.
+**핵심 제약:** 한 업장에는 현재 업주(`revoked_at`이 `null`인 행)가 최대 한 명이다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `revoked_at IS NULL`)와 승인, 해제 시 업장 행 잠금으로 보장한다. 해제는 행을 지우지 않고 `revoked_at`을 기록해 이력을 남기며, `revoked_at`과 `revoked_by_user_id`는 함께 값이 있거나 함께 `null`이다. 해제하면 같은 트랜잭션에서 그 업장의 대기 중인 변경 요청도 취소한다(5.9). 업주가 되어도 `users.user_type`은 바뀌지 않는다.
 
 **필요한 이유:** 업주 권한은 업장마다 다르므로 전역 `user_type`으로 표현할 수 없다. 신청과 관계를 나누면 신청 이력(증빙, 거절 사유)과 현재 권한을 따로 관리할 수 있고, 권한 검사는 작은 관계 테이블만 조회하면 된다.
 
@@ -489,6 +503,37 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 - 저장소는 공개하지 않는다. API가 파일을 읽어 고정 URL로 전달하므로, 메뉴판 사진의 서명 URL과 달리 만료되지 않는다. 지운 사진이 오래 남지 않도록 캐시는 1일이다.
 
 **필요한 이유:** 메뉴판 사진(`menu_images`)은 AI 처리와 검수용이라 공개하지 않는다. 고객에게 보여 줄 사진은 공개 범위, 순서, 삭제 규칙이 달라 따로 저장한다.
+
+### 5.9 bar_change_requests
+
+**역할:** 업주가 요청한 업장 이름, 주소, 좌표 변경을 운영자가 승인하기 전까지 보관한다(API 명세 3.20). 승인하면 요청한 값을 `bars`에 반영한다.
+
+| 컬럼 | 타입과 제약 | 예시 | 설명과 필요한 이유 |
+|---|---|---|---|
+| `id` | `uuid`, PK | 변경 요청 ID | |
+| `bar_id` | `uuid`, NOT NULL, FK → `bars.id` | 관악 위스키 바 ID | 바꿀 업장이다. |
+| `requested_by_user_id` | `uuid`, NOT NULL, FK → `users.id` | 업주 ID | 요청한 업주다. `pending`인 동안은 늘 그 업장의 현재 업주다(아래 핵심 제약). |
+| `name` | `varchar(150)`, nullable | `신림 몰트 하우스` | 요청한 업장명이다. 요청하지 않았으면 `null`이다. |
+| `address` | `varchar(500)`, nullable | `서울특별시 관악구 신림로 2 3층` | 요청한 주소다. 요청하지 않았으면 `null`이다. 주소를 요청하면 좌표도 함께 있다. |
+| `latitude`, `longitude` | `numeric(9,6)`, nullable | `37.484102`, `126.929815` | 요청한 좌표다. 둘 다 있거나 둘 다 `null`이다. 주소 없이 좌표만 요청해 위치를 보정할 수 있다. |
+| `status` | `bar_change_request_status`, NOT NULL, 기본값 `pending` | `pending` | 4.24. |
+| `rejection_reason` | `varchar(500)`, nullable | `간판의 이름과 다릅니다.` | 운영자의 반려 사유다. 업주에게 그대로 보여 준다. |
+| `reviewed_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 ID | 승인하거나 반려한 운영자다. |
+| `reviewed_at` | `timestamptz`, nullable | `2026-12-01T09:00:00Z` | 승인하거나 반려한 시각이다. |
+| `canceled_by_user_id` | `uuid`, nullable, FK → `users.id` | 업주 ID | 취소한 사람이다. 업주가 취소하면 업주 본인, 업주 관계 해제로 취소되면 해제한 사람(운영자 또는 업주 본인)이다. |
+| `canceled_at` | `timestamptz`, nullable | `2026-12-01T09:00:00Z` | 취소된 시각이다. |
+| `created_at` | `timestamptz`, NOT NULL | `2026-12-01T08:00:00Z` | 요청한 시각이다. |
+
+**핵심 제약:**
+
+- 요청할 때 업장의 현재 값과 다른 값만 저장한다. 그래서 `name`이나 좌표 중 하나 이상은 값이 있다. 좌표는 저장하는 소수 6자리로 맞춘 뒤 비교한다. 주소를 바꾸는 요청은 좌표가 업장과 같아도 함께 저장해, 승인했을 때 지도 위치가 확인하지 않은 주소에 남지 않게 한다. CHECK 제약: 값이 하나 이상, 위도와 경도는 함께, 주소가 있으면 좌표도 있음, 좌표 범위(`bars`와 같음).
+- 업장당 `pending`은 하나다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `status = 'pending'`)로 보장한다. 요청 생성, 취소, 승인, 반려는 모두 업장 행을 먼저 잠근 뒤 요청 행을 잠그므로 차례로 처리된다.
+- `rejection_reason`은 `rejected`일 때만, `reviewed_by_user_id`와 `reviewed_at`은 `approved`와 `rejected`일 때만, `canceled_by_user_id`와 `canceled_at`은 `canceled`일 때만 값이 있다(CHECK).
+- 업주 관계를 해제하면(5.4, API 3.11.10) 같은 트랜잭션에서 그 업장의 `pending` 요청을 `canceled`로 바꾼다. 다음 업주가 이전 업주의 요청을 물려받지 않게 하기 위해서다. 그래서 `pending` 요청은 늘 현재 업주의 것이다. 업장을 비활성화(`bars.status = inactive`)해도 요청은 그대로 남는다. 업주는 비활성 업장도 계속 관리하기 때문이다.
+- 승인은 업장 행을 잠근 뒤 요청한 값을 `bars`에 쓴다. 값이 실제로 바뀌면 `bars.updated_at`을 갱신한다. 운영자가 그 사이에 업장을 직접 고쳤더라도 승인하면 요청한 값이 반영된다.
+- 행은 지우지 않는다. 승인과 반려 이력을 남기기 위해서다.
+
+**필요한 이유:** 업장 이름과 위치는 고객 검색과 지도에 바로 쓰이므로, 업주가 잘못 바꾸거나 다른 매장으로 바꾸는 것을 운영자가 먼저 확인해야 한다. `bars`에 대기 값을 두지 않고 따로 저장하면 승인 전에도 고객에게는 지금 값이 보이고, 요청과 결정 이력이 남는다.
 
 ## 6 Product Catalog
 

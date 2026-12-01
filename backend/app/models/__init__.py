@@ -1,6 +1,7 @@
 """SQLAlchemy model package. Import models here for Alembic autogeneration."""
 
 from app.models.bar import Bar, BarOperatingException, BarPhoto, BarStatus, BarWeeklyHours, OperatingExceptionKind
+from app.models.bar_change_request import BarChangeRequest, BarChangeRequestStatus
 from app.models.catalog import Brand, BrandAlias, Product, ProductAlias
 from app.models.menu import BarMenuItem, MenuBoard, MenuBoardEntry, MenuEntryOption, MenuItemKind
 from app.models.menu_check import CheckReason, CheckResolution, CheckStatus, MenuItemCheck, MenuItemCheckReason
@@ -37,6 +38,8 @@ from app.models.user import User, UserType
 
 __all__ = [
     "Bar",
+    "BarChangeRequest",
+    "BarChangeRequestStatus",
     "BarMenuItem",
     "BarOperatingException",
     "BarOwner",
