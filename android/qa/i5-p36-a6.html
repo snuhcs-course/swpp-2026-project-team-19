@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P36/A6 · Galaxy S23 검증</title>
+<style>
+body{max-width:850px;margin:40px auto;padding:0 20px;background:#211e1b;color:#f2ede8;font:16px/1.7 system-ui,sans-serif}h1{font-size:26px}a{color:#c99d6b}pre,section{background:#302b27;padding:18px;border-radius:10px}pre{overflow:auto}label{display:block;margin:16px 0}input{width:20px;height:20px;accent-color:#c99d6b;vertical-align:middle;margin-right:10px}textarea{box-sizing:border-box;width:100%;min-height:100px;background:#302b27;color:#f2ede8;border:1px solid #786a60;padding:12px;font:inherit}button{font:inherit;padding:12px 20px;background:#c99d6b;color:#211a14;border:0;border-radius:8px;cursor:pointer}#result{min-height:320px}small{color:#c7bbb0}
+</style>
+<h1>P36/A6 · Galaxy S23 실기기 검증</h1>
+<p>체크한 항목은 통과, 체크하지 않은 항목은 미확인입니다. 실패 항목은 메모에 번호와 재현 순서를 적어 주세요. 상태는 이 페이지를 열어 둔 동안 유지됩니다.</p>
+<pre>git fetch origin
+git switch feature/i5-p36-drink-type-icons
+git pull --ff-only
+.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"</pre>
+<p><strong>범위:</strong> 세부 주종은 이 기기의 업주 메뉴·미리보기에만 저장됩니다. 고객 공개 메뉴·다른 기기에는 공유되지 않으며, 앱 데이터 삭제/재설치 시 사라집니다. 사진 추출의 자동 세부 분류는 제외합니다.</p>
+<section id="checks">
+<label><input type="checkbox">1. 고객 바 상세에서 모든 표시 카테고리에 아이콘이 보이고 접기·펼치기와 메뉴 검색이 동작한다.</label>
+<label><input type="checkbox">2. 업주 직접 추가 → 기타 주류에서 주류 종류 입력칸과 기기 내 저장 안내가 보인다. 종류를 비운 새 메뉴는 저장할 수 없다.</label>
+<label><input type="checkbox">3. 서로 다른 메뉴를 맥주, 와인, 사케, 사용자 지정 주종으로 직접 추가하면 각 주종으로 묶이고 해당 아이콘/기본 병 아이콘이 보인다.</label>
+<label><input type="checkbox">4. 업주 미리보기에서도 같은 세부 주종 제목과 아이콘이 표시된다.</label>
+<label><input type="checkbox">5. 메뉴 이름·가격 변경과 품절 전환 후에도 세부 주종이 유지된다. 다른 메뉴의 분류·가격은 바뀌지 않는다.</label>
+<label><input type="checkbox">6. 매장 전환·화면 재진입·앱 완전 종료 및 재실행 후에도 같은 계정의 세부 주종이 복원된다.</label>
+<label><input type="checkbox">7. 다른 계정으로 로그인하면 이전 계정의 분류가 적용되지 않는다. 원래 계정으로 돌아오면 복원된다.</label>
+<label><input type="checkbox">8. 오프라인/저장 실패 시 새 분류가 성공으로 표시되지 않으며, 재시도 후 정상 저장된다. 삭제·메뉴 초기화 시 해당 분류가 남지 않는다.</label>
+<label><input type="checkbox">9. 기존 사진 추출·검수·게시 흐름이 동작하고, 자동 세부 주종 분류를 한 것처럼 표시하지 않는다.</label>
+<label><input type="checkbox">10. 큰 글꼴·키보드·스크롤·시스템 Back에서 제목/아이콘이 잘리지 않으며 기존 고객 검색·지도·바 상세가 동작한다.</label>
+</section>
+<p><label for="notes">실패/미확인 메모</label><textarea id="notes" placeholder="예: [!] 5. 이름 변경 후 맥주가 기타 주류로 돌아옴. 재현: ..."></textarea></p>
+<button id="copy">결과 복사</button> <small id="status" role="status"></small>
+<p><textarea id="result" readonly aria-label="전체 검증 결과"></textarea></p>
+<script>
+const checks=[...document.querySelectorAll('#checks label')];
+function update(){const passed=checks.filter(l=>l.querySelector('input').checked).length;document.querySelector('#result').value=['Galaxy S23 실기기 검증 결과 · I5-P36/A6','브랜치: feature/i5-p36-drink-type-icons',...checks.map(l=>(l.querySelector('input').checked?'[x] ':'[ ] ')+l.textContent.trim()),'','메모: '+document.querySelector('#notes').value,`결과: ${passed}개 통과 / ${checks.length-passed}개 미확인 (실패는 메모 참고)`].join('\n');}
+document.addEventListener('input',update);
+document.querySelector('#copy').onclick=async()=>{update();const result=document.querySelector('#result');try{await navigator.clipboard.writeText(result.value);document.querySelector('#status').textContent='전체 결과를 복사했습니다.';}catch{result.focus();result.select();document.querySelector('#status').textContent='전체 선택했습니다. Ctrl+C로 복사해 주세요.';}};
+update();
+</script>
+</html>

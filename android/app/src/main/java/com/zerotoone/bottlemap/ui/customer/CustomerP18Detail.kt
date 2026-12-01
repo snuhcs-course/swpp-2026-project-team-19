@@ -4,6 +4,7 @@ package com.zerotoone.bottlemap.ui.customer
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.zerotoone.bottlemap.ui.common.DrinkCategoryIcon
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -558,6 +559,8 @@ internal fun CustomerP18BarDetail(
                         collapsed=if(open)collapsed+key else collapsed-key
                     }.padding(horizontal=12.dp,vertical=10.dp),
                     verticalAlignment=Alignment.CenterVertically) {
+                    DrinkCategoryIcon(title, P18Gold)
+                    Spacer(Modifier.width(8.dp))
                     Text(title,color=P18Text,fontSize=14.sp,fontWeight=FontWeight.Bold,
                         modifier=Modifier.weight(1f))
                     P18DetailCategoryChevron(open=open)

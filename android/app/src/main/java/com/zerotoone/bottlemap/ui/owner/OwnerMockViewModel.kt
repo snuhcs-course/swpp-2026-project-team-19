@@ -157,10 +157,13 @@ class OwnerMockViewModel(
     ) = repository.saveManualMenuItem(item, newProduct, newBrand)
     suspend fun saveManualMenuItemLive(
         item: MockBarMenuItem, newProduct: MockCatalogProduct?, newBrand: MockBrand?,
-    ) {
-        if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)
+    ): String? {
+        if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository) {
             repository.saveManualMenuItemLive(item, newProduct, newBrand)
-        else repository.saveManualMenuItem(item, newProduct, newBrand)
+            return repository.consumeManualCategoryWarning()
+        }
+        repository.saveManualMenuItem(item, newProduct, newBrand)
+        return null
     }
     suspend fun setSoldOutLive(itemId: String, soldOut: Boolean) {
         if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)

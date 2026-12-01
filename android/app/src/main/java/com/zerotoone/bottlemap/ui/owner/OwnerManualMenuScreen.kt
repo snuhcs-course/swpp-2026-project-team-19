@@ -3,6 +3,7 @@ package com.zerotoone.bottlemap.ui.owner
 import com.zerotoone.bottlemap.ui.common.actionErrorMessage
 import com.zerotoone.bottlemap.data.owner.isBottleServingLabel
 
+import com.zerotoone.bottlemap.ui.common.DrinkCategoryIcon
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -374,9 +375,8 @@ internal fun OwnerManualMenuScreen(
                     "카탈로그 상품의 주류 종류는 변경할 수 없어요."
                 }
             }
-            if (category == "기타 주류" && alcoholKind.isBlank() &&
-                !viewModel.usesProductionOwnerApi()) {
-                // Existing catalog/photo entries may have no Mock-only subtype.
+            if (category == "기타 주류" && alcoholKind.isBlank()) {
+                // Existing catalog/photo entries may have no local subtype.
                 // Do not require one unless the owner is adding or changing the type.
                 requireUserInput((linked != null && sameCategory && linked.otherAlcoholKind.isNullOrBlank()) ||
                     (linkedCatalog != null && linkedCatalog.otherAlcoholKind.isNullOrBlank())) {
@@ -388,8 +388,8 @@ internal fun OwnerManualMenuScreen(
             // entering "맥주" produces a "맥주" group instead of "기타 주류".
             // A linked canonical product's category remains immutable.
             val effectiveCategoryCode = when {
-                // PR #164 only persists kind=other. Never require or stage
-                // a detailed subtype in the production Owner editor.
+                // PR #164 only persists kind=other. Keep the coarse API category;
+                // an explicit subtype lives in Android-local otherAlcoholKind.
                 category == "기타 주류" && viewModel.usesProductionOwnerApi() ->
                     "otherAlcohol"
                 category == "기타 주류" && linked?.catalogMatched == true ->
@@ -514,8 +514,9 @@ internal fun OwnerManualMenuScreen(
                                 return@launch
                             }
                         }
-                        viewModel.saveManualMenuItemLive(stagedItem, stagedProduct, brand)
+                        val notice = viewModel.saveManualMenuItemLive(stagedItem, stagedProduct, brand)
                         screen = "list"; selectedId = null; editId = null; error = null
+                        notice?.let(onNotice)
                     } catch(cancelled: CancellationException) {
                         throw cancelled
                     } catch(e: Exception) {
@@ -743,6 +744,8 @@ internal fun OwnerManualMenuScreen(
                                             else openCategories + cat
                                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
+                                    DrinkCategoryIcon(cat, V4Color.primary)
+                                    Spacer(Modifier.width(8.dp))
                                     Text(cat, Modifier.weight(1f), color = V4Color.text,
                                         fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     Text(if (open) "⌃" else "⌄", color = V4Color.sub)
@@ -893,10 +896,14 @@ internal fun OwnerManualMenuScreen(
                             }
                         }
                     }
-                    if (category == "기타 주류" && !viewModel.usesProductionOwnerApi()) {
+                    if (category == "기타 주류") {
                         V4FormField("주류 종류", alcoholKind, { alcoholKind = it.take(30) },
                             placeholder = "예: 하이볼, 맥주",
                             testTag = "manual-menu-alcohol-kind")
+                        if (viewModel.usesProductionOwnerApi()) Text(
+                            "세부 주류 종류는 이 기기의 메뉴 관리·미리보기에만 저장돼요. 고객 메뉴에는 기타 주류로 표시돼요.",
+                            color = V4Color.sub, fontSize = 12.sp,
+                            modifier = Modifier.testTag("manual-menu-local-category-notice"))
                     }
                     HorizontalDivider(color = V4Color.line, thickness = 1.dp)
                     if (category == "위스키") {

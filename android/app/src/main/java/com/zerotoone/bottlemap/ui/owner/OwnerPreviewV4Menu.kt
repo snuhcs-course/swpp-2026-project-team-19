@@ -1,11 +1,13 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import com.zerotoone.bottlemap.ui.common.DrinkCategoryIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,6 +96,8 @@ internal fun OwnerPreviewV4Menu(
                             else openCategories + category
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
+                    DrinkCategoryIcon(category, V4Color.primary)
+                    Spacer(Modifier.width(8.dp))
                     Text(category, color = V4Color.text,
                         fontWeight = FontWeight.Bold, fontSize = 14.sp,
                         modifier = Modifier.weight(1f))

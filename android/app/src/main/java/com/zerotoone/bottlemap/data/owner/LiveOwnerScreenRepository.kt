@@ -174,6 +174,11 @@ class LiveOwnerScreenRepository(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : OwnerMockRepository {
     private val app = context.applicationContext
+    private val menuCategoryStore = LocalMenuCategoryStore(app.noBackupFilesDir)
+    private var manualCategoryWarning: String? = null
+    fun consumeManualCategoryWarning(): String? = manualCategoryWarning.also {
+        manualCategoryWarning = null
+    }
     private val local = LocalOwnerMockRepository(InMemoryMockOwnerStateStore())
     private var pendingApplicationId: String? = null
     private val pendingCoverStore = PendingOwnerCoverStore(app.noBackupFilesDir)
@@ -231,8 +236,9 @@ class LiveOwnerScreenRepository(
             is MockOwnerLoadState.Empty -> now.snapshot
             else -> lastReadySnapshot
         }
-        val effective = if (resetSessionDraft) value
+        val merged = if (resetSessionDraft) value
             else keepLatestOwnerRegistrationDraft(value, current)
+        val effective = sessionSubject?.let { menuCategoryStore.apply(it, merged) } ?: merged
         lastReadySnapshot = effective
         local.replaceFromBackend(effective)
     }
@@ -334,8 +340,20 @@ class LiveOwnerScreenRepository(
     }
 
     private fun acceptMenu(barId: String, menu: BarMenuResponseDto) {
+        retainLocalMenuCategories(barId, menu)
         versionByBar[barId] = menu.menuVersion
         publishSnapshot(ownerSnapshotAfterMenuCommit(snapshot(), barId, menu))
+    }
+
+    private fun retainLocalMenuCategories(barId: String, menu: BarMenuResponseDto) {
+        require(menu.barId == barId)
+        sessionSubject?.let { subject ->
+            runCatching {
+                menuCategoryStore.retain(subject, barId, menu.items.filter {
+                    it.productId == null && it.kind == "other"
+                }.map { it.barMenuItemId }.toSet())
+            }
+        }
     }
 
     private fun acceptPhotos(barId: String, photos: com.zerotoone.bottlemap.network.OwnedPhotoListDto) {
@@ -473,6 +491,7 @@ class LiveOwnerScreenRepository(
         if (refreshGeneration != generation.get()) return
         versionByBar.clear()
         menus.forEach { (id, menu) -> versionByBar[id] = menu.menuVersion }
+        menus.forEach { (id, menu) -> retainLocalMenuCategories(id, menu) }
         val rows = menus.flatMap { (id, menu) -> menuRows(id, menu) }
         val brands = menus.values.flatMap { it.items }.mapNotNull { item ->
             item.brandId?.let { MockBrand(it, item.brandName ?: item.displayName) }
@@ -754,16 +773,17 @@ class LiveOwnerScreenRepository(
             ?: error("메뉴 이름이 없어요.")
         val requestedCategory = newProduct?.category ?: previousProduct?.category ?: "whisky"
         val requestedKind = if (requestedCategory == "whisky") "whisky" else "other"
-        if (old != null) {
+        val subject = sessionSubject
+        val confirmed = if (old != null) {
             // §3.14.4 PUT accepts name/options only. Neither kind nor category
             // can change: changing category requires a separate remove/add UX.
             val originalKind = if (previousProduct?.category == "whisky") "whisky" else "other"
             require(requestedKind == originalKind) {
                 "종류 변경은 현재 서버에서 지원하지 않아요. 기존 메뉴를 삭제한 뒤 다시 추가해 주세요."
             }
-            acceptMenu(item.barId, remote.updateMenuItem(item.barId, item.barMenuItemId,
+            remote.updateMenuItem(item.barId, item.barMenuItemId,
                 mapOf("menuVersion" to version, "displayName" to display,
-                    "options" to optionBodies)))
+                    "options" to optionBodies))
         } else {
             val body = mutableMapOf<String, Any?>(
                 "menuVersion" to version, "displayName" to display,
@@ -773,8 +793,30 @@ class LiveOwnerScreenRepository(
             // newProduct (not in before.products). Use catalogMatched to choose
             // productId vs kind, never the presence of the staging object.
             body.putAll(ownerAddMenuIdentity(item.productId, newProduct, previousProduct))
-            acceptMenu(item.barId, remote.addMenuItem(item.barId, body))
+            remote.addMenuItem(item.barId, body)
         }
+        require(confirmed.barId == item.barId)
+        // TODO(Backend contract): local presentation only. Never send subtype fields.
+        // Bind to an acknowledged server row, not the editor's provisional UUID or its name.
+        val stagedProduct = newProduct ?: previousProduct
+        if (requestedKind == "other" && stagedProduct != null && subject != null &&
+            subject == sessionSubject) {
+            val previousIds = before.menuItems.filter { it.barId == item.barId }
+                .map { it.barMenuItemId }.toSet()
+            val saved = confirmed.items.singleOrNull { entry ->
+                entry.productId == null && entry.kind == "other" &&
+                    if (old != null) entry.barMenuItemId == old.barMenuItemId
+                    else entry.barMenuItemId !in previousIds &&
+                        PhotoReviewRules.normalizedUnlinkedMenuName(entry.displayName) ==
+                        PhotoReviewRules.normalizedUnlinkedMenuName(display)
+            }
+            val stored = saved != null && runCatching {
+                menuCategoryStore.save(subject, item.barId, saved.barMenuItemId, stagedProduct)
+            }.isSuccess
+            if (!stored) manualCategoryWarning =
+                "메뉴는 저장됐지만 이 기기에 세부 주류 종류를 저장하지 못했어요. 메뉴를 수정해 다시 지정해 주세요."
+        }
+        acceptMenu(item.barId, confirmed)
     }
 
     /** Manual menu screen awaits the HTTP response before claiming success or closing the editor. */
@@ -784,6 +826,7 @@ class LiveOwnerScreenRepository(
         writeMutex.withLock {
             // Invalidate any older in-flight Owner refresh before applying this mutation.
             generation.incrementAndGet()
+            manualCategoryWarning = null
             try {
                 sendManualItemToServer(item, newProduct, newBrand, snapshot())
             } catch(cancelled: CancellationException) {
