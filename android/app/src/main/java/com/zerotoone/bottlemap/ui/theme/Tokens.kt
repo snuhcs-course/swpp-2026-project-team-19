@@ -88,9 +88,9 @@ object BottleMapPalette {
  * (docs/ui-review/3-light/contrast-light.md).
  */
 object BottleMapLightPalette {
-    val canvas = Color(0xFFF7F1E6)
+    val canvas = Color(0xFFEDE3D1) // stage 5: was #F7F1E6; cards read as surfaces (1.22:1, was 1.08:1)
     val surface = Color(0xFFFFFAF1)
-    val surfaceElevated = Color(0xFFF3EBDD)
+    val surfaceElevated = Color(0xFFF6EEE1) // stage 5: was #F3EBDD; raised above the darker canvas
     val surfaceVariant = Color(0xFFEDE3D2)
 
     val primary = Color(0xFF8A5A1F)
@@ -102,7 +102,7 @@ object BottleMapLightPalette {
     val textSecondary = Color(0xFF5E5245)
     val textMuted = Color(0xFF6E6255)
     val outline = Color(0xFF8F7F6B) // proposal started at #B7A893 (2.1:1), darkened to >= 3:1 on every surface
-    val outlineVariant = Color(0xFFDCCFBB)
+    val outlineVariant = Color(0xFFC9B89D) // stage 5: was #DCCFBB; dividers 1.52:1 on canvas (was 1.36:1)
 
     val error = Color(0xFFB3261E)
     val onError = Color(0xFFFFFFFF)
