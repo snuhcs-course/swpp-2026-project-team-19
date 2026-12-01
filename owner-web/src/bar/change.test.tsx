@@ -219,6 +219,40 @@ describe("asking for a change (/bars/:barId/info/change, spec 3.20.2)", () => {
     expect(api.sent).toEqual([{ address: "서울특별시 관악구 신림로 2 3층", latitude: 37.484102, longitude: 126.929815 }]);
   });
 
+  it("drops the answer of a search whose text was edited before it came back", async () => {
+    let answer: ((found: (typeof PLACE)[]) => void) | null = null;
+    vi.mocked(searchAddress).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    changeServer();
+    const u = user();
+    await openChange();
+    const field = screen.getByLabelText("주소 검색");
+
+    await u.type(field, "신림로 2");
+    await u.click(screen.getByRole("button", { name: "주소 검색" }));
+    await waitFor(() => expect(answer).not.toBeNull());
+    await u.type(field, "0");
+    answer!([PLACE]);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "주소 검색" })).toBeEnabled());
+    expect(field).toHaveValue("신림로 20");
+    expect(screen.queryByRole("list", { name: "주소 검색 결과" })).not.toBeInTheDocument();
+  });
+
+  it("clears the results when the search text changes", async () => {
+    vi.mocked(searchAddress).mockResolvedValueOnce([PLACE]);
+    changeServer();
+    const u = user();
+    await openChange();
+    const field = screen.getByLabelText("주소 검색");
+
+    await u.type(field, "신림로 2");
+    await u.click(screen.getByRole("button", { name: "주소 검색" }));
+    expect(await screen.findByRole("list", { name: "주소 검색 결과" })).toBeInTheDocument();
+    await u.type(field, "0");
+
+    expect(screen.queryByRole("list", { name: "주소 검색 결과" })).not.toBeInTheDocument();
+  });
+
   it("keeps the address after picking one is undone", async () => {
     vi.mocked(searchAddress).mockResolvedValueOnce([PLACE]);
     changeServer();

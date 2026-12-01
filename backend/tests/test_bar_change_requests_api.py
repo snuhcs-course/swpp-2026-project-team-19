@@ -8,12 +8,16 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import event, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.api import deps
+from app.core.errors import ApiError
+from app.core.security import Principal
 from app.main import app
-from app.models import BarChangeRequest, BarChangeRequestStatus, BarStatus, UserType
+from app.models import Bar, BarChangeRequest, BarChangeRequestStatus, BarStatus, UserType
+from app.schemas.bar import BarUpdateInput
+from app.services.bar_detail import update_bar
 from tests.factories import make_bar, make_owner, make_user
 
 OPERATOR_SUBJECT = "0b6b3f5e-6f1f-4c2a-9a55-6d3e2f1a7c10"
@@ -621,3 +625,41 @@ def test_an_operator_still_changes_them_directly(client, db_session, auth, bar, 
         NEW_PLACE["address"],
         37.484102,
     )
+
+
+def test_an_owner_patch_compares_with_the_bar_as_committed(db_session, bar, ownership):
+    # The route read the bar, then an operator renamed it before the owner's PATCH went on.
+    db_session.execute(
+        update(Bar).where(Bar.id == bar.id).values(name="운영자가 바꾼 이름").execution_options(synchronize_session=False)
+    )
+    assert bar.name == "관악 위스키 바"
+    owner = Principal(kind="supabase", subject=OWNER_SUBJECT, claims={})
+    # The owner's form still holds the name they saw, sent with a phone edit.
+    patch = BarUpdateInput(name="관악 위스키 바", phone="02-111-2222")
+
+    with pytest.raises(ApiError) as raised:
+        update_bar(db_session, bar, patch, principal=owner, base_url="http://testserver/")
+
+    assert [(e["path"], e["code"]) for e in raised.value.field_errors] == [("name", "CHANGE_REQUIRES_APPROVAL")]
+    db_session.expire_all()
+    assert (bar.name, bar.phone) == ("운영자가 바꾼 이름", "02-000-0000")
+
+
+def test_an_owner_patch_never_writes_the_name_address_or_location(client, db_session, owner_auth, bar, ownership):
+    statements = []
+
+    def listen(conn, cursor, statement, *args):
+        statements.append(statement)
+
+    body = {"name": "관악 위스키 바", "address": "관악 위스키 바 address", "latitude": 37.478, "longitude": 126.951}
+    event.listen(db_session.get_bind(), "before_cursor_execute", listen)
+    try:
+        response = client.patch(f"/api/bars/{bar.id}", headers=owner_auth, json={**body, "description": "조용한 바"})
+    finally:
+        event.remove(db_session.get_bind(), "before_cursor_execute", listen)
+
+    assert response.status_code == 200, response.text
+    assert any("FOR UPDATE" in s and "FROM bars" in s for s in statements)
+    [written] = [s for s in statements if s.startswith("UPDATE bars")]
+    assert "description" in written
+    assert not any(column in written for column in ("name=", "address=", "latitude=", "longitude="))

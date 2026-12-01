@@ -793,7 +793,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 
 - `address`를 바꿀 때는 `latitude`와 `longitude`도 함께 보낸다. 주소만 보내면 `422`이고 `fieldErrors[].code = COORDINATES_REQUIRED`다. 주소 없이 좌표만 바꿔 위치를 보정할 수는 있다.
 - 업장 이름, 주소, 좌표는 operator만 이 API로 바로 바꾼다. 업주가 보낸 `name`, `address`, `latitude`, `longitude`가 현재 값과 다르면 요청 전체를 반영하지 않고 `422 VALIDATION_FAILED`를 반환한다. 다른 값마다 `fieldErrors[].code = CHANGE_REQUIRES_APPROVAL`이고 `path`는 그 필드다. 다른 필드 오류와 함께 한 번에 온다. 업주는 변경 요청(3.20)을 보내 operator의 승인을 받는다. 같은 요청의 다른 필드는 업주도 보낼 수 있으므로 `403`이 아니라 필드 오류로 알린다(2.2의 `OPERATOR_ONLY`와 같은 이유).
-- 업주가 보낸 값이 현재 값과 같으면 바뀌는 것이 없으므로 받는다. 이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 저장하는 소수 6자리로 반올림한 뒤 비교한다. 그래서 모든 필드를 보내는 수정 화면도 이름, 주소, 좌표를 고치지 않았으면 그대로 저장된다. operator가 그 업장의 업주이기도 하면 operator로 본다.
+- 업주가 보낸 값이 현재 값과 같으면 바뀌는 것이 없으므로 받는다. 이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 저장하는 소수 6자리로 반올림한 뒤 비교한다. 그래서 모든 필드를 보내는 수정 화면도 이름, 주소, 좌표를 고치지 않았으면 그대로 저장된다. 비교는 업장 행을 잠근 뒤 다시 읽은 값과 하며, 같은 값은 업장에 쓰지 않는다. 업주가 화면을 연 뒤 operator가 바꾼 값을 업주의 예전 값이 되돌리지 않게 하기 위해서다. operator가 그 업장의 업주이기도 하면 operator로 본다.
 - `tags`와 `weeklyHours`도 `description`, `defaultPourMl`처럼 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 둘 다 `[]`이다.
 - 임시 휴무는 3.15.2, 매장 사진은 3.16으로 바꾼다. 이 API로 `operatingException`이나 `photos`를 보내면 `EXTRA_FORBIDDEN`이다.
 - 태그는 고객 검색(3.10, 3.12, 3.13)에 쓰지 않는다. 태그로 거르는 검색은 후속 작업이다.

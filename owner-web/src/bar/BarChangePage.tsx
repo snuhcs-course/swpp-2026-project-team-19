@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ApiError, errorMessage, fieldErrorMessages } from "../api/errors";
 import { SummaryRow } from "../application/parts";
@@ -84,6 +84,9 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
   const [results, setResults] = useState<AddressResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  // Bumped by each search and each edit of the query: an answer for an older one is dropped, so a result
+  // listed under the field is always for the text in it.
+  const searchId = useRef(0);
   const [serverErrors, setServerErrors] = useState<Partial<Record<BarChangeField, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const guard = useLeaveGuard(hasChangeEdits(opened, form), request.isPending);
@@ -99,14 +102,25 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
     setServerErrors(({ [field]: _, ...rest }) => rest);
   }
 
+  function editQuery(text: string) {
+    searchId.current++;
+    setQuery(text);
+    setResults(null);
+    setSearchError(null);
+    setSearching(false);
+  }
+
   async function search() {
+    const id = ++searchId.current;
     setSearching(true);
     setSearchError(null);
     try {
       const found = await searchAddress(readConfig().kakaoJavascriptKey, query.trim());
+      if (id !== searchId.current) return;
       setResults(found);
       if (found.length === 0) setSearchError("주소를 찾지 못했어요. 도로명 주소나 건물명으로 다시 찾아 주세요.");
     } catch (failure) {
+      if (id !== searchId.current) return;
       setResults(null);
       // Unlike a new bar's application, the address cannot be typed: the map position comes from the search.
       setSearchError(
@@ -117,7 +131,7 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
             : "주소를 찾지 못했어요. 잠시 후 다시 시도해 주세요.",
       );
     } finally {
-      setSearching(false);
+      if (id === searchId.current) setSearching(false);
     }
   }
 
@@ -204,7 +218,7 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
               label="주소 검색"
               value={query}
               placeholder="도로명 주소 또는 건물명 입력"
-              onChange={(event) => setQuery(event.currentTarget.value)}
+              onChange={(event) => editQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 // Enter searches instead of sending the form; not the Enter that ends an IME composition.
                 if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;

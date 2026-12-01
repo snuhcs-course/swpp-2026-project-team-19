@@ -56,10 +56,17 @@ def update_bar(
     address and coordinates only an operator, as an owner's change needs approval (3.20)."""
     sent = patch.model_fields_set
     errors = location_errors(sent)
-    if not is_operator(session, principal):
-        # An owner changes the name, address and location through a change request (3.20); a value equal to
-        # the bar's is no change, so a form that sends every field still saves the others.
-        errors += approval_errors(bar, patch.model_dump(include=set(APPROVAL_FIELDS) & sent))
+    # An owner changes the name, address and location through a change request (3.20); a value equal to the
+    # bar's is no change, so a form that sends every field still saves the others. Such a value is never
+    # written: it can only restore what the owner last saw, over an operator's change made since.
+    writable = sent if is_operator(session, principal) else sent - set(APPROVAL_FIELDS)
+    if approval_sent := (set(APPROVAL_FIELDS) & sent) - writable:
+        # Compared with the bar as committed now, read again under its row lock, not as the route read it
+        # before: an operator's change or an approval (3.20.6) committed meanwhile counts. A caller removed
+        # meanwhile is refused (403).
+        lock_bar_for_manager(session, principal, bar.id)
+        session.refresh(bar)
+        errors += approval_errors(bar, patch.model_dump(include=approval_sent))
     if patch.tags is not None:
         errors += tag_errors(patch.tags)
     if patch.weeklyHours is not None:
@@ -80,9 +87,9 @@ def update_bar(
         ("defaultPourMl", "default_pour_ml"),
         ("tags", "tags"),
     ):
-        if field in sent:
+        if field in writable:
             setattr(bar, column, getattr(patch, field))
-    if "latitude" in sent:
+    if "latitude" in writable:
         bar.latitude = Decimal(str(patch.latitude))
         bar.longitude = Decimal(str(patch.longitude))
     if "status" in sent:
