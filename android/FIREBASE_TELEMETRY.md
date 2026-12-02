@@ -7,13 +7,12 @@ Team Console access was reported complete by the user. No work-time or completio
 ## Build configuration
 
 - Put the downloaded Android configuration at `android/app/google-services.json`. It is ignored by `android/.gitignore`; never put its contents in a PR, log or screenshot.
-- Only when that file exists, Google Services and Crashlytics plugins are applied and Analytics/Crashlytics dependencies plus `src/firebase/java` are compiled.
-- Otherwise `src/noFirebase/java` supplies `NoOpTelemetry`, without Firebase SDK runtime dependencies. `-PBOTTLEMAP_FIREBASE_ENABLED=false` explicitly tests this same path while preserving a developer's local file.
+- Release builds include the Firebase SDK, manifest and `src/firebase/java` when that file exists and `BOTTLEMAP_FIREBASE_ENABLED` is enabled. `-PBOTTLEMAP_FIREBASE_ENABLED=false` disables Firebase for Release while preserving the local file.
+- Debug always uses `NoOpTelemetry` from `src/noFirebase/java` and ships without the Firebase SDK or its generated configuration. Release builds without Firebase use the same no-op implementation.
 - AGP 9 uses `AndroidSourceSet.kotlin.directories` for the selected Kotlin directory. No flavors or extra APKs are introduced.
 - `BOTTLEMAP_RELEASE_CHANNEL=dev|alpha|beta|release` sets the sole Analytics user property `release_channel`; default `dev`. Specify `alpha`, `beta`, or `release` explicitly for distribution builds. Exclude `dev` from tester denominators.
-- Ordinary debug builds cannot collect. A verification debug APK requires `-PBOTTLEMAP_TELEMETRY_DEBUG_ENABLED=true` **and** the existing optional consent. DebugView alone does not enable collection or consent.
-- CI lint/JVM tests explicitly use the no-SDK path. Debug APK jobs can read optional repository/production-environment secret `BOTTLEMAP_GOOGLE_SERVICES_JSON`, whose value is the entire JSON file. `android/ci/prepare_firebase.py` validates the package and writes it without printing its contents. Missing secret preserves NoOp CI. Fork PRs work without secrets. The secret has not been created or inspected in this task.
-- A release runner can use the same environment secret and helper before building. Local release builds can use the ignored file. Existing signing configuration is preserved.
+- Use a locally signed Firebase-enabled Release APK with optional consent for Analytics DebugView and Crashlytics checks.
+- A release runner can use the optional `BOTTLEMAP_GOOGLE_SERVICES_JSON` secret. `android/ci/prepare_firebase.py` validates the package and writes the configuration without printing its contents. Debug APKs omit Firebase even if the file was prepared.
 
 ```powershell
 # Verification of the no-SDK/CI mode; no need to rename the local JSON.
@@ -27,11 +26,11 @@ Team Console access was reported complete by the user. No work-time or completio
 
 | Requirement | Android implementation / remaining evidence |
 |---|---|
-| P17 configuration, no-config fallback, Crashlytics | Optional source/dependency selection, lazy SDK initialization, shell-protected debug crash hook; test crash PASS reported by the Galaxy S23 tester on 2026-11-26 |
+| P17 configuration, no-config fallback, Crashlytics | Optional Release SDK, lazy initialization and consent-controlled upload. The Galaxy S23 tester reported a successful crash test on 2026-11-26 using the earlier verification APK. |
 | P35 typed events and tests | `telemetry/` sealed events and enums, production Firebase sink, NoOp sink and test Fake; device events and final release_channel=dev PASS confirmed by the user on 2026-11-26; independent transport checks below |
 | Consent and opt-out | Existing persisted default-off choice controls both collectors, independently of login |
 | No ad ID, user ID, raw query/location/application/menu data | Manifest restrictions, enum-only event boundary, fixed endpoint/screen templates; actual device payload review remains |
-| Development/Alpha/Beta/Release | Validated Gradle property and explicit debug collection gate |
+| Development/Alpha/Beta/Release | Validated channel property, Release-only SDK and optional consent |
 | First-launch detailed notice | User explicitly chose to keep the current approved UI copy; the plan's longer sentence is not added |
 | Privacy-policy Firebase disclosure | Backend-owned; live page content could not be verified in this task. Haeul must confirm actual collection, regions and retention |
 | Report form event | P25 emits `ReportProblemOpened` after the official Google Form browser launch is accepted; no event on launch failure or debounced taps. Form submission and Console delivery require the checks in `P25_REPORT_PROBLEM.md` |
@@ -72,16 +71,13 @@ Official implementation references: [Firebase setup](https://firebase.google.com
 
 ## Galaxy S23 and Firebase Console verification
 
-Work continues on `feature/i5-p17-p35-firebase-telemetry` in a Draft PR, as requested by the user. Use the standard sequence below after the branch has been pushed. Preserve local changes and app data; do not discard drafts or clear app data. The user requested that comprehensive CI/test review be deferred until before merge.
+Use a dedicated QA device or emulator and a Firebase QA project configured for `com.zerotoone.bottlemap`. Follow the [Release signing setup](README.md#local-signed-release-aab-one-store) with local QA signing properties. If the device already has BottleMap installed with a different signature, use a separate device or emulator to preserve existing app data.
 
 ```powershell
-git fetch origin
-git switch feature/i5-p17-p35-firebase-telemetry
-git pull --ff-only
-.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/" "-PBOTTLEMAP_RELEASE_CHANNEL=dev" "-PBOTTLEMAP_TELEMETRY_DEBUG_ENABLED=true"
+.\gradlew.bat :app:installRelease "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/" "-PBOTTLEMAP_RELEASE_CHANNEL=dev"
 ```
 
-1. Confirm `adb devices -l` shows the Galaxy S23 as `device`. Keep existing app data/drafts/login. Add platform-tools to PATH locally if needed.
+1. Use `adb devices -l` to confirm the intended QA device is connected. Select its serial with `adb -s` if more than one device is attached.
 2. In Firebase Console, select the project matching the **local file**, verify the Android package `com.zerotoone.bottlemap`, Analytics and Crashlytics. Team access is already reported complete. Link Analytics if not yet linked. In Analytics Admin, set event-data retention to **2 months** and register `release_channel` as a user-scoped custom dimension for reports. Keep advertising integrations/personalization off. Enable Crashlytics new-issue email alerts for the team. These Console settings are manual, not code verification.
 3. Enable DebugView routing:
 
@@ -90,13 +86,7 @@ adb shell setprop debug.firebase.analytics.app com.zerotoone.bottlemap
 ```
 
 4. With usage consent off, use the app: no custom events should arrive. Turn on the existing ‘사용 기록 보내기’ choice. Background/reopen the app, select this device in Analytics DebugView, and perform each nonblocked event scenario below. Inspect every parameter and the `release_channel=dev` property; save sanitized screenshots and timestamps. Record empty search and failure cases separately. Use a development server/fixtures to produce extraction/publish failures; do not damage production state or use real applicants for test failures.
-5. Visit a known detail screen, then force exactly one test crash, without an attached debugger:
-
-```powershell
-adb shell am broadcast -n com.zerotoone.bottlemap/.telemetry.DebugCrashReceiver -a com.zerotoone.bottlemap.DEBUG_TELEMETRY_CRASH
-```
-
-The debug-only receiver requires the shell's system `DUMP` permission, Firebase-enabled verification build and consent. It has no release entry point. Reopen the app **with consent still on**, then inspect Crashlytics for the fixed ‘BottleMap telemetry verification crash’, correct version/device and `screen_route`. Confirm only the intended custom key/breadcrumb parameters are present. Console delivery, ANR reporting and server-side processing are not established by local unit tests.
+5. For a Crashlytics transport check, follow the [Firebase Android test-crash procedure](https://firebase.google.com/docs/crashlytics/android/test-implementation) in a local QA checkout. Add the temporary crash action, install the signed QA Release APK and trigger it once after opting in and visiting a known detail screen. Reopen the app with consent still on and inspect the test crash, version, device and `screen_route` in the QA project. Remove the temporary action after testing and keep that APK local.
 6. Disable usage records, navigate/search again, restart, and check that new events/reports stop. Already-sent or in-flight records may still appear. Re-enable and verify only new events; no replay of disabled-period application events. Test a fresh install separately on a spare/test device if first-open evidence is needed; do not clear the S23's stored drafts.
 7. Disable DebugView afterwards:
 
@@ -104,12 +94,12 @@ The debug-only receiver requires the shell's system `DUMP` permission, Firebase-
 adb shell setprop debug.firebase.analytics.app .none.
 ```
 
-Rebuild ordinary debug without the verification flag to verify default-off behavior, even if the saved optional choice is on. DebugView events are validation evidence, not the Alpha/Beta reporting dataset. A distribution build must use the correct release channel and optional consent; validate the ONE store build separately.
+Build Debug with `:app:assembleDebug` to verify the no-SDK path. Keep DebugView validation separate from Alpha/Beta reporting. Use the appropriate release channel and optional consent when validating the ONE store build.
 
 Copy/paste checklist (Markdown fallback; each status can be edited before sending back):
 
 ```text
-Galaxy S23 / Firebase verification — branch feature/i5-p17-p35-firebase-telemetry
+Android Release / Firebase QA project verification
 [ ] Existing customer search, map, detail, login and owner drafts still work.
 [ ] No telemetry before optional consent; ordinary debug remains off even with stored consent.
 [ ] search_completed: product / brand / bar_name and empty-results case; no query or coordinates.
@@ -139,6 +129,8 @@ adb shell am start -W -n com.zerotoone.bottlemap/.MainActivity
 
 ## Validation results and remaining work
 
+The results below record the November 2026 verification APK. For a new run, follow the Release procedure above.
+
 Executed locally:
 
 - Firebase default Debug: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug --max-workers=2 --continue` passed; 756 JVM tests, zero failures/errors/skips. The JVM inventory/skip policy passed.
@@ -161,14 +153,9 @@ This is not a requirement to install a Release build: the Gradle channel and bui
 
 [Firebase DebugView documentation](https://firebase.google.com/docs/analytics/debugview) and [Android user properties](https://firebase.google.com/docs/analytics/android/user-properties).
 
-After fetching the fix, use the existing branch and preserve app data:
+For a new retest, install the Firebase-enabled QA Release APK using the procedure above, then check DebugView routing and restart the app:
 
 ```powershell
-git fetch origin
-git switch feature/i5-p17-p35-firebase-telemetry
-git pull --ff-only
-.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/" "-PBOTTLEMAP_RELEASE_CHANNEL=dev" "-PBOTTLEMAP_TELEMETRY_DEBUG_ENABLED=true"
-
 adb shell setprop debug.firebase.analytics.app com.zerotoone.bottlemap
 adb shell getprop debug.firebase.analytics.app
 adb shell am force-stop com.zerotoone.bottlemap
