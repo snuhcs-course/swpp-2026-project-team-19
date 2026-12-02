@@ -1463,7 +1463,10 @@ class LiveOwnerScreenRepository(
     }
 
     private suspend fun refreshBarChange(barId: String, subject: String) {
-        val newest = remote.getBarChangeRequests(barId).firstOrNull()
+        val hidden = hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty()
+        val newest = remote.getBarChangeRequests(barId).firstOrNull { request ->
+            request.dismissedAt == null && !(request.status == "rejected" && request.changeRequestId in hidden)
+        }
         if (accessToken()?.let(::sessionKey) != subject || sessionSubject != subject) return
         if (newest?.status == "approved" && snapshot().barChangeRequests[barId]?.let {
                 it.id == newest.changeRequestId && it.status == OwnerBarChangeStatus.APPROVED
@@ -1472,9 +1475,7 @@ class LiveOwnerScreenRepository(
             if (accessToken()?.let(::sessionKey) != subject || sessionSubject != subject) return
             acceptBar(bar)
         }
-        val hidden = newest?.status == "rejected" &&
-            newest.changeRequestId in hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty()
-        acceptBarChange(barId, newest.takeUnless { hidden })
+        acceptBarChange(barId, newest)
     }
 
     override suspend fun loadBarChange(barId: String) = writeMutex.withLock {
@@ -1511,6 +1512,8 @@ class LiveOwnerScreenRepository(
             if (request.status == OwnerBarChangeStatus.REJECTED) {
                 remote.dismissBarChange(request.id)
                 if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+                    val hidden = hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty()
+                    hiddenRejectedChanges.edit().putStringSet(subject, hidden + request.id).apply()
                     acceptBarChange(request.barId, null)
                 }
                 return@withLock

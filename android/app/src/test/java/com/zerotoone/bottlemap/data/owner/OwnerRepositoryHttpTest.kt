@@ -130,6 +130,23 @@ class OwnerRepositoryHttpTest {
             server.respond("POST", "/api/bar-change-requests/$id/dismiss", "", 204)
             repository.cancelBarChange(repository.readyChanges().getValue(barId))
             assertTrue(repository.readyChanges().isEmpty())
+
+            repository.loadBarChange(barId)
+            assertTrue(repository.readyChanges().isEmpty())
+
+            val older = response("rejected", "null", true)
+                .replace(id, "00000000-0000-4000-8000-000000000004")
+                .replace("\"status\":\"rejected\"", "\"status\":\"rejected\",\"dismissedAt\":\"$savedAt\"")
+            server.respond("GET", path, """{"items":[$older]}""")
+            repository.loadBarChange(barId)
+            assertTrue(repository.readyChanges().isEmpty())
+
+            val nextId = "00000000-0000-4000-8000-000000000006"
+            val next = response("rejected", "null", true).replace(id, nextId)
+            server.respond("GET", path, """{"items":[$next,$older]}""")
+            repository.loadBarChange(barId)
+            assertEquals(nextId, repository.readyChanges().getValue(barId).id)
+            assertEquals(OwnerBarChangeStatus.REJECTED, repository.readyChanges().getValue(barId).status)
             assertOwnerRequests(server)
         }
     }

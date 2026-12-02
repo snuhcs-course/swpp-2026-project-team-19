@@ -16,6 +16,7 @@ data class BarChangeRequestDto(
     val status: String,
     val requested: BarChangeFieldsDto,
     val rejectionReason: String? = null,
+    val dismissedAt: String? = null,
 )
 
 data class BarChangeRequestsDto(val items: List<BarChangeRequestDto>)
