@@ -95,7 +95,7 @@ class OwnerBarEditorComposeTest {
         compose.onNodeWithTag("owner-info-intro").performTextReplacement(expectedDescription)
         compose.runOnIdle { store.offline = true }
         repeat(2) { attempt ->
-            compose.onNodeWithTag("owner-info-save").performScrollTo().assertIsEnabled().performClick()
+            compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
             compose.onNodeWithTag("ux-toast").assertIsDisplayed()
             compose.onNodeWithText(ActionErrorNotices.NETWORK_MESSAGE).assertIsDisplayed()
             compose.onNodeWithText("raw socket trace").assertDoesNotExist()
@@ -107,7 +107,7 @@ class OwnerBarEditorComposeTest {
             }
         }
         compose.runOnIdle { store.offline = false }
-        compose.onNodeWithTag("owner-info-save").performScrollTo().performClick()
+        compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
         compose.runOnIdle {
             assertEquals(1, backs)
             assertEquals(expectedDescription, store.saved.bars.first().description)
@@ -186,7 +186,7 @@ class OwnerBarEditorComposeTest {
         compose.runOnIdle { assertEquals(before, vm.preview("fixture-bar", 0)!!.bar.tags) }
         compose.onNodeWithText("혼술바 ＋").performScrollTo().performClick()
         compose.onNodeWithText("혼술바 ×").assertExists()
-        compose.onNodeWithTag("owner-info-save").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
         compose.runOnIdle {
             assertEquals(true, vm.preview("fixture-bar", 0)!!.bar.tags.contains("혼술바"))
         }
