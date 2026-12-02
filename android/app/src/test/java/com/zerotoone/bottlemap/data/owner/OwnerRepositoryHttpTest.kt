@@ -106,6 +106,58 @@ class OwnerRepositoryHttpTest {
         }
     }
 
+    @Test
+    fun phoneReplacementRemovalAndRejectedDismissUseTheApprovalApi() = runTest {
+        FakeOwnerServer().use { server ->
+            serveOwnerAccount(server)
+            val repository = loadOwner(server)
+            val path = "$barPath/change-requests"
+            val id = "00000000-0000-4000-8000-000000000005"
+            fun response(status: String, phone: String, removed: Boolean) =
+                """{"changeRequestId":"$id","barId":"$barId","status":"$status","requested":{"phone":$phone,"phoneRemoved":$removed}}"""
+            val replace = OwnerBarChangeFields(phoneChanged = true, phone = "02-123-4567")
+            server.respond("POST", path, response("pending", "\"02-123-4567\"", false), 201)
+            repository.requestBarChange(barId, replace)
+            assertEquals(replace, repository.readyChanges().getValue(barId).requested)
+            val removal = OwnerBarChangeFields(phoneChanged = true)
+            server.respond("POST", path, response("pending", "null", true), 201)
+            repository.requestBarChange(barId, removal)
+            assertEquals(removal, repository.readyChanges().getValue(barId).requested)
+            assertEquals(listOf(mapOf("phone" to "02-123-4567"), mapOf("phone" to "")),
+                server.requestsTo("POST", path).map { it.json() })
+            server.respond("GET", path, """{"items":[${response("rejected", "null", true)}]}""")
+            repository.loadBarChange(barId)
+            server.respond("POST", "/api/bar-change-requests/$id/dismiss", "", 204)
+            repository.cancelBarChange(repository.readyChanges().getValue(barId))
+            assertTrue(repository.readyChanges().isEmpty())
+            assertOwnerRequests(server)
+        }
+    }
+
+    @Test
+    fun closureUsesServerDateAndClosedOnlyAccountCanRemoveItsCard() = runTest {
+        FakeOwnerServer().use { server ->
+            serveOwnerAccount(server)
+            val repository = loadOwner(server)
+            val card = """{"barId":"$barId","name":"Test bar","closedAt":"$savedAt"}"""
+            server.respond("POST", "$barPath/close", barJson("Test bar").replace("\"active\"", "\"closed\",\"closedAt\":\"$savedAt\""))
+            server.respond("GET", "/api/me/bars", """{"items":[],"closedBars":[$card]}""")
+            repository.closeBar(barId)
+            val snapshot = (repository.state.value as MockOwnerLoadState.Ready).snapshot
+            assertTrue(snapshot.bars.isEmpty())
+            assertEquals(java.time.Instant.parse(savedAt).toEpochMilli(), snapshot.closedBars.single().closedAtEpochMs)
+            val reloaded = LiveOwnerScreenRepository(app, server.repository(token), { token }, backgroundScope)
+            val loaded = reloaded.state.first { it is MockOwnerLoadState.Ready } as MockOwnerLoadState.Ready
+            assertEquals(snapshot.closedBars, loaded.snapshot.closedBars)
+            val hide = "/api/me/closed-bars/$barId/hide"
+            server.respond("POST", hide, "", 204)
+            server.respond("GET", "/api/me/bars", """{"items":[],"closedBars":[]}""")
+            reloaded.hideClosedBar(barId)
+            assertTrue(reloaded.state.value is MockOwnerLoadState.Empty)
+            assertOwnerRequests(server)
+        }
+    }
+
     private fun LiveOwnerScreenRepository.readyChanges() =
         (state.value as MockOwnerLoadState.Ready).snapshot.barChangeRequests
 

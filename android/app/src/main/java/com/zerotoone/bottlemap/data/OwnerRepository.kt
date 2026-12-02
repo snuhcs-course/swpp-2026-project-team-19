@@ -25,8 +25,12 @@ class OwnerRepository(
 
     suspend fun getOwnedBar(barId: String) = withOwnerAuth { api().getOwnedBar(it, barId) }
 
-    suspend fun requestBarChange(barId: String, fields: com.zerotoone.bottlemap.network.BarChangeFieldsDto) =
+    suspend fun requestBarChange(barId: String, fields: Map<String, Any>) =
         withOwnerAuth { api().requestBarChange(it, barId, fields) }
+
+    suspend fun dismissBarChange(id: String) = withOwnerAuth { api().dismissBarChange(it, id) }
+    suspend fun closeBar(barId: String) = withOwnerAuth { api().closeBar(it, barId) }
+    suspend fun hideClosedBar(barId: String) = withOwnerAuth { api().hideClosedBar(it, barId) }
 
     suspend fun cancelBarChange(changeRequestId: String) =
         withOwnerAuth { api().cancelBarChange(it, changeRequestId) }
@@ -67,10 +71,9 @@ class OwnerRepository(
         List<com.zerotoone.bottlemap.network.OwnerCatalogProductDto> =
         withOwnerAuth { api().searchOwnerCatalogProducts(it, query).items }
 
-    suspend fun getOwnedBars(): List<com.zerotoone.bottlemap.network.OwnedBarDto> =
-        withOwnerAuth { authorization ->
-            api().getMyBars(authorization).items
-        }
+    suspend fun getMyBars() = withOwnerAuth { api().getMyBars(it) }
+
+    suspend fun getOwnedBars() = getMyBars().items
 
     suspend fun getMyApplications(): List<com.zerotoone.bottlemap.network.OwnerApplicationDto> =
         withOwnerAuth { authorization ->

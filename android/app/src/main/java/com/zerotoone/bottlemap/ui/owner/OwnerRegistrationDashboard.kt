@@ -31,14 +31,18 @@ internal fun OwnerRegistrationDashboard(
     onDismissCanceled: (String) -> Unit = {},
     onDismissClosed: (String) -> Unit = {},
 ) {
-    val visibleBars = snapshot.bars.filterNot { it.barId in snapshot.dismissedClosedBarIds }
+    val visibleBars = snapshot.bars.filter { it.closedAtEpochMs == null }
+    val closedBars = snapshot.closedBars + snapshot.bars.mapNotNull { bar ->
+        bar.closedAtEpochMs?.takeUnless { bar.barId in snapshot.dismissedClosedBarIds }?.let {
+            OwnerClosedBar(bar.barId, bar.name, it)
+        }
+    }
     val visible=snapshot.applications.filterNot {
         it.applicationId in snapshot.dismissedApplicationIds
     }.filterNot {
-        it.status==MockApplicationStatus.APPROVED &&
-            snapshot.bars.any { b -> b.barId==it.barId }
+        it.status==MockApplicationStatus.APPROVED && it.barId != null
     }
-    if(visibleBars.isEmpty() && visible.isEmpty()){
+    if(visibleBars.isEmpty() && closedBars.isEmpty() && visible.isEmpty()){
         RegistrationIntro()
         Spacer(Modifier.height(16.dp))
         RegistrationButton("시작하기",onClick=onRegister)
@@ -46,7 +50,6 @@ internal fun OwnerRegistrationDashboard(
     }
     if(visibleBars.isNotEmpty()){
         visibleBars.forEach { bar ->
-            val closedAt = bar.closedAtEpochMs
             Column(Modifier.fillMaxWidth()
                 .background(RegistrationV4.surface,RoundedCornerShape(16.dp))
                 .padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -56,26 +59,28 @@ internal fun OwnerRegistrationDashboard(
                         color=RegistrationV4.text,fontWeight=FontWeight.SemiBold)
                     RegistrationDashboardBadge(
                         when {
-                            closedAt != null -> "폐업"
                             !bar.isPublic -> "일시 비공개"
                             snapshot.hasPublishedInitialReview(bar.barId) -> "승인됨"
                             else -> "메뉴 확인 필요"
-                        }, if (closedAt != null) "rejected" else "approved")
+                        }, "approved")
                 }
-                if (closedAt != null) {
-                    val date = java.time.Instant.ofEpochMilli(closedAt)
-                        .atZone(java.time.ZoneId.of("Asia/Seoul"))
-                        .format(java.time.format.DateTimeFormatter.ofPattern("MM월 dd일", Locale.KOREAN))
-                    RegistrationEndedCardFooter("${date}에 폐업 처리 됐어요.") { onDismissClosed(bar.barId) }
-                } else {
-                    Text(bar.address,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
-                    Spacer(Modifier.height(8.dp))
-                    RegistrationDashboardAction(
-                        "매장 관리하기",
-                        primary=true,onClick={onManage(bar)}
-                    )
-                }
+                Text(bar.address,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
+                Spacer(Modifier.height(8.dp))
+                RegistrationDashboardAction("매장 관리하기", primary=true, onClick={onManage(bar)})
             }
+        }
+    }
+    closedBars.forEach { bar ->
+        Column(Modifier.fillMaxWidth().background(RegistrationV4.surface, RoundedCornerShape(16.dp))
+            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(bar.name, Modifier.weight(1f), color = RegistrationV4.text,
+                    fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
+                RegistrationDashboardBadge("폐업", "rejected")
+            }
+            val date = java.time.Instant.ofEpochMilli(bar.closedAtEpochMs).atZone(java.time.ZoneId.of("Asia/Seoul"))
+                .format(java.time.format.DateTimeFormatter.ofPattern("MM월 dd일", Locale.KOREAN))
+            RegistrationEndedCardFooter("${date}에 폐업 처리 됐어요.") { onDismissClosed(bar.barId) }
         }
     }
     if(visible.isNotEmpty()){
@@ -211,7 +216,7 @@ private fun RegistrationEndedCardFooter(message: String, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun RegistrationDashboardBadge(label:String,kind:String) {
+internal fun RegistrationDashboardBadge(label:String,kind:String) {
     val bg=when(kind){
         "approved"->Color(0xFF244C38)
         "rejected"->Color(0xFF8E3736)

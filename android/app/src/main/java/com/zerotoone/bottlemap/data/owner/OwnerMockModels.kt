@@ -22,8 +22,11 @@ data class MockOwnerSnapshot(
     // Local Mock tombstones: canonical bar + product retains its menu-item ID after deletion/reset.
     val menuItemIdHistory: Map<String, String> = emptyMap(),
     val barChangeRequests: Map<String, OwnerBarChange> = emptyMap(),
+    val closedBars: List<OwnerClosedBar> = emptyList(),
     val dismissedClosedBarIds: Set<String> = emptySet(), // Mock only
 )
+
+data class OwnerClosedBar(val barId: String, val name: String, val closedAtEpochMs: Long)
 
 data class MockBar(
     val barId: String,
@@ -262,7 +265,7 @@ sealed interface MockOwnerLoadState {
 }
 
 fun MockOwnerSnapshot.asLoadState(): MockOwnerLoadState =
-    if (bars.isEmpty() && applications.isEmpty() && imports.isEmpty() && registrationDraft == null)
+    if (bars.isEmpty() && closedBars.isEmpty() && applications.isEmpty() && imports.isEmpty() && registrationDraft == null)
         MockOwnerLoadState.Empty(this) else MockOwnerLoadState.Ready(this)
 
 /** Entry routing is a local Owner UI policy; no server status is inferred. */

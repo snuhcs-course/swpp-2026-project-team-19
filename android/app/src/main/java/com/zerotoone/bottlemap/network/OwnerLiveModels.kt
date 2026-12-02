@@ -25,8 +25,13 @@ data class OwnedBarDto(
     val currentMenu: OwnedMenuStateDto? = null,
     val activeMenuImport: OwnedMenuImportDto? = null,
     val phonePublic: Boolean = true,
+    val closedAt: String? = null,
 )
-data class MyOwnedBarsDto(val items: List<OwnedBarDto> = emptyList())
+data class ClosedBarCardDto(val barId: String, val name: String, val closedAt: String)
+data class MyOwnedBarsDto(
+    val items: List<OwnedBarDto> = emptyList(),
+    val closedBars: List<ClosedBarCardDto> = emptyList(),
+)
 data class OwnerApplicationBarDto(
     val barId: String, val name: String, val address: String,
 )

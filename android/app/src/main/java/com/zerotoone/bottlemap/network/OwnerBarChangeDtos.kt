@@ -6,6 +6,8 @@ data class BarChangeFieldsDto(
     val address: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    val phone: String? = null,
+    val phoneRemoved: Boolean = false,
 )
 
 data class BarChangeRequestDto(

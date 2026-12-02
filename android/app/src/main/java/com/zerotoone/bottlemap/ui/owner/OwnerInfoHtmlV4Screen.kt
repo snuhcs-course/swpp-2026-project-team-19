@@ -241,7 +241,7 @@ fun OwnerInfoHtmlV4Screen(
                             Text("매장 기본 정보", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             OwnerBarChangeBadge(request)
                         }
-                        Text("매장명 · 주소 · 위치 · 전화번호", color = V4Color.sub, fontSize = 12.sp)
+                        Text("매장명 · 주소 · 전화번호", color = V4Color.sub, fontSize = 12.sp)
                     }
                     TextButton(onClick = onBasicInfo) {
                         Text(if (request != null) "보기 ›" else "편집 ›", color = V4Color.primary, fontSize = 12.sp)

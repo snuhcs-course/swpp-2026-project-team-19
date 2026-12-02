@@ -136,8 +136,8 @@ class OwnerMockViewModel(
     suspend fun cancelBarChange(request: OwnerBarChange) = repository.cancelBarChange(request)
     suspend fun setBarPublic(barId: String, public: Boolean) = repository.setBarPublic(barId, public)
     suspend fun setBarPhonePublic(barId: String, public: Boolean) = repository.setBarPhonePublic(barId, public)
-    fun closeBarForFixture(barId: String, now: Long) = repository.closeBarForFixture(barId, now)
-    fun dismissClosedBarForFixture(barId: String) = repository.dismissClosedBarForFixture(barId)
+    suspend fun closeBar(barId: String) = repository.closeBar(barId)
+    suspend fun hideClosedBar(barId: String) = repository.hideClosedBar(barId)
     fun saveBar(bar: MockBar) = repository.saveBar(bar)
     suspend fun saveBarLive(bar: MockBar) {
         if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)

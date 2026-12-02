@@ -119,7 +119,9 @@ private fun OwnerQuickCard(
                         fontSize = ownerHomeCardTitleSize,
                         fontWeight = FontWeight.Bold, softWrap = true)
                 }
-                Box(Modifier.padding(start = 37.dp)) { OwnerBarChangeBadge(review) }
+                if (review.visibleReview() != null) Box(Modifier.padding(start = 37.dp, top = 4.dp, bottom = 5.dp)) {
+                    OwnerBarChangeBadge(review)
+                }
             }
             OwnerManagerFooter(footer, onClick)
         }
@@ -133,7 +135,7 @@ private fun OwnerManagerFooter(label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
         Text("›", style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -171,15 +173,17 @@ fun OwnerManagementHomeScreen(
         }
     }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        if (onSettings == null) V4Toolbar(null, onBack) else V4Toolbar(null, onBack) {
-            androidx.compose.material3.IconButton(onClick = onSettings) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 8.dp, end = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            com.zerotoone.bottlemap.ui.customer.P18Back(onBack)
+            if (onSettings != null) androidx.compose.material3.IconButton(onClick = onSettings) {
                 BmIcon(BmIconId.SETTINGS, "매장 설정")
             }
         }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = BottleMapSpacing.screenHorizontal),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             when {
                 state == MockOwnerLoadState.Loading -> OwnerLoading("매장 정보 불러오는 중")

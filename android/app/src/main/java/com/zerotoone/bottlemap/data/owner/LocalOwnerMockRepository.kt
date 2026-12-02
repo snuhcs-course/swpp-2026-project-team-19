@@ -37,8 +37,8 @@ interface OwnerMockRepository {
     suspend fun cancelBarChange(request: OwnerBarChange)
     suspend fun setBarPublic(barId: String, public: Boolean)
     suspend fun setBarPhonePublic(barId: String, public: Boolean)
-    fun closeBarForFixture(barId: String, closedAtEpochMs: Long)
-    fun dismissClosedBarForFixture(barId: String)
+    suspend fun closeBar(barId: String)
+    suspend fun hideClosedBar(barId: String)
     fun saveBar(bar: MockBar)
     fun confirmMenuInformation(barId: String, confirmedAtEpochMs: Long)
     fun applyOperatingException(barId: String, exception: MockOperatingException)
@@ -365,17 +365,17 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
         }
     }
 
-    override fun closeBarForFixture(barId: String, closedAtEpochMs: Long) {
+    override suspend fun closeBar(barId: String) {
         change { s ->
             require(s.bars.any { it.barId == barId && it.closedAtEpochMs == null })
             s.copy(
-                bars = s.bars.map { if (it.barId == barId) it.copy(isPublic = false, closedAtEpochMs = closedAtEpochMs) else it },
+                bars = s.bars.map { if (it.barId == barId) it.copy(isPublic = false, closedAtEpochMs = System.currentTimeMillis()) else it },
                 selectedBarId = s.selectedBarId.takeUnless { it == barId },
             ) to Unit
         }
     }
 
-    override fun dismissClosedBarForFixture(barId: String) {
+    override suspend fun hideClosedBar(barId: String) {
         change { s ->
             require(s.bars.any { it.barId == barId && it.closedAtEpochMs != null })
             s.copy(dismissedClosedBarIds = s.dismissedClosedBarIds + barId) to Unit

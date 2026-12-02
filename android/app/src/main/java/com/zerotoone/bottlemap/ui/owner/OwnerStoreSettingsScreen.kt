@@ -29,7 +29,6 @@ internal fun OwnerStoreSettingsScreen(
     state: MockOwnerLoadState, viewModel: OwnerMockViewModel, onBack: () -> Unit, onClosed: () -> Unit,
 ) {
     val bar = ownerInfoBar(state)?.second
-    val live = viewModel.usesProductionOwnerApi()
     var confirmation by rememberSaveable { mutableStateOf<StoreAction?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -45,24 +44,23 @@ internal fun OwnerStoreSettingsScreen(
     Box(Modifier.fillMaxSize().background(V4Color.background)) {
         Column(Modifier.fillMaxSize()) {
             V4Toolbar(null, { if (!busy) onBack() })
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("매장 설정", fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                 if (bar == null) {
                     Text("관리할 매장이 없어요.")
                 } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("운영 및 공개 상태", fontWeight = FontWeight.SemiBold)
-                        Text(if (bar.isPublic) "공개 중" else "일시 비공개", color = V4Color.sub, fontSize = 13.sp)
+                        RegistrationDashboardBadge(if (bar.isPublic) "공개 중" else "일시 비공개",
+                            if (bar.isPublic) "approved" else "pending")
                     }
                     Column(Modifier.fillMaxWidth().background(V4Color.surface, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp)) {
                         val visibility = if (bar.isPublic) StoreAction.PAUSE else StoreAction.RESUME
                         StoreSettingsRow(visibility.label, visibility.description, enabled = !busy) { confirmation = visibility }
                         Spacer(Modifier.fillMaxWidth().height(1.dp).background(V4Color.line))
-                        StoreSettingsRow(StoreAction.CLOSE.label,
-                            // TODO(Backend contract): §3.7 has no permanent closure semantics.
-                            if (live) "폐업 처리는 아직 지원하지 않아요." else StoreAction.CLOSE.description,
-                            enabled = !live && !busy, danger = true) { confirmation = StoreAction.CLOSE }
+                        StoreSettingsRow(StoreAction.CLOSE.label, StoreAction.CLOSE.description,
+                            enabled = !busy, danger = true) { confirmation = StoreAction.CLOSE }
                     }
                 }
             }
@@ -90,7 +88,7 @@ internal fun OwnerStoreSettingsScreen(
                                     viewModel.setBarPublic(bar.barId, true)
                                     toast = "매장을 다시 공개했어요."
                                 }
-                                StoreAction.CLOSE -> viewModel.closeBarForFixture(bar.barId, System.currentTimeMillis())
+                                StoreAction.CLOSE -> viewModel.closeBar(bar.barId)
                             }
                             confirmation = null
                             if (action == StoreAction.CLOSE) onClosed()

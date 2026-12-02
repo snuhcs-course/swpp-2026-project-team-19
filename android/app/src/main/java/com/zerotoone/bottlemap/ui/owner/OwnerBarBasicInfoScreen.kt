@@ -23,20 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.zerotoone.bottlemap.data.AndroidMapPlaceSearchSource
-import com.zerotoone.bottlemap.data.MapPlace
-import com.zerotoone.bottlemap.data.NearbyCoordinate
 import com.zerotoone.bottlemap.data.owner.*
 import com.zerotoone.bottlemap.network.BottleMapApiException
-import com.zerotoone.bottlemap.ui.common.BmIcon
-import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.OwnerBottomConfirmSheet
 import com.zerotoone.bottlemap.ui.common.OwnerLoading
 import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.ui.common.UxMainButton
 import com.zerotoone.bottlemap.ui.common.UxSecondaryButton
 import com.zerotoone.bottlemap.ui.common.actionErrorMessage
-import com.zerotoone.bottlemap.ui.customer.DiscoveryCamera
-import com.zerotoone.bottlemap.ui.customer.NearbyKakaoMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,6 +60,8 @@ internal fun OwnerBarBasicInfoScreen(
     val bar = selected?.second
     val request = selected?.let { (snapshot, current) -> snapshot.barChangeRequests[current.barId].visibleReview() }
     val live = viewModel.usesProductionOwnerApi()
+    val context = LocalContext.current
+    val addressLookup = remember(context) { AndroidMapPlaceSearchSource(context) }
     var retry by rememberSaveable(bar?.barId, request?.id) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var cancel by rememberSaveable { mutableStateOf(false) }
@@ -124,8 +120,8 @@ internal fun OwnerBarBasicInfoScreen(
         Column(Modifier.fillMaxSize()) {
             V4Toolbar(null, { if (!busy) onBack() })
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(13.dp),
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 when {
                     state == MockOwnerLoadState.Loading -> OwnerLoading("매장 정보를 불러오는 중")
@@ -140,13 +136,13 @@ internal fun OwnerBarBasicInfoScreen(
                         OutlinedButton(onClick = { refresh++ }) { Text("다시 시도") }
                     }
                     request == null || retry -> OwnerBasicInfoForm(
-                        bar, request?.requested.takeIf { retry }, live, busy,
+                        bar, request?.requested.takeIf { retry }, busy,
                         onPhonePublic = { value -> runAction {
                             viewModel.setBarPhonePublic(bar.barId, value)
                             toast = if (value) "전화번호를 공개했어요." else "전화번호를 숨겼어요."
                         } },
                         onSubmit = { changes -> runAction {
-                            viewModel.requestBarChange(bar.barId, changes)
+                            viewModel.requestBarChange(bar.barId, changes.resolveAddress(addressLookup))
                             retry = false
                             onSubmitted()
                         } },
@@ -162,12 +158,9 @@ internal fun OwnerBarBasicInfoScreen(
                             }
                         }
                         val fields = request.requested
-                        fields.name?.let { OwnerChangeRow("매장명", bar.name, it) }
-                        fields.address?.let { OwnerChangeRow("주소", bar.address, it) }
-                        fields.latitude?.let { latitude ->
-                            OwnerChangeRow("지도 위치", coordinateLabel(bar.latitude, bar.longitude),
-                                coordinateLabel(latitude, fields.longitude))
-                        }
+                        fields.name?.let { OwnerChangeRow("매장명", it) }
+                        fields.address?.let { OwnerChangeRow("주소", it) }
+                        if (fields.address == null && fields.latitude != null) OwnerChangeRow("지도 위치", "위치 변경 요청")
                         Column(
                             Modifier.fillMaxWidth().background(V4Color.surface, RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp, vertical = 5.dp),
@@ -183,9 +176,7 @@ internal fun OwnerBarBasicInfoScreen(
                                 }
                             }
                             if (fields.phoneChanged) {
-                                OwnerChangeValues(bar.phone ?: "등록된 번호 없음", fields.phone ?: "등록된 번호 없음")
-                            } else {
-                                Text(bar.phone ?: "등록된 번호 없음", color = V4Color.sub, fontSize = 13.sp,
+                                Text(fields.phone ?: "번호 삭제 요청", fontSize = 14.sp,
                                     modifier = Modifier.padding(bottom = 5.dp))
                             }
                         }
@@ -205,11 +196,10 @@ internal fun OwnerBarBasicInfoScreen(
     }
 
     if (cancel && request != null) {
-        val hideOnly = live && request.status == OwnerBarChangeStatus.REJECTED
         OwnerBottomConfirmSheet(
-            title = if (hideOnly) "반려된 요청을 숨길까요?" else "변경 요청을 취소할까요?",
-            message = if (hideOnly) "이 기기의 화면에서 반려된 요청을 숨겨요." else "현재 등록된 매장 정보는 그대로 유지돼요.",
-            confirmLabel = if (hideOnly) "숨기기" else "요청 취소", cancelLabel = "닫기", enabled = !busy,
+            title = "변경 요청을 취소할까요?",
+            message = "매장 정보는 그대로예요. 취소한 요청은 목록에서 사라져요.",
+            confirmLabel = "요청 취소", cancelLabel = "닫기", enabled = !busy,
             error = error, onDismiss = { if (!busy) { cancel = false; error = null } },
             onConfirm = { runAction {
                 viewModel.cancelBarChange(request)
@@ -249,147 +239,37 @@ private fun OwnerPhonePublicSwitch(checked: Boolean, enabled: Boolean, onChange:
     }
 }
 
-private fun coordinateLabel(latitude: Double?, longitude: Double?): String =
-    if (latitude == null || longitude == null) "등록된 위치 없음"
-    else "%.6f, %.6f".format(java.util.Locale.ROOT, latitude, longitude)
-
 @Composable
-private fun OwnerChangeRow(label: String, before: String, after: String) {
-    Column(Modifier.fillMaxWidth().background(V4Color.surface, RoundedCornerShape(12.dp)).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, fontWeight = FontWeight.SemiBold)
-        OwnerChangeValues(before, after)
+private fun OwnerChangeRow(label: String, value: String) {
+    Column(Modifier.fillMaxWidth().background(V4Color.surface, RoundedCornerShape(12.dp))
+        .padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, fontSize = 13.sp, color = V4Color.sub)
+        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
-}
-
-@Composable
-private fun OwnerChangeValues(before: String, after: String) {
-    Text("현재 등록된 정보", color = V4Color.sub, fontSize = 12.sp)
-    Text(before, fontSize = 14.sp)
-    Text("요청한 정보", color = V4Color.sub, fontSize = 12.sp)
-    Text(after, fontSize = 14.sp)
 }
 
 @Composable
 private fun OwnerBasicInfoForm(
-    bar: MockBar, prior: OwnerBarChangeFields?, live: Boolean, busy: Boolean,
+    bar: MockBar, prior: OwnerBarChangeFields?, busy: Boolean,
     onPhonePublic: (Boolean) -> Unit, onSubmit: (OwnerBarChangeFields) -> Unit,
 ) {
-    val context = LocalContext.current
-    val places = remember(context) { AndroidMapPlaceSearchSource(context) }
-    val scope = rememberCoroutineScope()
     var name by rememberSaveable(bar.barId) { mutableStateOf(prior?.name ?: bar.name) }
     var address by rememberSaveable(bar.barId) { mutableStateOf(prior?.address ?: bar.address) }
     var phone by rememberSaveable(bar.barId) { mutableStateOf(if (prior?.phoneChanged == true) prior.phone.orEmpty() else bar.phone.orEmpty()) }
-    var lat by rememberSaveable(bar.barId) { mutableStateOf(prior?.latitude ?: bar.latitude) }
-    var lng by rememberSaveable(bar.barId) { mutableStateOf(prior?.longitude ?: bar.longitude) }
-    var addressSearch by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var matches by remember { mutableStateOf<List<MapPlace>?>(null) }
-    var searching by remember { mutableStateOf(false) }
-    var searchError by remember { mutableStateOf<String?>(null) }
-    var showingMap by rememberSaveable { mutableStateOf(false) }
-    var originLat by rememberSaveable(bar.barId) { mutableStateOf(lat) }
-    var originLng by rememberSaveable(bar.barId) { mutableStateOf(lng) }
-    val origin = originLat?.let { a -> originLng?.let { b -> NearbyCoordinate(a, b) } }
-    val changes = barChangeFields(bar, name, address, lat, lng, phone, !live)
+    val changes = barChangeFields(bar, name, address, phone, prior)
 
     OwnerBasicTitle("매장 기본 정보")
     Text("변경 사항은 운영팀 승인 후 반영돼요.", color = V4Color.sub, fontSize = 13.sp)
     V4FormField("매장명", name, { name = it.take(150) }, testTag = "owner-info-name")
-    Text("주소", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    OutlinedButton(onClick = { addressSearch = !addressSearch }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-        Text(if (addressSearch) "주소 검색 닫기" else address, Modifier.weight(1f))
-        Text(" ›")
-    }
-    if (addressSearch) {
-        V4FormField("주소 검색", query, { query = it; matches = null; searchError = null })
-        OutlinedButton(onClick = {
-            searching = true
-            searchError = null
-            val submittedQuery = query.trim()
-            scope.launch {
-                try {
-                    val results = places.search(submittedQuery)
-                    if (query.trim() == submittedQuery) matches = results
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    searchError = failure.actionErrorMessage("주소를 검색하지 못했어요.")
-                } finally {
-                    searching = false
-                }
-            }
-        }, enabled = query.isNotBlank() && !searching) { Text(if (searching) "검색 중" else "검색") }
-        searchError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (matches?.isEmpty() == true) Text("검색 결과가 없어요.")
-        matches.orEmpty().forEach { place ->
-            TextButton(onClick = {
-                address = place.address.ifBlank { place.name }
-                originLat = place.coordinate.latitude
-                originLng = place.coordinate.longitude
-                lat = null
-                lng = null
-                addressSearch = false
-                showingMap = true
-            }) { Text(place.address.ifBlank { place.name }) }
-        }
-    }
-    if (origin != null) {
-        OutlinedButton(onClick = { showingMap = !showingMap }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text(if (showingMap) "지도 접기" else "지도 위치 확인")
-        }
-        if (showingMap) key(origin) {
-            OwnerBarLocationPicker(origin) { point ->
-                lat = point.latitude
-                lng = point.longitude
-                showingMap = false
-            }
-        }
-    }
-    if (changes.address != null && (lat == null || lng == null)) {
-        Text("새 주소의 지도 위치를 확인해 주세요.", color = V4Color.sub, fontSize = 13.sp)
-    }
-    if (live) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("매장 전화번호", Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            OwnerPhonePublicSwitch(bar.phonePublic, !busy, onPhonePublic)
-        }
-        Text(bar.phone ?: "등록된 번호 없음", fontSize = 14.sp)
-        // TODO(Backend contract): §3.20 rejects phone; never publish a requested phone via PATCH.
-        Text("전화번호 변경 요청은 아직 지원하지 않아요.", color = V4Color.sub, fontSize = 12.sp)
-    } else {
-        V4FormField("매장 전화번호", phone, { phone = it.take(30) },
-            keyboardType = KeyboardType.Phone,
-            labelTrailing = { OwnerPhonePublicSwitch(bar.phonePublic, !busy, onPhonePublic) })
-    }
-    val validation = barInfoError(name, "", address, if (live) "" else phone, "")
+    V4FormField("주소", address, { address = it.take(500) }, testTag = "owner-info-address")
+    V4FormField("매장 전화번호", phone, { phone = it.take(30) }, testTag = "owner-info-phone",
+        keyboardType = KeyboardType.Phone,
+        labelTrailing = { OwnerPhonePublicSwitch(bar.phonePublic, !busy, onPhonePublic) })
+    val validation = barInfoError(name, "", address, changes.phone.orEmpty(), "")
     validation?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
     Button(onClick = { onSubmit(changes) },
-        enabled = !busy && validation == null && changes.hasChanges() && (changes.address == null || lat != null && lng != null),
+        enabled = !busy && validation == null && changes.hasChanges(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("owner-bar-change-submit")) {
         Text("변경 요청 보내기")
-    }
-}
-
-@Composable
-private fun OwnerBarLocationPicker(origin: NearbyCoordinate, onConfirm: (NearbyCoordinate) -> Unit) {
-    var center by remember { mutableStateOf<NearbyCoordinate?>(null) }
-    Box(Modifier.fillMaxWidth().height(215.dp)) {
-        NearbyKakaoMap(
-            origin = origin, bars = emptyList(), selectedBarId = null, focusTarget = null,
-            focusBarId = null, initialCamera = DiscoveryCamera(origin, 16),
-            listCovered = false, searchedPlace = null, focusSearchedPlace = null,
-            onSearchedPlaceFocusApplied = {}, onFocusApplied = {},
-            onCameraChanged = { point, _ -> center = point }, onMapCameraMoving = { center = null },
-            onMapViewportUnavailable = { center = null }, viewportRetryToken = 0,
-            onSelectBar = {}, onViewportChanged = {}, recenterToken = 0, onMapViewChanged = {},
-            modifier = Modifier.fillMaxSize(), showOriginMarker = false,
-        )
-        if (center != null) BmIcon(BmIconId.LOCATION, null, Modifier.align(Alignment.Center).size(28.dp),
-            tint = V4Color.primary)
-    }
-    OutlinedButton(onClick = { center?.let(onConfirm) }, enabled = center != null, modifier = Modifier.fillMaxWidth()) {
-        Text("이 위치 확인")
     }
 }

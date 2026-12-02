@@ -99,14 +99,14 @@ fun AccountScreen(
             val startedAt = SystemClock.elapsedRealtime()
             // Independent reads: one slow endpoint must not delay starting the other.
             val (bars, applications) = coroutineScope {
-                val barsRequest = async { owner.getOwnedBars() }
+                val barsRequest = async { owner.getMyBars() }
                 val applicationsRequest = async { owner.getMyApplications() }
                 barsRequest.await() to applicationsRequest.await()
             }
             if (BuildConfig.DEBUG) Log.d("BottleMapPerf",
                 "account_owner_read_ms=${SystemClock.elapsedRealtime() - startedAt}")
             val loaded=OwnerAreaLoad.Ready(
-                bars.isNotEmpty(), applications.any {
+                bars.items.isNotEmpty() || bars.closedBars.isNotEmpty(), applications.any {
                     it.status=="pending" || it.status=="rejected"
                 })
             lastKnownOwnerArea=loaded

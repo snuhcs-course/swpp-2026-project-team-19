@@ -133,6 +133,7 @@ fun OwnerOnboardingScreen(
     var cancelId by remember { mutableStateOf<String?>(null) }
     var dismissId by remember { mutableStateOf<String?>(null) }
     var dismissCanceledId by remember { mutableStateOf<String?>(null) }
+    var hidingClosed by remember { mutableStateOf(false) }
     var dismissClosedId by remember { mutableStateOf<String?>(null) }
     var activeApplicationId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingReview by rememberSaveable { mutableStateOf(false) }
@@ -638,10 +639,22 @@ fun OwnerOnboardingScreen(
             message = "폐업 처리된 매장 카드가 내 목록에서 사라져요.",
             confirmLabel = "목록에서 삭제", cancelLabel = "닫기",
             onConfirm = {
-                runCatching { viewModel.dismissClosedBarForFixture(id) }
-                    .onSuccess { dismissClosedId = null }.onFailure { error = it.actionErrorMessage() }
+                if (!hidingClosed) {
+                    hidingClosed = true
+                    submitScope.launch {
+                        try {
+                            viewModel.hideClosedBar(id)
+                            dismissClosedId = null
+                        } catch (failure: Exception) {
+                            error = failure.actionErrorMessage()
+                        } finally {
+                            hidingClosed = false
+                        }
+                    }
+                }
             },
-            onDismiss = { dismissClosedId = null },
+            enabled = !hidingClosed, error = error,
+            onDismiss = { if (!hidingClosed) { dismissClosedId = null; error = null } },
         )
     }
     if(showPhoneConsent && screen==RegPage.BARPHONE) ModalBottomSheet(
@@ -772,7 +785,7 @@ fun OwnerOnboardingScreen(
                             onCancel={id->cancelId=id},
                             onDismiss={id->dismissId=id},
                             onDismissCanceled = { dismissCanceledId = it },
-                            onDismissClosed = { dismissClosedId = it },
+                            onDismissClosed = { error = null; dismissClosedId = it },
                             onReapply={app->
                                 save(reapplicationDraftFromRejected(app))
                                 editingReview=false

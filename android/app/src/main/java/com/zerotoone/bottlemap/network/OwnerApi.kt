@@ -56,7 +56,7 @@ interface OwnerApi {
     suspend fun requestBarChange(
         @Header("Authorization") authorization: String,
         @Path("barId") barId: String,
-        @Body body: BarChangeFieldsDto,
+        @Body body: Map<String, @JvmSuppressWildcards Any>,
     ): BarChangeRequestDto
 
     @POST("api/bar-change-requests/{changeRequestId}/cancel")
@@ -64,6 +64,15 @@ interface OwnerApi {
         @Header("Authorization") authorization: String,
         @Path("changeRequestId") changeRequestId: String,
     ): BarChangeRequestDto
+
+    @POST("api/bar-change-requests/{changeRequestId}/dismiss")
+    suspend fun dismissBarChange(@Header("Authorization") authorization: String, @Path("changeRequestId") id: String)
+
+    @POST("api/bars/{barId}/close")
+    suspend fun closeBar(@Header("Authorization") authorization: String, @Path("barId") barId: String): OwnedBarDto
+
+    @POST("api/me/closed-bars/{barId}/hide")
+    suspend fun hideClosedBar(@Header("Authorization") authorization: String, @Path("barId") barId: String)
 
     @retrofit2.http.PATCH("api/bars/{barId}")
     suspend fun updateOwnedBar(

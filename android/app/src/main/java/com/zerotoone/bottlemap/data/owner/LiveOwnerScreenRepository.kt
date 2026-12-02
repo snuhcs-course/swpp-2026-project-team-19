@@ -398,12 +398,12 @@ class LiveOwnerScreenRepository(
         val old = snapshot()
         // Independent account reads must overlap on a high-latency network.
         val (ownedBars, applications) = coroutineScope {
-            val barsRequest = async { remote.getOwnedBars() }
+            val barsRequest = async { remote.getMyBars() }
             val applicationRequest = async { remote.getMyApplications() }
             barsRequest.await() to applicationRequest.await()
         }
         val accountReadsDone = SystemClock.elapsedRealtime()
-        val bars = ownedBars.map { bar ->
+        val bars = ownedBars.items.map { bar ->
             // Existing unconfigured bars follow the Android decision: persist 30 ml.
             if(bar.defaultPourMl == null) runCatching {
                 remote.updateBar(bar.barId, mapOf("defaultPourMl" to 30))
@@ -547,6 +547,7 @@ class LiveOwnerScreenRepository(
         if(accessToken()?.let(::sessionKey) != subject ||
             refreshGeneration != generation.get()) return
         publishSnapshot(old.copy(
+            closedBars = ownedBars.closedBars.map { OwnerClosedBar(it.barId, it.name, Instant.parse(it.closedAt).toEpochMilli()) },
             bars = mappedBars, applications = applications.map { application ->
                 val mapped = toApplication(application)
                 if(application.applicationId in locallyStagedCoverIds)
@@ -705,10 +706,9 @@ class LiveOwnerScreenRepository(
     private suspend fun persistBar(old: MockBar, bar: MockBar): Boolean {
         val changes = mutableMapOf<String, Any?>()
         require(old.name == bar.name && old.address == bar.address &&
-            old.latitude == bar.latitude && old.longitude == bar.longitude) {
-            "매장명, 주소, 위치는 매장 기본 정보에서 변경을 요청해 주세요."
+            old.latitude == bar.latitude && old.longitude == bar.longitude && old.phone == bar.phone) {
+            "매장명, 주소, 전화번호는 매장 기본 정보에서 변경을 요청해 주세요."
         }
-        if(old.phone != bar.phone) changes["phone"] = bar.phone
         if(old.phonePublic != bar.phonePublic) changes["phonePublic"] = bar.phonePublic
         if(old.description != bar.description) changes["description"] = bar.description
         if(old.defaultPourMl != bar.defaultPourMl) changes["defaultPourMl"] = bar.defaultPourMl
@@ -1410,11 +1410,41 @@ class LiveOwnerScreenRepository(
         publishSnapshot(current)
     }
 
-    override fun closeBarForFixture(barId: String, closedAtEpochMs: Long) =
-        error("폐업 처리는 현재 서버에서 지원하지 않아요.")
+    override suspend fun closeBar(barId: String) = writeMutex.withLock {
+        generation.incrementAndGet()
+        val subject = checkNotNull(sessionSubject)
+        check(accessToken()?.let(::sessionKey) == subject)
+        val closed = try {
+            val result = remote.closeBar(barId)
+            check(result.barId == barId && result.status == "closed")
+            OwnerClosedBar(barId, result.name, Instant.parse(result.closedAt).toEpochMilli())
+        } catch (failure: BottleMapApiException) {
+            if (failure.httpStatus != 403 && failure.code != "BAR_CLOSED") throw failure
+            val card = remote.getMyBars().closedBars.firstOrNull { it.barId == barId } ?: throw failure
+            OwnerClosedBar(barId, card.name, Instant.parse(card.closedAt).toEpochMilli())
+        }
+        if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+            val current = snapshot()
+            publishSnapshot(current.copy(
+                bars = current.bars.filterNot { it.barId == barId },
+                closedBars = listOf(closed) + current.closedBars.filterNot { it.barId == barId },
+                selectedBarId = current.selectedBarId.takeUnless { it == barId },
+                imports = current.imports.filterNot { it.barId == barId },
+                menuItems = current.menuItems.filterNot { it.barId == barId },
+            ))
+        }
+    }
 
-    override fun dismissClosedBarForFixture(barId: String) =
-        error("폐업 처리는 현재 서버에서 지원하지 않아요.")
+    override suspend fun hideClosedBar(barId: String) = writeMutex.withLock {
+        generation.incrementAndGet()
+        val subject = checkNotNull(sessionSubject)
+        check(accessToken()?.let(::sessionKey) == subject)
+        remote.hideClosedBar(barId)
+        if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+            val current = snapshot()
+            publishSnapshot(current.copy(closedBars = current.closedBars.filterNot { it.barId == barId }))
+        }
+    }
 
     private fun acceptBarChange(barId: String, result: com.zerotoone.bottlemap.network.BarChangeRequestDto?) {
         val now = snapshot()
@@ -1424,7 +1454,8 @@ class LiveOwnerScreenRepository(
             val status = OwnerBarChangeStatus.valueOf(result.status.uppercase(java.util.Locale.ROOT))
             now.barChangeRequests + (barId to OwnerBarChange(
                 result.changeRequestId, result.barId, status,
-                OwnerBarChangeFields(fields.name, fields.address, fields.latitude, fields.longitude),
+                OwnerBarChangeFields(fields.name, fields.address, fields.latitude, fields.longitude,
+                    phoneChanged = fields.phoneRemoved || fields.phone != null, phone = fields.phone),
                 result.rejectionReason,
             ))
         }
@@ -1452,12 +1483,15 @@ class LiveOwnerScreenRepository(
     }
 
     override suspend fun requestBarChange(barId: String, fields: OwnerBarChangeFields) = writeMutex.withLock {
-        require(!fields.phoneChanged)
         val subject = checkNotNull(accessToken()?.let(::sessionKey))
         check(sessionSubject == subject)
-        val body = com.zerotoone.bottlemap.network.BarChangeFieldsDto(
-            fields.name, fields.address, fields.latitude, fields.longitude,
-        )
+        val body = buildMap<String, Any> {
+            fields.name?.let { put("name", it) }
+            fields.address?.let { put("address", it) }
+            fields.latitude?.let { put("latitude", it) }
+            fields.longitude?.let { put("longitude", it) }
+            if (fields.phoneChanged) put("phone", fields.phone.orEmpty())
+        }
         try {
             val result = remote.requestBarChange(barId, body)
             if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
@@ -1473,15 +1507,14 @@ class LiveOwnerScreenRepository(
     override suspend fun cancelBarChange(request: OwnerBarChange) = writeMutex.withLock {
         val subject = checkNotNull(accessToken()?.let(::sessionKey))
         check(sessionSubject == subject)
-        if (request.status == OwnerBarChangeStatus.REJECTED) {
-            // §3.20.4 rejects terminal requests. This hides only the owner's local card.
-            check(snapshot().barChangeRequests[request.barId] == request)
-            val hidden = hiddenRejectedChanges.getStringSet(subject, emptySet()).orEmpty() + request.id
-            hiddenRejectedChanges.edit().putStringSet(subject, hidden).apply()
-            acceptBarChange(request.barId, null)
-            return@withLock
-        }
         try {
+            if (request.status == OwnerBarChangeStatus.REJECTED) {
+                remote.dismissBarChange(request.id)
+                if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
+                    acceptBarChange(request.barId, null)
+                }
+                return@withLock
+            }
             val result = remote.cancelBarChange(request.id)
             if (accessToken()?.let(::sessionKey) == subject && sessionSubject == subject) {
                 check(result.status == "canceled" && result.changeRequestId == request.id)

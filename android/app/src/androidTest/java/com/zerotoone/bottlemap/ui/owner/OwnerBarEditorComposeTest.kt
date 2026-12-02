@@ -403,6 +403,22 @@ class OwnerBarEditorComposeTest {
         compose.onNodeWithTag("owner-photo-add").assertExists()
         compose.onNodeWithTag("owner-photo-done").assertExists()
     }
+    @Test fun basicInfoPrefillsEditableAddressAndShowsOnlyRequestedPhoneOnReceipt() {
+        val initial = OwnerMockFixtures.registeredBar()
+        val vm = OwnerMockViewModel(LocalOwnerMockRepository(InMemoryMockOwnerStateStore(initial)))
+        compose.setContent {
+            MaterialTheme { OwnerBarBasicInfoScreen(vm.state.collectAsState().value, vm, {}) }
+        }
+        compose.onNodeWithTag("owner-info-address").assertTextEquals(initial.bars.single().address)
+        compose.onNodeWithText("지도 위치 확인").assertDoesNotExist()
+        compose.onNodeWithTag("owner-info-phone").performScrollTo().performTextReplacement("02-111-2222")
+        compose.onNodeWithTag("owner-bar-change-submit").performScrollTo().performClick()
+        compose.onNodeWithText("변경 요청 내용").assertExists()
+        compose.onNodeWithText("02-111-2222").assertExists()
+        compose.onNodeWithText("현재 등록된 정보").assertDoesNotExist()
+        compose.onNodeWithText(initial.bars.single().address).assertDoesNotExist()
+    }
+
     @Test fun phonePublicSwitchSavesIndependentlyAndPreviewMasksIt() {
         val initial=OwnerMockFixtures.registeredBar().let { state ->
             state.copy(bars=state.bars.map { it.copy(phone="0200000000",phonePublic=true) })
