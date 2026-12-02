@@ -1,0 +1,3946 @@
+{
+ "version": "labels_e2_v1_DRAFT",
+ "created": "2026-12-02",
+ "photos": [
+  {
+   "photo_id": "e2_01_chakata",
+   "file": "e2_01_chakata.png",
+   "sha256": "145219645e837c63e330ad932a7de9a309b3243cb341b24f1ef53c5175ee25a2",
+   "group": "cocktail_bar",
+   "store": "차카타 바 (Chakata Bar)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "깔루아 밀크 / Kahlua Milk",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "커피리큐르, 우유",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 2,
+     "raw_name": "미도리 사워 / Midori Sour",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "멜론리큐르, 레몬, 설탕시럽, 사이다",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "why": "사워 규칙대로 rock. 사이다가 들어가 긴 잔일 수도 있음",
+     "glass_accept": [
+      "rock",
+      "coupe",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 3,
+     "raw_name": "블러디 메리 / Bloody Mary",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "vodka",
+     "base_text": "보드카, 토마토주스, 레몬, 소금, 후추, 타바스코소스, 우스터소스",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 4,
+     "raw_name": "블루 하와이 / Blue Hawaii",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "rum",
+     "base_text": "럼, 코코넛럼, 코코넛밀크, 레몬, 설탕시럽, 파인애플주스",
+     "base_gold_inferred": null,
+     "glass": "tiki",
+     "why": "허리케인 글라스가 보통이라 tiki, 긴 잔도 허용",
+     "glass_accept": [
+      "tiki",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 5,
+     "raw_name": "스푸모니 / Spumoni",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "캄파리, 자몽주스, 토닉워터",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "차이나 블루 / China Blue",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "블루큐라소, 리치리큐르, 레몬, 설탕시럽, 자몽주스",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "프란젤리코 밀크 / Frangelico Milk",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "헤이즐넛리큐르, 우유",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 8,
+     "raw_name": "피치 피즈 / Peach Fizz",
+     "prices": [
+      14000
+     ],
+     "section": "편하게 마실 수 있는 (10도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "복숭아리큐르, 레몬, 설탕시럽, 탄산수",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 9,
+     "raw_name": "그래스호퍼 / Grasshopper",
+     "prices": [
+      14000
+     ],
+     "section": "술맛이 적당히 느껴지는 (25도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "민트리큐르, 카카오리큐르, 우유",
+     "base_gold_inferred": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 10,
+     "raw_name": "다이키리 / Daiquiri",
+     "prices": [
+      14000
+     ],
+     "section": "술맛이 적당히 느껴지는 (25도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "rum",
+     "base_text": "럼, 레몬, 라임, 설탕시럽",
+     "base_gold_inferred": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 11,
+     "raw_name": "롱 아일랜드 아이스티 / Long Island Iced Tea",
+     "prices": [
+      14000
+     ],
+     "section": "술맛이 적당히 느껴지는 (25도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "vodka",
+     "base_text": "럼, 진, 보드카, 오렌지리큐르, 레몬, 사워믹스, 설탕시럽, 콜라",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "증류주 셋이 같은 양. 가이드 예시대로 vodka를 대표로, 적힌 럼·진을 accept에 (데킬라는 안 적혀 있음)",
+     "base_accept": [
+      "vodka",
+      "rum",
+      "gin"
+     ]
+    },
+    {
+     "line_no": 12,
+     "raw_name": "리치 마티니 / Lychee Martini",
+     "prices": [
+      14000
+     ],
+     "section": "술맛이 적당히 느껴지는 (25도 이하)",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": "martini",
+     "why": "재료 줄이 사진 아래에서 잘려 안 보임. IBA 칵테일이 아니라 기주 추론 안 함",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_02_yeoun",
+   "file": "e2_02_yeoun.png",
+   "sha256": "12fc5651ddac0d56e733cd234cfb562a49a37d5918a6cba70dcf86100860e45d",
+   "group": "cocktail_bar",
+   "store": "여운 (YEOUN)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "여운",
+     "prices": [
+      16000
+     ],
+     "section": "signature",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "gin",
+     "base_text": "깔끔히 남는 진의 향기, 대화의 끝에 남는 여운처럼",
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "우연",
+     "prices": [
+      16000
+     ],
+     "section": "signature",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "도림",
+     "prices": [
+      16000
+     ],
+     "section": "signature",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "설명이 '맨해튼을 신도림 스타일로'지만 증류주 낱말은 없어 base null. 가게 고유 이름이라 추론도 안 함"
+    },
+    {
+     "line_no": 4,
+     "raw_name": "데킬라 선라이즈",
+     "prices": [
+      15000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "tequila",
+     "base_text": "데킬라",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 5,
+     "raw_name": "블랙 러시안",
+     "prices": [
+      14000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "vodka",
+     "base_text": "진한 커피 향과 보드카의 묵직한 조화",
+     "base_gold_inferred": null,
+     "glass": "rock"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "화이트 러시안",
+     "prices": [
+      14000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "rock"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "깔루아 밀크",
+     "prices": [
+      13000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "깔루아",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 8,
+     "raw_name": "롱아일랜드 아이스티",
+     "prices": [
+      15000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "highball",
+     "base_accept": [
+      "vodka",
+      "gin",
+      "rum",
+      "tequila"
+     ]
+    },
+    {
+     "line_no": 9,
+     "raw_name": "코스모폴리탄",
+     "prices": [
+      14000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 10,
+     "raw_name": "멕시카노",
+     "prices": [
+      15000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "굳은 표준 레시피가 없는 이름. 설명(과일과 아몬드)에 기주 없음"
+    },
+    {
+     "line_no": 11,
+     "raw_name": "준벅",
+     "prices": [
+      15000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "glass": "highball",
+     "why": "미도리(멜론 리큐어) 바탕으로 굳은 클래식",
+     "glass_accept": [
+      "highball",
+      "tiki"
+     ]
+    },
+    {
+     "line_no": 12,
+     "raw_name": "다이너마이트 콕",
+     "prices": [
+      13000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "rum",
+     "base_text": "75도 럼의 폭발적인 타격감(탄산)",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "'콕'+탄산이라 긴 잔으로 봄"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "파우스트",
+     "prices": [
+      15000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "국내 바에서 흔한 이름이지만 IBA·굳은 클래식이 아니라 추론 안 함"
+    },
+    {
+     "line_no": 14,
+     "raw_name": "그래스호퍼",
+     "prices": [
+      13000
+     ],
+     "section": "sweet",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 15,
+     "raw_name": "갓파더",
+     "prices": [
+      15000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "강렬한 위스키 위 묵직한 시나몬 향",
+     "base_gold_inferred": null,
+     "glass": "rock"
+    },
+    {
+     "line_no": 16,
+     "raw_name": "갓마더",
+     "prices": [
+      15000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "vodka",
+     "base_text": "부드러운 보드카와 달콤한 아몬드의 만남",
+     "base_gold_inferred": null,
+     "glass": "rock"
+    },
+    {
+     "line_no": 17,
+     "raw_name": "진토닉",
+     "prices": [
+      13000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "진",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 18,
+     "raw_name": "마티니",
+     "prices": [
+      15000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "glass": "martini"
+    },
+    {
+     "line_no": 19,
+     "raw_name": "블러디 메리",
+     "prices": [
+      14000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "highball"
+    },
+    {
+     "line_no": 20,
+     "raw_name": "김렛",
+     "prices": [
+      14000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 21,
+     "raw_name": "카미카제",
+     "prices": [
+      13000
+     ],
+     "section": "dry",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "vodka",
+     "base_text": "포카리같은 청량감 뒤 보드카의 강렬함",
+     "base_gold_inferred": null,
+     "glass": "martini",
+     "why": "IBA는 칵테일 글라스. 국내에서는 록 글라스로도 흔히 냄",
+     "glass_accept": [
+      "martini",
+      "coupe",
+      "rock"
+     ]
+    },
+    {
+     "line_no": 22,
+     "raw_name": "허리케인",
+     "prices": [
+      13000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "rum",
+     "glass": "tiki",
+     "why": "럼 바탕 허리케인으로 봤으나 설명(민트와 레몬)은 표준 레시피와 다름. 확신 낮음",
+     "glass_accept": [
+      "tiki",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 23,
+     "raw_name": "블루라군",
+     "prices": [
+      13000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "highball",
+     "why": "IBA는 아니지만 보드카+블루 큐라소로 굳은 클래식",
+     "glass_accept": [
+      "highball",
+      "tiki"
+     ]
+    },
+    {
+     "line_no": 24,
+     "raw_name": "시브리즈",
+     "prices": [
+      13000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "highball"
+    },
+    {
+     "line_no": 25,
+     "raw_name": "마가리타",
+     "prices": [
+      14000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "tequila",
+     "glass": "margarita",
+     "glass_accept": [
+      "margarita",
+      "coupe",
+      "rock"
+     ]
+    },
+    {
+     "line_no": 26,
+     "raw_name": "피치크러쉬",
+     "prices": [
+      14000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "피치",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "클래식 이름 피치 크러쉬의 '피치'는 피치 리큐어를 가리킴"
+    },
+    {
+     "line_no": 27,
+     "raw_name": "카타르시스",
+     "prices": [
+      15000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "국내 바 고유 이름. 설명에 기주 없음"
+    },
+    {
+     "line_no": 28,
+     "raw_name": "솔 쿠바노",
+     "prices": [
+      14000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "rum",
+     "base_text": "럼과 자몽의 시원한 청량감(탄산)",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 29,
+     "raw_name": "스푸모니",
+     "prices": [
+      13000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "glass": "highball",
+     "why": "캄파리 바탕으로 굳은 클래식"
+    },
+    {
+     "line_no": 30,
+     "raw_name": "재패니즈슬리퍼",
+     "prices": [
+      14000
+     ],
+     "section": "sour",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "glass": "martini",
+     "why": "IBA: 미도리·쿠앵트로·레몬. 증류주 없음",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_03_jansori",
+   "file": "e2_03_jansori.png",
+   "sha256": "4a581d5afaeebce2b3abb06bead82558001a421feeb35c6b218dca3ed3b82c59",
+   "group": "cocktail_bar",
+   "store": "혼술바 잔소리 대흥점",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "롱아일랜드 아이스티",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "highball",
+     "base_accept": [
+      "vodka",
+      "gin",
+      "rum",
+      "tequila"
+     ]
+    },
+    {
+     "line_no": 2,
+     "raw_name": "네그로니",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "glass": "rock"
+    },
+    {
+     "line_no": 3,
+     "raw_name": "코스모폴리탄",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 4,
+     "raw_name": "프렌치 커넥션",
+     "prices": [
+      16000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "brandy",
+     "glass": "rock"
+    },
+    {
+     "line_no": 5,
+     "raw_name": "진토닉",
+     "prices": [
+      10000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "진",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "진피즈",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "진",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "봄베이 진토닉",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "봄베이 진",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 8,
+     "raw_name": "핸드릭스 진토닉",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "핸드릭스 진",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 9,
+     "raw_name": "피치크러쉬",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "피치",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "클래식 이름 피치 크러쉬의 '피치'는 피치 리큐어를 가리킴"
+    },
+    {
+     "line_no": 10,
+     "raw_name": "미도리 샤워",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "미도리",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 11,
+     "raw_name": "준벅",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "glass": "highball",
+     "why": "미도리(멜론 리큐어) 바탕으로 굳은 클래식",
+     "glass_accept": [
+      "highball",
+      "tiki"
+     ]
+    },
+    {
+     "line_no": 12,
+     "raw_name": "옥보단",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "국내 바 고유 이름. 표준 레시피 없음"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "라임모히또",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "rum",
+     "glass": "highball"
+    },
+    {
+     "line_no": 14,
+     "raw_name": "잭콕",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "잭",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "'잭'은 잭 다니엘스(브랜드)"
+    },
+    {
+     "line_no": 15,
+     "raw_name": "블랙러시안",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "rock"
+    },
+    {
+     "line_no": 16,
+     "raw_name": "데낄라 선라이즈",
+     "prices": [
+      12000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "tequila",
+     "base_text": "데낄라",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 17,
+     "raw_name": "마가리타",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "tequila",
+     "glass": "margarita",
+     "glass_accept": [
+      "margarita",
+      "coupe",
+      "rock"
+     ]
+    },
+    {
+     "line_no": 18,
+     "raw_name": "카타르시스",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "국내 바 고유 이름. 표준 레시피 없음"
+    },
+    {
+     "line_no": 19,
+     "raw_name": "파우스트",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "IBA·굳은 클래식이 아니라 추론 안 함"
+    },
+    {
+     "line_no": 20,
+     "raw_name": "갓파더",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "glass": "rock"
+    },
+    {
+     "line_no": 21,
+     "raw_name": "갓마더",
+     "prices": [
+      14000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "rock"
+    },
+    {
+     "line_no": 22,
+     "raw_name": "애플티니",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "glass": "martini",
+     "why": "IBA는 아니지만 보드카+애플 리큐어로 굳은 클래식(애플 마티니)",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 23,
+     "raw_name": "드라이 마티니",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "glass": "martini"
+    },
+    {
+     "line_no": 24,
+     "raw_name": "코코선셋",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 25,
+     "raw_name": "썸머파인",
+     "prices": [
+      13000
+     ],
+     "section": "CLASSIC & FRUITY",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 26,
+     "raw_name": "스모키 얼그레이 하이볼",
+     "prices": [
+      13000
+     ],
+     "section": "HIGHBALL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 27,
+     "raw_name": "라일락 하이볼",
+     "prices": [
+      12000
+     ],
+     "section": "HIGHBALL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 28,
+     "raw_name": "피치 하이볼",
+     "prices": [
+      12000
+     ],
+     "section": "HIGHBALL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "'피치'만으로는 리큐어인지 시럽인지 알 수 없어 base null"
+    },
+    {
+     "line_no": 29,
+     "raw_name": "블루문 하이볼",
+     "prices": [
+      12000
+     ],
+     "section": "HIGHBALL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 30,
+     "raw_name": "깔루아밀크",
+     "prices": [
+      12000
+     ],
+     "section": "MILK TYPE",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "깔루아",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 31,
+     "raw_name": "말리부밀크",
+     "prices": [
+      12000
+     ],
+     "section": "MILK TYPE",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "말리부",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "why": "말리부는 코코넛 럼 리큐어",
+     "base_accept": [
+      "liqueur",
+      "rum"
+     ],
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 32,
+     "raw_name": "모카브라운",
+     "prices": [
+      13000
+     ],
+     "section": "MILK TYPE",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 33,
+     "raw_name": "베일리스밀크",
+     "prices": [
+      12000
+     ],
+     "section": "MILK TYPE",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "베일리스",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "highball"
+     ]
+    },
+    {
+     "line_no": 34,
+     "raw_name": "아프리콧쇼콜라",
+     "prices": [
+      13000
+     ],
+     "section": "MILK TYPE",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "'아프리콧'이 리큐어를 가리키는지 분명하지 않아 base null"
+    },
+    {
+     "line_no": 35,
+     "raw_name": "민트라임 스파클",
+     "prices": [
+      11000
+     ],
+     "section": "NON-ALCOHOL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "논알콜 칵테일(목테일)로 봄"
+    },
+    {
+     "line_no": 36,
+     "raw_name": "썸머 그레이프",
+     "prices": [
+      11000
+     ],
+     "section": "NON-ALCOHOL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "논알콜 칵테일(목테일)로 봄"
+    },
+    {
+     "line_no": 37,
+     "raw_name": "진저 시트러스",
+     "prices": [
+      12000
+     ],
+     "section": "NON-ALCOHOL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "논알콜 칵테일(목테일)로 봄"
+    },
+    {
+     "line_no": 38,
+     "raw_name": "스모키 얼그레이",
+     "prices": [
+      12000
+     ],
+     "section": "NON-ALCOHOL",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "논알콜 칵테일(목테일)로 봄"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_04_leeds2",
+   "file": "e2_04_leeds2.jpg",
+   "sha256": "bed8a0cc54ba29745a00951846e16067ec9fd7a75ee4f3a0bab3708b3780fce7",
+   "group": "cocktail_bar",
+   "store": "리즈2 (Leeds2)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "PINK",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "gin",
+     "base_text": "Cocchi rosa, pink gin, rose gin, citrus",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "why": "Style: Sour",
+     "glass_accept": [
+      "rock",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 2,
+     "raw_name": "PANDAN & BASIL",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "재료(Pandan, basil, coconut, hazelnut)에 분류할 술이 없음. Style: Creamy"
+    },
+    {
+     "line_no": 3,
+     "raw_name": "AGE OF AQIARIUS",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "tequila",
+     "base_text": "Mezcal, passionfruit, vermouth, citrus",
+     "base_gold_inferred": null,
+     "glass": "rock",
+     "why": "메스칼은 tequila. Style: Sour",
+     "glass_accept": [
+      "rock",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 4,
+     "raw_name": "LYCHEE",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": "gin",
+     "base_text": "Lychee, vermouth, gin, blue curacao, citrus",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "Style: Collins"
+    },
+    {
+     "line_no": 5,
+     "raw_name": "SMOKED ESPRESSO MARTINI",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "Peated whisky, espresso, sherry",
+     "base_gold_inferred": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ]
+    },
+    {
+     "line_no": 6,
+     "raw_name": "DARK & STORMY",
+     "prices": [
+      17000
+     ],
+     "section": "2024 JUNE MENU",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "rum",
+     "base_text": "Goslings rum, lime, ginger beer",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "Style: Collins"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "Benromach 10",
+     "prices": [
+      13000,
+      11000
+     ],
+     "section": "MONHLY WHISKY",
+     "category": "whisky",
+     "subtype": "whisky",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "가격이 '13000 -> 11000'(잔 30ml→45ml 행사)로 적혀 있어 적힌 순서대로 둘 다 적음"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_05_jukebeer",
+   "file": "e2_05_jukebeer.jpg",
+   "sha256": "cf102b1b41a20230401db9f9305f1524c5a1e5101dc2385c9031565d54da038f",
+   "group": "pub",
+   "store": "쥬크비어 (당산)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "당산 브라운 라거",
+     "prices": [
+      7000
+     ],
+     "section": "수제 생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "켈슈",
+     "prices": [
+      7000
+     ],
+     "section": "수제 생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "유자 페일에일",
+     "prices": [
+      7000
+     ],
+     "section": "수제 생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "옐로우 IPA",
+     "prices": [
+      8000
+     ],
+     "section": "수제 생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "바닐라 스타우트",
+     "prices": [
+      9000
+     ],
+     "section": "수제 생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "카스 500 cc",
+     "prices": [
+      3500
+     ],
+     "section": "생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "카스 2000 cc",
+     "prices": [
+      13000
+     ],
+     "section": "생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "카스 3000 cc",
+     "prices": [
+      19000
+     ],
+     "section": "생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "소주",
+     "prices": [
+      4000
+     ],
+     "section": "소주들",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "과일소주",
+     "prices": [
+      4000
+     ],
+     "section": "소주들",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "순하리·○○에 이슬 같은 과일맛 소주. 소주로 보아 spirit/other"
+    },
+    {
+     "line_no": 11,
+     "raw_name": "콜라/사이다",
+     "prices": [
+      3000
+     ],
+     "section": "소주들",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "카스",
+     "prices": [
+      4000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 13,
+     "raw_name": "클라우드",
+     "prices": [
+      4000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "호가든",
+     "prices": [
+      7000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "산미구엘",
+     "prices": [
+      7000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 16,
+     "raw_name": "강서 mild ale",
+     "prices": [
+      7000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 17,
+     "raw_name": "칭따오",
+     "prices": [
+      7000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "기네스",
+     "prices": [
+      7500
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 19,
+     "raw_name": "대동강 pale ale (the booth)",
+     "prices": [
+      7500
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 20,
+     "raw_name": "국민 ipa (the booth)",
+     "prices": [
+      8000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 21,
+     "raw_name": "1664 블랑",
+     "prices": [
+      8000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 22,
+     "raw_name": "인디카 ipa",
+     "prices": [
+      8000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 23,
+     "raw_name": "텐져린 wheat",
+     "prices": [
+      8000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 24,
+     "raw_name": "빅웨이브 golden ale",
+     "prices": [
+      8500
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 25,
+     "raw_name": "아이스타우트 (8 wired br.)",
+     "prices": [
+      9000
+     ],
+     "section": "병맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 26,
+     "raw_name": "갈아만든 진짜 생과일 쥬스",
+     "prices": [
+      7000
+     ],
+     "section": null,
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "아래에 '파인애플 / 수박'(맛 선택)이 적혀 있음. 한 줄로 적음"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_06_magpie",
+   "file": "e2_06_magpie.jpg",
+   "sha256": "726f256d6cdf8a37ee67786324498c18acf181b0fca80501b519e0cdf1a2ac34",
+   "group": "pub",
+   "store": "맥파이 을지로점 (Magpie Euljiro)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "샘플러 - CORE | MIXED",
+     "prices": [
+      15000,
+      17000
+     ],
+     "section": "BEER",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "맥주 4가지 샘플러(플라이트). 15 | 17 두 가격"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "페일 에일",
+     "prices": [
+      4000,
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "포터",
+     "prices": [
+      4000,
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "쾰쉬",
+     "prices": [
+      4000,
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "IPA",
+     "prices": [
+      4000,
+      8000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "고스트",
+     "prices": [
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "동네친구",
+     "prices": [
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "후딱",
+     "prices": [
+      4000,
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "가을가득",
+     "prices": [
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "여름회동",
+     "prices": [
+      7000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "SOLD OUT 도장이 가격 위에 찍혀 있음"
+    },
+    {
+     "line_no": 11,
+     "raw_name": "주시박스 (딸기&복숭아)",
+     "prices": [
+      8000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "미켈러 구아바 갱",
+     "prices": [
+      8000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "첫 글자가 '미'인지 '마'인지 사진에서 흐림",
+     "name_unsure": true
+    },
+    {
+     "line_no": 13,
+     "raw_name": "촌따이",
+     "prices": [
+      8000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "암행어사",
+     "prices": [
+      8000
+     ],
+     "section": "BEER",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "SOLD OUT 도장이 가격 위에 찍혀 있음"
+    },
+    {
+     "line_no": 15,
+     "raw_name": "쿨 랜치 피자",
+     "prices": [
+      19000
+     ],
+     "section": "PIZZA",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "첫 글자가 흐려 '쿨'은 추정",
+     "name_unsure": true
+    },
+    {
+     "line_no": 16,
+     "raw_name": "스파이시 램 피자",
+     "prices": [
+      21000
+     ],
+     "section": "PIZZA",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "'햄' 글자가 흐려 추정",
+     "name_unsure": true
+    },
+    {
+     "line_no": 17,
+     "raw_name": "클래식 마르게리타 피자",
+     "prices": [
+      21000
+     ],
+     "section": "PIZZA",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "페퍼로니 피자",
+     "prices": [
+      18000
+     ],
+     "section": "PIZZA",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 19,
+     "raw_name": "하와이안 피자",
+     "prices": [
+      20000
+     ],
+     "section": "PIZZA",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 20,
+     "raw_name": "치킨텐더",
+     "prices": [
+      12000
+     ],
+     "section": "SIDES",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 21,
+     "raw_name": "감자튀김",
+     "prices": [
+      9000
+     ],
+     "section": "SIDES",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 22,
+     "raw_name": "시저 샐러드",
+     "prices": [
+      12000
+     ],
+     "section": "SIDES",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 23,
+     "raw_name": "파인애플 깍두기",
+     "prices": [],
+     "section": "SIDES",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "가격이 '1'까지만 보이고 옆 종이에 가려 잘림"
+    },
+    {
+     "line_no": 24,
+     "raw_name": "랜치 딥핑 소스",
+     "prices": [],
+     "section": "SIDES",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "가격이 '1'까지만 보이고 옆 종이에 가려 잘림"
+    },
+    {
+     "line_no": 25,
+     "raw_name": "레몬아미",
+     "prices": [],
+     "section": "SODA",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "크래프트 소다. 이름 글자가 흐려 확신 낮음. 가격은 옆 종이에 가려 안 보임",
+     "name_unsure": true
+    },
+    {
+     "line_no": 26,
+     "raw_name": "오미자 마마",
+     "prices": [],
+     "section": "SODA",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "크래프트 소다. 가격은 옆 종이에 가려 안 보임"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_07_ippai",
+   "file": "e2_07_ippai.jpg",
+   "sha256": "f6dd45d74de6e2042fc21561d33c9777c41e20966c1cf5a41ecacbc72f2979c1",
+   "group": "wine_sake",
+   "store": "잇빠이 연산",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "소주",
+     "prices": [
+      5000
+     ],
+     "section": "DRINK",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "맥주",
+     "prices": [
+      5000
+     ],
+     "section": "DRINK",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "화요25",
+     "prices": [
+      25000
+     ],
+     "section": "DRINK",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "일품진로",
+     "prices": [
+      25000
+     ],
+     "section": "DRINK",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "기린 생맥주",
+     "prices": [
+      7000
+     ],
+     "section": "DRINK",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "산토리 카쿠 하이볼",
+     "prices": [
+      7000
+     ],
+     "section": "DRINK",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "산토리 카쿠",
+     "base_gold_inferred": null,
+     "glass": "highball"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "츠루우메 유자 하이볼",
+     "prices": [
+      7000
+     ],
+     "section": "DRINK",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "츠루우메 유자",
+     "base_gold_inferred": null,
+     "glass": "highball",
+     "why": "츠루우메 유자는 유자주(리큐어) 브랜드"
+    },
+    {
+     "line_no": 8,
+     "raw_name": "도쿠리 백화수복 (청주) 250ml",
+     "prices": [
+      5800
+     ],
+     "section": "DRINK",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "콜라, 제로콜라, 스프라이트, 환타(파인)",
+     "prices": [
+      2000
+     ],
+     "section": "DRINK",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "닷사이 준마이 다이긴죠45",
+     "prices": [
+      90000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "남부비진 긴죠",
+     "prices": [
+      70000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "사쿠라 준마이",
+     "prices": [
+      55000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 13,
+     "raw_name": "준마이 750",
+     "prices": [
+      35000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "간바레 오또상",
+     "prices": [
+      35000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "쇼치쿠바이 텐",
+     "prices": [
+      15000
+     ],
+     "section": "사케",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_08_illo",
+   "file": "e2_08_illo.jpg",
+   "sha256": "192c3b5981ebc099bb6042d653724d6691617b223d1223108bdcc9d30a782173",
+   "group": "wine_sake",
+   "store": "일로 (연신내)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "고젠슈 나인 -블랙보틀 아키아가리 -",
+     "prices": [
+      79000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "호오비덴 츠루기",
+     "prices": [
+      89000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "후쿠쵸 시후도 준마이",
+     "prices": [
+      87000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "아카부 준마이",
+     "prices": [
+      89000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "하루가스미 준마이",
+     "prices": [
+      77000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "겐센 카라구치 요시노가와-혼죠조",
+     "prices": [
+      49000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "슈호 토쿠베츠준마이 아오빙",
+     "prices": [
+      67000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "송죽메 준마이 750",
+     "prices": [
+      45000
+     ],
+     "section": "\"일로\"만의 사케 리스트",
+     "category": "sake",
+     "subtype": "sake",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "처음.참이슬",
+     "prices": [
+      5500
+     ],
+     "section": "소주",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "진로.새로",
+     "prices": [
+      5500
+     ],
+     "section": "소주",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "대선",
+     "prices": [
+      6000
+     ],
+     "section": "소주",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "한라산(21%)/청하",
+     "prices": [
+      6500
+     ],
+     "section": "소주",
+     "category": "spirit",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "한라산(소주)과 청하(청주)가 한 줄. 소주 행이라 spirit/other"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "카스/ 테라",
+     "prices": [
+      5500
+     ],
+     "section": "병 맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "레몬슬라이스",
+     "prices": [
+      3500
+     ],
+     "section": "추가",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "콜라.사이다",
+     "prices": [
+      3000
+     ],
+     "section": "음료",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 16,
+     "raw_name": "토닉워터.진저에일",
+     "prices": [
+      3000
+     ],
+     "section": "음료",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 17,
+     "raw_name": "맥스 (Max)",
+     "prices": [
+      5000
+     ],
+     "section": "생맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "초정 탄산수",
+     "prices": [
+      3500
+     ],
+     "section": "주류",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "생맥주 행 아래에 있지만 행 제목이 따로 없어 표 제목(주류)을 section으로"
+    },
+    {
+     "line_no": 19,
+     "raw_name": "라임슬라이스",
+     "prices": [
+      3500
+     ],
+     "section": "주류",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "생맥주 행 아래에 있지만 행 제목이 따로 없어 표 제목(주류)을 section으로"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_09_vinylhouse",
+   "file": "e2_09_vinylhouse.jpg",
+   "sha256": "736653fdb6bdcddcf139395e038e95a4b1619adc5ff8f5a0d69162caede20e92",
+   "group": "wine_sake",
+   "store": "비닐하우스 (문래)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "비노레또 아이렌 / Vinoletto Airen",
+     "prices": [
+      32000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "카스카스 베뉴베르트 / CASCAS vinho verde",
+     "prices": [
+      38000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "이름 앞에 '*Green wine-' 꼬리표가 인쇄돼 있음(이름에서 뺌)"
+    },
+    {
+     "line_no": 3,
+     "raw_name": "줄리아 플로리스타 화이트 / Julia Florista White",
+     "prices": [
+      38000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "name_unsure": true
+    },
+    {
+     "line_no": 4,
+     "raw_name": "보르도 샤또 망비엘 화이트 / Bordeaux Chateau Minvielle White",
+     "prices": [
+      39000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "라갈로프 소비뇽블랑 / La galope sauvignon blanc",
+     "prices": [
+      42000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "도멘 파케 마콩 퓌세 / Domain Paquet, Macon Fuisse",
+     "prices": [
+      65000
+     ],
+     "section": "WHITE",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "발레벨보 모스카토 다스티 / Vallebelbo moscato dasti",
+     "prices": [
+      35000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "사라코 모스카토 다스티 / Saracco moscato dasti",
+     "prices": [
+      55000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "모니르 로제 / Monir rose",
+     "prices": [
+      39000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "이름 앞에 '*Rose sparkling-' 꼬리표(이름에서 뺌)"
+    },
+    {
+     "line_no": 10,
+     "raw_name": "둑드바 블랑 드 드미섹 / Duc de bar demi-sec",
+     "prices": [
+      40000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "name_unsure": true
+    },
+    {
+     "line_no": 11,
+     "raw_name": "브룻 47 / Brut 47",
+     "prices": [
+      42000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "람부르스코 그라스파로사 아마빌레 / Lambrusco Grasparossa amabile",
+     "prices": [
+      45000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "윗줄에 '*Red sparkling' 꼬리표(이름에서 뺌)"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "드라피에 / Drappier",
+     "prices": [
+      130000
+     ],
+     "section": "SPARKLING",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "윗줄에 '*Champagne' 꼬리표(이름에서 뺌)"
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_10_refine",
+   "file": "e2_10_refine.jpg",
+   "sha256": "b4b9e224cd47bf4b2e04f2df5e2375aaf0e6552b0262dd1eb10261d6a6c643f2",
+   "group": "food_bar",
+   "store": "리파인 망원 (Refine)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "감자전",
+     "prices": [
+      19900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "해물파전",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "김치전",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "우대갈비",
+     "prices": [
+      42000
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "육회",
+     "prices": [
+      26900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "수육",
+     "prices": [
+      22000
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "비빔국수",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "명란파스타",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "우삼겹청양파스타",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "들깨비빔파스타",
+     "prices": [
+      17900
+     ],
+     "section": "Snack",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "크림수제비",
+     "prices": [
+      17900
+     ],
+     "section": null,
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "오른쪽 단 맨 위, 소제목 없이 적힌 줄(Snack의 이어짐으로 보임)"
+    },
+    {
+     "line_no": 12,
+     "raw_name": "피순대구이",
+     "prices": [
+      17900
+     ],
+     "section": null,
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "오른쪽 단 맨 위, 소제목 없이 적힌 줄(Snack의 이어짐으로 보임)"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "오징어순대",
+     "prices": [
+      17900
+     ],
+     "section": null,
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "오른쪽 단 맨 위, 소제목 없이 적힌 줄(Snack의 이어짐으로 보임)"
+    },
+    {
+     "line_no": 14,
+     "raw_name": "냉채삼겹",
+     "prices": [
+      17900
+     ],
+     "section": null,
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "오른쪽 단 맨 위, 소제목 없이 적힌 줄(Snack의 이어짐으로 보임)"
+    },
+    {
+     "line_no": 15,
+     "raw_name": "문어샐러드",
+     "prices": [
+      17900
+     ],
+     "section": null,
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null,
+     "why": "오른쪽 단 맨 위, 소제목 없이 적힌 줄(Snack의 이어짐으로 보임)"
+    },
+    {
+     "line_no": 16,
+     "raw_name": "갈비덮밥",
+     "prices": [
+      11900
+     ],
+     "section": "Meal",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 17,
+     "raw_name": "김퓨레 명란밥",
+     "prices": [
+      12900
+     ],
+     "section": "Meal",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "제육덮밥",
+     "prices": [
+      11900
+     ],
+     "section": "Meal",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 19,
+     "raw_name": "메론",
+     "prices": [
+      4900
+     ],
+     "section": "Sweet & Side",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 20,
+     "raw_name": "호떡",
+     "prices": [
+      8000
+     ],
+     "section": "Sweet & Side",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 21,
+     "raw_name": "누룽지 아이스크림",
+     "prices": [
+      7500
+     ],
+     "section": "Sweet & Side",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 22,
+     "raw_name": "두부김치",
+     "prices": [
+      7500
+     ],
+     "section": "Sweet & Side",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 23,
+     "raw_name": "굴비구이",
+     "prices": [
+      9000
+     ],
+     "section": "Sweet & Side",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_11_midam",
+   "file": "e2_11_midam.jpg",
+   "sha256": "85810a894e0855bd142971e3cb62da6f0676aa4ea227ef11d0594516ab07286f",
+   "group": "food_bar",
+   "store": "미담 : 맛을담다",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "스지 아롱사태 전골",
+     "prices": [
+      18000
+     ],
+     "section": "미담 시그니처",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "큐브 스테이크",
+     "prices": [
+      18000
+     ],
+     "section": "미담 시그니처",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "뚝배기 매운 갈비찜",
+     "prices": [
+      18000
+     ],
+     "section": "미담 시그니처",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "미담 한우 육회",
+     "prices": [
+      18000
+     ],
+     "section": "미담 시그니처",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "수비드 닭초무침",
+     "prices": [
+      16000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "냉제육한판",
+     "prices": [
+      16000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "미담 알곤이찜",
+     "prices": [
+      16000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "양념게장&주먹밥",
+     "prices": [
+      14000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "불고기 크림 파스타",
+     "prices": [
+      14000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "우삼겹 깻잎 파스타",
+     "prices": [
+      14000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "통골뱅이탕",
+     "prices": [
+      16000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "해물 짬뽕 수제비",
+     "prices": [
+      16000
+     ],
+     "section": "메인메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 13,
+     "raw_name": "우삼겹 된장 술밥",
+     "prices": [
+      17000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "명란 감자채전",
+     "prices": [
+      16000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "미나리 민물 새우전",
+     "prices": [
+      16000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 16,
+     "raw_name": "청어 알젓 삼합",
+     "prices": [
+      15000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 17,
+     "raw_name": "불향 제육볶음",
+     "prices": [
+      16000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "닭똥집&껍질 후라이드",
+     "prices": [
+      15000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 19,
+     "raw_name": "가라아게 & 감자튀김",
+     "prices": [
+      14000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 20,
+     "raw_name": "치즈 계란말이",
+     "prices": [
+      12000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 21,
+     "raw_name": "짜계치",
+     "prices": [
+      8000
+     ],
+     "section": "사이드메뉴",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    }
+   ],
+   "unreadable": 0
+  },
+  {
+   "photo_id": "e2_12_wrench",
+   "file": "e2_12_wrench.jpg",
+   "sha256": "b3d81f52c8e8187690e86936a0b0155bd92cdae03495776ccb8784255d41a315",
+   "group": "food_bar",
+   "store": "더 렌치 브루잉 (The Wrench Brewing)",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "디트로이트 페퍼로니",
+     "prices": [
+      20000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "뉴올리언스 소세지 & 쉬림프",
+     "prices": [
+      24000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "뉴욕 스파이시 슈프림",
+     "prices": [
+      26000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "텍사스 스모키 비프 바비큐",
+     "prices": [
+      28000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "옐로스톤 포테이토",
+     "prices": [
+      25000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "브루클린 6 치즈",
+     "prices": [
+      19000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "보스턴 올 미트",
+     "prices": [
+      27000
+     ],
+     "section": "디트로이트피자",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "클래식 솔티 프라이즈",
+     "prices": [
+      7000
+     ],
+     "section": "스타터",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "아이오와 콘 치즈",
+     "prices": [
+      9000
+     ],
+     "section": "스타터",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "버터파우더 치킨 & 칩스",
+     "prices": [
+      13000
+     ],
+     "section": "스타터",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "녹스빌 소세지 플레이트",
+     "prices": [
+      15000
+     ],
+     "section": "스타터",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "glass": null
+    }
+   ],
+   "unreadable": 0
+  }
+ ],
+ "labelers": "A and B labelled independently from the guide and the photos only (2026-12-02); 242 / 241 lines, same category, subtype, base, inferred base and glass on every shared line. Differences (evidence on 13 lines, 4 name spellings, 2 cut-off prices, 7 section values, 1 notice line) were settled against the photos. DRAFT until Jinwoo reviews the 30-line sample.",
+ "guide": "ai/runs/2026-12-02_i5_category_experiments/label_guide.md"
+}

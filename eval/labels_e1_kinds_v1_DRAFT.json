@@ -1,0 +1,2200 @@
+{
+ "version": "labels_e1_kinds_v1_DRAFT",
+ "created": "2026-12-02",
+ "guideline": "ai/runs/2026-12-02_i5_category_experiments/label_guide.md",
+ "labeling": "Labelers A and B (both Claude) labeled the 92 non-whisky lines of the E1 photos from the photos and the guide only, without each other's result or any model output. All 92 lines agree on category, subtype, evidence, base, base_gold_inferred and glass. The accept lists are the union of the two; section, base_text and why are A's (why: both). Not reviewed by a person yet (DRAFT).",
+ "lines_from": "label rows whose match gold is non_whisky + ai/regression/mixed_lines.json + eval/mixed_lines_i3_v1.json (ai/eval/i5_category_labels.py e1-tasks)",
+ "photos": [
+  {
+   "photo_id": "007_위스키복춘_03",
+   "file": "eval_photos/007_bokchun_03.jpg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 13000
+      }
+     ],
+     "section": "Brandy/Cognac",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "다니엘 부쥬 로얄",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 27000
+      }
+     ],
+     "section": "Brandy/Cognac",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "다니엘 부쥬는 코냑 하우스라 이름으로 알 수 있다고 봤다. 널리 알려진 브랜드는 아니어서 section으로 볼 여지가 있다. / 다니엘 부쥬(Daniel Bouju)는 코냑 생산자. 덜 알려진 브랜드라 section으로 볼 수도 있음"
+    }
+   ]
+  },
+  {
+   "photo_id": "007_위스키복춘_04",
+   "file": "eval_photos/007_bokchun_04.jpg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "진토닉",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 12000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "진",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "김렛",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "base_accept": [
+      "gin",
+      "vodka"
+     ],
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": "김렛은 현재 IBA 목록에는 없지만 진+라임으로 굳은 클래식으로 봤다. / 김렛은 현행 IBA 목록에는 없지만 진+라임으로 굳은 클래식. 보드카 김렛도 흔해 accept에 vodka"
+    },
+    {
+     "line_no": 3,
+     "raw_name": "다이퀴리",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "rum",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "드라이 마티니",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 17000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "보스턴쿨러",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "rum",
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": "IBA 칵테일은 아니다. 칵테일 북의 표준 레시피(럼, 레몬, 설탕, 진저에일)로 기주를 적었다. 추론을 허용하지 않으면 null. / IBA 아님. 럼+레몬+진저에일로 굳은 클래식(일본·한국 바 표준)이라 rum 추론. 엄격히 보면 null도 가능"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "하이랜드쿨러",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": "IBA 칵테일은 아니다. 표준 레시피(스카치, 레몬, 설탕, 비터, 진저에일)로 기주를 적었다. 이름의 '하이랜드'는 증류주 낱말이 아니라서 base가 아닌 추론으로 뒀다. / IBA 아님. 스카치+레몬+진저에일 클래식이라 whisky 추론. \"하이랜드\"는 증류주 낱말이 아니라 base(적힌 것)로는 보지 않음"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "코스모폴리탄",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "올드패션",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "rock",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "파우스트",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "국내 바에서 흔한 이름(보통 오버프루프 럼+카시스)이지만 IBA·굳은 클래식이 아니고 메뉴판에 설명이 없어 기주·잔을 비웠다. / 파우스트는 한국 바에서 통하는 칵테일(오버프루프 럼+카시스)이지만 IBA/굳은 표준이 아니라 기주·잔 null. 이름을 아는 사람에게는 evidence name도 가능"
+    },
+    {
+     "line_no": 10,
+     "raw_name": "위스키사워",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "위스키",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "rock",
+     "glass_accept": [
+      "rock",
+      "coupe"
+     ],
+     "why": "IBA 위스키 사워 잔은 올드패션드(또는 코블러). 쿠프 서빙도 흔함"
+    },
+    {
+     "line_no": 11,
+     "raw_name": "갓파더",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "rock",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "사이드카",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "brandy",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 13,
+     "raw_name": "잭로즈",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "brandy",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": "기주는 애플잭/칼바도스(사과 브랜디). / 잭 로즈 기주는 애플잭/칼바도스(사과 브랜디) → brandy"
+    },
+    {
+     "line_no": 14,
+     "raw_name": "진피즈",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "gin",
+     "base_text": "진",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "에메랄드쿨러",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": "IBA 칵테일은 아니다. 일본·한국 칵테일 북의 표준 레시피(진, 민트 리큐어, 레몬, 소다)로 기주를 적었다. 추론을 허용하지 않으면 null. / IBA 아님. 일본식 스탠더드(진+그린 민트 리큐어+소다)로 gin 추론. 표준이 약해 null도 가능"
+    },
+    {
+     "line_no": 16,
+     "raw_name": "그래스호퍼",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": "증류주 없이 민트·카카오 리큐어와 크림으로 만드는 IBA 칵테일. / 증류주 없이 민트·카카오 리큐어+크림(IBA)"
+    },
+    {
+     "line_no": 17,
+     "raw_name": "네그로니",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "base_accept": null,
+     "glass": "rock",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 18,
+     "raw_name": "불바디에",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe",
+      "rock"
+     ],
+     "why": "IBA는 칵테일 글라스에 내지만 록 글라스로 내는 바도 많다. / IBA는 칵테일 글라스, 실제로는 록 서빙도 흔함"
+    },
+    {
+     "line_no": 19,
+     "raw_name": "라스트워드",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 20000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "gin",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 20,
+     "raw_name": "헤밍웨이 스페셜",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "rum",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 21,
+     "raw_name": "롭로이",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": null
+    },
+    {
+     "line_no": 22,
+     "raw_name": "프랭크시나트라",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "표준 레시피가 하나로 굳은 칵테일이 아니고 설명이 없어 기주·잔을 비웠다. / 표준 레시피가 없는 이름(가게마다 다름). 기주·잔 추측하지 않음"
+    },
+    {
+     "line_no": 23,
+     "raw_name": "슬로진피즈",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "슬로진",
+     "base_gold_inferred": null,
+     "base_accept": [
+      "liqueur",
+      "gin"
+     ],
+     "glass": "highball",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 24,
+     "raw_name": "찰리채플린",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "liqueur",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe",
+      "rock"
+     ],
+     "why": "IBA 칵테일은 아니다. 굳은 레시피(슬로 진, 애프리콧 브랜디, 라임)에 증류주가 없어 liqueur로 추론했다. 추론을 허용하지 않으면 null. / IBA 아님. 살구 브랜디(리큐어)+슬로 진+라임으로 굳은 클래식, 증류주 없이 리큐어 바탕. null도 가능"
+    },
+    {
+     "line_no": 25,
+     "raw_name": "앤하탄",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "whisky",
+     "base_accept": null,
+     "glass": "martini",
+     "glass_accept": [
+      "martini",
+      "coupe"
+     ],
+     "why": "사진에는 '맨하탄'으로 인쇄돼 있다(과제 목록의 '앤하탄'은 오독으로 보인다). / 사진에는 \"맨하탄\"으로 인쇄됨. 과제의 raw_name \"앤하탄\"은 첫 글자 오독으로 보여 맨해튼으로 라벨"
+    },
+    {
+     "line_no": 26,
+     "raw_name": "카카오피즈",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "liqueur",
+     "base_text": "카카오",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": "이름의 '카카오'를 카카오 리큐어로 읽었다. 증류주 낱말·브랜드가 아니라서 base null / base_gold_inferred liqueur로 볼 수도 있다. / \"카카오\"는 카카오 리큐어를 가리킨다고 봄(카카오 피즈 = 크렘 드 카카오+레몬+소다). 증류주 낱말·브랜드가 아니라 base null로 볼 여지 있음"
+    },
+    {
+     "line_no": 27,
+     "raw_name": "엘더플라워 사워",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "'사워'로 칵테일인 것은 안다. '엘더플라워'는 리큐어일 가능성이 크지만 리큐어라고 적혀 있지 않고(진 베이스에 엘더플라워를 더하는 레시피도 흔함) 표준 레시피가 없어 기주·잔을 비웠다. / 엘더플라워(리큐어 또는 시럽) 사워. 기주가 적혀 있지 않고 표준 레시피 없음 → base null. 사워류 잔은 가이드에 규칙이 없어 null"
+    },
+    {
+     "line_no": 28,
+     "raw_name": "롱아일랜드티",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "vodka",
+     "base_accept": [
+      "vodka",
+      "gin",
+      "rum",
+      "tequila"
+     ],
+     "glass": "highball",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 29,
+     "raw_name": "프렌치커넥션",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": "brandy",
+     "base_accept": null,
+     "glass": "rock",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 30,
+     "raw_name": "카타르시스",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "국내 바에서 쓰는 이름이지만 표준 레시피가 없고 설명이 없어 기주·잔을 비웠다. / 표준 레시피 없는 이름"
+    },
+    {
+     "line_no": 31,
+     "raw_name": "올드파",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Cocktail",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "'올드파'는 블렌디드 스카치 브랜드(Old Parr) 이름과 같지만 Cocktail 목록 안에 칵테일 가격(1.8)으로 있어 칵테일로 봤다. 클래식 칵테일 '올드 팔(Old Pal, 라이 위스키 기주)'의 오기일 가능성이 크지만 추측이라 기주·잔은 비웠다. 이름 우선 규칙을 엄격히 적용하면 whisky/whisky가 될 수 있는 줄. / 사진에 \"올드파\"로 인쇄. 올드 파(Old Parr)는 블렌디드 스카치 브랜드지만 클래식 칵테일만 있는 Cocktail 섹션에 칵테일 가격(1.8)으로 있어 칵테일 \"올드 팔(Old Pal)\"의 표기일 가능성이 큼. 이름이 불분명해 섹션으로 cocktail. 이름 우선으로 보면 whisky/whisky(name)도 가능. 기주는 어느 쪽이든 위스키겠으나 확정 못 해 null"
+    },
+    {
+     "line_no": 32,
+     "raw_name": "복춘",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Signature",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "Cocktail 페이지의 Signature 소제목 아래. 설명·그림 없음. / 페이지 제목 Cocktail 아래의 Signature 소제목. 설명·그림 없음"
+    },
+    {
+     "line_no": 33,
+     "raw_name": "입춘",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      }
+     ],
+     "section": "Signature",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "Cocktail 페이지의 Signature 소제목 아래. 설명·그림 없음. / 페이지 제목 Cocktail 아래의 Signature 소제목. 설명·그림 없음"
+    }
+   ]
+  },
+  {
+   "photo_id": "008_서로상_01",
+   "file": "eval_photos/008_seorosang_01.png",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시vsop / Hennessy vsop",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 13000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 210000
+      }
+     ],
+     "section": "COGNAC / BLENDED / IRISH",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "레미마틴vsop / Remy Martin vsop",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 240000
+      }
+     ],
+     "section": "COGNAC / BLENDED / IRISH",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    }
+   ]
+  },
+  {
+   "photo_id": "009_오드비_02",
+   "file": "eval_photos_final/009_odbi_02.png",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 14000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "레미마틴 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 14000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "까뮤 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 14000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "다니엘부쥬 XO",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 34000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "다니엘 부쥬는 코냑 하우스. 덜 알려진 브랜드라 section으로 볼 여지가 있다."
+    },
+    {
+     "line_no": 5,
+     "raw_name": "다니엘부쥬 로얄 CS",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 30000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "다니엘 부쥬는 코냑 하우스. 덜 알려진 브랜드라 section으로 볼 여지가 있다."
+    },
+    {
+     "line_no": 6,
+     "raw_name": "불라 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 14000
+      }
+     ],
+     "section": "-꼬냑(브랜디)",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "불라(Boulard)는 칼바도스 브랜드. 코냑 소제목 아래 있지만 브랜디인 것은 같다. / 불라(Boulard)는 칼바도스 → brandy"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "탱커레이NO.10",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 8000
+      }
+     ],
+     "section": "-진",
+     "category": "spirit",
+     "subtype": "gin",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "봄베이사파이어",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 8000
+      }
+     ],
+     "section": "-진",
+     "category": "spirit",
+     "subtype": "gin",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "헨드릭스",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 9000
+      }
+     ],
+     "section": "-진",
+     "category": "spirit",
+     "subtype": "gin",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "호세쿠엘보 에스페샬",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 8000
+      }
+     ],
+     "section": "-데킬라",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "호세쿠엘보 1800 레포사도",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 14000
+      }
+     ],
+     "section": "-데킬라",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 12,
+     "raw_name": "호세쿠엘보 1800 아네호",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 16000
+      }
+     ],
+     "section": "-데킬라",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 13,
+     "raw_name": "호세쿠엘보 크리스탈리노",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 21000
+      }
+     ],
+     "section": "-데킬라",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 14,
+     "raw_name": "플렌테이션 파인애플",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 9000
+      }
+     ],
+     "section": "-럼",
+     "category": "spirit",
+     "subtype": "rum",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 15,
+     "raw_name": "플렌테이션 XO",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "-럼",
+     "category": "spirit",
+     "subtype": "rum",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "플랜테이션은 럼 브랜드라 name. 브랜드를 모르면 section"
+    }
+   ]
+  },
+  {
+   "photo_id": "009_오드비_09",
+   "file": "eval_photos_final/009_odbi_09.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "기네스 병",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 12000
+      }
+     ],
+     "section": null,
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "맥주 줄들은 소제목 없이 페이지 맨 아래에 따로 떨어져 있어 section을 null로 뒀다(페이지 제목은 '행사 & 새로온 친구들'). / 페이지 맨 아래 따로 떨어진 묶음이고 자체 소제목이 없어 section null (페이지 제목은 \"행사 & 새로온 친구들\")"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "산미구엘 병",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 9000
+      }
+     ],
+     "section": null,
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "맥주 줄들은 소제목 없이 페이지 맨 아래에 따로 떨어져 있어 section을 null로 뒀다(페이지 제목은 '행사 & 새로온 친구들'). / 페이지 맨 아래 따로 떨어진 묶음이고 자체 소제목이 없어 section null (페이지 제목은 \"행사 & 새로온 친구들\")"
+    },
+    {
+     "line_no": 3,
+     "raw_name": "아사히 병",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 8000
+      }
+     ],
+     "section": null,
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "맥주 줄들은 소제목 없이 페이지 맨 아래에 따로 떨어져 있어 section을 null로 뒀다(페이지 제목은 '행사 & 새로온 친구들'). / 페이지 맨 아래 따로 떨어진 묶음이고 자체 소제목이 없어 section null (페이지 제목은 \"행사 & 새로온 친구들\")"
+    },
+    {
+     "line_no": 4,
+     "raw_name": "코로나 병 + 라임(선택)",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 7000
+      }
+     ],
+     "section": null,
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "맥주 줄들은 소제목 없이 페이지 맨 아래에 따로 떨어져 있어 section을 null로 뒀다(페이지 제목은 '행사 & 새로온 친구들'). / 페이지 맨 아래 따로 떨어진 묶음이고 자체 소제목이 없어 section null (페이지 제목은 \"행사 & 새로온 친구들\")"
+    },
+    {
+     "line_no": 5,
+     "raw_name": "올드풀티니 3종 세트 / 행사",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 60000
+      }
+     ],
+     "section": "행사 & 새로온 친구들",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 3종 세트(플라이트)라 unknown/other. / 위스키 3종 세트 → 세트는 unknown/other"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "사부로마루 피트 위스키 5종 세트 / 행사",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 160000
+      }
+     ],
+     "section": "행사 & 새로온 친구들",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 5종 세트라 unknown/other. / 위스키 5종 세트 → unknown/other"
+    },
+    {
+     "line_no": 7,
+     "raw_name": "아르마냑 가호 5종 세트 / 행사",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 140000
+      }
+     ],
+     "section": "행사 & 새로온 친구들",
+     "category": "unknown",
+     "subtype": "other",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "아르마냑 5종 세트. 세트·플라이트 규칙을 브랜디 세트에도 적용해 unknown/other로 봤다(세트 규칙이 없으면 spirit/brandy). / 아르마냑 5종 세트. 세트라 unknown/other (세트가 아니면 spirit/brandy)"
+    }
+   ]
+  },
+  {
+   "photo_id": "010_수이_04",
+   "file": "eval_photos_final/010_sui_04.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "김과장 #2 (바베이도스 럼)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 40000
+      }
+     ],
+     "section": "독립병입, 일본, 대만",
+     "category": "spirit",
+     "subtype": "rum",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 위주 소제목 아래지만 괄호 설명에 '바베이도스 럼'이라고 적혀 있다. / 위스키 위주 섹션에 있지만 이름에 \"바베이도스 럼\"이 적혀 있음"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "1800 Anejo (아네호 데킬라)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 13000
+      }
+     ],
+     "section": "TEQUILA",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "Petron Silver (페트론)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "TEQUILA",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "Clase - Azul (클라세아줄)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 39000
+      }
+     ],
+     "section": "TEQUILA",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "Hennesy V.S.O.A (헤네시 VSOP)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "Hennesy X.O",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 42000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "Remy Martin V.S.O.P (레미 마틴)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 16000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 8,
+     "raw_name": "Remy Martin 1738",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 20000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 9,
+     "raw_name": "Remy Martin X.O",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 45000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 10,
+     "raw_name": "Camus V.S.O.P (까뮤)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 20000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 11,
+     "raw_name": "Daniel Royal",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 25000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "section",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "'Daniel Royal'만으로는 브랜드를 특정하기 어렵다(다니엘 부쥬 로얄로 보임). 소제목으로 판단. / \"Daniel Royal\"만으로는 불분명(다니엘 부쥬 로얄로 추정) → 섹션으로 판단"
+    },
+    {
+     "line_no": 12,
+     "raw_name": "Jean Luc Pasquet (장 뤽 파스케)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 30000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "장 뤽 파스케는 코냑 생산자. 덜 알려진 이름이라 section으로 볼 여지가 있다. / 장 뤽 파스케는 코냑 생산자. 덜 알려져 section으로 볼 수도 있음"
+    },
+    {
+     "line_no": 13,
+     "raw_name": "Boulard X.O (불라)",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 20000
+      }
+     ],
+     "section": "COGNAC & BRANDY",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "불라(Boulard)는 칼바도스 브랜드. / 불라(Boulard)는 칼바도스 → brandy"
+    }
+   ]
+  },
+  {
+   "photo_id": "010_수이_05",
+   "file": "eval_photos_final/010_sui_05.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 VSOP",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 240000
+      }
+     ],
+     "section": "BOTTLE SELECTION",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 위주 보틀 목록 안의 코냑"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "하몽을 곁들인 감자튀김.",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Dish Menu",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "과일·치즈 플레이트",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 33000
+      }
+     ],
+     "section": "Dish Menu",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "교자",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Dish Menu",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "훈제굴 플레이트",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Dish Menu",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 6,
+     "raw_name": "안키모와 바게트",
+     "options": [
+      {
+       "unit": null,
+       "pour_ml": null,
+       "price_krw": 15000
+      }
+     ],
+     "section": "Dish Menu",
+     "category": "food",
+     "subtype": "food",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    }
+   ]
+  },
+  {
+   "photo_id": "014_테일오브테일즈_04",
+   "file": "eval_photos_i3/014_tale_04.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "Legacy — Foursquare Rum SC",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 21000
+      }
+     ],
+     "section": "INDEPENDENT BOTTLERS",
+     "category": "spirit",
+     "subtype": "rum",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 독립병입 소제목 아래지만 이름에 'Rum'이 적혀 있다. / 위스키 독립병입 목록 안이지만 이름에 Rum(포스퀘어)"
+    }
+   ]
+  },
+  {
+   "photo_id": "015_연림 서울대입구역점_01",
+   "file": "eval_photos_i3/015_yeonrim_snu_01.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "후세쿠엘보 실버",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 70000
+      }
+     ],
+     "section": "(데킬라 바틀)",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "'후세쿠엘보'는 호세 쿠엘보의 오기로 읽었다. / \"후세쿠엘보\"는 호세 쿠엘보의 표기"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "스파클링 와인 하프 (375ml)",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 25000
+      }
+     ],
+     "section": "(와인 바틀)",
+     "category": "wine",
+     "subtype": "wine",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    }
+   ]
+  },
+  {
+   "photo_id": "017_리틀 갤러리_01",
+   "file": "eval_photos_i3/017_littlegallery_01.png",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 V.S.O.P / Hennesy V.S.O.P",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 18000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 290000
+      }
+     ],
+     "section": "BRANDY 브랜디",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 2,
+     "raw_name": "레미 마틴 V.S.O.P / Rémy Martin V.S.O.P",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 17000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 280000
+      }
+     ],
+     "section": "BRANDY 브랜디",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 3,
+     "raw_name": "까뮤 보더리 X.O / Camus Boderies X.O",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 60000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 850000
+      }
+     ],
+     "section": "BRANDY 브랜디",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 4,
+     "raw_name": "호세 쿠엘보 / Jose Cuervo",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 9000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 120000
+      }
+     ],
+     "section": "TEQUILA 데낄라",
+     "category": "spirit",
+     "subtype": "tequila",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 5,
+     "raw_name": "산토리 하이볼 / Suntory Highball",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 10000
+      }
+     ],
+     "section": "HIGHBALL 하이볼",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "산토리 / Suntory",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": "'산토리'를 위스키 브랜드명으로 읽었다(가이드 예시는 '산토리 가쿠빈'). / 기주가 브랜드명으로 적힘(산토리 = 산토리 위스키/가쿠빈). 메뉴 그림은 맥주잔뿐이라 잔은 이름(하이볼)으로"
+    },
+    {
+     "line_no": 6,
+     "raw_name": "짐빔 하이볼 / Jim Beam Highball",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 10000
+      }
+     ],
+     "section": "HIGHBALL 하이볼",
+     "category": "cocktail",
+     "subtype": "cocktail",
+     "evidence": "name",
+     "base": "whisky",
+     "base_text": "짐빔 / Jim Beam",
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": "highball",
+     "glass_accept": null,
+     "why": null
+    },
+    {
+     "line_no": 7,
+     "raw_name": "아사이 / Asahi",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 10000
+      }
+     ],
+     "section": "BEER 맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "'아사이'는 Asahi(아사히)의 오기. / \"아사이\"는 Asahi의 표기"
+    },
+    {
+     "line_no": 8,
+     "raw_name": "기네스 / Guinness",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": 12000
+      }
+     ],
+     "section": "BEER 맥주",
+     "category": "beer",
+     "subtype": "beer",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": null
+    }
+   ]
+  },
+  {
+   "photo_id": "019_쏘댓page2_04",
+   "file": "eval_photos_i3/019_sodat_04.jpg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 VSOP",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": 30,
+       "price_krw": 14000
+      },
+      {
+       "unit": "glass",
+       "pour_ml": 60,
+       "price_krw": 27000
+      },
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 250000
+      }
+     ],
+     "section": "Blended Whisky",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 섹션 안의 코냑"
+    },
+    {
+     "line_no": 2,
+     "raw_name": "헤네시 XO",
+     "options": [
+      {
+       "unit": "glass",
+       "pour_ml": null,
+       "price_krw": null
+      }
+     ],
+     "section": "Blended Whisky",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 섹션 안의 코냑. 가격 칸은 점(.)만 있음"
+    }
+   ]
+  },
+  {
+   "photo_id": "021_무용의 유용_02",
+   "file": "eval_photos_i3/021_muyong_02.jpeg",
+   "lines": [
+    {
+     "line_no": 1,
+     "raw_name": "헤네시 VSOP",
+     "options": [
+      {
+       "unit": "bottle",
+       "pour_ml": null,
+       "price_krw": 190000
+      }
+     ],
+     "section": "보틀",
+     "category": "spirit",
+     "subtype": "brandy",
+     "evidence": "name",
+     "base": null,
+     "base_text": null,
+     "base_gold_inferred": null,
+     "base_accept": null,
+     "glass": null,
+     "glass_accept": null,
+     "why": "위스키 보틀 목록 끝에 띄어 적힌 코냑"
+    }
+   ]
+  }
+ ]
+}
