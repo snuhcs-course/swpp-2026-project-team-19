@@ -55,10 +55,32 @@ export interface paths {
         /**
          * Bars I own
          * @description Any signed-in user. The bars the caller currently owns (spec 3.11.9), by name, in the format of `GET /api/bars/{barId}`; empty when the caller owns none or has no users row yet. An operator gets only bars they own themselves (every bar is `GET /api/bars`). The app shows the owner menu when the list is not empty.
+         *
+         *     `closedBars` are the bars whose ownership by the caller ended when they were closed (spec 3.21.3), with their name and closing date only, latest first, until the caller hides them.
          */
         get: operations["read_my_bars_api_me_bars_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/closed-bars/{barId}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide a closed-bar card from my bars
+         * @description Any signed-in user, for their own card of `closedBars` (spec 3.21.3). No request body. The bar, its closing and the ownership record stay; only the card leaves `GET /api/me/bars`. Hiding again is `204` too.
+         */
+        post: operations["hide_my_closed_bar_api_me_closed_bars__barId__hide_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,15 +195,15 @@ export interface paths {
          *
          *     - `name` and `address` cannot be null. Surrounding spaces are removed.
          *     - `latitude` and `longitude` are sent together. A new `address` needs both, so the map position follows it; coordinates alone can correct the position.
-         *     - `name`, `address` and the coordinates change at once only for an operator. The owner asks for the change with `POST /api/bars/{barId}/change-requests`; a value of theirs that differs from the bar's fails the whole request with `CHANGE_REQUIRES_APPROVAL` on that field, while one equal to the bar's (coordinates compared at the 6 stored decimal places) is no change and is accepted.
-         *     - `phone`: null or blank removes it.
+         *     - `name`, `address`, the coordinates and `phone` change at once only for an operator. The owner asks for the change with `POST /api/bars/{barId}/change-requests`; a value of theirs that differs from the bar's fails the whole request with `CHANGE_REQUIRES_APPROVAL` on that field, while one equal to the bar's (coordinates compared at the 6 stored decimal places) is no change and is accepted.
+         *     - `phone`: null or blank removes it. Like the name, the owner changes it through a change request; an owner's `phone` that differs from the bar's is `CHANGE_REQUIRES_APPROVAL`, one equal to it is accepted. Builds made before the phone needed approval get that `422` when the owner edits it, and nothing of that save is applied.
          *     - `phonePublic`: whether customers see `phone` (default `true`). `false` hides it without removing it: customers then see no phone, not the owner's contact phone instead, while `phone` stays here and in the management screens. Left out keeps the current value; null is not allowed. Who may change it is the same as for `phone`.
          *     - `ownerContactPhonePublic`: whether customers see the current owner's application contact phone while the bar has no `phone`. The owner may send `true` or `false`; an operator only `false`, to withdraw it on the owner's request. null is not allowed. A change moves `updatedAt`.
          *     - `description`: one line of introduction, up to 100 characters (line breaks allowed and counted). null or blank removes it. Stored as sent, without escaping.
          *     - `defaultPourMl`: 1-999, null removes it. Only pre-fills glass options in the app; the menu is not changed.
          *     - `tags`: replaces all tags, in display order; `[]` removes them, null is not allowed. Up to 5, each 1-24 characters on one line, unique ignoring case; stored with their case as sent.
          *     - `weeklyHours`: replaces all regular hours; `[]` removes them, null is not allowed. One entry per `dayOfWeek` (1 = Monday); `closed: true` is a day off and takes no times, otherwise `openTime` and `closeTime` are Seoul local `HH:MM` in 5-minute steps, different, and a close earlier than the open ends the next day. A change moves `updatedAt`.
-         *     - `status`: `active` or `inactive`, by an operator or the owner, applied at once. An inactive bar leaves customer search and the customer bar detail and takes no new upload; its owner still manages it and may set it `active` again.
+         *     - `status`: `active` or `inactive`, by an operator or the owner, applied at once; `closed` is set only by `POST /api/bars/{barId}/close`, and a closed bar's status is `409 BAR_CLOSED` (reopen it first). An inactive bar leaves customer search and the customer bar detail and takes no new upload; its owner still manages it and may set it `active` again.
          *     - The temporary closure is changed with `PUT /api/bars/{barId}/operating-exception`; sending `operatingException` here is `EXTRA_FORBIDDEN`.
          */
         patch: operations["edit_bar_api_bars__barId__patch"];
@@ -206,6 +228,49 @@ export interface paths {
          *     - Sent again after a success, an owner's request is `403` (they are no longer the owner; check `GET /api/me/bars`) and an operator's is `BAR_OWNER_NOT_FOUND`.
          */
         delete: operations["remove_bar_owner_api_bars__barId__owner_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bars/{barId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the bar for good
+         * @description Operator or the bar's current owner; inactive bars too. No request body. In one transaction, under the bar row lock: the bar becomes `closed` with `closedAt` and `closedBy`; the current ownership ends (the former owner then sees a closed-bar card in `GET /api/me/bars`); the pending change request and the unfinished menu import are canceled; open menu item checks are dismissed. The menu, photos and history are kept. Customers see the bar as inactive. Only an operator can reopen it.
+         *
+         *     - Checks in order: the bar, the caller, the caller again under the lock, the caller's users row (the closer is recorded), already closed.
+         *     - Sent again after a success, an owner's request is `403` (check `closedBars`) and an operator's is `409 BAR_CLOSED`, which then means it is done.
+         */
+        post: operations["close_bar_route_api_bars__barId__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bars/{barId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen a closed bar, as inactive
+         * @description Operator only; no request body. A closed bar becomes `inactive` and loses `closedAt` and `closedBy`. The ownership is not restored: anyone, the former owner too, applies again. Whisky items without a product on the current menu get an open menu item check again.
+         */
+        post: operations["reopen_bar_route_api_bars__barId__reopen_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -526,16 +591,16 @@ export interface paths {
         };
         /**
          * A bar's change requests
-         * @description Operator or the bar's owner. Newest first, every status, without pages. An operator gets all of the bar's requests; an owner only the ones they made, not a former owner's. The owner screen shows "in review" while the first item is `pending`.
+         * @description Operator or the bar's owner. Newest first, every status, without pages. An operator gets all of the bar's requests, hidden ones too (`dismissedAt`); an owner only the ones they made and have not hidden, not a former owner's. The owner screen shows "in review" while the first item is `pending`, and the rejection reason while it is `rejected`.
          */
         get: operations["read_bar_change_requests_api_bars__barId__change_requests_get"];
         put?: never;
         /**
-         * Ask an operator to change the bar's name, address or location
+         * Ask an operator to change the bar's name, address, location or phone
          * @description The bar's current owner; inactive bars too. An owner's change to these fields takes effect only when an operator approves it (`PATCH /api/bars/{barId}` refuses it with `CHANGE_REQUIRES_APPROVAL`). Operators change them directly with that PATCH, so an operator who does not own the bar gets `403`.
          *
-         *     - Send only the fields to change, with the rules of `PATCH /api/bars/{barId}`: none may be null, `latitude` and `longitude` come together, and a new `address` brings both.
-         *     - Only the values that differ from the bar's are stored, in `requested`; a new address keeps its coordinates. Nothing different is `NO_CHANGES`.
+         *     - Send only the fields to change, with the rules of `PATCH /api/bars/{barId}`: `latitude` and `longitude` come together, and a new `address` brings both. Only `phone` may be null or blank, which asks to remove the bar's phone; `phonePublic` is not part of a request and stays as it is.
+         *     - Only the values that differ from the bar's are stored, in `requested`; a new address keeps its coordinates. `requested.phoneRemoved` marks a phone removal. Nothing different is `NO_CHANGES`.
          *     - One pending request per bar: cancel it to send another.
          *     - Checks, first failure answering: token, bar (`404`), caller is an operator or the owner (`403`), field rules (`422`), under the bar row lock the caller is the current owner (`403`), no pending request (`409`), something differs (`422 NO_CHANGES`).
          */
@@ -560,6 +625,26 @@ export interface paths {
          * @description The owner who made the request; no request body. Someone else's request, an operator's call included, is `404`. A request already approved, rejected or canceled (also by the end of the ownership, `DELETE /api/bars/{barId}/owner`) is `409`.
          */
         post: operations["cancel_bar_change_request_api_bar_change_requests__changeRequestId__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bar-change-requests/{changeRequestId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide your rejected or canceled change requests
+         * @description The owner who made the request; no request body. Hides this request and every older rejected or canceled one of theirs for the bar from their list (on every device), so an older rejection does not come back as the newest. The requests themselves do not change and operators still see them. Answers `204` without a body, also when hidden before, since a request carries the bar's current values. Someone else's request is `404`; a pending or approved one is `409`.
+         */
+        post: operations["dismiss_bar_change_request_api_bar_change_requests__changeRequestId__dismiss_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -599,7 +684,7 @@ export interface paths {
         put?: never;
         /**
          * Approve a change request
-         * @description Operator only; no request body. Applies the `requested` values to the bar under its row lock, also when the bar is inactive or was changed meanwhile, and moves the bar's `updatedAt` when a value changed. `current` in the response shows the bar after the change.
+         * @description Operator only; no request body. Applies the `requested` values to the bar under its row lock, also when the bar is inactive or was changed meanwhile, and moves the bar's `updatedAt` when a value changed. A `phoneRemoved` request removes the bar's phone; `phonePublic` stays. `current` in the response shows the bar after the change.
          *
          *     - Checks, first failure answering: operator (`403`), the operator's users row and the request (`404`), its status (`409`).
          */
@@ -1430,6 +1515,11 @@ export interface components {
              * @description Sent together with `latitude`
              */
             longitude?: number | null;
+            /**
+             * Phone
+             * @description The new bar phone; null or blank asks to remove it. Left out, the phone is not requested
+             */
+            phone?: string | null;
         };
         /** BarChangeRequestListResponse */
         BarChangeRequestListResponse: {
@@ -1491,10 +1581,27 @@ export interface components {
              */
             canceledAt: string | null;
             /**
+             * Dismissedat
+             * @description When the requester hid it (spec 3.20.9); owners never get hidden requests, so only operators see a value
+             */
+            dismissedAt: string | null;
+            /**
              * Createdat
              * Format: date-time
              */
             createdAt: string;
+        };
+        /** BarCloser */
+        BarCloser: {
+            /**
+             * Userid
+             * Format: uuid
+             */
+            userId: string;
+            /** Email */
+            email: string | null;
+            /** Displayname */
+            displayName: string | null;
         };
         /**
          * BarDetail
@@ -1526,7 +1633,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "active" | "inactive";
+            status: "active" | "inactive" | "closed";
             /** @description The bar's unfinished import, to continue it without another request; null when none */
             activeMenuImport: components["schemas"]["ActiveMenuImport"] | null;
             /**
@@ -1580,6 +1687,13 @@ export interface components {
              * @description Whether the current owner agrees to show their application contact phone to customers while `phone` is null (`contactPhonePublic` of their application); changed with PATCH. null when the bar has no owner
              */
             ownerContactPhonePublic: boolean | null;
+            /**
+             * Closedat
+             * @description When the bar was closed (spec 3.21.1); null unless it is closed
+             */
+            closedAt: string | null;
+            /** @description Who closed the bar, its owner or an operator; null unless closed */
+            closedBy: components["schemas"]["BarCloser"] | null;
             /**
              * Createdat
              * Format: date-time
@@ -1646,7 +1760,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "active" | "inactive";
+            status: "active" | "inactive" | "closed";
             /** @description The bar's unfinished import, to continue it without another request; null when none */
             activeMenuImport: components["schemas"]["ActiveMenuImport"] | null;
             /**
@@ -2235,7 +2349,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "active" | "inactive";
+            status: "active" | "inactive" | "closed";
         };
         /** CheckItem */
         CheckItem: {
@@ -2361,6 +2475,24 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "open" | "resolved" | "dismissed";
+        /**
+         * ClosedBarCard
+         * @description A bar the caller owned until it was closed (spec 3.21.3): its name and closing date, nothing to manage.
+         */
+        ClosedBarCard: {
+            /**
+             * Barid
+             * Format: uuid
+             */
+            barId: string;
+            /** Name */
+            name: string;
+            /**
+             * Closedat
+             * Format: date-time
+             */
+            closedAt: string;
+        };
         /** ClosedTodayInput */
         ClosedTodayInput: {
             /**
@@ -2462,10 +2594,15 @@ export interface components {
              */
             longitude: number;
             /**
+             * Phone
+             * @description The bar's phone now, also while hidden from customers; null when none
+             */
+            phone: string | null;
+            /**
              * Status
              * @enum {string}
              */
-            status: "active" | "inactive";
+            status: "active" | "inactive" | "closed";
         };
         /** CurrentMenu */
         CurrentMenu: {
@@ -3285,6 +3422,11 @@ export interface components {
              * @description Bars the caller currently owns, sorted by name
              */
             items: components["schemas"]["BarDetail"][];
+            /**
+             * Closedbars
+             * @description Bars whose ownership by the caller ended when they were closed, not hidden by the caller; latest closing first. Builds that do not know it ignore it
+             */
+            closedBars: components["schemas"]["ClosedBarCard"][];
         };
         /** NearbyBarItem */
         NearbyBarItem: {
@@ -3807,6 +3949,16 @@ export interface components {
              * @description Set exactly when `latitude` is
              */
             longitude: number | null;
+            /**
+             * Phone
+             * @description The requested new phone; null when the phone is not requested or is to be removed
+             */
+            phone: string | null;
+            /**
+             * Phoneremoved
+             * @description Whether the request removes the bar's phone. With `phone` null and this false, the phone is not part of the request
+             */
+            phoneRemoved: boolean;
         };
         /**
          * ResolutionStatus
@@ -4603,13 +4755,79 @@ export interface operations {
             };
         };
     };
+    hide_my_closed_bar_api_me_closed_bars__barId__hide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bar id (UUID) */
+                barId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `CLOSED_BAR_NOT_FOUND`: not one of the caller's closed-bar cards (no such bar, not closed or reopened, the caller's ownership did not end with this closing, or a malformed id); `details.barId`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     read_bars_api_bars_get: {
         parameters: {
             query?: {
                 /** @description Part of the name or address; 1-100 characters */
                 query?: string | null;
-                /** @description `active`, `inactive` or `all` */
-                status?: "active" | "inactive" | "all";
+                /** @description `active`, `inactive`, `closed` or `all` */
+                status?: "active" | "inactive" | "closed" | "all";
                 /** @description Maximum number of items per page */
                 limit?: number;
                 /** @description `nextCursor` of the previous page */
@@ -5090,6 +5308,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description `BAR_CLOSED`: `status` sent for a closed bar; `details.closedAt`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description `VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a coordinate or `defaultPourMl` out of range, `TOO_LONG` for more than 5 tags, `EXTRA_FORBIDDEN`), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED` (an `address` without coordinates), `CHANGE_REQUIRES_APPROVAL` (the owner sent a `name`, `address`, `latitude` or `longitude` that differs from the bar's), `INVALID_CHARACTER` and `DUPLICATE_TAG` (`tags[i]`), or an hours rule (`weeklyHours[i].<field>`): `MISSING`, `DUPLICATE_DAY`, `INVALID_TIME`, `SAME_OPEN_CLOSE`, `TIME_ON_CLOSED_DAY`. For `phonePublic`: `BOOL_TYPE`. For `ownerContactPhonePublic`: `BOOL_TYPE`, `OWNER_CONSENT_REQUIRED` (an operator sent `true`), `BAR_OWNER_NOT_FOUND` (the bar has no current owner). */
             422: {
                 headers: {
@@ -5158,6 +5385,178 @@ export interface operations {
             };
             /** @description `BAR_NOT_FOUND`: no such bar or a malformed id. `USER_NOT_FOUND`: the operator has no users row (only a temporary-login operator can lack one; call `GET /api/me` and retry). `BAR_OWNER_NOT_FOUND`: the bar has no current owner (an operator's request). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_bar_route_api_bars__barId__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bar id (UUID) */
+                barId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarDetail"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is neither an operator nor the bar's current owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_NOT_FOUND`: no such bar or a malformed id. `USER_NOT_FOUND`: the operator has no users row (only a temporary-login operator can lack one; call `GET /api/me` and retry). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_CLOSED`: already closed; `details.closedAt`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reopen_bar_route_api_bars__barId__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bar id (UUID) */
+                barId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarDetail"];
+                };
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `FORBIDDEN`: the caller is not an operator. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_NOT_FOUND`: no such bar or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_NOT_CLOSED`: the bar is not closed; `details.status`. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6553,6 +6952,81 @@ export interface operations {
                 };
             };
             /** @description `INVALID_CHANGE_REQUEST_STATE`: the request is not `pending`; `details.status` is its status. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`: see `fieldErrors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INTERNAL_ERROR`: an unexpected server error. Retry later; the response has no details. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `SERVICE_UNAVAILABLE`: the server cannot check tokens now (Supabase settings missing, signing keys out of reach, or invalid temporary-login settings). Not a login problem: keep the session and retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    dismiss_bar_change_request_api_bar_change_requests__changeRequestId__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Change request id (UUID) */
+                changeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `UNAUTHENTICATED`: missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `BAR_CHANGE_REQUEST_NOT_FOUND`: no such request, someone else's, or a malformed id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `INVALID_CHANGE_REQUEST_STATE`: the request is `pending` or `approved`; `details.status` is its status. */
             409: {
                 headers: {
                     [name: string]: unknown;

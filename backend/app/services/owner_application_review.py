@@ -44,6 +44,7 @@ from app.models import (
     User,
 )
 from app.schemas.owner_application import ApproveInput, OwnerApplicationPage, OwnerApplicationResponse, RejectInput
+from app.services.bar_closure import bar_closed
 from app.services.image_links import ImageLinks
 from app.services.menu_import_upload import UNFINISHED_STATUSES, add_images, fingerprint_from_hashes
 from app.services.owner_applications import (
@@ -153,6 +154,9 @@ def approve_application(
         if confirmed is not None:
             raise validation_failed("bar", "EXTRA_FORBIDDEN", "기존 업장 신청에는 업장 정보를 보내지 않습니다.")
         bar = session.scalar(select(Bar).where(Bar.id == application.bar_id).with_for_update())
+        if bar.status == BarStatus.CLOSED:
+            # A closed bar has no owner and takes none (spec 3.21); an operator rejects the application.
+            raise bar_closed(bar)
         if session.scalar(select(BarOwner.id).where(BarOwner.bar_id == bar.id, BarOwner.revoked_at.is_(None))):
             raise bar_owner_exists()
     else:

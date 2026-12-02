@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.bar import BarStatusValue
 from app.core.errors import register_union_tags
 from app.models.menu import MenuItemKind
 from app.models.menu_check import CheckReason, CheckResolution, CheckStatus
@@ -47,7 +48,7 @@ class DiscardedOption(BaseModel):
 class CheckBar(BaseModel):
     barId: UUID
     name: str
-    status: Literal["active", "inactive"]
+    status: BarStatusValue
 
 
 class CheckProduct(BaseModel):

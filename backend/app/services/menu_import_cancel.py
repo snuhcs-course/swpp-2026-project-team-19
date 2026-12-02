@@ -32,7 +32,14 @@ def cancel_menu_import(session: Session, import_id: UUID) -> ImportCanceledRespo
             "이미 끝난 메뉴 등록 작업은 취소할 수 없습니다.",
             details={"menuImportId": str(menu_import.id), "status": menu_import.status.value},
         )
-    now = datetime.now(timezone.utc)
+    end_import(menu_import, datetime.now(timezone.utc))
+    session.commit()
+    return canceled_response(menu_import)
+
+
+def end_import(menu_import: MenuImport, now: datetime) -> None:
+    """Cancel an unfinished import, which the caller has locked, without committing: also used when the bar is
+    closed (spec 3.21.1)."""
     for image in menu_import.images:
         run = image.extraction_run
         if run is not None and run.status == PipelineStatus.RUNNING:
@@ -43,5 +50,3 @@ def cancel_menu_import(session: Session, import_id: UUID) -> ImportCanceledRespo
     menu_import.completed_at = now
     # Whatever was entered in review goes with the import (spec 5.7, 5.9).
     clear_review_draft(menu_import)
-    session.commit()
-    return canceled_response(menu_import)

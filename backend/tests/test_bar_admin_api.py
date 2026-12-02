@@ -103,7 +103,7 @@ def test_bar_pages(client, db_session, operator):
     ("params", "path", "code"),
     [
         ({"query": "  "}, "query", "BLANK"),
-        ({"status": "closed"}, "status", "LITERAL_ERROR"),
+        ({"status": "deleted"}, "status", "LITERAL_ERROR"),
         ({"limit": 101}, "limit", "LESS_THAN_EQUAL"),
         ({"cursor": "not-a-cursor"}, "cursor", "INVALID_CURSOR"),
         ({"cursor": encode_cursor(["A"])}, "cursor", "INVALID_CURSOR"),

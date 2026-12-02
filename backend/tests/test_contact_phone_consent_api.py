@@ -116,8 +116,8 @@ def test_the_bar_phone_still_comes_first(client, db_session, supabase, owner_use
     assert response.status_code == 200, response.text
     assert (response.json()["customerPhone"], response.json()["customerPhoneSource"]) == ("02-000-0000", "bar")
     assert customer_phone(client, bar) == ("02-000-0000", "bar")
-    # The consent is kept for when the bar phone is removed.
-    response = patch(client, bearer(supabase, OWNER_SUBJECT), bar, {"phone": None})
+    # The consent is kept for when the bar phone is removed (by an operator, or an approved change request).
+    response = patch(client, bearer(supabase, OPERATOR_SUBJECT), bar, {"phone": None})
     assert customer_phone(client, bar) == (CONTACT, "owner_contact")
 
 

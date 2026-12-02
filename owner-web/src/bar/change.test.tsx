@@ -21,12 +21,20 @@ function changeRequest(status: BarChangeRequest["status"], extra: Partial<BarCha
     changeRequestId: crypto.randomUUID(),
     barId: BAR_ID,
     status,
-    requested: { name: "신림 몰트 하우스", address: null, latitude: null, longitude: null },
-    current: { name: THE_BAR.name, address: THE_BAR.address, latitude: THE_BAR.latitude, longitude: THE_BAR.longitude, status: "active" },
+    requested: { name: "신림 몰트 하우스", address: null, latitude: null, longitude: null, phone: null, phoneRemoved: false },
+    current: {
+      name: THE_BAR.name,
+      address: THE_BAR.address,
+      latitude: THE_BAR.latitude,
+      longitude: THE_BAR.longitude,
+      phone: THE_BAR.phone,
+      status: "active",
+    },
     requestedBy: { userId: ME.userId, email: ME.email, displayName: ME.displayName },
     rejectionReason: null,
     reviewedAt: null,
     canceledAt: null,
+    dismissedAt: null,
     createdAt: "2026-12-01T03:00:00Z",
     ...extra,
   };
@@ -65,6 +73,8 @@ function changeServer(initial: BarChangeRequest[] = []) {
           address: (body.address as string) ?? null,
           latitude: (body.latitude as number) ?? null,
           longitude: (body.longitude as number) ?? null,
+          phone: null,
+          phoneRemoved: false,
         },
       });
       items = [created, ...items];
@@ -110,7 +120,14 @@ describe("the change request on the info screen (spec 3.20.3)", () => {
 
   it("shows the request in review and cancels it", async () => {
     const pending = changeRequest("pending", {
-      requested: { name: "신림 몰트 하우스", address: "서울특별시 관악구 신림로 2 3층", latitude: 37.48, longitude: 126.93 },
+      requested: {
+        name: "신림 몰트 하우스",
+        address: "서울특별시 관악구 신림로 2 3층",
+        latitude: 37.48,
+        longitude: 126.93,
+        phone: null,
+        phoneRemoved: false,
+      },
     });
     const api = changeServer([pending]);
     const u = user();
@@ -328,7 +345,7 @@ describe("asking for a change (/bars/:barId/info/change, spec 3.20.2)", () => {
     const api = changeServer();
     const u = user();
     await openChange();
-    api.replace([changeRequest("pending", { requested: { name: "다른 이름", address: null, latitude: null, longitude: null } })]);
+    api.replace([changeRequest("pending", { requested: { name: "다른 이름", address: null, latitude: null, longitude: null, phone: null, phoneRemoved: false } })]);
 
     await u.type(screen.getByLabelText("매장명"), " 2호점");
     await u.click(screen.getByRole("button", { name: "변경 요청 보내기" }));

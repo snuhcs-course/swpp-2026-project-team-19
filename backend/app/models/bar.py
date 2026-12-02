@@ -35,6 +35,8 @@ from app.db.base import Base
 class BarStatus(str, Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+    # Closed for good (spec 3.21): the bar has no owner, and only an operator reopens it, as inactive.
+    CLOSED = "closed"
 
 
 class Bar(Base):
@@ -44,6 +46,12 @@ class Bar(Base):
         CheckConstraint("longitude BETWEEN -180 AND 180", name="ck_bars_longitude_range"),
         CheckConstraint("default_pour_ml BETWEEN 1 AND 999", name="ck_bars_default_pour_ml_range"),
         CheckConstraint("cardinality(tags) <= 5", name="ck_bars_tags_count"),
+        # Compared as text: the migration that adds `closed` to the enum cannot use the new value itself.
+        CheckConstraint(
+            "(closed_at IS NOT NULL) = (status::text = 'closed')"
+            " AND (closed_by_user_id IS NULL) = (closed_at IS NULL)",
+            name="ck_bars_closed",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -72,6 +80,9 @@ class Bar(Base):
         default=BarStatus.ACTIVE,
         server_default=text("'active'"),
     )
+    # When and by whom the bar was closed (spec 3.21.1); both null unless status is closed.
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    closed_by_user_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

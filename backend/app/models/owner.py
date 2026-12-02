@@ -210,6 +210,10 @@ class BarOwner(Base):
             "(revoked_at IS NULL) = (revoked_by_user_id IS NULL)",
             name="ck_bar_owners_revoked",
         ),
+        CheckConstraint("NOT ended_by_closure OR revoked_at IS NOT NULL", name="ck_bar_owners_ended_by_closure"),
+        CheckConstraint(
+            "closure_card_hidden_at IS NULL OR ended_by_closure", name="ck_bar_owners_closure_card_hidden"
+        ),
         # At most one current owner per bar; also serves lookups by bar.
         Index(
             "uq_bar_owners_current_bar_id",
@@ -234,6 +238,12 @@ class BarOwner(Base):
     revoked_by_user_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
     )
+    # The bar was closed (spec 3.21.1): revoked_at is then the bar's closed_at, the same value, which is how
+    # the former owner's closed-bar card (3.21.3) is found.
+    ended_by_closure: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    closure_card_hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class BarOwnerApplicationMenuImage(Base):

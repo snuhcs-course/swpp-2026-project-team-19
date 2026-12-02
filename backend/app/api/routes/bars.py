@@ -26,6 +26,7 @@ from app.schemas.menu_edit import (
 from app.schemas.menu_import import MenuImportListResponse
 from app.services.bar_access import can_manage_bar
 from app.services.bar_admin import BarStatusFilter, ImportStatusFilter, list_bars, list_menu_imports
+from app.services.bar_closure import close_bar, reopen_bar
 from app.services.bar_detail import get_bar_detail, update_bar
 from app.services.bar_menu import get_bar_menu
 from app.services.bar_owner_removal import remove_owner
@@ -77,7 +78,7 @@ Limit = Annotated[int, Query(ge=1, le=100, description="Maximum number of items 
 )
 def read_bars(
     query: Annotated[str | None, Query(description="Part of the name or address; 1-100 characters")] = None,
-    status: Annotated[BarStatusFilter, Query(description="`active`, `inactive` or `all`")] = "active",
+    status: Annotated[BarStatusFilter, Query(description="`active`, `inactive`, `closed` or `all`")] = "active",
     limit: Limit = 20,
     cursor: Cursor = None,
     session: Session = Depends(get_session),
@@ -208,11 +209,14 @@ def read_bar(
         "- `name` and `address` cannot be null. Surrounding spaces are removed.\n"
         "- `latitude` and `longitude` are sent together. A new `address` needs both, so the map "
         "position follows it; coordinates alone can correct the position.\n"
-        "- `name`, `address` and the coordinates change at once only for an operator. The owner asks for the "
+        "- `name`, `address`, the coordinates and `phone` change at once only for an operator. The owner asks for the "
         "change with `POST /api/bars/{barId}/change-requests`; a value of theirs that differs from the bar's "
         "fails the whole request with `CHANGE_REQUIRES_APPROVAL` on that field, while one equal to the bar's "
         "(coordinates compared at the 6 stored decimal places) is no change and is accepted.\n"
-        "- `phone`: null or blank removes it.\n"
+        "- `phone`: null or blank removes it. Like the name, the owner changes it through a change request; an "
+        "owner's `phone` that differs from the bar's is `CHANGE_REQUIRES_APPROVAL`, one equal to it is accepted. "
+        "Builds made before the phone needed approval get that `422` when the owner edits it, and nothing of "
+        "that save is applied.\n"
         "- `phonePublic`: whether customers see `phone` (default `true`). `false` hides it without removing it: "
         "customers then see no phone, not the owner's contact phone instead, while `phone` stays here and in "
         "the management screens. Left out keeps the current value; null is not allowed. Who may change it is the "
@@ -230,7 +234,8 @@ def read_bar(
         "`dayOfWeek` (1 = Monday); `closed: true` is a day off and takes no times, otherwise `openTime` and "
         "`closeTime` are Seoul local `HH:MM` in 5-minute steps, different, and a close earlier than the open "
         "ends the next day. A change moves `updatedAt`.\n"
-        "- `status`: `active` or `inactive`, by an operator or the owner, applied at once. An inactive bar "
+        "- `status`: `active` or `inactive`, by an operator or the owner, applied at once; `closed` is set only by "
+        "`POST /api/bars/{barId}/close`, and a closed bar's status is `409 BAR_CLOSED` (reopen it first). An inactive bar "
         "leaves customer search and the customer bar detail and takes no new upload; its owner still manages "
         "it and may set it `active` again.\n"
         "- The temporary closure is changed with `PUT /api/bars/{barId}/operating-exception`; sending "
@@ -244,6 +249,7 @@ def read_bar(
         ),
         AUTH_UNAVAILABLE,
         (404, "`BAR_NOT_FOUND`: no such bar or a malformed id."),
+        (409, "`BAR_CLOSED`: `status` sent for a closed bar; `details.closedAt`."),
         (
             422,
             "`VALIDATION_FAILED`: a field rule (`NULL_NOT_ALLOWED`, `STRING_TOO_SHORT`, `STRING_TOO_LONG`, a "
@@ -304,6 +310,66 @@ def remove_bar_owner(
 ) -> Response:
     remove_owner(session, principal, bar.id, now=clock())
     return Response(status_code=204)
+
+
+@router.post(
+    "/{barId}/close",
+    response_model=BarDetail,
+    summary="Close the bar for good",
+    description=(
+        "Operator or the bar's current owner; inactive bars too. No request body. In one transaction, under the "
+        "bar row lock: the bar becomes `closed` with `closedAt` and `closedBy`; the current ownership ends (the "
+        "former owner then sees a closed-bar card in `GET /api/me/bars`); the pending change request and the "
+        "unfinished menu import are canceled; open menu item checks are dismissed. The menu, photos and history "
+        "are kept. Customers see the bar as inactive. Only an operator can reopen it.\n\n"
+        "- Checks in order: the bar, the caller, the caller again under the lock, the caller's users row (the "
+        "closer is recorded), already closed.\n"
+        "- Sent again after a success, an owner's request is `403` (check `closedBars`) and an operator's is "
+        "`409 BAR_CLOSED`, which then means it is done."
+    ),
+    responses=error_responses(
+        *_MANAGER_ERRORS,
+        (
+            404,
+            "`BAR_NOT_FOUND`: no such bar or a malformed id. `USER_NOT_FOUND`: the operator has no users row "
+            "(only a temporary-login operator can lack one; call `GET /api/me` and retry).",
+        ),
+        (409, "`BAR_CLOSED`: already closed; `details.closedAt`."),
+    ),
+)
+def close_bar_route(
+    principal: Principal = Depends(get_current_user),
+    session: Session = Depends(get_session),
+    bar: Bar = Depends(require_bar_manager),
+    clock: Callable[[], datetime] = Depends(get_clock),
+    base_url: str = Depends(get_base_url),
+) -> BarDetail:
+    closed = close_bar(session, principal, bar.id, now=clock())
+    return get_bar_detail(session, closed, base_url=base_url)
+
+
+@router.post(
+    "/{barId}/reopen",
+    response_model=BarDetail,
+    summary="Reopen a closed bar, as inactive",
+    description=(
+        "Operator only; no request body. A closed bar becomes `inactive` and loses `closedAt` and `closedBy`. "
+        "The ownership is not restored: anyone, the former owner too, applies again. Whisky items without a "
+        "product on the current menu get an open menu item check again."
+    ),
+    responses=error_responses(
+        *_OPERATOR_ERRORS,
+        (404, "`BAR_NOT_FOUND`: no such bar or a malformed id."),
+        (409, "`BAR_NOT_CLOSED`: the bar is not closed; `details.status`."),
+    ),
+)
+def reopen_bar_route(
+    bar_id: BarId,
+    _operator: Principal = Depends(require_operator),
+    session: Session = Depends(get_session),
+    base_url: str = Depends(get_base_url),
+) -> BarDetail:
+    return get_bar_detail(session, reopen_bar(session, bar_id), base_url=base_url)
 
 
 # ---- the temporary closure (spec 3.15.2 to 3.15.4) ----

@@ -15,6 +15,8 @@ from tests.sql_support import recorded_statements
 
 OWNER_SUBJECT = "owner-subject"
 DETAIL_FIELDS = {
+    "closedAt",
+    "closedBy",
     "barId",
     "name",
     "address",
@@ -130,15 +132,15 @@ def test_the_owner_edits_the_fields_sent(client, db_session, bar, owner):
     bar.phone = "02-000-0000"
     db_session.flush()
 
-    # The bar's own name with surrounding spaces is no change, so the owner may send it (spec 3.20).
-    response = patch(client, owner, bar, {"name": "  관악 위스키 바 ", "phone": "02-111-2222"})
+    # The bar's own name and phone with surrounding spaces are no change, so the owner may send them (spec 3.20).
+    response = patch(client, owner, bar, {"name": "  관악 위스키 바 ", "phone": " 02-000-0000 ", "description": "조용한 바"})
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert set(body) == DETAIL_FIELDS
-    assert (body["name"], body["phone"], body["address"]) == ("관악 위스키 바", "02-111-2222", bar.address)
+    assert (body["name"], body["phone"], body["description"]) == ("관악 위스키 바", "02-000-0000", "조용한 바")
     stored = reload(db_session, bar)
-    assert (stored.name, stored.phone) == ("관악 위스키 바", "02-111-2222")
+    assert (stored.name, stored.phone, stored.description) == ("관악 위스키 바", "02-000-0000", "조용한 바")
 
 
 def test_the_operator_renames_the_bar(client, db_session, bar, operator):
@@ -150,11 +152,11 @@ def test_the_operator_renames_the_bar(client, db_session, bar, operator):
 
 
 @pytest.mark.parametrize("phone", [None, "   "])
-def test_null_or_blank_phone_removes_it(client, db_session, bar, owner, phone):
+def test_null_or_blank_phone_removes_it(client, db_session, bar, operator, phone):
     bar.phone = "02-000-0000"
     db_session.flush()
 
-    response = patch(client, owner, bar, {"phone": phone})
+    response = patch(client, operator, bar, {"phone": phone})
 
     assert response.status_code == 200
     assert response.json()["phone"] is None
@@ -298,10 +300,10 @@ def test_an_inactive_bar_can_be_edited_by_its_owner(client, db_session, bar, own
     bar.status = BarStatus.INACTIVE
     db_session.flush()
 
-    response = patch(client, owner, bar, {"phone": "02-333-4444"})
+    response = patch(client, owner, bar, {"description": "잠시 쉽니다"})
 
     assert response.status_code == 200
-    assert response.json()["phone"] == "02-333-4444"
+    assert response.json()["description"] == "잠시 쉽니다"
 
 
 # ---- PATCH: description, default pour, tags and weekly hours (spec 3.7, 3.15.1) ----
@@ -408,7 +410,7 @@ def test_empty_arrays_remove_tags_and_hours(client, db_session, bar, owner):
 def test_fields_left_out_keep_their_values(client, db_session, bar, owner):
     patch(client, owner, bar, {"description": "소개", "defaultPourMl": 30, "tags": ["a"], "weeklyHours": [MONDAY_OFF]})
 
-    response = patch(client, owner, bar, {"phone": "02-555-5555"})
+    response = patch(client, owner, bar, {"phonePublic": False})
 
     sent = response.json()
     assert (sent["description"], sent["defaultPourMl"], sent["tags"], sent["weeklyHours"]) == ("소개", 30, ["a"], [MONDAY_OFF])

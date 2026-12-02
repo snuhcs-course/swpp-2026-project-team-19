@@ -193,10 +193,11 @@ def test_without_consent_the_owner_sees_that_customers_get_no_phone(client, db_s
     assert managed_phones(client, bearer(supabase, OWNER_SUBJECT), bar) == (None, None, None)
 
 
-def test_a_bar_phone_the_owner_enters_replaces_the_contact_phone(client, db_session, supabase, owner_user, operator):
+def test_a_bar_phone_set_later_replaces_the_contact_phone(client, db_session, supabase, owner_user, operator):
     bar = no_phone_bar(db_session)
     make_owner(db_session, owner_user, bar, operator, contact_phone=CONTACT, contact_phone_public=True)
-    headers = bearer(supabase, OWNER_SUBJECT)
+    # An operator sets it, as an approved change request of the owner does (spec 3.20).
+    headers = bearer(supabase, OPERATOR_SUBJECT)
 
     response = client.patch(f"/api/bars/{bar.id}", headers=headers, json={"phone": "02-111-2222"})
 

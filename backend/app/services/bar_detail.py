@@ -14,10 +14,19 @@ from sqlalchemy.orm import Session
 from app.core.errors import validation_failed_fields
 from app.core.security import Principal
 from app.models import Bar, BarOwner, BarOwnerApplication, BarStatus, MenuBoard, MenuImport, User
-from app.schemas.bar import ActiveMenuImport, BarDetail, BarOwnerSummary, BarPhotoResponse, BarUpdateInput, CurrentMenu
+from app.schemas.bar import (
+    ActiveMenuImport,
+    BarCloser,
+    BarDetail,
+    BarOwnerSummary,
+    BarPhotoResponse,
+    BarUpdateInput,
+    CurrentMenu,
+)
 from app.schemas.bar_hours import OperatingException, WeeklyHours
 from app.services.bar_access import is_operator, lock_bar_for_manager
 from app.services.bar_change_requests import APPROVAL_FIELDS, approval_errors, location_errors
+from app.services.bar_closure import bar_closed
 from app.services.bar_hours import (
     operating_exceptions_by_bar,
     replace_weekly_hours,
@@ -52,8 +61,9 @@ def get_bar_detail(session: Session, bar: Bar, *, base_url: str) -> BarDetail:
 def update_bar(
     session: Session, bar: Bar, patch: BarUpdateInput, *, principal: Principal, base_url: str
 ) -> BarDetail:
-    """Change the fields that were sent (3.7). An operator and the owner may both change `status`; the name,
-    address and coordinates only an operator, as an owner's change needs approval (3.20)."""
+    """Change the fields that were sent (3.7). An operator and the owner may both change `status`, but not of a
+    closed bar (3.21); the name, address, coordinates and phone only an operator, as an owner's change needs
+    approval (3.20)."""
     sent = patch.model_fields_set
     errors = location_errors(sent)
     # An owner changes the name, address and location through a change request (3.20); a value equal to the
@@ -67,6 +77,13 @@ def update_bar(
         lock_bar_for_manager(session, principal, bar.id)
         session.refresh(bar)
         errors += approval_errors(bar, patch.model_dump(include=approval_sent))
+    if "status" in sent:
+        # Under the bar row lock, as closing takes it: a status written over a closing would leave a bar both
+        # reopened and closed. Only an operator can get here for a closed bar, which has no owner.
+        lock_bar_for_manager(session, principal, bar.id)
+        session.refresh(bar)
+        if bar.status == BarStatus.CLOSED:
+            raise bar_closed(bar)
     if patch.tags is not None:
         errors += tag_errors(patch.tags)
     if patch.weeklyHours is not None:
@@ -163,6 +180,10 @@ def bar_details(session: Session, bars: Sequence[Bar], *, base_url: str) -> list
     exceptions = operating_exceptions_by_bar(session, bar_ids, seoul_today())
     photos = photos_by_bar(session, bar_ids, base_url)
     phones = customer_phones(session, bars)
+    closer_ids = {bar.closed_by_user_id for bar in bars if bar.closed_by_user_id is not None}
+    closers = (
+        {user.id: user for user in session.scalars(select(User).where(User.id.in_(closer_ids)))} if closer_ids else {}
+    )
     return [
         _detail(
             bar,
@@ -173,6 +194,7 @@ def bar_details(session: Session, bars: Sequence[Bar], *, base_url: str) -> list
             boards.get(bar.id),
             owners.get(bar.id),
             phones[bar.id],
+            closers.get(bar.closed_by_user_id),
         )
         for bar in bars
     ]
@@ -187,6 +209,7 @@ def _detail(
     board: MenuBoard | None,
     owner: tuple[BarOwner, User, bool] | None,
     customer_phone: CustomerPhone,
+    closer: User | None,
 ) -> BarDetail:
     return BarDetail(
         barId=bar.id,
@@ -231,6 +254,12 @@ def _detail(
         customerPhoneSource=customer_phone[1],
         phonePublic=bar.phone_public,
         ownerContactPhonePublic=owner[2] if owner is not None else None,
+        closedAt=bar.closed_at,
+        closedBy=(
+            BarCloser(userId=closer.id, email=closer.email, displayName=closer.display_name)
+            if closer is not None
+            else None
+        ),
         createdAt=bar.created_at,
         updatedAt=bar.updated_at,
     )

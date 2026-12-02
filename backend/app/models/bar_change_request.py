@@ -1,4 +1,4 @@
-"""An owner's request to change their bar's name, address or location, which an operator approves (spec 3.20).
+"""An owner's request to change their bar's name, address, location or phone, which an operator approves (spec 3.20).
 
 The table follows docs/schema_draft.dbml; the CHECK constraints and the partial unique index are the rules
 of docs/schema_guide.md 5.9.
@@ -10,6 +10,7 @@ from enum import Enum
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum as SQLAlchemyEnum,
@@ -35,11 +36,18 @@ class BarChangeRequestStatus(str, Enum):
 
 class BarChangeRequest(Base):
     """The requested values are only those that differ from the bar's when the request was made; a column
-    left null is not requested. A new address always comes with the coordinates of that address."""
+    left null is not requested, except the phone, which `phone_requested` marks so a removal can be asked for.
+    A new address always comes with the coordinates of that address."""
 
     __tablename__ = "bar_change_requests"
     __table_args__ = (
-        CheckConstraint("name IS NOT NULL OR latitude IS NOT NULL", name="ck_bar_change_requests_something"),
+        CheckConstraint(
+            "name IS NOT NULL OR latitude IS NOT NULL OR phone_requested", name="ck_bar_change_requests_something"
+        ),
+        CheckConstraint("phone_requested OR phone IS NULL", name="ck_bar_change_requests_phone"),
+        CheckConstraint(
+            "dismissed_at IS NULL OR status IN ('rejected', 'canceled')", name="ck_bar_change_requests_dismissed"
+        ),
         CheckConstraint(
             "(latitude IS NULL) = (longitude IS NULL)", name="ck_bar_change_requests_coordinates_together"
         ),
@@ -79,6 +87,9 @@ class BarChangeRequest(Base):
     address: Mapped[str | None] = mapped_column(String(500), nullable=True)
     latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
     longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
+    # Whether the phone is part of the request; `phone` null with it set asks to remove the bar's phone.
+    phone_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
     status: Mapped[BarChangeRequestStatus] = mapped_column(
         SQLAlchemyEnum(
             BarChangeRequestStatus,
@@ -99,6 +110,8 @@ class BarChangeRequest(Base):
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
     )
     canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # When the requester hid it from their screens (spec 3.20.9); only a rejected or canceled request.
+    dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
