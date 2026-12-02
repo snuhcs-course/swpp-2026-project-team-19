@@ -1,0 +1,260 @@
+{
+  "photo_id": "022_웹견본_01",
+  "bar": "웹견본",
+  "photo": {
+    "file": "022_websample_01.jpg",
+    "photo_dir": "eval_photos_alpha",
+    "sha256": "c2cda75e45acab364d45f4ee0fcb055ddcebb1c184210bb13bcea601d80a0c9f"
+  },
+  "labels": "eval/labels_alpha_v1.json",
+  "gold": "eval/match_gold_alpha_v1.json",
+  "why": [
+    "table_columns",
+    "volume_column",
+    "abv_column",
+    "price"
+  ],
+  "history": "Table reported at the alpha test (I5-P64): columns ABV / Glass / 200ml / Bottle, prices in thousands (\"14.5\", \"270-\"). No recorded run yet: to be written after the 2026-12-02 check run.",
+  "expected_items": [
+    {
+      "raw_name": "글렌리벳 12년",
+      "price_krw": 14500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenlivet-12"
+    },
+    {
+      "raw_name": "글렌리벳 12년",
+      "price_krw": 85000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-12"
+    },
+    {
+      "raw_name": "글렌리벳 12년",
+      "price_krw": 270000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-12"
+    },
+    {
+      "raw_name": "글렌리벳 15년",
+      "price_krw": 17500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenlivet-15"
+    },
+    {
+      "raw_name": "글렌리벳 15년",
+      "price_krw": 100000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-15"
+    },
+    {
+      "raw_name": "글렌리벳 15년",
+      "price_krw": 330000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-15"
+    },
+    {
+      "raw_name": "글렌리벳 18년",
+      "price_krw": 28500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenlivet-18"
+    },
+    {
+      "raw_name": "글렌리벳 18년",
+      "price_krw": 160000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-18"
+    },
+    {
+      "raw_name": "글렌리벳 18년",
+      "price_krw": 550000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenlivet-18"
+    },
+    {
+      "raw_name": "글렌피딕 12년",
+      "price_krw": 14500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenfiddich-12"
+    },
+    {
+      "raw_name": "글렌피딕 12년",
+      "price_krw": 85000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-12"
+    },
+    {
+      "raw_name": "글렌피딕 12년",
+      "price_krw": 270000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-12"
+    },
+    {
+      "raw_name": "글렌피딕 15년",
+      "price_krw": 17500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenfiddich-15"
+    },
+    {
+      "raw_name": "글렌피딕 15년",
+      "price_krw": 100000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-15"
+    },
+    {
+      "raw_name": "글렌피딕 15년",
+      "price_krw": 330000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-15"
+    },
+    {
+      "raw_name": "글렌피딕 18년",
+      "price_krw": 28500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenfiddich-18"
+    },
+    {
+      "raw_name": "글렌피딕 18년",
+      "price_krw": 160000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-18"
+    },
+    {
+      "raw_name": "글렌피딕 18년",
+      "price_krw": 550000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenfiddich-18"
+    },
+    {
+      "raw_name": "글렌모렌지 12년 오리지널",
+      "price_krw": 13500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenmorangie-original"
+    },
+    {
+      "raw_name": "글렌모렌지 12년 오리지널",
+      "price_krw": 75000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-original"
+    },
+    {
+      "raw_name": "글렌모렌지 12년 오리지널",
+      "price_krw": 250000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-original"
+    },
+    {
+      "raw_name": "글렌모렌지 14년 퀸타루반",
+      "price_krw": 17500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+      "raw_name": "글렌모렌지 14년 퀸타루반",
+      "price_krw": 99000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+      "raw_name": "글렌모렌지 14년 퀸타루반",
+      "price_krw": 350000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+      "raw_name": "글렌모렌지 16년 넥타도르",
+      "price_krw": 19500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenmorangie-nectar-dor"
+    },
+    {
+      "raw_name": "글렌모렌지 16년 넥타도르",
+      "price_krw": 115000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-nectar-dor"
+    },
+    {
+      "raw_name": "글렌모렌지 16년 넥타도르",
+      "price_krw": 390000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-nectar-dor"
+    },
+    {
+      "raw_name": "글렌모렌지 시그넷",
+      "price_krw": 42000,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "glenmorangie-signet"
+    },
+    {
+      "raw_name": "글렌모렌지 시그넷",
+      "price_krw": 245000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-signet"
+    },
+    {
+      "raw_name": "글렌모렌지 시그넷",
+      "price_krw": 850000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "glenmorangie-signet"
+    }
+  ]
+}

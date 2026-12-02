@@ -1,4 +1,4 @@
-"""Regression check on 15 labeled menu photos (I4-P6). Offline: no API key, no photo, no network.
+"""Regression check on 17 labeled menu photos (I4-P6: 15, I5-P64: 2). Offline: no API key, no photo, no network.
 
     python -m pytest ai/regression                       # what CI runs
     python ai/regression/regression.py                   # the same check with a per-photo table
@@ -68,6 +68,11 @@ SOURCES = {
                   "photo_dir": "eval_photos_test", "runs": ("ai/runs/2026-10-14_e2e/hybrid_test_v1",)},
     "final": {"labels": "eval/labels_final_v1.json", "gold": "eval/match_gold_final_v1.json",
               "photo_dir": "eval_photos_final", "runs": ("ai/runs/2026-10-17_p47/hybrid_final_v1",)},
+    # I5-P64: two table-layout photos (ABV / Glass / 200ml / Bottle) reported at the alpha test.
+    # Until the runs folder has records, these photos are checked for matching only.
+    "alpha": {"labels": "eval/labels_alpha_v1.json", "gold": "eval/match_gold_alpha_v1.json",
+              "photo_dir": "eval_photos_alpha",
+              "runs": ("ai/runs/2026-12-02_i5_category_experiments/alpha_v2_1",)},
 }
 # Lower is better. A line whose product is not in the catalog (or is not whisky) is right when
 # it stays unmatched, so "unmatched" is 0 for those kinds (severity()).

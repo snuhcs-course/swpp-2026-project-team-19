@@ -4491,6 +4491,172 @@
           "state": "confirmed",
           "rank1": "glenmorangie-signet"
         }
+      ],
+      "022_웹견본_01": [
+        {
+          "name": "글렌리벳 12년",
+          "gold": "glenlivet-12",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-12"
+        },
+        {
+          "name": "글렌리벳 15년",
+          "gold": "glenlivet-15",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-15"
+        },
+        {
+          "name": "글렌리벳 18년",
+          "gold": "glenlivet-18",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-18"
+        },
+        {
+          "name": "글렌피딕 12년",
+          "gold": "glenfiddich-12",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-12"
+        },
+        {
+          "name": "글렌피딕 15년",
+          "gold": "glenfiddich-15",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-15"
+        },
+        {
+          "name": "글렌피딕 18년",
+          "gold": "glenfiddich-18",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-18"
+        },
+        {
+          "name": "글렌모렌지 12년 오리지널",
+          "gold": "glenmorangie-original",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-original"
+        },
+        {
+          "name": "글렌모렌지 14년 퀸타루반",
+          "gold": "glenmorangie-quinta-ruban",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-quinta-ruban"
+        },
+        {
+          "name": "글렌모렌지 16년 넥타도르",
+          "gold": "glenmorangie-nectar-dor",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-nectar-dor"
+        },
+        {
+          "name": "글렌모렌지 시그넷",
+          "gold": "glenmorangie-signet",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-signet"
+        }
+      ],
+      "022_웹견본_02": [
+        {
+          "name": "발베니 12년",
+          "gold": "balvenie-12-doublewood",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "balvenie-12-doublewood"
+        },
+        {
+          "name": "발베니 14년 캐리비안오크",
+          "gold": "balvenie-14-caribbean",
+          "kind": "known",
+          "outcome": "ambiguous_ok",
+          "status": "ambiguous",
+          "state": "choose_candidate",
+          "rank1": "balvenie-14-caribbean"
+        },
+        {
+          "name": "맥캘란 12년 더블캐스크",
+          "gold": "macallan-12-double-cask",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "macallan-12-double-cask"
+        },
+        {
+          "name": "맥캘란 18년 셰리오크",
+          "gold": "macallan-18-sherry-oak",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "macallan-18-sherry-oak"
+        },
+        {
+          "name": "맥캘란 클래식컷 CS 2022",
+          "gold": "new:macallan-classic-cut-2022",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
+        },
+        {
+          "name": "맥캘란 하모니 인텐시브 아라비카",
+          "gold": "new:macallan-harmony-intense-arabica",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
+        },
+        {
+          "name": "주라 12년 셰리캐스크",
+          "gold": "jura-12",
+          "kind": "known",
+          "outcome": "ambiguous_ok",
+          "status": "ambiguous",
+          "state": "choose_candidate",
+          "rank1": "jura-12"
+        },
+        {
+          "name": "주라 21년",
+          "gold": "new:jura-21",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
+        }
       ]
     },
     "heldout": {
@@ -8282,6 +8448,172 @@
           "status": "exact_match",
           "state": "confirmed",
           "rank1": "glenmorangie-signet"
+        }
+      ],
+      "022_웹견본_01": [
+        {
+          "name": "글렌리벳 12년",
+          "gold": "glenlivet-12",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-12"
+        },
+        {
+          "name": "글렌리벳 15년",
+          "gold": "glenlivet-15",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-15"
+        },
+        {
+          "name": "글렌리벳 18년",
+          "gold": "glenlivet-18",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenlivet-18"
+        },
+        {
+          "name": "글렌피딕 12년",
+          "gold": "glenfiddich-12",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-12"
+        },
+        {
+          "name": "글렌피딕 15년",
+          "gold": "glenfiddich-15",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-15"
+        },
+        {
+          "name": "글렌피딕 18년",
+          "gold": "glenfiddich-18",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenfiddich-18"
+        },
+        {
+          "name": "글렌모렌지 12년 오리지널",
+          "gold": "glenmorangie-original",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-original"
+        },
+        {
+          "name": "글렌모렌지 14년 퀸타루반",
+          "gold": "glenmorangie-quinta-ruban",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-quinta-ruban"
+        },
+        {
+          "name": "글렌모렌지 16년 넥타도르",
+          "gold": "glenmorangie-nectar-dor",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-nectar-dor"
+        },
+        {
+          "name": "글렌모렌지 시그넷",
+          "gold": "glenmorangie-signet",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "glenmorangie-signet"
+        }
+      ],
+      "022_웹견본_02": [
+        {
+          "name": "발베니 12년",
+          "gold": "balvenie-12-doublewood",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "balvenie-12-doublewood"
+        },
+        {
+          "name": "발베니 14년 캐리비안오크",
+          "gold": "balvenie-14-caribbean",
+          "kind": "known",
+          "outcome": "ambiguous_ok",
+          "status": "ambiguous",
+          "state": "choose_candidate",
+          "rank1": "balvenie-14-caribbean"
+        },
+        {
+          "name": "맥캘란 12년 더블캐스크",
+          "gold": "macallan-12-double-cask",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "macallan-12-double-cask"
+        },
+        {
+          "name": "맥캘란 18년 셰리오크",
+          "gold": "macallan-18-sherry-oak",
+          "kind": "known",
+          "outcome": "correct",
+          "status": "exact_match",
+          "state": "confirmed",
+          "rank1": "macallan-18-sherry-oak"
+        },
+        {
+          "name": "맥캘란 클래식컷 CS 2022",
+          "gold": "new:macallan-classic-cut-2022",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
+        },
+        {
+          "name": "맥캘란 하모니 인텐시브 아라비카",
+          "gold": "new:macallan-harmony-intense-arabica",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
+        },
+        {
+          "name": "주라 12년 셰리캐스크",
+          "gold": "jura-12",
+          "kind": "known",
+          "outcome": "ambiguous_ok",
+          "status": "ambiguous",
+          "state": "choose_candidate",
+          "rank1": "jura-12"
+        },
+        {
+          "name": "주라 21년",
+          "gold": "new:jura-21",
+          "kind": "absent",
+          "outcome": "unmatched",
+          "status": "unmatched",
+          "state": "no_candidate",
+          "rank1": null
         }
       ]
     }
