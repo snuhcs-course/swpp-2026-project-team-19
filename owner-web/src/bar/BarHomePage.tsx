@@ -37,6 +37,10 @@ export function BarHomePage({ bar }: { bar: OwnedBar }) {
             </Link>
             <StatusCard bar={data} />
             <MenuCard bar={data} />
+            {/* Spec 3.21.1: closing ends the owner's management, so it is a quiet link at the end, not a card. */}
+            <Link to={`/bars/${data.barId}/close`} className={[styles.textLink, styles.danger, styles.wide].join(" ")}>
+              매장 폐업
+            </Link>
           </div>
         )}
       </BarQuery>

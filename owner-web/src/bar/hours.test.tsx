@@ -30,7 +30,7 @@ function hoursServer(initial: Partial<BarDetail> = {}, answer?: (body: Record<st
   const patches: Record<string, unknown>[] = [];
   useOwnerApi();
   server.use(
-    http.get("/api/me/bars", () => HttpResponse.json({ items: [current] })),
+    http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: [current] })),
     http.get("/api/bars/:barId", () => HttpResponse.json(current)),
     http.patch("/api/bars/:barId", async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;

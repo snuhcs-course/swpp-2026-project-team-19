@@ -14,7 +14,7 @@ const BAR_ID = "22222222-2222-4222-8222-222222222222";
 const user = () => userEvent.setup();
 const title = (name: string) => screen.findByRole("heading", { level: 1, name });
 const PLACE = { address: "서울특별시 관악구 신림로 2", label: "신림 몰트 하우스", latitude: 37.484102, longitude: 126.929815 };
-const THE_BAR = bar(BAR_ID, "관악 위스키 바");
+const THE_BAR = bar(BAR_ID, "관악 위스키 바", { phone: "02-555-1234", customerPhone: "02-555-1234", customerPhoneSource: "bar" });
 
 function changeRequest(status: BarChangeRequest["status"], extra: Partial<BarChangeRequest> = {}): BarChangeRequest {
   return {
@@ -47,6 +47,7 @@ function changeRequest(status: BarChangeRequest["status"], extra: Partial<BarCha
 function changeServer(initial: BarChangeRequest[] = []) {
   let items = [...initial];
   const sent: Record<string, unknown>[] = [];
+  const dismissed: string[] = [];
   const reads = { requests: 0, bar: 0 };
   useOwnerApi({ bars: [THE_BAR] });
   server.use(
@@ -56,7 +57,8 @@ function changeServer(initial: BarChangeRequest[] = []) {
     }),
     http.get("/api/bars/:barId/change-requests", () => {
       reads.requests++;
-      return HttpResponse.json({ items });
+      // An owner does not get the requests they hid (spec 3.20.3).
+      return HttpResponse.json({ items: items.filter((item) => item.dismissedAt === null) });
     }),
     http.post("/api/bars/:barId/change-requests", async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
@@ -73,8 +75,8 @@ function changeServer(initial: BarChangeRequest[] = []) {
           address: (body.address as string) ?? null,
           latitude: (body.latitude as number) ?? null,
           longitude: (body.longitude as number) ?? null,
-          phone: null,
-          phoneRemoved: false,
+          phone: (body.phone as string | null | undefined) ?? null,
+          phoneRemoved: "phone" in body && body.phone === null,
         },
       });
       items = [created, ...items];
@@ -88,9 +90,25 @@ function changeServer(initial: BarChangeRequest[] = []) {
       items = items.map((item) => (item === found ? canceled : item));
       return HttpResponse.json(canceled);
     }),
+    // Spec 3.20.9: hides this request and every older rejected or canceled one; 204 without a body.
+    http.post("/api/bar-change-requests/:changeRequestId/dismiss", ({ params }) => {
+      const index = items.findIndex((item) => item.changeRequestId === params.changeRequestId);
+      if (index < 0) return HttpResponse.json(errorBody("BAR_CHANGE_REQUEST_NOT_FOUND"), { status: 404 });
+      if (!["rejected", "canceled"].includes(items[index]!.status)) {
+        return HttpResponse.json(errorBody("INVALID_CHANGE_REQUEST_STATE"), { status: 409 });
+      }
+      dismissed.push(String(params.changeRequestId));
+      items = items.map((item, at) =>
+        at >= index && ["rejected", "canceled"].includes(item.status) && item.dismissedAt === null
+          ? { ...item, dismissedAt: "2026-12-02T04:00:00Z" }
+          : item,
+      );
+      return new HttpResponse(null, { status: 204 });
+    }),
   );
   return {
     sent,
+    dismissed,
     reads,
     /** What an operator does meanwhile. */
     replace: (next: BarChangeRequest[]) => {
@@ -110,11 +128,11 @@ describe("the change request on the info screen (spec 3.20.3)", () => {
     changeServer();
     const { router } = renderOwnerWeb(`/bars/${BAR_ID}/info`);
 
-    const link = await within(await basics()).findByRole("link", { name: "매장명, 주소 변경 요청" });
+    const link = await within(await basics()).findByRole("link", { name: "기본 정보 변경 요청" });
     expect(await basics()).toHaveTextContent("매장명관악 위스키 바");
     await user().click(link);
 
-    await title("매장명, 주소 변경 요청");
+    await title("기본 정보 변경 요청");
     expect(router.state.location.pathname).toBe(`/owner/bars/${BAR_ID}/info/change`);
   });
 
@@ -138,14 +156,14 @@ describe("the change request on the info screen (spec 3.20.3)", () => {
     expect(review).toHaveTextContent("매장명: 신림 몰트 하우스");
     expect(review).toHaveTextContent("주소: 서울특별시 관악구 신림로 2 3층");
     expect(review).toHaveTextContent("12월 1일 요청");
-    expect(within(await basics()).queryByRole("link", { name: "매장명, 주소 변경 요청" })).not.toBeInTheDocument();
+    expect(within(await basics()).queryByRole("link", { name: "기본 정보 변경 요청" })).not.toBeInTheDocument();
 
     await u.click(within(review).getByRole("button", { name: "변경 요청 취소" }));
     const sheet = await screen.findByRole("dialog", { name: "변경 요청을 취소할까요?" });
     await u.click(within(sheet).getByRole("button", { name: "취소하기" }));
 
     expect(await screen.findByText("변경 요청을 취소했어요.")).toBeInTheDocument();
-    expect(await within(await basics()).findByRole("link", { name: "매장명, 주소 변경 요청" })).toBeInTheDocument();
+    expect(await within(await basics()).findByRole("link", { name: "기본 정보 변경 요청" })).toBeInTheDocument();
     expect(api.reads.requests).toBeGreaterThan(1);
   });
 
@@ -171,7 +189,43 @@ describe("the change request on the info screen (spec 3.20.3)", () => {
     renderOwnerWeb(`/bars/${BAR_ID}/info`);
 
     expect(await within(await basics()).findByText("지난 변경 요청이 반려됐어요. 사유: 간판의 업장명과 달라요.")).toBeInTheDocument();
-    expect(within(await basics()).getByRole("link", { name: "매장명, 주소 변경 요청" })).toBeInTheDocument();
+    expect(within(await basics()).getByRole("link", { name: "기본 정보 변경 요청" })).toBeInTheDocument();
+  });
+
+  it("closes a rejection for good, with the older ones, so no older reason comes back (spec 3.20.9)", async () => {
+    const older = changeRequest("rejected", { rejectionReason: "예전 사유", createdAt: "2026-11-01T03:00:00Z" });
+    const newest = changeRequest("rejected", { rejectionReason: "간판의 업장명과 달라요." });
+    const api = changeServer([newest, older]);
+    renderOwnerWeb(`/bars/${BAR_ID}/info`);
+
+    const rejected = await screen.findByRole("group", { name: "반려된 변경 요청" });
+    expect(rejected).toHaveTextContent("매장명: 신림 몰트 하우스");
+    await user().click(within(rejected).getByRole("button", { name: "확인했어요" }));
+
+    await waitFor(() => expect(screen.queryByRole("group", { name: "반려된 변경 요청" })).not.toBeInTheDocument());
+    expect(api.dismissed).toEqual([newest.changeRequestId]);
+    expect(screen.queryByText(/예전 사유/)).not.toBeInTheDocument();
+    expect(within(await basics()).getByRole("link", { name: "기본 정보 변경 요청" })).toBeInTheDocument();
+  });
+
+  it("says so when the rejection is gone before it is closed, and reads the requests again", async () => {
+    const api = changeServer([changeRequest("rejected", { rejectionReason: "사유" })]);
+    renderOwnerWeb(`/bars/${BAR_ID}/info`);
+    const rejected = await screen.findByRole("group", { name: "반려된 변경 요청" });
+    api.replace([]);
+
+    await user().click(within(rejected).getByRole("button", { name: "확인했어요" }));
+
+    expect(await screen.findByText("운영자가 이미 처리한 요청이에요. 지금 상태를 다시 불러왔어요.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("group", { name: "반려된 변경 요청" })).not.toBeInTheDocument());
+  });
+
+  it("shows the bar's phone and a requested phone in review", async () => {
+    changeServer([changeRequest("pending", { requested: { name: null, address: null, latitude: null, longitude: null, phone: null, phoneRemoved: true } })]);
+    renderOwnerWeb(`/bars/${BAR_ID}/info`);
+
+    expect(await basics()).toHaveTextContent("전화번호02-555-1234");
+    expect(await screen.findByRole("group", { name: "검토 중인 변경 요청" })).toHaveTextContent("전화번호 삭제");
   });
 
   it("keeps the form when the requests cannot be read, and retries on request", async () => {
@@ -189,14 +243,14 @@ describe("the change request on the info screen (spec 3.20.3)", () => {
     expect(screen.getByRole("button", { name: "저장하기" })).toBeInTheDocument();
     await user().click(within(region).getByRole("button", { name: "다시 시도" }));
 
-    expect(await within(region).findByRole("link", { name: "매장명, 주소 변경 요청" })).toBeInTheDocument();
+    expect(await within(region).findByRole("link", { name: "기본 정보 변경 요청" })).toBeInTheDocument();
   });
 });
 
 describe("asking for a change (/bars/:barId/info/change, spec 3.20.2)", () => {
   async function openChange() {
     const view = renderOwnerWeb(`/bars/${BAR_ID}/info/change`);
-    await title("매장명, 주소 변경 요청");
+    await title("기본 정보 변경 요청");
     await screen.findByRole("button", { name: "변경 요청 보내기" });
     return view;
   }
@@ -282,8 +336,53 @@ describe("asking for a change (/bars/:barId/info/change, spec 3.20.2)", () => {
     await u.click(screen.getByRole("button", { name: "주소는 그대로 두기" }));
     await u.click(screen.getByRole("button", { name: "변경 요청 보내기" }));
 
-    expect(await screen.findByText("지금 매장 정보와 같아요. 바꿀 매장명이나 주소를 입력해 주세요.")).toBeInTheDocument();
+    expect(await screen.findByText("지금 매장 정보와 같아요. 바꿀 매장명, 주소나 전화번호를 입력해 주세요.")).toBeInTheDocument();
     expect(screen.queryByLabelText("상세 주소")).not.toBeInTheDocument();
+  });
+
+  it("sends a new phone, or null to remove it", async () => {
+    const api = changeServer();
+    const u = user();
+    await openChange();
+
+    const phone = screen.getByLabelText("전화번호");
+    expect(phone).toHaveValue("02-555-1234");
+    await u.clear(phone);
+    await u.type(phone, " 02-777-8888 ");
+    await u.click(screen.getByRole("button", { name: "변경 요청 보내기" }));
+
+    await title("매장 정보 관리");
+    expect(api.sent).toEqual([{ phone: "02-777-8888" }]);
+    expect(await screen.findByRole("group", { name: "검토 중인 변경 요청" })).toHaveTextContent("전화번호: 02-777-8888");
+  });
+
+  it("asks to remove the phone when it is cleared, and says what customers then see", async () => {
+    const api = changeServer();
+    const u = user();
+    await openChange();
+
+    await u.clear(screen.getByLabelText("전화번호"));
+    expect(screen.getByLabelText("전화번호")).toHaveAccessibleDescription(
+      "번호를 지우면, 사장님이 공개에 동의한 연락처가 있을 때 그 번호가 손님에게 대신 보여요.",
+    );
+    await u.click(screen.getByRole("button", { name: "변경 요청 보내기" }));
+
+    await title("매장 정보 관리");
+    expect(api.sent).toEqual([{ phone: null }]);
+    expect(await screen.findByRole("group", { name: "검토 중인 변경 요청" })).toHaveTextContent("전화번호 삭제");
+  });
+
+  it("keeps a stored phone the app's rule refuses until it is edited", async () => {
+    // An operator may store any phone up to 30 characters (spec 3.7); the app's rule applies to new input.
+    useOwnerApi({ bars: [THE_BAR] });
+    changeServer();
+    server.use(http.get("/api/bars/:barId", () => HttpResponse.json({ ...THE_BAR, phone: "02-123 내선 4" })));
+    const u = user();
+    await openChange();
+
+    expect(screen.queryByText("전화번호는 숫자와 전화번호 기호만 입력해 주세요.")).not.toBeInTheDocument();
+    await u.type(screen.getByLabelText("전화번호"), "0");
+    expect(screen.getByText("전화번호는 숫자와 전화번호 기호만 입력해 주세요.")).toBeInTheDocument();
   });
 
   it("sends nothing when nothing differs", async () => {
@@ -292,7 +391,7 @@ describe("asking for a change (/bars/:barId/info/change, spec 3.20.2)", () => {
 
     await user().click(screen.getByRole("button", { name: "변경 요청 보내기" }));
 
-    expect(await screen.findByText("지금 매장 정보와 같아요. 바꿀 매장명이나 주소를 입력해 주세요.")).toBeInTheDocument();
+    expect(await screen.findByText("지금 매장 정보와 같아요. 바꿀 매장명, 주소나 전화번호를 입력해 주세요.")).toBeInTheDocument();
     expect(api.sent).toEqual([]);
   });
 

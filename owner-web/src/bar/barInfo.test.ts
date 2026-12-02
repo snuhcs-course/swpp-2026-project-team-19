@@ -9,6 +9,7 @@ import {
   fieldOfPath,
   formFromBar,
   hasEdits,
+  phoneError,
   tagCandidates,
   toggleTag,
   type BarInfoForm,
@@ -17,35 +18,35 @@ import {
 const BAR_ID = "22222222-2222-4222-8222-222222222222";
 const form = (change: Partial<BarInfoForm> = {}): BarInfoForm => ({
   description: "",
-  phone: "",
   pourMl: "",
   tags: [],
   hours: [],
   contactPhonePublic: null,
   ...change,
 });
-/** The errors of a form opened on a bar with nothing set, so every typed value counts as edited. */
-const errorsOf = (typed: BarInfoForm) => barInfoErrors(typed, form());
+const errorsOf = (typed: BarInfoForm) => barInfoErrors(typed);
 
 // Ported from android/.../ui/owner/OwnerBarEditRulesTest.kt (photo and hours tests wait for I5-P6).
 describe("bar info rules (OwnerBarEditRules.kt)", () => {
   it("validates each field and never clears unrelated data", () => {
-    // basicFieldsValidateAndNeverClearUnrelatedData: name and address are not edited on the web, so their
-    // cases are left out; the unrelated data check becomes "only changed fields are sent".
-    expect(errorsOf(form({ phone: "1234X" })).phone).toBeDefined();
+    // basicFieldsValidateAndNeverClearUnrelatedData: name, address and phone are not edited in this form on the
+    // web (spec 3.20; the phone rule is phoneError below), so their cases are left out; the unrelated data check
+    // becomes "only changed fields are sent".
+    expect(phoneError("1234X", "")).toBeDefined();
     expect(errorsOf(form({ pourMl: "0" })).defaultPourMl).toBeDefined();
     expect(errorsOf(form({ description: "x".repeat(101) })).description).toBeDefined();
-    expect(errorsOf(form({ description: "소개", phone: "02-1234-5678", pourMl: "30" }))).toEqual({});
+    expect(errorsOf(form({ description: "소개", pourMl: "30" }))).toEqual({});
     expect(errorsOf(form({ description: "소개", pourMl: "1000" })).defaultPourMl).toBeDefined();
 
     const before = bar(BAR_ID, "바", {
       tags: ["몰트"],
       photos: [{ photoId: "p1", imageUrl: "https://x/p1", thumbnailUrl: "https://x/p1/t" }],
     });
-    const body = barUpdate(before, form({ description: " 조용한 바 ", phone: "02-1234-5678", pourMl: "45", tags: ["몰트"] }));
-    expect(body).toEqual({ description: "조용한 바", phone: "02-1234-5678", defaultPourMl: 45 });
+    const body = barUpdate(before, form({ description: " 조용한 바 ", pourMl: "45", tags: ["몰트"] }));
+    expect(body).toEqual({ description: "조용한 바", defaultPourMl: 45 });
     expect(body).not.toHaveProperty("tags");
     expect(body).not.toHaveProperty("name");
+    expect(body).not.toHaveProperty("phone");
   });
 
   it("rejects a sixth tag and a long tag, and toggles ignoring case and spaces", () => {
@@ -82,26 +83,25 @@ describe("bar info rules (web)", () => {
   });
 
   it("accepts the phone characters the app accepts (OwnerBarEditRules.kt)", () => {
-    expect(errorsOf(form({ phone: "+82 (2) 555.1234" })).phone).toBeUndefined();
-    expect(errorsOf(form({ phone: "02-123 내선 4" })).phone).toBeDefined();
-    expect(errorsOf(form({ phone: "1".repeat(31) })).phone).toBeDefined();
+    expect(phoneError("+82 (2) 555.1234", "")).toBeUndefined();
+    expect(phoneError("02-123 내선 4", "")).toBeDefined();
+    expect(phoneError("1".repeat(31), "")).toBeDefined();
+    // Empty asks to remove the phone (spec 3.20.2).
+    expect(phoneError("", "02-555-1234")).toBeUndefined();
   });
 
   it("checks the phone only once the owner edits it", () => {
-    // An operator may have saved a phone the app's rule refuses; left as it is, it must not block saving.
-    const opened = form({ phone: "02-123 내선 4" });
-    expect(barInfoErrors(opened, opened)).toEqual({});
-    expect(barInfoErrors({ ...opened, description: "새 소개" }, opened)).toEqual({});
-    expect(barInfoErrors({ ...opened, phone: "02-123 내선 5" }, opened).phone).toBeDefined();
-    expect(barInfoErrors({ ...opened, phone: "02-123-4567" }, opened).phone).toBeUndefined();
+    // An operator may have saved a phone the app's rule refuses; left as it is, it must not block sending.
+    expect(phoneError("02-123 내선 4", "02-123 내선 4")).toBeUndefined();
+    expect(phoneError("02-123 내선 5", "02-123 내선 4")).toBeDefined();
+    expect(phoneError("02-123-4567", "02-123 내선 4")).toBeUndefined();
   });
 
-  it("sends null for a cleared description, phone or pour, and the whole tag list when it changes", () => {
+  it("sends null for a cleared description or pour, and the whole tag list when it changes", () => {
     const before = bar(BAR_ID, "바", { description: "소개", phone: "02-555-1234", defaultPourMl: 30, tags: ["몰트", "칵테일"] });
 
-    expect(barUpdate(before, form({ description: "   ", phone: "", pourMl: "", tags: ["칵테일", "몰트"] }))).toEqual({
+    expect(barUpdate(before, form({ description: "   ", pourMl: "", tags: ["칵테일", "몰트"] }))).toEqual({
       description: null,
-      phone: null,
       defaultPourMl: null,
       tags: ["칵테일", "몰트"],
     });
@@ -164,7 +164,7 @@ describe("bar info rules (web)", () => {
     });
     expect(barUpdate(before, { ...loaded, hours: [] })).toEqual({ weeklyHours: [] });
     expect(hasEdits(before, { ...loaded, hours: [] })).toBe(true);
-    expect(barInfoErrors({ ...loaded, hours: [{ dayOfWeek: 2, closed: false, open: "18:00", close: null }] }, loaded).weeklyHours).toBe(
+    expect(barInfoErrors({ ...loaded, hours: [{ dayOfWeek: 2, closed: false, open: "18:00", close: null }] }).weeklyHours).toBe(
       "영업시간은 5분 단위이며 시작과 종료 시간이 달라야 해요.",
     );
   });

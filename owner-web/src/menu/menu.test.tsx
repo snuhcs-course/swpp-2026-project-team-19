@@ -108,7 +108,7 @@ function menuServer(items: MenuItem[], { answer, products = [], activeMenuImport
   server.use(
     http.get("/api/me/bars", () => {
       reads.myBars++;
-      return HttpResponse.json({ items: [owned] });
+      return HttpResponse.json({ closedBars: [], items: [owned] });
     }),
     http.get("/api/bars/:barId", () => {
       reads.bar++;
@@ -1142,7 +1142,7 @@ describe("owner-only access (spec 2.2)", () => {
         return HttpResponse.json(errorBody("FORBIDDEN"), { status: 403 });
       },
     });
-    server.use(http.get("/api/me/bars", () => HttpResponse.json({ items: owned ? [bar(BAR_ID, "관악 위스키 바")] : [] })));
+    server.use(http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: owned ? [bar(BAR_ID, "관악 위스키 바")] : [] })));
     await openEdit("gf-item");
 
     await user().type(screen.getByLabelText("메뉴 이름"), "!");
@@ -1165,7 +1165,7 @@ describe("owner-only access (spec 2.2)", () => {
         return HttpResponse.json(errorBody("FORBIDDEN"), { status: 403 });
       },
     });
-    server.use(http.get("/api/me/bars", () => HttpResponse.json({ items: owned ? [bar(BAR_ID, "관악 위스키 바")] : [] })));
+    server.use(http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: owned ? [bar(BAR_ID, "관악 위스키 바")] : [] })));
     await openMenu();
 
     await user().click(screen.getByRole("button", { name: "전체 메뉴 초기화" }));
