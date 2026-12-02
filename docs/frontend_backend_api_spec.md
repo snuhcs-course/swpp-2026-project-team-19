@@ -148,7 +148,7 @@ GET 활성 업장 전체 조회 (3.19)
 
 `/media/{key}`는 로컬 저장소를 쓰는 개발 환경에서만 있는 사진 파일 경로이며 API 계약이 아니다. 배포 서버(S3)에는 없다. 매장 사진은 이 경로가 아니라 `GET /api/bar-photos/{photoId}`와 `GET /api/bar-photos/{photoId}/thumbnail`(3.16.5)로 전달하며, 이 경로는 모든 환경에 있다.
 
-`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 업장 정보 변경 화면은 3.20의 API를 호출하며, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 업장 정보 변경 화면도 같은 키로 지금 위치와 요청한 위치를 지도에 함께 보여 주고, 요청한 주소의 위치를 찾아 요청한 좌표와의 거리를 보여 준다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
+`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 업장 정보 변경 화면은 3.20의 API를 호출하고, 업장 화면은 3.4, 3.6, 3.7, 3.11.10과 폐업, 다시 열기(3.21.1, 3.21.2)의 API를 호출하며, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 업장 정보 변경 화면도 같은 키로 지금 위치와 요청한 위치를 지도에 함께 보여 주고, 요청한 주소의 위치를 찾아 요청한 좌표와의 거리를 보여 준다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
 
 인증이 필요한 요청에서 백엔드는 다음 순서로 검증한다. 단, JSON 본문을 읽을 수 없거나 multipart 본문의 구조(경계 문자열 등)가 깨졌으면 이 순서와 관계없이 먼저 `400 INVALID_REQUEST`다(9.2).
 

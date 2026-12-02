@@ -204,7 +204,7 @@ function renderCheckRows() {
         "td",
         {},
         check.bar.name,
-        check.bar.status === "inactive" ? [" ", el("span", { class: "badge warning" }, "비활성")] : null,
+        check.bar.status !== "active" ? [" ", el("span", { class: "badge warning" }, barStatusText(check.bar.status))] : null,
       ),
       el("td", {}, check.item.displayName),
       el("td", { class: "badges" }, reasonBadges(check)),
@@ -248,6 +248,11 @@ function setBarFilter(barId, barName) {
   $("check-bar-results").replaceChildren();
   renderBarFilter();
   loadChecks(true);
+}
+
+// "비활성" or "폐업" (API spec 2.3); closing a bar dismisses its open checks (3.21.1).
+function barStatusText(status) {
+  return status === "closed" ? "폐업" : "비활성";
 }
 
 // Bar-name search finds active bars only (3.15); an inactive bar's checks are filtered from their detail.
@@ -331,7 +336,7 @@ function renderCheckDetail(check) {
       { class: "action-row" },
       el("span", { class: `badge ${check.status}` }, checkLabel("status", check.status)),
       check.bar.name,
-      check.bar.status === "inactive" ? el("span", { class: "badge warning" }, "비활성 업장") : null,
+      check.bar.status !== "active" ? el("span", { class: "badge warning" }, `${barStatusText(check.bar.status)} 업장`) : null,
       checks.filters.barId === check.bar.barId
         ? null
         : el(
@@ -463,6 +468,10 @@ function firstSource(check) {
 function renderCheckActions(check) {
   // A fieldset disables every control while a resolve runs and keeps each control's own state.
   const box = el("fieldset", { id: "check-actions", class: "plain actions" }, el("h3", {}, "처리"));
+  if (check.bar.status === "closed") {
+    box.append(el("p", { class: "notice warn" }, "폐업한 업장의 확인은 처리할 수 없습니다. 업장을 다시 열고 활성화한 뒤 처리하세요."));
+    return box;
+  }
   if (check.bar.status === "inactive") {
     box.append(el("p", { class: "notice warn" }, "비활성 업장의 확인은 처리할 수 없습니다. 업장을 다시 활성화한 뒤 처리하세요."));
     return box;

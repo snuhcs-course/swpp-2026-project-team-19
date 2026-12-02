@@ -181,6 +181,7 @@ button.candidate:hover { border-color: var(--accent); }
 /* The bar tab (bars.js). */
 .badge.bar-active { color: var(--ok); border-color: var(--ok); }
 .badge.bar-inactive { color: var(--danger); border-color: var(--danger); }
+.badge.bar-closed { color: var(--muted); border-color: var(--muted); background: var(--bg); }
 .list td.wrap { white-space: normal; }
 .list td.badges { white-space: normal; }
 .list td.badges .badge { margin: 1px 2px 1px 0; }
@@ -235,3 +236,4 @@ table.compare { width: 100%; border-collapse: collapse; margin: 4px 0; }
 .map-label { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #fff; background: var(--muted); }
 .map-label.asked { background: var(--accent); }
 .map-label.found { background: var(--ok); }
+.compare .removed { color: var(--danger); }
