@@ -93,3 +93,10 @@ signing.properties
 /ai/runs/2026-11-27_i5_p31/**/*.log
 /ai/runs/2026-11-27_i5_p31/**/*.txt
 !/ai/runs/2026-11-21_i5_not_whisky/mixed_report.json
+
+# Run records of the I5 category experiments (2026-12-02) stay on the runner's PC; only the
+# report, notes (.md) and scripts are committed.
+/ai/runs/2026-12-02_i5_category_experiments/**/*.json
+/ai/runs/2026-12-02_i5_category_experiments/**/*.jsonl
+/ai/runs/2026-12-02_i5_category_experiments/**/*.log
+/ai/runs/2026-12-02_i5_category_experiments/**/*.txt
