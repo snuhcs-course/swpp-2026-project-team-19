@@ -449,21 +449,31 @@ internal fun CustomerP18BarDetail(
                 }
             }
             if(expanded=="phone") {
+                val phone = bar.phone?.takeIf { it.isNotBlank() }
                 Row(Modifier.fillMaxWidth()
                     .background(P18Surface,RoundedCornerShape(9.dp))
                     .padding(horizontal=14.dp,vertical=12.dp),
                     horizontalArrangement=Arrangement.spacedBy(9.dp),
                     verticalAlignment=Alignment.CenterVertically) {
                     P18PreviewGlyph("phone",Modifier.size(17.dp),accent=true)
-                    Text(bar.phone ?: "전화번호 정보 없음",
-                        color=P18Text,fontSize=12.sp,modifier=Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        if (phone != null) {
+                            val label = when (bar.phoneSource) {
+                                BarPhoneSource.BAR -> "매장 전화번호"
+                                BarPhoneSource.OWNER_CONTACT -> "사장님 연락처"
+                                null -> "연락처"
+                            }
+                            Text(label,color=P18Muted,fontSize=11.sp)
+                        }
+                        Text(phone ?: "전화번호 정보 없음",color=P18Text,fontSize=12.sp)
+                    }
                     P18PreviewCopy({
-                        bar.phone?.takeIf { it.isNotBlank() }?.let { phone ->
+                        phone?.let {
                             // Android 13+ provides its own clipboard preview.
                             // No duplicate app toast or modal for phone numbers.
-                            clipboard.setText(AnnotatedString(phone))
+                            clipboard.setText(AnnotatedString(it))
                         }
-                    },enabled=!bar.phone.isNullOrBlank())
+                    },enabled=phone!=null)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top=6.dp),

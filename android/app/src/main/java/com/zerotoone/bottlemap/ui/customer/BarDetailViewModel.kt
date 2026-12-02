@@ -42,6 +42,11 @@ enum class EmptyMenuReason {
     NO_CURRENT_ITEMS,
 }
 
+enum class BarPhoneSource {
+    BAR,
+    OWNER_CONTACT,
+}
+
 data class BarDetailUiModel(
     val barId: String,
     val name: String,
@@ -57,6 +62,7 @@ data class BarDetailUiModel(
     val weeklyHours: List<BarWeeklyHoursDto> = emptyList(),
     val operatingException: BarOperatingExceptionDto? = null,
     val photos: List<BarPhotoDto> = emptyList(),
+    val phoneSource: BarPhoneSource? = null,
 )
 
 data class BarMenuItemUiModel(
@@ -168,11 +174,19 @@ internal fun classifyBarDetailError(error: Exception): BarDetailUiState.Error =
  * The endpoint does NOT provide canonical product names for every menu entry.
  */
 internal fun BarMenuResponseDto.toBarDetailUiState(): BarDetailUiState {
+    val displayPhone = phone?.takeIf { it.isNotBlank() }
     val bar = BarDetailUiModel(
         barId = barId,
         name = name,
         address = address,
-        phone = phone,
+        phone = displayPhone,
+        phoneSource = displayPhone?.let {
+            when (phoneSource) {
+                "bar" -> BarPhoneSource.BAR
+                "owner_contact" -> BarPhoneSource.OWNER_CONTACT
+                else -> null
+            }
+        },
         latitude = latitude,
         longitude = longitude,
         publishedAtText = publishedAt?.let(::formatMenuTimestamp),
