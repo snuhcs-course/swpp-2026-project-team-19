@@ -99,6 +99,7 @@ private fun OwnerManagerIcon(icon: BmIconId) {
 @Composable
 private fun OwnerQuickCard(
     modifier: Modifier, icon: BmIconId, title: String, footer: String, onClick: () -> Unit,
+    review: com.zerotoone.bottlemap.data.owner.OwnerBarChange? = null,
 ) {
     Surface(
         modifier = modifier.ownerQuietClick(onClick = onClick),
@@ -110,12 +111,17 @@ private fun OwnerQuickCard(
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                OwnerManagerIcon(icon)
-                Text(title, modifier = Modifier.weight(1f).testTag("owner-home-info-title"),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontSize = ownerHomeCardTitleSize,
-                    fontWeight = FontWeight.Bold, softWrap = true)
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    OwnerManagerIcon(icon)
+                    Text(title, modifier = Modifier.weight(1f).testTag("owner-home-info-title"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontSize = ownerHomeCardTitleSize,
+                        fontWeight = FontWeight.Bold, softWrap = true)
+                }
+                if (review.visibleReview() != null) Box(Modifier.padding(start = 37.dp, top = 4.dp, bottom = 5.dp)) {
+                    OwnerBarChangeBadge(review)
+                }
             }
             OwnerManagerFooter(footer, onClick)
         }
@@ -129,7 +135,7 @@ private fun OwnerManagerFooter(label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
         Text("›", style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -148,6 +154,7 @@ fun OwnerManagementHomeScreen(
     onMenu: () -> Unit,
     onAddBar: () -> Unit,
     onJob: (MockImportStatus) -> Unit,
+    onSettings: (() -> Unit)? = null,
 ) {
     val selected = activeBar(state)
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -155,12 +162,28 @@ fun OwnerManagementHomeScreen(
     var changingException by rememberSaveable { mutableStateOf(false) }
     val ownerScope=rememberCoroutineScope()
     val now = rememberOwnerNow()
+    val selectedBarId = selected?.second?.barId
+    androidx.compose.runtime.LaunchedEffect(selectedBarId) {
+        if (selectedBarId != null) try {
+            viewModel.loadBarChange(selectedBarId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            error = failure.actionErrorMessage("변경 요청을 불러오지 못했어요.")
+        }
+    }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        V4Toolbar(null, onBack)
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 8.dp, end = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            com.zerotoone.bottlemap.ui.customer.P18Back(onBack)
+            if (onSettings != null) androidx.compose.material3.IconButton(onClick = onSettings) {
+                BmIcon(BmIconId.SETTINGS, "매장 설정")
+            }
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = BottleMapSpacing.screenHorizontal),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             when {
                 state == MockOwnerLoadState.Loading -> OwnerLoading("매장 정보 불러오는 중")
@@ -211,7 +234,8 @@ fun OwnerManagementHomeScreen(
                             OwnerQuickCard(
                                 Modifier.weight(1f).heightIn(min = equalHeight)
                                     .testTag("owner-home-info-card"),
-                                BmIconId.MANAGE_BAR, "매장 정보 관리", "사진 · 소개 · 영업시간", onInfo
+                                BmIconId.MANAGE_BAR, "매장 정보 관리", "사진 · 소개 · 영업시간", onInfo,
+                                review = snapshot.barChangeRequests[bar.barId],
                             )
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = equalHeight)

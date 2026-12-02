@@ -2,8 +2,11 @@ package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -420,9 +423,17 @@ class OwnerRegistrationV4ComposeTest {
         val edits=compose.onAllNodesWithTag("registration-review-edit")
         edits[edits.fetchSemanticsNodes().size-1].performScrollTo().performClick()
         compose.onNodeWithTag("registration-contact").performTextReplacement("07012345678")
-        compose.onNodeWithText("다음").performClick()
-        compose.onNodeWithTag("registration-store-phone").assertExists()
-        compose.onNodeWithText("다음").performClick()
+        compose.waitUntil(4000) {
+            val state = vm.state.value as? MockOwnerLoadState.Ready
+            state?.snapshot?.registrationDraft?.contactPhone == "07012345678" &&
+                compose.onAllNodes(hasText("다음") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("다음").assertIsEnabled().performClick()
+        compose.waitUntil(4000) {
+            compose.onAllNodesWithTag("registration-store-phone").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("registration-store-phone").assertTextEquals("070-1234-5678")
+        compose.onNodeWithText("다음").assertIsEnabled().performClick()
         compose.onNodeWithTag("registration-phone-agree").performClick()
         compose.onNodeWithText("이렇게\n신청할게요").assertExists()
         compose.runOnIdle {

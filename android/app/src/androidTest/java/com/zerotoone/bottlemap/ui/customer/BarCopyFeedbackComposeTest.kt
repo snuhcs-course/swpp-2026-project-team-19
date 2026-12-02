@@ -1,9 +1,11 @@
 package com.zerotoone.bottlemap.ui.customer
 
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,28 +36,39 @@ class BarCopyFeedbackComposeTest {
         items = emptyList(),
     )
 
+    @Suppress("DEPRECATION")
     @Test fun addressAndPhoneCopyUseOnlySystemClipboard() {
+        val copied = mutableListOf<String>()
+        val clipboard = object : ClipboardManager {
+            override fun setText(annotatedString: AnnotatedString) {
+                copied.add(annotatedString.text)
+            }
+
+            override fun getText(): AnnotatedString? = copied.lastOrNull()?.let(::AnnotatedString)
+        }
         compose.setContent {
-            MaterialTheme {
-                CustomerP18BarDetail(
-                    bar = bar(),
-                    empty = null,
-                    onBack = {},
-                    highlightProductId = null,
-                )
+            CompositionLocalProvider(LocalClipboardManager provides clipboard) {
+                MaterialTheme {
+                    CustomerP18BarDetail(
+                        bar = bar(),
+                        empty = null,
+                        onBack = {},
+                        highlightProductId = null,
+                    )
+                }
             }
         }
         compose.onNodeWithText("지도").performScrollTo().performClick()
         compose.onNodeWithText("복사").performScrollTo().performClick()
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        assertEquals("서울특별시 관악구 테스트길 1",
-            clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString())
+        compose.runOnIdle {
+            assertEquals(listOf("서울특별시 관악구 테스트길 1"), copied)
+        }
         compose.onNodeWithText("전화").performScrollTo().performClick()
         compose.onNodeWithText("복사").performScrollTo().performClick()
-        assertEquals("02-1234-5678",
-            clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString())
+        compose.runOnIdle {
+            assertEquals(listOf("서울특별시 관악구 테스트길 1", "02-1234-5678"), copied)
+        }
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
     }
 

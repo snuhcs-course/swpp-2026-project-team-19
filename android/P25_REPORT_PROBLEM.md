@@ -94,14 +94,12 @@ git pull --ff-only
 .\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"
 ```
 
-For Firebase verification, use the existing ignored Firebase configuration and
-append `"-PBOTTLEMAP_TELEMETRY_DEBUG_ENABLED=true"` and
-`"-PBOTTLEMAP_RELEASE_CHANNEL=dev"` to the installation command. Enable the app's
-optional `사용 기록 보내기` consent, and route this package to DebugView using the
-existing `android/FIREBASE_TELEMETRY.md` instructions. An ordinary debug build or
-a build without Firebase configuration sends no events even if the toggle is on.
-Do not clear application data. The agent did not reinstall or interact with the
-device UI; the only device operation was a read-only installed-version inspection.
+For Firebase verification, install a signed Firebase-enabled QA Release APK
+with `BOTTLEMAP_RELEASE_CHANNEL=dev` and follow the consent and DebugView steps
+in [Firebase telemetry verification](FIREBASE_TELEMETRY.md#galaxy-s23-and-firebase-console-verification).
+With `사용 기록 보내기` on, open the report form and look for one
+`report_problem_opened` event per successful launch. Turn consent off and repeat
+to verify that the event is suppressed. Debug builds omit Firebase regardless of consent.
 
 ## Copyable manual QA result
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,13 +56,16 @@ import org.junit.runner.RunWith
 class OwnerBarEditorComposeTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    @Test fun unchangedBarSaveNetworkFailureKeepsEditorAndAllowsImmediateRetry() =
-        checkBarNetworkFailure(changed = false)
+    @Test fun unchangedInfoDisablesSave() {
+        val repository = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
+        val vm = OwnerMockViewModel(repository)
+        compose.setContent {
+            MaterialTheme { OwnerInfoHtmlV4Screen(vm.state.collectAsState().value, vm, {}, {}) }
+        }
+        compose.onNodeWithTag("owner-info-save").assertIsNotEnabled()
+    }
 
-    @Test fun changedBarSaveNetworkFailureKeepsInputAndAllowsImmediateRetry() =
-        checkBarNetworkFailure(changed = true)
-
-    private fun checkBarNetworkFailure(changed: Boolean) {
+    @Test fun changedBarSaveNetworkFailureKeepsInputAndAllowsImmediateRetry() {
         val store = object : MockOwnerStateStore {
             var saved = OwnerMockFixtures.registeredBar()
             var offline = false
@@ -74,7 +78,7 @@ class OwnerBarEditorComposeTest {
         val vm = OwnerMockViewModel(LocalOwnerMockRepository(store))
         var backs = 0
         var notices = 0
-        val expectedName = if (changed) "입력 보존 매장" else store.saved.bars.first().name
+        val expectedDescription = "입력 보존 소개"
         compose.setContent { MaterialTheme {
             var toast by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(Unit) {
@@ -88,37 +92,37 @@ class OwnerBarEditorComposeTest {
                 toast?.let { UxToast(it) }
             }
         } }
-        if (changed) compose.onNodeWithTag("owner-info-name").performTextReplacement(expectedName)
+        compose.onNodeWithTag("owner-info-intro").performTextReplacement(expectedDescription)
         compose.runOnIdle { store.offline = true }
         repeat(2) { attempt ->
-            compose.onNodeWithTag("owner-info-save").performScrollTo().assertIsEnabled().performClick()
+            compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
             compose.onNodeWithTag("ux-toast").assertIsDisplayed()
             compose.onNodeWithText(ActionErrorNotices.NETWORK_MESSAGE).assertIsDisplayed()
             compose.onNodeWithText("raw socket trace").assertDoesNotExist()
             compose.onNodeWithText("다시 시도").assertDoesNotExist()
-            compose.onNodeWithTag("owner-info-name").assertTextEquals(expectedName)
+            compose.onNodeWithTag("owner-info-intro").assertTextEquals(expectedDescription)
             compose.runOnIdle {
                 assertEquals(attempt + 1, notices)
                 assertEquals(0, backs)
             }
         }
         compose.runOnIdle { store.offline = false }
-        compose.onNodeWithTag("owner-info-save").performScrollTo().performClick()
+        compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
         compose.runOnIdle {
             assertEquals(1, backs)
-            assertEquals(expectedName, store.saved.bars.first().name)
+            assertEquals(expectedDescription, store.saved.bars.first().description)
         }
     }
 
-    @Test fun editingNameChangesOnlyAfterExplicitSave() {
+    @Test fun requestingNameDoesNotChangeThePublishedName() {
         val repository = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
         val vm = OwnerMockViewModel(repository)
         var exits = 0
         compose.setContent {
             MaterialTheme {
-                OwnerInfoHtmlV4Screen(
+                OwnerBarBasicInfoScreen(
                     state = vm.state.collectAsState().value, viewModel = vm,
-                    onBack = { exits++ }, onPhotos = {}
+                    onBack = { exits++ },
                 )
             }
         }
@@ -128,9 +132,11 @@ class OwnerBarEditorComposeTest {
         compose.runOnIdle {
             assertEquals(initial, vm.preview("fixture-bar", 0)!!.bar.name)
         }
-        compose.onNodeWithTag("owner-info-save").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("owner-bar-change-submit").performScrollTo().assertIsEnabled().performClick()
         compose.runOnIdle {
-            assertEquals("바뀐 매장", vm.preview("fixture-bar", 0)!!.bar.name)
+            assertEquals(initial, vm.preview("fixture-bar", 0)!!.bar.name)
+            val state = vm.state.value as com.zerotoone.bottlemap.data.owner.MockOwnerLoadState.Ready
+            assertEquals("바뀐 매장", state.snapshot.barChangeRequests.getValue("fixture-bar").requested.name)
             assertEquals(1, exits)
         }
     }
@@ -148,8 +154,8 @@ class OwnerBarEditorComposeTest {
             }
         }
         val initial = vm.preview("fixture-bar", 0)!!.bar.name
-        compose.onNodeWithTag("owner-info-name").performTextClearance()
-        compose.onNodeWithTag("owner-info-name").performTextInput("임시 텍스트")
+        compose.onNodeWithTag("owner-info-intro").performTextClearance()
+        compose.onNodeWithTag("owner-info-intro").performTextInput("임시 텍스트")
         compose.onNodeWithContentDescription("뒤로가기").performClick()
         compose.onNodeWithText("변경을 취소할까요?").assertIsDisplayed()
         compose.runOnIdle {
@@ -180,7 +186,7 @@ class OwnerBarEditorComposeTest {
         compose.runOnIdle { assertEquals(before, vm.preview("fixture-bar", 0)!!.bar.tags) }
         compose.onNodeWithText("혼술바 ＋").performScrollTo().performClick()
         compose.onNodeWithText("혼술바 ×").assertExists()
-        compose.onNodeWithTag("owner-info-save").performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("owner-info-save").assertIsEnabled().performClick()
         compose.runOnIdle {
             assertEquals(true, vm.preview("fixture-bar", 0)!!.bar.tags.contains("혼술바"))
         }
@@ -397,22 +403,34 @@ class OwnerBarEditorComposeTest {
         compose.onNodeWithTag("owner-photo-add").assertExists()
         compose.onNodeWithTag("owner-photo-done").assertExists()
     }
-    @Test fun phonePublicCheckboxSavesOnlyWhenOwnerExplicitlySavesAndPreviewMasksIt() {
+    @Test fun basicInfoPrefillsEditableAddressAndShowsOnlyRequestedPhoneOnReceipt() {
+        val initial = OwnerMockFixtures.registeredBar()
+        val vm = OwnerMockViewModel(LocalOwnerMockRepository(InMemoryMockOwnerStateStore(initial)))
+        compose.setContent {
+            MaterialTheme { OwnerBarBasicInfoScreen(vm.state.collectAsState().value, vm, {}) }
+        }
+        compose.onNodeWithTag("owner-info-address").assertTextEquals(initial.bars.single().address)
+        compose.onNodeWithText("지도 위치 확인").assertDoesNotExist()
+        compose.onNodeWithTag("owner-info-phone").performScrollTo().performTextReplacement("02-111-2222")
+        compose.onNodeWithTag("owner-bar-change-submit").performScrollTo().performClick()
+        compose.onNodeWithText("변경 요청 내용").assertExists()
+        compose.onNodeWithText("02-111-2222").assertExists()
+        compose.onNodeWithText("현재 등록된 정보").assertDoesNotExist()
+        compose.onNodeWithText(initial.bars.single().address).assertDoesNotExist()
+    }
+
+    @Test fun phonePublicSwitchSavesIndependentlyAndPreviewMasksIt() {
         val initial=OwnerMockFixtures.registeredBar().let { state ->
             state.copy(bars=state.bars.map { it.copy(phone="0200000000",phonePublic=true) })
         }
         val repository=LocalOwnerMockRepository(InMemoryMockOwnerStateStore(initial))
         val vm=OwnerMockViewModel(repository)
-        var exits=0
         compose.setContent {
-            MaterialTheme { OwnerInfoHtmlV4Screen(vm.state.collectAsState().value,vm,{exits++},{}) }
+            MaterialTheme { OwnerBarBasicInfoScreen(vm.state.collectAsState().value, vm, {}) }
         }
         val original=vm.preview("fixture-bar",0)!!.bar.phone
         compose.onNodeWithTag("owner-info-phone-public").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(original,vm.preview("fixture-bar",0)!!.bar.phone) }
-        compose.onNodeWithTag("owner-info-save").performScrollTo().performClick()
         compose.runOnIdle {
-            assertEquals(1,exits)
             assertEquals(null,vm.preview("fixture-bar",0)!!.bar.phone)
             val state=vm.state.value as com.zerotoone.bottlemap.data.owner.MockOwnerLoadState.Ready
             assertEquals(original,state.snapshot.bars.single().phone)

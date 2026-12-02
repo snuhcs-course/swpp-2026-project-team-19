@@ -84,15 +84,29 @@ class LiveOwnerScreenRepositoryTest {
         val draft = MockRegistrationDraft(proposedBarName = "Unrelated draft")
         repo.saveRegistrationDraft(draft)
         f.handlers["updateOwnedBar"] = {
-            f.bars = f.bars.map { bar -> bar.copy(name = "Changed", description = "Description") }; f.bars.single()
+            f.bars = f.bars.map { bar -> bar.copy(description = "Description") }; f.bars.single()
         }
-        repo.saveBarLive(repo.snapshot().bars.single().copy(name = "Changed", description = "Description"))
-        assertEquals(mapOf("name" to "Changed", "description" to "Description"),
+        repo.saveBarLive(repo.snapshot().bars.single().copy(description = "Description"))
+        assertEquals(mapOf("description" to "Description"),
             f.callsTo("updateOwnedBar").single().args.last())
-        assertEquals("Changed", repo.snapshot().bars.single().name)
+        assertEquals("Description", repo.snapshot().bars.single().description)
         assertEquals(draft, repo.snapshot().registrationDraft)
         repo.saveBarLive(repo.snapshot().bars.single())
         assertEquals(1, f.callsTo("updateOwnedBar").size)
+    }
+
+    @Test fun canceledApplicationDismissalIsLocalAndRemainsAfterRefresh() = runTest {
+        val f = OwnerApiFixture()
+        f.applications = listOf(OwnerApplicationDto("canceled-test", "new_bar", "canceled",
+            proposedBar = OwnerApplicationProposedBarDto("Canceled", "Address", null),
+            createdAt = "2026-11-01T00:00:00Z"))
+        val repo = repository(f)
+        repo.dismissCanceledApplication("canceled-test")
+        repo.retryLoad()
+        runCurrent()
+        assertEquals(MockApplicationStatus.CANCELED, repo.snapshot().applications.single().status)
+        assertTrue("canceled-test" in repo.snapshot().dismissedApplicationIds)
+        assertTrue(f.callsTo("cancelOwnerApplication").isEmpty())
     }
 
     @Test fun serverAcknowledgedStockWriteSurvivesFailedRefresh() = runTest {

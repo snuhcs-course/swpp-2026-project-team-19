@@ -21,7 +21,12 @@ data class MockOwnerSnapshot(
     val nextLocalId: Long = 1L,
     // Local Mock tombstones: canonical bar + product retains its menu-item ID after deletion/reset.
     val menuItemIdHistory: Map<String, String> = emptyMap(),
+    val barChangeRequests: Map<String, OwnerBarChange> = emptyMap(),
+    val closedBars: List<OwnerClosedBar> = emptyList(),
+    val dismissedClosedBarIds: Set<String> = emptySet(), // Mock only
 )
+
+data class OwnerClosedBar(val barId: String, val name: String, val closedAtEpochMs: Long)
 
 data class MockBar(
     val barId: String,
@@ -40,6 +45,8 @@ data class MockBar(
     val lastMenuPublishedAtEpochMs: Long? = null, // Independent from owner verification; local Mock only
     // Mock only: keeping a private bar number is not in the live API contract.
     val phonePublic: Boolean = true,
+    val isPublic: Boolean = true,
+    val closedAtEpochMs: Long? = null, // Mock only: §3.7 has active/inactive, not permanent closure.
 )
 
 enum class MockPhotoKind { BAR_GALLERY, MENU_CAPTURE, REGISTRATION_ATTACHMENT }
@@ -258,7 +265,7 @@ sealed interface MockOwnerLoadState {
 }
 
 fun MockOwnerSnapshot.asLoadState(): MockOwnerLoadState =
-    if (bars.isEmpty() && applications.isEmpty() && imports.isEmpty() && registrationDraft == null)
+    if (bars.isEmpty() && closedBars.isEmpty() && applications.isEmpty() && imports.isEmpty() && registrationDraft == null)
         MockOwnerLoadState.Empty(this) else MockOwnerLoadState.Ready(this)
 
 /** Entry routing is a local Owner UI policy; no server status is inferred. */

@@ -18,6 +18,8 @@ import com.zerotoone.bottlemap.data.owner.MockImportStatus
 import com.zerotoone.bottlemap.data.owner.MockPreview
 import com.zerotoone.bottlemap.data.owner.MockReviewDecision
 import com.zerotoone.bottlemap.data.owner.OwnerMockRepository
+import com.zerotoone.bottlemap.data.owner.OwnerBarChange
+import com.zerotoone.bottlemap.data.owner.OwnerBarChangeFields
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -127,6 +129,15 @@ class OwnerMockViewModel(
         else repository.closeApplicationForFixture(id, MockApplicationStatus.CANCELED)
     }
     fun dismissRejectedForFixture(id: String) = repository.dismissRejectedForFixture(id)
+    fun dismissCanceledApplication(id: String) = repository.dismissCanceledApplication(id)
+    suspend fun loadBarChange(barId: String) = repository.loadBarChange(barId)
+    suspend fun requestBarChange(barId: String, fields: OwnerBarChangeFields) =
+        repository.requestBarChange(barId, fields)
+    suspend fun cancelBarChange(request: OwnerBarChange) = repository.cancelBarChange(request)
+    suspend fun setBarPublic(barId: String, public: Boolean) = repository.setBarPublic(barId, public)
+    suspend fun setBarPhonePublic(barId: String, public: Boolean) = repository.setBarPhonePublic(barId, public)
+    suspend fun closeBar(barId: String) = repository.closeBar(barId)
+    suspend fun hideClosedBar(barId: String) = repository.hideClosedBar(barId)
     fun saveBar(bar: MockBar) = repository.saveBar(bar)
     suspend fun saveBarLive(bar: MockBar) {
         if(repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository)

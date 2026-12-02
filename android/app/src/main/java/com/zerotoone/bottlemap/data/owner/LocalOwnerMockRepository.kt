@@ -31,6 +31,14 @@ interface OwnerMockRepository {
     fun approveForFixture(applicationId: String, bar: MockBar)
     fun closeApplicationForFixture(applicationId: String, status: MockApplicationStatus)
     fun dismissRejectedForFixture(applicationId: String)
+    fun dismissCanceledApplication(applicationId: String)
+    suspend fun loadBarChange(barId: String)
+    suspend fun requestBarChange(barId: String, fields: OwnerBarChangeFields)
+    suspend fun cancelBarChange(request: OwnerBarChange)
+    suspend fun setBarPublic(barId: String, public: Boolean)
+    suspend fun setBarPhonePublic(barId: String, public: Boolean)
+    suspend fun closeBar(barId: String)
+    suspend fun hideClosedBar(barId: String)
     fun saveBar(bar: MockBar)
     fun confirmMenuInformation(barId: String, confirmedAtEpochMs: Long)
     fun applyOperatingException(barId: String, exception: MockOperatingException)
@@ -311,6 +319,66 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
             require(s.applications.any { it.applicationId == applicationId &&
                 it.status == MockApplicationStatus.REJECTED })
             s.copy(dismissedApplicationIds = s.dismissedApplicationIds + applicationId) to Unit
+        }
+    }
+
+    override fun dismissCanceledApplication(applicationId: String) {
+        change { s ->
+            require(s.applications.any { it.applicationId == applicationId && it.status == MockApplicationStatus.CANCELED })
+            s.copy(dismissedApplicationIds = s.dismissedApplicationIds + applicationId) to Unit
+        }
+    }
+
+    override suspend fun loadBarChange(barId: String) = Unit
+
+    override suspend fun requestBarChange(barId: String, fields: OwnerBarChangeFields) {
+        change { s ->
+            require(s.bars.any { it.barId == barId && it.closedAtEpochMs == null })
+            require(fields.hasChanges())
+            require(s.barChangeRequests[barId]?.status != OwnerBarChangeStatus.PENDING)
+            val request = OwnerBarChange("bar-change-${s.nextLocalId}", barId, OwnerBarChangeStatus.PENDING, fields)
+            s.copy(barChangeRequests = s.barChangeRequests + (barId to request), nextLocalId = s.nextLocalId + 1) to Unit
+        }
+    }
+
+    override suspend fun cancelBarChange(request: OwnerBarChange) {
+        change { s ->
+            val current = s.barChangeRequests[request.barId].visibleReview()
+            require(current != null && request.id == current.id)
+            s.copy(barChangeRequests = s.barChangeRequests + (
+                request.barId to current.copy(status = OwnerBarChangeStatus.CANCELED, rejectionReason = null)
+            )) to Unit
+        }
+    }
+
+    override suspend fun setBarPublic(barId: String, public: Boolean) {
+        change { s ->
+            require(s.bars.any { it.barId == barId && it.closedAtEpochMs == null })
+            s.copy(bars = s.bars.map { if (it.barId == barId) it.copy(isPublic = public) else it }) to Unit
+        }
+    }
+
+    override suspend fun setBarPhonePublic(barId: String, public: Boolean) {
+        change { s ->
+            require(s.bars.any { it.barId == barId && it.closedAtEpochMs == null })
+            s.copy(bars = s.bars.map { if (it.barId == barId) it.copy(phonePublic = public) else it }) to Unit
+        }
+    }
+
+    override suspend fun closeBar(barId: String) {
+        change { s ->
+            require(s.bars.any { it.barId == barId && it.closedAtEpochMs == null })
+            s.copy(
+                bars = s.bars.map { if (it.barId == barId) it.copy(isPublic = false, closedAtEpochMs = System.currentTimeMillis()) else it },
+                selectedBarId = s.selectedBarId.takeUnless { it == barId },
+            ) to Unit
+        }
+    }
+
+    override suspend fun hideClosedBar(barId: String) {
+        change { s ->
+            require(s.bars.any { it.barId == barId && it.closedAtEpochMs != null })
+            s.copy(dismissedClosedBarIds = s.dismissedClosedBarIds + barId) to Unit
         }
     }
 

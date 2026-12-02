@@ -43,6 +43,8 @@ import com.zerotoone.bottlemap.ui.owner.OwnerOperatingQuickScreen
 import com.zerotoone.bottlemap.ui.owner.OwnerMenuQuickEntryScreen
 import com.zerotoone.bottlemap.data.owner.MockImportStatus
 import com.zerotoone.bottlemap.ui.owner.OwnerInfoHtmlV4Screen
+import com.zerotoone.bottlemap.ui.owner.OwnerBarBasicInfoScreen
+import com.zerotoone.bottlemap.ui.owner.OwnerStoreSettingsScreen
 import com.zerotoone.bottlemap.ui.owner.OwnerPhotoHtmlV4Screen
 import com.zerotoone.bottlemap.ui.owner.OwnerBarTagsEditorScreen
 import com.zerotoone.bottlemap.ui.owner.OwnerBarHoursEditorScreen
@@ -167,6 +169,7 @@ internal fun NavGraphBuilder.registerVariantRoutes(
                         onBack = { navController.popBackStack() },
                         onPreview = { navController.openOwnerManagerPreviewSafely(previewSwitchCooldown) },
                         onInfo = { navController.navigate(OwnerPage.MGR_INFO.route) },
+                        onSettings = { navController.navigate(OwnerPage.MGR_SETTINGS.route) },
                         onStatus = { navController.navigate(OwnerPage.MGR_STATUS.route) },
                         onMenu = { navController.navigate(OwnerPage.MGR_MENU.route) },
                         onAddBar = { navController.navigate(OwnerRoutes.ADD_BAR) },
@@ -189,6 +192,26 @@ internal fun NavGraphBuilder.registerVariantRoutes(
                         state = mockState, viewModel = data,
                         onBack = { navController.popBackStack() },
                         onPhotos = { navController.navigate(OwnerPage.MGR_PHOTOS.route) },
+                        onBasicInfo = { navController.navigate(OwnerPage.MGR_BASIC_INFO.route) },
+                    )
+                    OwnerPage.MGR_BASIC_INFO -> OwnerBarBasicInfoScreen(
+                        mockState, data, onBack = { navController.popBackStack() },
+                        onSubmitted = {
+                            if (!navController.popBackStack(OwnerPage.MGR_HOME.route, inclusive = false)) {
+                                navController.popBackStack()
+                            }
+                        },
+                    )
+                    OwnerPage.MGR_SETTINGS -> OwnerStoreSettingsScreen(
+                        mockState, data, onBack = { navController.popBackStack() },
+                        onClosed = {
+                            if (!navController.popBackStack(OwnerRoutes.ENTRY, inclusive = false)) {
+                                navController.navigate(OwnerRoutes.ENTRY) {
+                                    popUpTo(OwnerPage.MGR_HOME.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
+                        },
                     )
                     OwnerPage.MGR_PHOTOS -> OwnerPhotoHtmlV4Screen(
                         state = mockState, viewModel = data,
@@ -199,6 +222,7 @@ internal fun NavGraphBuilder.registerVariantRoutes(
                         state = mockState, viewModel = data,
                         onBack = { navController.popBackStack() },
                         onPhotos = { navController.navigate(OwnerPage.MGR_PHOTOS.route) },
+                        onBasicInfo = { navController.navigate(OwnerPage.MGR_BASIC_INFO.route) },
                     )
                     OwnerPage.MGR_PREVIEW -> OwnerPreviewHtmlV4Screen(
                         state = mockState, viewModel = data,

@@ -20,6 +20,21 @@ class OwnerRepository(
     private val refreshToken: suspend (String) -> String? = { AppAuth.gateway.refreshAccessTokenAfter401(it) },
     private val logout: suspend () -> Unit = { AppAuth.gateway.logout() },
 ) {
+    suspend fun getBarChangeRequests(barId: String) =
+        withOwnerAuth { api().getBarChangeRequests(it, barId).items }
+
+    suspend fun getOwnedBar(barId: String) = withOwnerAuth { api().getOwnedBar(it, barId) }
+
+    suspend fun requestBarChange(barId: String, fields: Map<String, Any>) =
+        withOwnerAuth { api().requestBarChange(it, barId, fields) }
+
+    suspend fun dismissBarChange(id: String) = withOwnerAuth { api().dismissBarChange(it, id) }
+    suspend fun closeBar(barId: String) = withOwnerAuth { api().closeBar(it, barId) }
+    suspend fun hideClosedBar(barId: String) = withOwnerAuth { api().hideClosedBar(it, barId) }
+
+    suspend fun cancelBarChange(changeRequestId: String) =
+        withOwnerAuth { api().cancelBarChange(it, changeRequestId) }
+
     /**
      * All production owner endpoints use the exact Supabase session shared with /api/me.
      * TEMP_AUTH_ENABLED is disabled on the deployed server.
@@ -56,10 +71,9 @@ class OwnerRepository(
         List<com.zerotoone.bottlemap.network.OwnerCatalogProductDto> =
         withOwnerAuth { api().searchOwnerCatalogProducts(it, query).items }
 
-    suspend fun getOwnedBars(): List<com.zerotoone.bottlemap.network.OwnedBarDto> =
-        withOwnerAuth { authorization ->
-            api().getMyBars(authorization).items
-        }
+    suspend fun getMyBars() = withOwnerAuth { api().getMyBars(it) }
+
+    suspend fun getOwnedBars() = getMyBars().items
 
     suspend fun getMyApplications(): List<com.zerotoone.bottlemap.network.OwnerApplicationDto> =
         withOwnerAuth { authorization ->

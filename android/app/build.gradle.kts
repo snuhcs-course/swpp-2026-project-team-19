@@ -10,17 +10,43 @@ apply(from = rootProject.file("android/versioning.gradle.kts"))
 val appVersionCode = extra["bottlemapVersionCode"] as Int
 val appVersionName = extra["bottlemapVersionName"] as String
 
-// No Firebase SDKs, plugin application or generated configuration in credential-free builds.
-val firebaseEnabled = file("google-services.json").isFile &&
+// Firebase runtime code and configuration belong to Release only.
+val releaseFirebaseEnabled = file("google-services.json").isFile &&
     providers.gradleProperty("BOTTLEMAP_FIREBASE_ENABLED").orNull != "false"
 val releaseChannel = providers.gradleProperty("BOTTLEMAP_RELEASE_CHANNEL").orElse("dev").get()
 require(releaseChannel in setOf("dev", "alpha", "beta", "release")) {
     "BOTTLEMAP_RELEASE_CHANNEL must be dev, alpha, beta or release"
 }
-val debugTelemetryEnabled = providers.gradleProperty("BOTTLEMAP_TELEMETRY_DEBUG_ENABLED").orNull == "true"
-if (firebaseEnabled) {
+if (releaseFirebaseEnabled) {
     apply(plugin = "com.google.gms.google-services")
     apply(plugin = "com.google.firebase.crashlytics")
+}
+
+// Both plugins register their tasks in variant callbacks. Override Debug after
+// registration and use empty resource locations so stale Firebase resources never merge.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) {
+        if (!releaseFirebaseEnabled) return@onVariants
+        val emptyResources = layout.buildDirectory.dir("generated/noFirebase/debug")
+        tasks.named<com.google.gms.googleservices.GoogleServicesTask>("processDebugGoogleServices").configure {
+            enabled = false
+            googleServicesJsonFiles.set(emptyList<File>())
+            appCheckConfigFiles.set(emptyList<File>())
+            outputDirectory.set(emptyResources.map { it.dir("googleServices") })
+        }
+        tasks.named<com.google.firebase.crashlytics.buildtools.gradle.tasks.InjectMappingFileIdTask>(
+            "injectCrashlyticsMappingFileIdDebug",
+        ).configure {
+            enabled = false
+            resourceDir.set(emptyResources.map { it.dir("mapping") })
+        }
+        tasks.named<com.google.firebase.crashlytics.buildtools.gradle.tasks.InjectVersionControlInfoTask>(
+            "injectCrashlyticsVersionControlInfoDebug",
+        ).configure {
+            enabled = false
+            resourceDir.set(emptyResources.map { it.dir("versionControl") })
+        }
+    }
 }
 
 val configuredApiBaseUrl = providers.gradleProperty("BOTTLEMAP_API_BASE_URL")
@@ -79,16 +105,18 @@ val prepareRobolectricSdk by tasks.registering(Sync::class) {
 }
 
 android {
-    sourceSets.named("main") {
-        kotlin.directories += if (firebaseEnabled) "src/firebase/java" else "src/noFirebase/java"
+    sourceSets.named("debug") {
+        kotlin.directories += "src/noFirebase/java"
+    }
+    sourceSets.named("release") {
+        kotlin.directories += if (releaseFirebaseEnabled) "src/firebase/java" else "src/noFirebase/java"
+        if (releaseFirebaseEnabled) manifest.srcFile("src/firebase/AndroidManifest.xml")
     }
     namespace = "com.zerotoone.bottlemap"
     compileSdk = 37
 
     defaultConfig {
-        buildConfigField("boolean", "FIREBASE_ENABLED", firebaseEnabled.toString())
         buildConfigField("String", "RELEASE_CHANNEL", stringBuildConfigValue(releaseChannel))
-        manifestPlaceholders["analyticsDeactivated"] = "false"
         applicationId = "com.zerotoone.bottlemap"
         buildConfigField("String", "PRIVACY_POLICY_URL", stringBuildConfigValue(
             providers.gradleProperty("BOTTLEMAP_PRIVACY_POLICY_URL")
@@ -117,9 +145,8 @@ android {
     // One APK for customer and owner flows.
     buildTypes {
         debug {
-            buildConfigField("boolean", "TELEMETRY_BUILD_ALLOWED", debugTelemetryEnabled.toString())
-            // A persisted SDK opt-in from a previous APK cannot enable an ordinary debug build.
-            manifestPlaceholders["analyticsDeactivated"] = (!debugTelemetryEnabled).toString()
+            buildConfigField("boolean", "FIREBASE_ENABLED", "false")
+            buildConfigField("boolean", "TELEMETRY_BUILD_ALLOWED", "false")
 
             // AGP's built-in JaCoCo collects local JVM coverage.
             enableUnitTestCoverage = true
@@ -130,6 +157,7 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
         }
         release {
+            buildConfigField("boolean", "FIREBASE_ENABLED", releaseFirebaseEnabled.toString())
             buildConfigField("boolean", "TELEMETRY_BUILD_ALLOWED", "true")
 
             isMinifyEnabled = false
@@ -179,10 +207,10 @@ android {
 }
 
 dependencies {
-    if (firebaseEnabled) {
-        implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
-        implementation("com.google.firebase:firebase-analytics")
-        implementation("com.google.firebase:firebase-crashlytics")
+    if (releaseFirebaseEnabled) {
+        "releaseImplementation"(platform("com.google.firebase:firebase-bom:35.2.0"))
+        "releaseImplementation"("com.google.firebase:firebase-analytics")
+        "releaseImplementation"("com.google.firebase:firebase-crashlytics")
     }
 
     implementation(libs.androidx.core.ktx)
