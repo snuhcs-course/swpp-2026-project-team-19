@@ -296,4 +296,37 @@ class LiveOwnerScreenRepositoryTest {
         assertNull(repo.snapshot().registrationDraft)
         file.delete()
     }
+
+    @Test fun newApplicationSeparatesLinkedContactFromAnIndependentlyEnteredBarNumber() = runTest {
+        val file = java.io.File(app.cacheDir, "linked-contact-cover.png")
+        val bitmap = android.graphics.Bitmap.createBitmap(16,16,android.graphics.Bitmap.Config.ARGB_8888)
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+        bitmap.recycle()
+        try {
+            val number = "01012345678"
+            for ((linked, public) in listOf(true to true, true to false, false to true)) {
+                val fixture = OwnerApiFixture()
+                val repo = repository(fixture)
+                val businessPhone = if (linked) null else number
+                val response = OwnerApplicationDto("a","new_bar","pending",
+                    proposedBar=OwnerApplicationProposedBarDto("Bar","Seoul",businessPhone,public),
+                    contactPhone=number,contactPhonePublic=linked && public,createdAt="2026-11-29T00:00:00Z")
+                fixture.handlers["applyForBar"] = { fixture.applications=listOf(response); response }
+                fixture.handlers["uploadApplicationCoverPhoto"] = { response }
+                repo.saveRegistrationDraft(MockRegistrationDraft(
+                    proposedBarName="Bar",proposedBarAddress="Seoul",businessNumberDigits="1234567891",
+                    contactPhone=number,storePhone=number,storePhoneMatchesContact=linked,phonePublic=public,
+                    applicantGallery=listOf(MockPhoto("cover",android.net.Uri.fromFile(file).toString(),MockPhotoKind.BAR_GALLERY))))
+                repo.submitRegistrationDraftLive()
+                val body = fixture.callsTo("applyForBar").single().args.last() as Map<*, *>
+                val proposedBar = body["proposedBar"] as Map<*, *>
+                assertEquals(number,body["contactPhone"])
+                assertEquals(businessPhone,proposedBar["phone"])
+                assertEquals(public,proposedBar["phonePublic"])
+                assertEquals(linked && public,body["contactPhonePublic"])
+            }
+        } finally {
+            file.delete()
+        }
+    }
 }

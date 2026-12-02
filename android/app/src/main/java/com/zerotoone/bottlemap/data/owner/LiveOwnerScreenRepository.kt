@@ -956,8 +956,7 @@ class LiveOwnerScreenRepository(
             "representativeName" to draft.representativeName,
             "openingDate" to draft.openingDateIso,
             "contactPhone" to draft.contactPhone,
-            // Consent covered this same number, not an unrelated private contact.
-            "contactPhonePublic" to (draft.phonePublic==true && draft.storePhone==draft.contactPhone),
+            "contactPhonePublic" to draft.contactPhonePublic,
         )
         if(draft.kind == MockApplicationKind.EXISTING_BAR) {
             body["barId"] = requireNotNull(draft.existingBarId)
@@ -969,7 +968,8 @@ class LiveOwnerScreenRepository(
                 "name" to draft.proposedBarName,
                 "address" to listOf(draft.proposedBarAddress, draft.proposedBarAddressDetail)
                     .filter { it.isNotBlank() }.joinToString(" "),
-                "phone" to draft.storePhone.takeIf { it.isNotBlank() },
+                // Explicitly linked contacts use the server's owner-contact fallback.
+                "phone" to draft.proposedBusinessPhone,
                 "phonePublic" to requireNotNull(draft.phonePublic),
             )
         }
