@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core import PydanticCustomError
 
+from app.schemas.bar import BarStatusValue
 from app.schemas.common import Latitude, Longitude, UtcDateTime
 
 BarChangeRequestStatusValue = Literal["pending", "approved", "rejected", "canceled"]
@@ -24,6 +25,11 @@ class BarChangeRequestInput(BaseModel):
     )
     latitude: float | None = Field(default=None, ge=-90, le=90, description="Sent together with `longitude`")
     longitude: float | None = Field(default=None, ge=-180, le=180, description="Sent together with `latitude`")
+    phone: str | None = Field(
+        default=None,
+        max_length=30,
+        description="The new bar phone; null or blank asks to remove it. Left out, the phone is not requested",
+    )
 
     @field_validator("name", "address", "latitude", "longitude")
     @classmethod
@@ -32,6 +38,11 @@ class BarChangeRequestInput(BaseModel):
         if value is None:
             raise PydanticCustomError("null_not_allowed", "이 항목은 비울 수 없습니다.")
         return value
+
+    @field_validator("phone")
+    @classmethod
+    def _blank_to_null(cls, value: str | None) -> str | None:
+        return value or None
 
 
 class BarChangeRejectInput(BaseModel):
@@ -55,6 +66,11 @@ class RequestedBarValues(BaseModel):
         "requested `address`"
     )
     longitude: float | None = Field(description="Set exactly when `latitude` is")
+    phone: str | None = Field(description="The requested new phone; null when the phone is not requested or is to be removed")
+    phoneRemoved: bool = Field(
+        description="Whether the request removes the bar's phone. With `phone` null and this false, the phone is "
+        "not part of the request"
+    )
 
 
 class CurrentBarValues(BaseModel):
@@ -62,7 +78,8 @@ class CurrentBarValues(BaseModel):
     address: str
     latitude: Latitude
     longitude: Longitude
-    status: Literal["active", "inactive"]
+    phone: str | None = Field(description="The bar's phone now, also while hidden from customers; null when none")
+    status: BarStatusValue
 
 
 class ChangeRequester(BaseModel):
@@ -84,6 +101,10 @@ class BarChangeRequestResponse(BaseModel):
     reviewedAt: UtcDateTime | None = Field(description="When an operator approved or rejected it")
     canceledAt: UtcDateTime | None = Field(
         description="When the owner canceled it, or the ownership ended and canceled it"
+    )
+    dismissedAt: UtcDateTime | None = Field(
+        description="When the requester hid it (spec 3.20.9); owners never get hidden requests, so only operators "
+        "see a value"
     )
     createdAt: UtcDateTime
 

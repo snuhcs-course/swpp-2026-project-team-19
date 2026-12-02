@@ -6,6 +6,7 @@ import { ApplicationsPage } from "../owner/ApplicationsPage";
 import { BarsPage } from "../owner/BarsPage";
 import { BarHomePage } from "../bar/BarHomePage";
 import { BarChangePage } from "../bar/BarChangePage";
+import { BarClosePage } from "../bar/BarClosePage";
 import { BarInfoPage } from "../bar/BarInfoPage";
 import { BarPhotosPage } from "../bar/BarPhotosPage";
 import { BarStatusPage } from "../bar/BarStatusPage";
@@ -38,6 +39,7 @@ export const ownerRoutes: RouteObject[] = [
       { path: "bars/:barId", element: <RequireOwnedBar>{(bar) => <BarHomePage bar={bar} />}</RequireOwnedBar> },
       { path: "bars/:barId/info", element: <RequireOwnedBar>{(bar) => <BarInfoPage bar={bar} />}</RequireOwnedBar> },
       { path: "bars/:barId/info/change", element: <RequireOwnedBar>{(bar) => <BarChangePage bar={bar} />}</RequireOwnedBar> },
+      { path: "bars/:barId/close", element: <RequireOwnedBar>{(bar) => <BarClosePage bar={bar} />}</RequireOwnedBar> },
       { path: "bars/:barId/photos", element: <RequireOwnedBar>{(bar) => <BarPhotosPage bar={bar} />}</RequireOwnedBar> },
       { path: "bars/:barId/status", element: <RequireOwnedBar>{(bar) => <BarStatusPage bar={bar} />}</RequireOwnedBar> },
       { path: "bars/:barId/menu", element: <RequireOwnedBar>{(bar) => <MenuPage bar={bar} />}</RequireOwnedBar> },

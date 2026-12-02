@@ -117,7 +117,7 @@ def test_the_former_owner_no_longer_manages_the_bar(client, auth, owner_auth, ba
     remove(client, auth, bar.id)
 
     assert error_of(client.get(f"/api/bars/{bar.id}", headers=owner_auth)) == (403, "FORBIDDEN")
-    assert client.get("/api/me/bars", headers=owner_auth).json() == {"items": []}
+    assert client.get("/api/me/bars", headers=owner_auth).json() == {"items": [], "closedBars": []}
     assert client.get(f"/api/bars/{bar.id}", headers=auth).json()["owner"] is None
     [found] = client.get("/api/search/bar-names", params={"query": "관악"}).json()["items"]
     assert found["hasOwner"] is False
@@ -208,7 +208,7 @@ def test_the_owner_ends_their_own_ownership(client, db_session, owner_auth, bar,
 def test_after_ending_it_the_owner_no_longer_manages_the_bar(client, db_session, auth, owner_auth, bar, ownership):
     remove(client, owner_auth, bar.id)
 
-    assert client.get("/api/me/bars", headers=owner_auth).json() == {"items": []}
+    assert client.get("/api/me/bars", headers=owner_auth).json() == {"items": [], "closedBars": []}
     assert error_of(client.get(f"/api/bars/{bar.id}", headers=owner_auth)) == (403, "FORBIDDEN")
     detail = client.get(f"/api/bars/{bar.id}", headers=auth).json()
     assert detail["owner"] is None

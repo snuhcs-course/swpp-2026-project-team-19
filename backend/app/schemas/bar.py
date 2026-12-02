@@ -9,6 +9,8 @@ from app.schemas.common import Latitude, Longitude, UtcDateTime
 
 MAX_TAGS = 5
 PhoneSource = Literal["bar", "owner_contact"]
+# Spec 2.3 `BarStatus`. `closed` is set only by closing the bar (3.21.1), never through PATCH.
+BarStatusValue = Literal["active", "inactive", "closed"]
 PHONE_SOURCE_DESCRIPTION = (
     "Where the phone customers see comes from: `bar` is the bar's own phone, shown while `phonePublic`; "
     "`owner_contact` the current owner's contact phone, shown only with their consent while the bar has no phone. "
@@ -58,7 +60,7 @@ class BarSummary(BaseModel):
     latitude: Latitude
     longitude: Longitude
     phone: str | None
-    status: Literal["active", "inactive"]
+    status: BarStatusValue
     activeMenuImport: ActiveMenuImport | None = Field(
         description="The bar's unfinished import, to continue it without another request; null when none"
     )
@@ -88,6 +90,12 @@ class BarOwnerSummary(BaseModel):
     email: str | None
     displayName: str | None
     ownerSince: UtcDateTime = Field(description="When the owner application was approved")
+
+
+class BarCloser(BaseModel):
+    userId: UUID
+    email: str | None
+    displayName: str | None
 
 
 class BarDetail(BarSummary):
@@ -125,12 +133,26 @@ class BarDetail(BarSummary):
         "`phone` is null (`contactPhonePublic` of their application); changed with PATCH. null when the bar has "
         "no owner"
     )
+    closedAt: UtcDateTime | None = Field(description="When the bar was closed (spec 3.21.1); null unless it is closed")
+    closedBy: BarCloser | None = Field(description="Who closed the bar, its owner or an operator; null unless closed")
     createdAt: UtcDateTime
     updatedAt: UtcDateTime
 
 
+class ClosedBarCard(BaseModel):
+    """A bar the caller owned until it was closed (spec 3.21.3): its name and closing date, nothing to manage."""
+
+    barId: UUID
+    name: str
+    closedAt: UtcDateTime
+
+
 class MyBarsResponse(BaseModel):
     items: list[BarDetail] = Field(description="Bars the caller currently owns, sorted by name")
+    closedBars: list[ClosedBarCard] = Field(
+        description="Bars whose ownership by the caller ended when they were closed, not hidden by the caller; "
+        "latest closing first. Builds that do not know it ignore it"
+    )
 
 
 class BarUpdateInput(BaseModel):

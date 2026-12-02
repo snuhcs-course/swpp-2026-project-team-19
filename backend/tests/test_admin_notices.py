@@ -228,6 +228,13 @@ def test_a_change_request_names_the_bar_and_what_changes(client, notifier, owner
     assert_no_private_data(notifier.sent[0])
 
 
+def test_a_phone_change_says_phone_without_the_number(client, notifier, owner):
+    assert request_change(client, owner, {"phone": "02-111-2222"}).status_code == 201
+
+    assert "- 업장 정보 변경 요청 (전화번호): Seorosang" in notifier.sent[0]
+    assert "02-111-2222" not in notifier.sent[0]
+
+
 def test_a_location_correction_says_only_location(client, notifier, owner):
     assert request_change(client, owner, {"latitude": 37.4791, "longitude": 126.951}).status_code == 201
 

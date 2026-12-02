@@ -166,8 +166,10 @@ def test_the_owner_and_an_operator_hide_and_show_the_phone(client, db_session, s
 @pytest.mark.parametrize("body", [{}, {"description": "조용한 바"}, {"phone": "02-111-2222"}, {"phone": None}])
 def test_leaving_it_out_keeps_a_hidden_phone_hidden(client, db_session, supabase, owner_user, operator, body):
     bar = owned_bar(db_session, owner_user, operator, phone=BAR_PHONE, public=False, consented=True)
+    # Only an operator changes the phone itself (spec 3.20); an owner's is a change request.
+    caller = OPERATOR_SUBJECT if "phone" in body else OWNER_SUBJECT
 
-    response = patch(client, bearer(supabase, OWNER_SUBJECT), bar, body)
+    response = patch(client, bearer(supabase, caller), bar, body)
 
     assert response.status_code == 200, response.text
     assert response.json()["phonePublic"] is False
@@ -177,7 +179,8 @@ def test_leaving_it_out_keeps_a_hidden_phone_hidden(client, db_session, supabase
 def test_a_new_phone_of_a_hidden_bar_stays_hidden(client, db_session, supabase, owner_user, operator):
     bar = owned_bar(db_session, owner_user, operator, phone=BAR_PHONE, public=False, consented=True)
 
-    patch(client, bearer(supabase, OWNER_SUBJECT), bar, {"phone": "02-111-2222"})
+    # By an operator: an owner's new phone is a change request (spec 3.20), applied as an operator's would be.
+    assert patch(client, bearer(supabase, OPERATOR_SUBJECT), bar, {"phone": "02-111-2222"}).status_code == 200
 
     assert customer_phone(client, bar) == (None, None)
 
@@ -187,7 +190,7 @@ def test_removing_a_hidden_phone_brings_back_the_consented_contact_phone(
 ):
     bar = owned_bar(db_session, owner_user, operator, phone=BAR_PHONE, public=False, consented=True)
 
-    response = patch(client, bearer(supabase, OWNER_SUBJECT), bar, {"phone": None})
+    response = patch(client, bearer(supabase, OPERATOR_SUBJECT), bar, {"phone": None})
 
     assert (response.json()["customerPhone"], response.json()["customerPhoneSource"]) == (CONTACT, "owner_contact")
     assert customer_phone(client, bar) == (CONTACT, "owner_contact")

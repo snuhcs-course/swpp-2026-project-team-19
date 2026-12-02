@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_clock
@@ -24,6 +24,7 @@ from app.services.bar_change_requests import (
     approve_change_request,
     cancel_change_request,
     create_change_request,
+    dismiss_change_request,
     list_bar_change_requests,
     list_change_requests,
     reject_change_request,
@@ -52,15 +53,16 @@ _NOT_PENDING = (
     "/bars/{barId}/change-requests",
     response_model=BarChangeRequestResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Ask an operator to change the bar's name, address or location",
+    summary="Ask an operator to change the bar's name, address, location or phone",
     description=(
         "The bar's current owner; inactive bars too. An owner's change to these fields takes effect only when an "
         "operator approves it (`PATCH /api/bars/{barId}` refuses it with `CHANGE_REQUIRES_APPROVAL`). Operators "
         "change them directly with that PATCH, so an operator who does not own the bar gets `403`.\n\n"
-        "- Send only the fields to change, with the rules of `PATCH /api/bars/{barId}`: none may be null, "
-        "`latitude` and `longitude` come together, and a new `address` brings both.\n"
+        "- Send only the fields to change, with the rules of `PATCH /api/bars/{barId}`: `latitude` and "
+        "`longitude` come together, and a new `address` brings both. Only `phone` may be null or blank, which "
+        "asks to remove the bar's phone; `phonePublic` is not part of a request and stays as it is.\n"
         "- Only the values that differ from the bar's are stored, in `requested`; a new address keeps its "
-        "coordinates. Nothing different is `NO_CHANGES`.\n"
+        "coordinates. `requested.phoneRemoved` marks a phone removal. Nothing different is `NO_CHANGES`.\n"
         "- One pending request per bar: cancel it to send another.\n"
         "- Checks, first failure answering: token, bar (`404`), caller is an operator or the owner (`403`), field "
         "rules (`422`), under the bar row lock the caller is the current owner (`403`), no pending request "
@@ -95,8 +97,9 @@ def post_bar_change_request(
     summary="A bar's change requests",
     description=(
         "Operator or the bar's owner. Newest first, every status, without pages. An operator gets all of the "
-        "bar's requests; an owner only the ones they made, not a former owner's. The owner screen shows "
-        "\"in review\" while the first item is `pending`."
+        "bar's requests, hidden ones too (`dismissedAt`); an owner only the ones they made and have not hidden, "
+        "not a former owner's. The owner screen shows \"in review\" while the first item is `pending`, and the "
+        "rejection reason while it is `rejected`."
     ),
     responses=error_responses(_UNAUTHENTICATED, _NOT_MANAGER, _BAR_NOT_FOUND, AUTH_UNAVAILABLE),
 )
@@ -131,6 +134,38 @@ def cancel_bar_change_request(
     clock: Callable[[], datetime] = Depends(get_clock),
 ) -> BarChangeRequestResponse:
     return cancel_change_request(session, principal, change_request_id, now=clock())
+
+
+@router.post(
+    "/bar-change-requests/{changeRequestId}/dismiss",
+    status_code=204,
+    response_class=Response,
+    summary="Hide your rejected or canceled change requests",
+    description=(
+        "The owner who made the request; no request body. Hides this request and every older rejected or "
+        "canceled one of theirs for the bar from their list (on every device), so an older rejection does not "
+        "come back as the newest. The requests themselves do not change and operators still see them. "
+        "Answers `204` without a body, also when hidden before, since a request carries the bar's current "
+        "values. Someone else's request is `404`; a pending or approved one is `409`."
+    ),
+    responses=error_responses(
+        _UNAUTHENTICATED,
+        (404, "`BAR_CHANGE_REQUEST_NOT_FOUND`: no such request, someone else's, or a malformed id."),
+        (
+            409,
+            "`INVALID_CHANGE_REQUEST_STATE`: the request is `pending` or `approved`; `details.status` is its status.",
+        ),
+        AUTH_UNAVAILABLE,
+    ),
+)
+def dismiss_bar_change_request(
+    change_request_id: ChangeRequestId,
+    principal: Principal = Depends(get_current_user),
+    session: Session = Depends(get_session),
+    clock: Callable[[], datetime] = Depends(get_clock),
+) -> Response:
+    dismiss_change_request(session, principal, change_request_id, now=clock())
+    return Response(status_code=204)
 
 
 @router.get(
@@ -174,7 +209,8 @@ def read_change_requests(
     description=(
         "Operator only; no request body. Applies the `requested` values to the bar under its row lock, also when "
         "the bar is inactive or was changed meanwhile, and moves the bar's `updatedAt` when a value changed. "
-        "`current` in the response shows the bar after the change.\n\n"
+        "A `phoneRemoved` request removes the bar's phone; `phonePublic` stays. `current` in the response shows "
+        "the bar after the change.\n\n"
         "- Checks, first failure answering: operator (`403`), the operator's users row and the request "
         "(`404`), its status (`409`)."
     ),

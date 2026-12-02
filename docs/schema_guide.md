@@ -72,7 +72,8 @@
 6. 거절하면 사유를 `rejection_reason`에 남긴다. 신청자는 대기 중인 신청을 직접 취소할 수 있다. 거절되거나 취소되면 신청 메뉴판 사진의 행과 파일, 대표 사진의 컬럼과 파일을 삭제한다. 거절되거나 취소된 사용자는 새 신청을 낼 수 있다.
 7. 승인된 업주는 자기 업장의 정보 수정과 메뉴 등록·검수·반영을 할 수 있다. 권한은 매 요청 `bar_owners`에서 확인하므로 승인이나 해제가 다음 요청부터 반영된다.
 8. 운영자는 업주 관계를 해제할 수 있다. 행을 지우지 않고 `revoked_at`을 기록한다.
-9. 업주가 업장 이름, 주소, 좌표를 바꾸려면 `bar_change_requests`에 변경 요청을 낸다(5.9). 운영자가 승인하면 같은 트랜잭션에서 `bars`에 반영한다. 운영자는 이 값들을 요청 없이 바로 바꾼다.
+9. 업주가 업장 이름, 주소, 좌표, 전화번호를 바꾸려면 `bar_change_requests`에 변경 요청을 낸다(5.9). 운영자가 승인하면 같은 트랜잭션에서 `bars`에 반영한다. 운영자는 이 값들을 요청 없이 바로 바꾼다.
+10. 매장이 문을 닫으면 업주나 운영자가 폐업으로 처리한다(API 명세 3.21). `bars.status = closed`와 폐업 시각, 처리한 사람을 기록하고, 같은 트랜잭션에서 업주 관계를 해제하며(`ended_by_closure = true`) 대기 중인 변경 요청과 미완료 메뉴 등록 작업을 취소하며, 열린 메뉴 항목 확인을 `dismissed`로 닫는다. 메뉴, 사진, 신청 이력은 지우지 않고, 대기 중인 기존 업장 업주 신청은 운영자가 거절한다. 운영자만 다시 열 수 있고(`inactive`로), 업주는 다시 신청한다.
 
 구체적인 요청·응답 형식은 API 명세의 업주 신청과 승인 절을 따른다.
 
@@ -92,7 +93,8 @@
 | 값 | 의미 | 필요한 이유 |
 |---|---|---|
 | `active` | 검색과 서비스에 사용할 수 있는 업장 | 현재 운영 중인 업장만 노출할 수 있다. |
-| `inactive` | 폐업 중단 또는 임시 비활성 업장 | 업장 데이터를 삭제하지 않고 검색에서 제외한다. |
+| `inactive` | 비공개 업장. 업주나 운영자가 다시 `active`로 바꿀 수 있다 | 업장 데이터를 삭제하지 않고 잠시 검색에서 제외한다. |
+| `closed` | 폐업 업장(API 명세 3.21). 업주가 없고, 운영자만 `inactive`로 되돌린다 | 문을 닫은 매장을 비공개와 구분해 업주 관리를 끝내고, 데이터는 지우지 않는다. |
 
 ### 4.3 import_status
 
@@ -277,7 +279,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 |---|---|
 | `open` | 운영자가 아직 처리하지 않음 |
 | `resolved` | 운영자가 처리함 |
-| `dismissed` | 처리하기 전에 항목이 메뉴판에서 빠져 닫힘 |
+| `dismissed` | 처리하기 전에 항목이 메뉴판에서 빠지거나 업장이 폐업해(API 명세 3.21.1) 닫힘 |
 
 ### 4.23 menu_item_check_resolution
 
@@ -299,7 +301,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `pending` | 운영자 결정 대기. 업장당 하나만 있을 수 있다 |
 | `approved` | 운영자가 승인함. 요청한 값이 `bars`에 반영되었다 |
 | `rejected` | 운영자가 반려함. `rejection_reason`을 업주에게 보여 준다 |
-| `canceled` | 업주가 대기 중에 취소했거나, 업주 관계가 해제되어 함께 취소됨 |
+| `canceled` | 업주가 대기 중에 취소했거나, 업주 관계가 해제되거나 업장이 폐업해 함께 취소됨 |
 
 `approved`, `rejected`, `canceled`는 최종 상태이며 다시 바뀌지 않는다.
 
@@ -337,7 +339,9 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `description` | `varchar(100)`, nullable | `싱글몰트 위주의 조용한 바` | 업장 한 줄 소개다. 업주나 운영자가 업장 수정(API 명세 3.7)으로 정하고, 앞뒤 공백을 지운 값을 저장하며 공백뿐이면 null이다. 줄바꿈을 허용하고 이스케이프 없이 받은 그대로 저장한다. 업장을 만들 때(생성, 신청 승인)는 받지 않아 null이다. 고객 업장 상세(API 명세 3.9)에 나온다. |
 | `default_pour_ml` | `smallint`, nullable, CHECK 1~999 | `30` | 업주가 정한 매장 기본 잔 용량이다. 메뉴 직접 편집과 검수 화면이 잔 옵션의 용량 입력 칸을 미리 채우는 데만 쓴다. 백엔드가 게시 메뉴에 자동으로 적용하지 않으며, 바꿔도 이미 게시된 옵션은 바뀌지 않는다. |
 | `tags` | `varchar(24)[]`, NOT NULL, 기본 `{}` | `{싱글몰트,조용한 분위기}` | 매장 태그를 표시 순서대로 저장한다. 최대 5개이고, 태그마다 앞뒤 공백을 지운 1~24자이며 줄바꿈과 제어 문자가 없고, 대소문자를 무시해도 서로 다르다. 업주나 운영자가 업장 수정(API 명세 3.7)으로 목록 전체를 바꾼다. 자유 입력이며 검색에는 쓰지 않는다. 검색에 쓰게 되면 별도 테이블이나 GIN 인덱스를 검토한다. |
-| `status` | `bar_status`, NOT NULL, 기본 `active` | `active` | 폐업 또는 서비스 제외 업장을 삭제하지 않고 비활성화한다. |
+| `status` | `bar_status`, NOT NULL, 기본 `active` | `active` | 비공개(`inactive`)나 폐업(`closed`) 업장을 삭제하지 않고 검색에서 뺀다(4.2). |
+| `closed_at` | `timestamptz`, nullable | `2026-12-02T09:00:00Z` | 폐업 시각(API 명세 3.21.1)이다. `status = closed`일 때만 값이 있다(CHECK). 다시 열면(3.21.2) 지운다. |
+| `closed_by_user_id` | `uuid`, nullable, FK → `users.id` | 업주 또는 운영자 ID | 폐업을 처리한 사람이다. `closed_at`과 함께 값이 있거나 함께 `null`이다(CHECK). |
 | `created_at` | `timestamptz`, NOT NULL | `2026-09-28T03:10:00Z` | 업장 등록 시점이다. |
 | `updated_at` | `timestamptz`, NOT NULL | `2026-09-28T04:10:00Z` | 주소 전화번호 등의 최종 변경 시점이다. |
 
@@ -403,9 +407,11 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `application_id` | `uuid`, NOT NULL, UNIQUE, FK → `bar_owner_applications.id` | 승인한 신청 ID | 이 관계를 만든 신청이다. 신청 하나는 관계 하나만 만든다. |
 | `created_at` | `timestamptz`, NOT NULL | `2026-10-14T05:00:00Z` | 승인으로 관계가 시작된 시각이다. |
 | `revoked_at` | `timestamptz`, nullable | `null` | 관계가 해제된 시각이다. 운영자가 해제하거나 업주가 스스로 관리를 끝낸 시각이다. `null`이면 현재 업주다. |
-| `revoked_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 또는 업주 본인 ID | 관계를 해제한 사람이다. 운영자가 해제하면 그 운영자, 업주가 스스로 관리를 끝내면 업주 본인이다(API 3.11.10). |
+| `revoked_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 또는 업주 본인 ID | 관계를 해제한 사람이다. 운영자가 해제하면 그 운영자, 업주가 스스로 관리를 끝내면 업주 본인이다(API 3.11.10). 폐업으로 끝났으면 폐업을 처리한 사람이다. |
+| `ended_by_closure` | `boolean`, NOT NULL, 기본 `false` | `false` | 업장 폐업(API 명세 3.21.1)으로 관계가 끝났는지다. `true`이면 `revoked_at`이 있다(CHECK). 이전 업주의 내 매장 목록에 폐업 카드를 보여 주는 데 쓴다. |
+| `closure_card_hidden_at` | `timestamptz`, nullable | `null` | 이전 업주가 폐업 카드를 숨긴 시각(API 명세 3.21.3)이다. `ended_by_closure = true`일 때만 값이 있을 수 있다(CHECK). 숨겨도 관계 기록은 그대로다. |
 
-**핵심 제약:** 한 업장에는 현재 업주(`revoked_at`이 `null`인 행)가 최대 한 명이다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `revoked_at IS NULL`)와 승인, 해제 시 업장 행 잠금으로 보장한다. 해제는 행을 지우지 않고 `revoked_at`을 기록해 이력을 남기며, `revoked_at`과 `revoked_by_user_id`는 함께 값이 있거나 함께 `null`이다. 해제하면 같은 트랜잭션에서 그 업장의 대기 중인 변경 요청도 취소한다(5.9). 업주가 되어도 `users.user_type`은 바뀌지 않는다.
+**핵심 제약:** 한 업장에는 현재 업주(`revoked_at`이 `null`인 행)가 최대 한 명이다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `revoked_at IS NULL`)와 승인, 해제 시 업장 행 잠금으로 보장한다. 해제는 행을 지우지 않고 `revoked_at`을 기록해 이력을 남기며, `revoked_at`과 `revoked_by_user_id`는 함께 값이 있거나 함께 `null`이다. 해제하면 같은 트랜잭션에서 그 업장의 대기 중인 변경 요청도 취소한다(5.9). 폐업(API 명세 3.21.1)도 업주 관계를 해제하며, 이때 `ended_by_closure = true`이고, `revoked_at`에는 업장의 `closed_at`과 똑같은 값(같은 트랜잭션에서 한 번 정한 시각)을 쓴다. 이전 업주의 폐업 카드(3.21.3)는 업장이 지금 폐업 상태이고 이 두 값이 맞는 행으로 찾는다. 다시 열면(3.21.2) 업장이 폐업 상태가 아니므로 카드가 사라진다. 업주가 되어도 `users.user_type`은 바뀌지 않는다.
 
 **필요한 이유:** 업주 권한은 업장마다 다르므로 전역 `user_type`으로 표현할 수 없다. 신청과 관계를 나누면 신청 이력(증빙, 거절 사유)과 현재 권한을 따로 관리할 수 있고, 권한 검사는 작은 관계 테이블만 조회하면 된다.
 
@@ -506,7 +512,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 
 ### 5.9 bar_change_requests
 
-**역할:** 업주가 요청한 업장 이름, 주소, 좌표 변경을 운영자가 승인하기 전까지 보관한다(API 명세 3.20). 승인하면 요청한 값을 `bars`에 반영한다.
+**역할:** 업주가 요청한 업장 이름, 주소, 좌표, 전화번호 변경을 운영자가 승인하기 전까지 보관한다(API 명세 3.20). 승인하면 요청한 값을 `bars`에 반영한다.
 
 | 컬럼 | 타입과 제약 | 예시 | 설명과 필요한 이유 |
 |---|---|---|---|
@@ -516,20 +522,23 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `name` | `varchar(150)`, nullable | `신림 몰트 하우스` | 요청한 업장명이다. 요청하지 않았으면 `null`이다. |
 | `address` | `varchar(500)`, nullable | `서울특별시 관악구 신림로 2 3층` | 요청한 주소다. 요청하지 않았으면 `null`이다. 주소를 요청하면 좌표도 함께 있다. |
 | `latitude`, `longitude` | `numeric(9,6)`, nullable | `37.484102`, `126.929815` | 요청한 좌표다. 둘 다 있거나 둘 다 `null`이다. 주소 없이 좌표만 요청해 위치를 보정할 수 있다. |
+| `phone_requested` | `boolean`, NOT NULL, 기본 `false` | `true` | 전화번호가 요청에 들어 있는지다. `phone`이 `null`인 것만으로는 "번호 제거"와 "번호를 요청하지 않음"을 구분할 수 없어서 따로 둔다. |
+| `phone` | `varchar(30)`, nullable | `02-1234-5678` | 요청한 새 전화번호다. `phone_requested = true`이고 `null`이면 번호 제거 요청이다. `phone_requested = false`이면 늘 `null`이다(CHECK). API 응답과는 `requested.phone = phone`, `requested.phoneRemoved = phone_requested AND phone IS NULL`로 대응한다(API 명세 3.20.1). |
 | `status` | `bar_change_request_status`, NOT NULL, 기본값 `pending` | `pending` | 4.24. |
 | `rejection_reason` | `varchar(500)`, nullable | `간판의 이름과 다릅니다.` | 운영자의 반려 사유다. 업주에게 그대로 보여 준다. |
 | `reviewed_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 ID | 승인하거나 반려한 운영자다. |
 | `reviewed_at` | `timestamptz`, nullable | `2026-12-01T09:00:00Z` | 승인하거나 반려한 시각이다. |
 | `canceled_by_user_id` | `uuid`, nullable, FK → `users.id` | 업주 ID | 취소한 사람이다. 업주가 취소하면 업주 본인, 업주 관계 해제로 취소되면 해제한 사람(운영자 또는 업주 본인)이다. |
 | `canceled_at` | `timestamptz`, nullable | `2026-12-01T09:00:00Z` | 취소된 시각이다. |
+| `dismissed_at` | `timestamptz`, nullable | `null` | 요청한 업주가 화면에서 숨긴 시각(API 명세 3.20.9)이다. `rejected`나 `canceled`일 때만 값이 있을 수 있다(CHECK). 숨길 때 같은 업주가 같은 업장에 낸 더 오래된 반려와 취소 요청도 함께 숨기며, 이미 숨긴 요청의 시각은 바꾸지 않는다. 숨겨도 상태와 사유는 그대로이고, 운영자는 계속 본다. |
 | `created_at` | `timestamptz`, NOT NULL | `2026-12-01T08:00:00Z` | 요청한 시각이다. |
 
 **핵심 제약:**
 
-- 요청할 때 업장의 현재 값과 다른 값만 저장한다. 그래서 `name`이나 좌표 중 하나 이상은 값이 있다. 좌표는 저장하는 소수 6자리로 맞춘 뒤 비교한다. 주소를 바꾸는 요청은 좌표가 업장과 같아도 함께 저장해, 승인했을 때 지도 위치가 확인하지 않은 주소에 남지 않게 한다. CHECK 제약: 값이 하나 이상, 위도와 경도는 함께, 주소가 있으면 좌표도 있음, 좌표 범위(`bars`와 같음).
+- 요청할 때 업장의 현재 값과 다른 값만 저장한다. 그래서 `name`, 좌표, 전화번호(`phone_requested`) 중 하나 이상은 있다. 좌표는 저장하는 소수 6자리로 맞춘 뒤 비교한다. 주소를 바꾸는 요청은 좌표가 업장과 같아도 함께 저장해, 승인했을 때 지도 위치가 확인하지 않은 주소에 남지 않게 한다. CHECK 제약: 값이 하나 이상, 위도와 경도는 함께, 주소가 있으면 좌표도 있음, 좌표 범위(`bars`와 같음), 전화번호를 요청하지 않았으면 `phone`이 `null`, 숨김은 `rejected`나 `canceled`일 때만.
 - 업장당 `pending`은 하나다. PostgreSQL 부분 unique 인덱스(`bar_id` WHERE `status = 'pending'`)로 보장한다. 요청 생성, 취소, 승인, 반려는 모두 업장 행을 먼저 잠근 뒤 요청 행을 잠그므로 차례로 처리된다.
 - `rejection_reason`은 `rejected`일 때만, `reviewed_by_user_id`와 `reviewed_at`은 `approved`와 `rejected`일 때만, `canceled_by_user_id`와 `canceled_at`은 `canceled`일 때만 값이 있다(CHECK).
-- 업주 관계를 해제하면(5.4, API 3.11.10) 같은 트랜잭션에서 그 업장의 `pending` 요청을 `canceled`로 바꾼다. 다음 업주가 이전 업주의 요청을 물려받지 않게 하기 위해서다. 그래서 `pending` 요청은 늘 현재 업주의 것이다. 업장을 비활성화(`bars.status = inactive`)해도 요청은 그대로 남는다. 업주는 비활성 업장도 계속 관리하기 때문이다.
+- 업주 관계를 해제하거나 업장을 폐업하면(5.4, API 3.11.10, 3.21.1) 같은 트랜잭션에서 그 업장의 `pending` 요청을 `canceled`로 바꾼다. 다음 업주가 이전 업주의 요청을 물려받지 않게 하기 위해서다. 그래서 `pending` 요청은 늘 현재 업주의 것이다. 업장을 비활성화(`bars.status = inactive`)해도 요청은 그대로 남는다. 업주는 비활성 업장도 계속 관리하기 때문이다.
 - 승인은 업장 행을 잠근 뒤 요청한 값을 `bars`에 쓴다. 값이 실제로 바뀌면 `bars.updated_at`을 갱신한다. 운영자가 그 사이에 업장을 직접 고쳤더라도 승인하면 요청한 값이 반영된다.
 - 행은 지우지 않는다. 승인과 반려 이력을 남기기 위해서다.
 
@@ -741,7 +750,7 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `resolved_by_user_id` | `uuid`, nullable, FK → `users.id` | 운영자 ID | 처리한 운영자다. `users` 행이 없는 임시 로그인 운영자와 `dismissed`는 `null`이다. |
 | `resolved_at` | `timestamptz`, nullable | `2026-11-13T15:00:00Z` | `resolved` 또는 `dismissed`가 된 시각이다. |
 
-**핵심 제약:** 한 항목에 `open`인 확인은 최대 하나다(`bar_menu_item_id`에 `status = open` 조건의 partial unique index). 현재 메뉴판에 있는 상품 없는 위스키 항목에는 항상 `unlinked` 또는 `unlinked_by_name` 이유의 열린 확인이 있다. 항목이 현재 메뉴판에서 빠지거나 `kind = other`가 되면 그 항목의 열린 확인을 같은 트랜잭션에서 `dismissed`로 바꾼다. 상품 없는 위스키가 운영자 처리 없이 상품에 연결되면, 다른 이유가 있으면 `unlinked`, `unlinked_by_name` 이유만 빼고, 없으면 이유는 그대로 두고 `dismissed`로 바꾼다. 그래서 `reasons`는 닫힌 뒤에도 비지 않는다. 이름을 고쳐 메뉴판의 줄이 다른 항목으로 옮겨 가면 그 줄의 열린 확인도 새 항목으로 옮기고, 새 항목에 이미 열린 확인이 있으면 이유와 버린 옵션을 그 확인에 더한 뒤 옮겨 온 확인은 `dismissed`로 바꾼다(API 명세 3.14.1, 3.18.1). `kind = other`인 항목에는 확인을 만들지 않는다. 열린 확인의 `bar_menu_item_id`에는 partial unique index(`WHERE status = 'open'`)를 두며, 처리하거나 닫힌 확인은 같은 항목에 여러 개 있을 수 있다.
+**핵심 제약:** 한 항목에 `open`인 확인은 최대 하나다(`bar_menu_item_id`에 `status = open` 조건의 partial unique index). 현재 메뉴판에 있는 상품 없는 위스키 항목에는 항상 `unlinked` 또는 `unlinked_by_name` 이유의 열린 확인이 있다. 폐업 업장만 예외이며, 폐업할 때 열린 확인을 `dismissed`로 닫고 다시 열 때 `unlinked` 확인을 새로 만든다(API 명세 3.21). 항목이 현재 메뉴판에서 빠지거나 `kind = other`가 되면 그 항목의 열린 확인을 같은 트랜잭션에서 `dismissed`로 바꾼다. 상품 없는 위스키가 운영자 처리 없이 상품에 연결되면, 다른 이유가 있으면 `unlinked`, `unlinked_by_name` 이유만 빼고, 없으면 이유는 그대로 두고 `dismissed`로 바꾼다. 그래서 `reasons`는 닫힌 뒤에도 비지 않는다. 이름을 고쳐 메뉴판의 줄이 다른 항목으로 옮겨 가면 그 줄의 열린 확인도 새 항목으로 옮기고, 새 항목에 이미 열린 확인이 있으면 이유와 버린 옵션을 그 확인에 더한 뒤 옮겨 온 확인은 `dismissed`로 바꾼다(API 명세 3.14.1, 3.18.1). `kind = other`인 항목에는 확인을 만들지 않는다. 열린 확인의 `bar_menu_item_id`에는 partial unique index(`WHERE status = 'open'`)를 두며, 처리하거나 닫힌 확인은 같은 항목에 여러 개 있을 수 있다.
 
 **필요한 이유:** 업주가 카탈로그를 몰라도 메뉴를 바로 게시하게 하면서, 상품 연결과 카탈로그 품질은 운영자가 한 줄씩 책임지게 한다. 미연결 위스키는 운영자가 연결하기 전까지 검색에 나오지 않으므로, 대기 목록은 오래된 것부터 빨리 처리한다. 확인 기록은 처리한 뒤에도 남겨 매칭이 어디서 틀렸는지 볼 수 있게 한다.
 

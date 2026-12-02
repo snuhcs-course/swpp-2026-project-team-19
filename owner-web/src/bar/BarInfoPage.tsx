@@ -18,7 +18,6 @@ import {
   barUpdate,
   canCreateTag,
   characterCount,
-  customerPhoneHint,
   dayOfHoursPath,
   fieldOfPath,
   formFromBar,
@@ -35,11 +34,12 @@ import { useLeaveGuard } from "./useLeaveGuard";
 import styles from "./bar.module.css";
 
 /**
- * /owner/bars/:barId/info: the bar's description, phone, default pour, regular hours and tags
+ * /owner/bars/:barId/info: the bar's description, default pour, regular hours and tags
  * (android/.../ui/owner/OwnerInfoHtmlV4Screen.kt), saved together with PATCH /api/bars/{barId} (spec 3.7,
  * 3.15.1). The photos are shown here and edited on their own screen, where each change is saved at once
- * (/bars/:barId/photos), as in the app. Name and address are not in this form: the owner asks an operator to
- * change them (spec 3.20), on /bars/:barId/info/change, and their request in review is shown here.
+ * (/bars/:barId/photos), as in the app. Name, address and phone are not in this form: the owner asks an operator
+ * to change them (spec 3.20), on /bars/:barId/info/change, and their request in review is shown here. Whether
+ * customers see the owner's contact phone (`ownerContactPhonePublic`) stays in the form, saved at once.
  */
 export function BarInfoPage({ bar }: { bar: OwnedBar }) {
   const detail = useBar(bar.barId);
@@ -84,7 +84,7 @@ function BarInfoForm({ bar }: { bar: BarDetail }) {
   const dirty = hasEdits(opened, form);
   const guard = useLeaveGuard(dirty, update.isPending);
 
-  const inputErrors = barInfoErrors(form, formFromBar(opened));
+  const inputErrors = barInfoErrors(form);
   const fieldError = (field: BarInfoField) => inputErrors[field] ?? serverErrors[field];
   const valid = Object.keys(inputErrors).length === 0;
   const ownBarTags = (myBars.data?.items ?? []).flatMap((item) => item.tags);
@@ -220,15 +220,6 @@ function BarInfoForm({ bar }: { bar: BarDetail }) {
             error={fieldError("defaultPourMl")}
             // OwnerInfoHtmlV4Screen.kt: digits only, at most three.
             onChange={(event) => change({ pourMl: event.currentTarget.value.replace(/\D/g, "").slice(0, 3) }, "defaultPourMl")}
-          />
-          <TextField
-            label="전화번호"
-            value={form.phone}
-            type="tel"
-            hint={customerPhoneHint(bar)}
-            error={fieldError("phone")}
-            // OwnerInfoHtmlV4Screen.kt: at most 30 characters.
-            onChange={(event) => change({ phone: event.currentTarget.value.slice(0, 30) }, "phone")}
           />
           {form.contactPhonePublic === null ? null : (
             <div className={styles.consent}>

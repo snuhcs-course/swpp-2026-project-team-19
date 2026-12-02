@@ -1,13 +1,18 @@
-from fastapi import APIRouter, Depends
+from collections.abc import Callable
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Response
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_base_url
+from app.api.deps import get_base_url, get_clock
 from app.core.security import Principal, get_current_user
 from app.db.session import get_session
 from app.models import User
 from app.schemas.bar import MyBarsResponse
 from app.schemas.errors import AUTH_UNAVAILABLE, error_responses
 from app.schemas.user import CurrentUserResponse, CurrentUserUpdateInput
+from app.services.bar_closure import closed_bar_cards, hide_closed_bar_card
 from app.services.bar_detail import my_bars
 from app.services.users import sync_current_user, update_display_name
 
@@ -74,7 +79,9 @@ def update_current_user(
         "Any signed-in user. The bars the caller currently owns (spec 3.11.9), by name, in the format of "
         "`GET /api/bars/{barId}`; empty when the caller owns none or has no users row yet. An operator gets "
         "only bars they own themselves (every bar is `GET /api/bars`). The app shows the owner menu when the "
-        "list is not empty."
+        "list is not empty.\n\n"
+        "`closedBars` are the bars whose ownership by the caller ended when they were closed (spec 3.21.3), "
+        "with their name and closing date only, latest first, until the caller hides them."
     ),
     responses=error_responses((401, "`UNAUTHENTICATED`: missing, invalid or expired token."), AUTH_UNAVAILABLE),
 )
@@ -83,7 +90,39 @@ def read_my_bars(
     session: Session = Depends(get_session),
     base_url: str = Depends(get_base_url),
 ) -> MyBarsResponse:
-    return MyBarsResponse(items=my_bars(session, principal, base_url=base_url))
+    return MyBarsResponse(
+        items=my_bars(session, principal, base_url=base_url), closedBars=closed_bar_cards(session, principal)
+    )
+
+
+@router.post(
+    "/me/closed-bars/{barId}/hide",
+    status_code=204,
+    response_class=Response,
+    summary="Hide a closed-bar card from my bars",
+    description=(
+        "Any signed-in user, for their own card of `closedBars` (spec 3.21.3). No request body. The bar, its "
+        "closing and the ownership record stay; only the card leaves `GET /api/me/bars`. Hiding again is `204` "
+        "too."
+    ),
+    responses=error_responses(
+        (401, "`UNAUTHENTICATED`: missing, invalid or expired token."),
+        (
+            404,
+            "`CLOSED_BAR_NOT_FOUND`: not one of the caller's closed-bar cards (no such bar, not closed or "
+            "reopened, the caller's ownership did not end with this closing, or a malformed id); `details.barId`.",
+        ),
+        AUTH_UNAVAILABLE,
+    ),
+)
+def hide_my_closed_bar(
+    bar_id: Annotated[str, Path(alias="barId", description="Bar id (UUID)")],
+    principal: Principal = Depends(get_current_user),
+    session: Session = Depends(get_session),
+    clock: Callable[[], datetime] = Depends(get_clock),
+) -> Response:
+    hide_closed_bar_card(session, principal, bar_id, now=clock())
+    return Response(status_code=204)
 
 
 def _current_user_response(user: User) -> CurrentUserResponse:

@@ -15,7 +15,7 @@ from app.services.bar_photo_links import cover_photo_id, cover_thumbnail_url
 from app.services.menu_import_upload import UNFINISHED_STATUSES
 from app.services.search import validate_query_text
 
-BarStatusFilter = Literal["active", "inactive", "all"]
+BarStatusFilter = Literal["active", "inactive", "closed", "all"]
 ImportStatusFilter = Literal["active", "uploaded", "processing", "ready_for_review", "applied", "failed", "canceled", "all"]
 
 

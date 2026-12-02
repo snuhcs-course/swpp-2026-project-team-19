@@ -115,7 +115,7 @@ describe("start screen (src/owner/entry.ts)", () => {
       }),
       http.get("/api/me/bars", () => {
         calls.push("bars");
-        return HttpResponse.json({ items: [] });
+        return HttpResponse.json({ closedBars: [], items: [] });
       }),
       http.get("/api/me/owner-applications", () => {
         calls.push("applications");
@@ -150,7 +150,7 @@ describe("start screen (src/owner/entry.ts)", () => {
       http.get("/api/me/bars", () =>
         failures-- > 0
           ? HttpResponse.json(errorBody("SERVICE_UNAVAILABLE"), { status: 503 })
-          : HttpResponse.json({ items: [bar(BAR_ID, "관악 위스키 바")] }),
+          : HttpResponse.json({ closedBars: [], items: [bar(BAR_ID, "관악 위스키 바")] }),
       ),
       http.get("/api/me/owner-applications", () => HttpResponse.json({ items: [] })),
     );
@@ -256,6 +256,7 @@ describe("sign-out and session end", () => {
       http.get("/api/me/owner-applications", () => HttpResponse.json({ items: [] })),
       http.get("/api/me/bars", ({ request }) =>
         HttpResponse.json({
+          closedBars: [],
           items: request.headers.get("Authorization") === "Bearer token-a" ? [bar(BAR_ID, "관악 위스키 바")] : [],
         }),
       ),
@@ -276,7 +277,7 @@ describe("sign-out and session end", () => {
     server.use(
       http.get("/api/me/bars", () => {
         barsCalls++;
-        return HttpResponse.json({ items: [bar(BAR_ID, "관악 위스키 바")] });
+        return HttpResponse.json({ closedBars: [], items: [bar(BAR_ID, "관악 위스키 바")] });
       }),
     );
     const gateway = new FakeGateway({ userId: "user-a" });

@@ -110,12 +110,13 @@ def test_the_owner_asks_for_a_new_name(client, db_session, owner_auth, bar, owne
     body = response.json()
     assert body["status"] == "pending"
     assert body["barId"] == str(bar.id)
-    assert body["requested"] == {"name": "신림 몰트 하우스", "address": None, "latitude": None, "longitude": None}
+    assert body["requested"] == {"name": "신림 몰트 하우스", "address": None, "latitude": None, "longitude": None, "phone": None, "phoneRemoved": False}
     assert body["current"] == {
         "name": "관악 위스키 바",
         "address": "관악 위스키 바 address",
         "latitude": 37.478,
         "longitude": 126.951,
+        "phone": "02-000-0000",
         "status": "active",
     }
     assert body["requestedBy"] == {
@@ -135,7 +136,7 @@ def test_a_new_address_comes_with_its_coordinates(client, db_session, owner_auth
     response = request_change(client, owner_auth, bar.id, NEW_PLACE)
 
     assert response.status_code == 201, response.text
-    assert response.json()["requested"] == {"name": None, **NEW_PLACE}
+    assert response.json()["requested"] == {"name": None, **NEW_PLACE, "phone": None, "phoneRemoved": False}
     row = stored(db_session, response.json()["changeRequestId"])
     assert (row.latitude, row.longitude) == (Decimal("37.484102"), Decimal("126.929815"))
 
@@ -145,13 +146,19 @@ def test_a_new_address_keeps_coordinates_equal_to_the_bars(client, owner_auth, b
 
     response = request_change(client, owner_auth, bar.id, body)
 
-    assert response.json()["requested"] == {"name": None, **body}
+    assert response.json()["requested"] == {"name": None, **body, "phone": None, "phoneRemoved": False}
 
 
 def test_coordinates_alone_correct_the_position(client, owner_auth, bar, ownership):
     response = request_change(client, owner_auth, bar.id, {"latitude": 37.4791, "longitude": 126.951})
 
-    assert response.json()["requested"] == {"name": None, "address": None, "latitude": 37.4791, "longitude": 126.951}
+    assert response.json()["requested"] == {
+        "name": None,
+        "address": None,
+        "latitude": 37.4791,
+        "longitude": 126.951,
+        "phone": None, "phoneRemoved": False,
+    }
 
 
 def test_only_the_values_that_differ_are_stored(client, owner_auth, bar, ownership):
@@ -160,7 +167,13 @@ def test_only_the_values_that_differ_are_stored(client, owner_auth, bar, ownersh
     response = request_change(client, owner_auth, bar.id, body)
 
     # The address is the bar's, so only the coordinates are asked for.
-    assert response.json()["requested"] == {"name": None, "address": None, "latitude": 37.4791, "longitude": 126.951}
+    assert response.json()["requested"] == {
+        "name": None,
+        "address": None,
+        "latitude": 37.4791,
+        "longitude": 126.951,
+        "phone": None, "phoneRemoved": False,
+    }
 
 
 @pytest.mark.parametrize(
@@ -191,7 +204,7 @@ def test_nothing_different_is_no_changes(client, db_session, owner_auth, bar, ow
         ({"name": "   "}, [("name", "STRING_TOO_SHORT")]),
         ({"name": "가" * 151}, [("name", "STRING_TOO_LONG")]),
         ({"latitude": 91, "longitude": 127.0}, [("latitude", "LESS_THAN_EQUAL")]),
-        ({"phone": "02-111-2222"}, [("phone", "EXTRA_FORBIDDEN")]),
+        ({"phonePublic": False}, [("phonePublic", "EXTRA_FORBIDDEN")]),
     ],
 )
 def test_the_field_rules_of_patch_apply(client, owner_auth, bar, ownership, body, errors):
@@ -634,15 +647,15 @@ def test_an_owner_patch_compares_with_the_bar_as_committed(db_session, bar, owne
     )
     assert bar.name == "관악 위스키 바"
     owner = Principal(kind="supabase", subject=OWNER_SUBJECT, claims={})
-    # The owner's form still holds the name they saw, sent with a phone edit.
-    patch = BarUpdateInput(name="관악 위스키 바", phone="02-111-2222")
+    # The owner's form still holds the name they saw, sent with a description edit.
+    patch = BarUpdateInput(name="관악 위스키 바", description="조용한 바")
 
     with pytest.raises(ApiError) as raised:
         update_bar(db_session, bar, patch, principal=owner, base_url="http://testserver/")
 
     assert [(e["path"], e["code"]) for e in raised.value.field_errors] == [("name", "CHANGE_REQUIRES_APPROVAL")]
     db_session.expire_all()
-    assert (bar.name, bar.phone) == ("운영자가 바꾼 이름", "02-000-0000")
+    assert (bar.name, bar.description) == ("운영자가 바꾼 이름", None)
 
 
 def test_an_owner_patch_never_writes_the_name_address_or_location(client, db_session, owner_auth, bar, ownership):
@@ -663,3 +676,174 @@ def test_an_owner_patch_never_writes_the_name_address_or_location(client, db_ses
     [written] = [s for s in statements if s.startswith("UPDATE bars")]
     assert "description" in written
     assert not any(column in written for column in ("name=", "address=", "latitude=", "longitude="))
+
+
+# ---- the phone (spec 3.20.2, 3.7) ----
+
+
+def test_the_owner_asks_for_a_new_phone(client, owner_auth, bar, ownership):
+    response = request_change(client, owner_auth, bar.id, {"phone": " 02-111-2222 "})
+
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["requested"] == {
+        "name": None,
+        "address": None,
+        "latitude": None,
+        "longitude": None,
+        "phone": "02-111-2222",
+        "phoneRemoved": False,
+    }
+    assert body["current"]["phone"] == "02-000-0000"
+
+
+@pytest.mark.parametrize("phone", [None, "", "   "])
+def test_the_owner_asks_to_remove_the_phone(client, db_session, owner_auth, bar, ownership, phone):
+    response = request_change(client, owner_auth, bar.id, {"phone": phone})
+
+    assert response.status_code == 201, response.text
+    assert (response.json()["requested"]["phone"], response.json()["requested"]["phoneRemoved"]) == (None, True)
+    row = stored(db_session, response.json()["changeRequestId"])
+    assert (row.phone_requested, row.phone) == (True, None)
+
+
+@pytest.mark.parametrize(
+    ("bar_phone", "sent"), [("02-000-0000", "02-000-0000"), (None, None)], ids=["same phone", "removing none"]
+)
+def test_a_phone_like_the_bars_is_no_change(client, db_session, owner_auth, bar, ownership, bar_phone, sent):
+    bar.phone = bar_phone
+    db_session.flush()
+
+    assert field_errors(request_change(client, owner_auth, bar.id, {"phone": sent})) == [("", "NO_CHANGES")]
+
+
+def test_a_phone_too_long_is_refused(client, owner_auth, bar, ownership):
+    assert field_errors(request_change(client, owner_auth, bar.id, {"phone": "0" * 31})) == [("phone", "STRING_TOO_LONG")]
+
+
+def test_approval_sets_the_phone_with_the_name(client, db_session, auth, owner_auth, bar, ownership):
+    change_request_id = request_change(client, owner_auth, bar.id, {"name": "새 이름", "phone": "02-111-2222"}).json()[
+        "changeRequestId"
+    ]
+
+    response = client.post(f"/api/bar-change-requests/{change_request_id}/approve", headers=auth)
+
+    assert response.status_code == 200, response.text
+    assert (response.json()["current"]["name"], response.json()["current"]["phone"]) == ("새 이름", "02-111-2222")
+    db_session.expire_all()
+    assert (bar.name, bar.phone) == ("새 이름", "02-111-2222")
+
+
+def test_approving_a_removal_drops_the_phone_and_keeps_its_visibility(client, db_session, auth, owner_auth, bar, ownership):
+    bar.phone_public = False
+    db_session.flush()
+    change_request_id = request_change(client, owner_auth, bar.id, {"phone": None}).json()["changeRequestId"]
+
+    client.post(f"/api/bar-change-requests/{change_request_id}/approve", headers=auth)
+
+    db_session.expire_all()
+    assert (bar.phone, bar.phone_public) == (None, False)
+
+
+def test_an_owner_cannot_change_the_phone_with_patch(client, db_session, owner_auth, bar, ownership):
+    for phone in ("02-111-2222", None, "  "):
+        response = client.patch(f"/api/bars/{bar.id}", headers=owner_auth, json={"phone": phone, "description": "새 소개"})
+
+        assert field_errors(response) == [("phone", "CHANGE_REQUIRES_APPROVAL")]
+    db_session.expire_all()
+    assert (bar.phone, bar.description) == ("02-000-0000", None)
+
+
+def test_an_owner_may_still_hide_the_phone_with_patch(client, owner_auth, bar, ownership):
+    response = client.patch(f"/api/bars/{bar.id}", headers=owner_auth, json={"phone": "02-000-0000", "phonePublic": False})
+
+    assert response.status_code == 200, response.text
+    assert (response.json()["phone"], response.json()["phonePublic"]) == ("02-000-0000", False)
+
+
+# ---- hiding (spec 3.20.9) ----
+
+
+def finished_request(db_session, bar, user, status, *, created_at, reviewer=None, **values) -> BarChangeRequest:
+    change_request = pending_request(db_session, bar, user, **(values or {"name": "새 이름"}))
+    change_request.status = status
+    change_request.created_at = created_at
+    if status == BarChangeRequestStatus.REJECTED:
+        change_request.rejection_reason = "확인할 수 없습니다."
+    if status == BarChangeRequestStatus.CANCELED:
+        change_request.canceled_by_user_id, change_request.canceled_at = user.id, created_at
+    else:
+        change_request.reviewed_by_user_id, change_request.reviewed_at = reviewer.id, created_at
+    db_session.flush()
+    return change_request
+
+
+def dismiss(client, headers, change_request_id):
+    return client.post(f"/api/bar-change-requests/{change_request_id}/dismiss", headers=headers)
+
+
+def test_hiding_a_rejection_hides_it_and_older_ones(client, db_session, auth, owner_auth, bar, ownership, owner_user, operator):
+    day = lambda n: NOW - timedelta(days=n)  # noqa: E731
+    oldest = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.REJECTED, created_at=day(4), reviewer=operator)
+    approved = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.APPROVED, created_at=day(3), reviewer=operator)
+    canceled = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.CANCELED, created_at=day(2))
+    newest = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.REJECTED, created_at=day(1), reviewer=operator)
+
+    response = dismiss(client, owner_auth, canceled.id)
+
+    assert response.status_code == 204
+    assert response.content == b""
+    seen = client.get(f"/api/bars/{bar.id}/change-requests", headers=owner_auth).json()["items"]
+    # The newer rejection stays; the approved request is not hidden, so no older reason comes back on top.
+    assert [item["changeRequestId"] for item in seen] == [str(newest.id), str(approved.id)]
+    for change_request in (oldest, canceled):
+        assert stored(db_session, change_request.id).dismissed_at == NOW
+    # Operators see everything, with when it was hidden.
+    by_operator = client.get(f"/api/bars/{bar.id}/change-requests", headers=auth).json()["items"]
+    assert [item["dismissedAt"] for item in by_operator] == [None, "2026-12-01T09:00:00Z", None, "2026-12-01T09:00:00Z"]
+
+    dismiss(client, owner_auth, newest.id)
+
+    seen = client.get(f"/api/bars/{bar.id}/change-requests", headers=owner_auth).json()["items"]
+    assert [item["status"] for item in seen] == ["approved"]
+
+
+def test_hiding_again_keeps_the_first_time(client, db_session, owner_auth, bar, ownership, owner_user, operator):
+    rejected = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.REJECTED, created_at=NOW, reviewer=operator)
+    rejected.dismissed_at = NOW - timedelta(days=1)
+    db_session.flush()
+
+    assert dismiss(client, owner_auth, rejected.id).status_code == 204
+
+    assert stored(db_session, rejected.id).dismissed_at == NOW - timedelta(days=1)
+
+
+def test_only_rejected_or_canceled_requests_are_hidden(client, db_session, owner_auth, bar, ownership, owner_user, operator):
+    approved = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.APPROVED, created_at=NOW, reviewer=operator)
+    pending = pending_request(db_session, bar, owner_user, name="다른 이름")
+
+    for change_request, status in ((approved, "approved"), (pending, "pending")):
+        response = dismiss(client, owner_auth, change_request.id)
+
+        assert error_of(response) == (409, "INVALID_CHANGE_REQUEST_STATE")
+        assert response.json()["error"]["details"]["status"] == status
+
+
+def test_only_the_requester_may_hide(client, db_session, auth, bar, ownership, owner_user, operator):
+    rejected = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.REJECTED, created_at=NOW, reviewer=operator)
+
+    assert error_of(dismiss(client, auth, rejected.id)) == (404, "BAR_CHANGE_REQUEST_NOT_FOUND")
+    assert error_of(dismiss(client, auth, "not-a-uuid")) == (404, "BAR_CHANGE_REQUEST_NOT_FOUND")
+    assert stored(db_session, rejected.id).dismissed_at is None
+
+
+def test_a_former_owner_may_hide_their_request(client, db_session, auth, owner_auth, bar, ownership, owner_user, operator):
+    rejected = finished_request(db_session, bar, owner_user, BarChangeRequestStatus.REJECTED, created_at=NOW, reviewer=operator)
+    client.delete(f"/api/bars/{bar.id}/owner", headers=auth)
+
+    assert dismiss(client, owner_auth, rejected.id).status_code == 204
+
+
+def test_the_table_hides_only_finished_requests(db_session, bar, owner_user):
+    with pytest.raises(IntegrityError), db_session.begin_nested():
+        pending_request(db_session, bar, owner_user, name="새 이름", dismissed_at=NOW)

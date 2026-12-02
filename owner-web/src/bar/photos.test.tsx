@@ -38,7 +38,7 @@ function photoServer(initial: string[], answer?: Answer) {
   useOwnerApi();
   const current = () => bar(BAR_ID, "관악 위스키 바", { photos });
   server.use(
-    http.get("/api/me/bars", () => HttpResponse.json({ items: [current()] })),
+    http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: [current()] })),
     http.get("/api/bars/:barId", () => HttpResponse.json(current())),
     http.post("/api/bars/:barId/photos", async ({ request }) => {
       // The mocked prepareImage writes "img-<file name>" into each photo.

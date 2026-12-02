@@ -1,11 +1,11 @@
-"""Bar change requests (API spec 3.20): an owner's change to the bar's name, address or coordinates takes
-effect only when an operator approves it. `PATCH /api/bars/{barId}` (3.7) refuses those changes from an
+"""Bar change requests (API spec 3.20): an owner's change to the bar's name, address, coordinates or phone
+takes effect only when an operator approves it. `PATCH /api/bars/{barId}` (3.7) refuses those changes from an
 owner and keeps applying an operator's at once.
 
 Every write takes the bar row lock first and only then the request's row, the order an owner removal
 (3.11.10) uses too: a request is made, canceled, approved or rejected in turn with the other requests of the
-bar and with the removal, which cancels the pending request of the owner it removes. So a pending request
-always belongs to the bar's current owner.
+bar and with the removal or the closing of the bar (3.21.1), which cancel the pending request of the owner
+they remove. So a pending request always belongs to the bar's current owner.
 """
 
 from collections.abc import Sequence
@@ -36,7 +36,7 @@ from app.services.users import caller_user_id, user_not_found
 
 StatusFilter = Literal["pending", "approved", "rejected", "canceled", "all"]
 # The fields whose change needs an operator's approval when an owner makes it.
-APPROVAL_FIELDS = ("name", "address", "latitude", "longitude")
+APPROVAL_FIELDS = ("name", "address", "latitude", "longitude", "phone")
 _SCALE = Decimal("0.000001")
 
 
@@ -91,9 +91,12 @@ def location_errors(sent: set[str]) -> list[dict[str, str]]:
 
 
 def changed_approval_fields(bar: Bar, values: dict[str, object]) -> list[str]:
-    """Which of the sent name, address and coordinates differ from the bar's. Text is compared as sent after
-    removing surrounding spaces (the schemas do that), coordinates at the 6 decimal places stored."""
-    changed = [field for field in ("name", "address") if field in values and values[field] != getattr(bar, field)]
+    """Which of the sent name, address, coordinates and phone differ from the bar's. Text is compared as sent
+    after removing surrounding spaces (the schemas do that, and make a blank phone null), coordinates at the 6
+    decimal places stored."""
+    changed = [
+        field for field in ("name", "address", "phone") if field in values and values[field] != getattr(bar, field)
+    ]
     if "latitude" in values and "longitude" in values:
         changed += [
             field for field in ("latitude", "longitude") if coordinate(values[field]) != getattr(bar, field)
@@ -102,13 +105,13 @@ def changed_approval_fields(bar: Bar, values: dict[str, object]) -> list[str]:
 
 
 def approval_errors(bar: Bar, values: dict[str, object]) -> list[dict[str, str]]:
-    """For an owner's PATCH: each sent name, address or coordinate that differs from the bar's needs a change
-    request instead. One equal to the bar's is no change and is accepted."""
+    """For an owner's PATCH: each sent name, address, coordinate or phone that differs from the bar's needs a
+    change request instead. One equal to the bar's is no change and is accepted."""
     return [
         {
             "path": field,
             "code": "CHANGE_REQUIRES_APPROVAL",
-            "message": "업장 이름, 주소, 위치는 운영자 승인을 받아 바꿉니다. 변경 요청을 보내 주세요.",
+            "message": "업장 이름, 주소, 위치, 전화번호는 운영자 승인을 받아 바꿉니다. 변경 요청을 보내 주세요.",
         }
         for field in changed_approval_fields(bar, values)
     ]
@@ -152,6 +155,9 @@ def create_change_request(
         address=values["address"] if "address" in changed else None,
         latitude=coordinate(values["latitude"]) if with_coordinates else None,
         longitude=coordinate(values["longitude"]) if with_coordinates else None,
+        phone_requested="phone" in changed,
+        # None with phone_requested asks to remove the bar's phone.
+        phone=values["phone"] if "phone" in changed else None,
     )
     session.add(change_request)
     # Sent to the team after the commit, with the bar's current name (I5-A5).
@@ -168,17 +174,22 @@ def _field_words(change_request: BarChangeRequest) -> tuple[str, ...]:
         words.append("주소")
     if change_request.latitude is not None:
         words.append("위치")
+    if change_request.phone_requested:
+        words.append("전화번호")
     return tuple(words)
 
 
 def list_bar_change_requests(
     session: Session, principal: Principal, bar: Bar
 ) -> list[BarChangeRequestResponse]:
-    """The bar's requests, newest first. An operator sees all of them; an owner only the ones they made, not
-    those of a former owner."""
+    """The bar's requests, newest first. An operator sees all of them, hidden ones too; an owner only the ones
+    they made and have not hidden (3.20.9), not those of a former owner."""
     stmt = select(BarChangeRequest).where(BarChangeRequest.bar_id == bar.id)
     if not is_operator(session, principal):
-        stmt = stmt.where(BarChangeRequest.requested_by_user_id == caller_user_id(session, principal))
+        stmt = stmt.where(
+            BarChangeRequest.requested_by_user_id == caller_user_id(session, principal),
+            BarChangeRequest.dismissed_at.is_(None),
+        )
     requests = session.scalars(stmt.order_by(BarChangeRequest.created_at.desc(), BarChangeRequest.id.desc()))
     return change_request_responses(session, list(requests))
 
@@ -200,9 +211,41 @@ def cancel_change_request(
     return change_request_responses(session, [change_request])[0]
 
 
+HIDEABLE_STATUSES = (BarChangeRequestStatus.REJECTED, BarChangeRequestStatus.CANCELED)
+
+
+def dismiss_change_request(session: Session, principal: Principal, change_request_id: str, *, now: datetime) -> None:
+    """The requester hides a rejected or canceled request, and with it every older rejected or canceled one of
+    theirs for the bar (3.20.9): the owner screen shows the reason of the first rejected request, so hiding only
+    the newest would bring back an older one. Someone else's request is `404`; hiding again keeps the first time.
+    Nothing is returned, since a request carries the bar's current values and the requester may own it no more."""
+    caller_id = caller_user_id(session, principal)
+    found = _find(session, change_request_id)
+    if found is None or caller_id is None or found.requested_by_user_id != caller_id:
+        raise change_request_not_found(change_request_id)
+    # The bar first, then the request, as every other write here: a cancel or a closing is ordered with this.
+    _lock_bar(session, found.bar_id)
+    change_request = session.get(BarChangeRequest, found.id, with_for_update=True, populate_existing=True)
+    if change_request.status not in HIDEABLE_STATUSES:
+        raise invalid_change_request_state(change_request)
+    session.execute(
+        update(BarChangeRequest)
+        .where(
+            BarChangeRequest.bar_id == change_request.bar_id,
+            BarChangeRequest.requested_by_user_id == caller_id,
+            BarChangeRequest.status.in_(HIDEABLE_STATUSES),
+            BarChangeRequest.dismissed_at.is_(None),
+            tuple_(BarChangeRequest.created_at, BarChangeRequest.id)
+            <= tuple_(change_request.created_at, change_request.id),
+        )
+        .values(dismissed_at=now)
+    )
+    session.commit()
+
+
 def cancel_pending_for_bar(session: Session, bar_id: UUID, *, by_user_id: UUID, now: datetime) -> None:
-    """When the bar's ownership ends (3.11.10), its pending request ends with it: a next owner does not take
-    over the former owner's request. The caller holds the bar row lock and commits."""
+    """When the bar's ownership ends (3.11.10, or the bar is closed, 3.21.1), its pending request ends with it: a
+    next owner does not take over the former owner's request. The caller holds the bar row lock and commits."""
     session.execute(
         update(BarChangeRequest)
         .where(BarChangeRequest.bar_id == bar_id, BarChangeRequest.status == BarChangeRequestStatus.PENDING)
@@ -258,11 +301,15 @@ def approve_change_request(
     change_request = _lock_pending(session, found)
     bar = session.get(Bar, change_request.bar_id)
     changed = False
-    for field in APPROVAL_FIELDS:
+    for field in ("name", "address", "latitude", "longitude"):
         value = getattr(change_request, field)
         if value is not None and value != getattr(bar, field):
             setattr(bar, field, value)
             changed = True
+    # A null phone with phone_requested removes it; phonePublic is not part of a request and stays.
+    if change_request.phone_requested and change_request.phone != bar.phone:
+        bar.phone = change_request.phone
+        changed = True
     if changed:
         # clock_timestamp(), not now(): a request that waited for the lock must not look older than the
         # one it waited for. Equal values (the bar was changed to them meanwhile) leave `updatedAt`.
@@ -317,12 +364,15 @@ def change_request_responses(
                     address=change_request.address,
                     latitude=_float(change_request.latitude),
                     longitude=_float(change_request.longitude),
+                    phone=change_request.phone,
+                    phoneRemoved=change_request.phone_requested and change_request.phone is None,
                 ),
                 current=CurrentBarValues(
                     name=bar.name,
                     address=bar.address,
                     latitude=float(bar.latitude),
                     longitude=float(bar.longitude),
+                    phone=bar.phone,
                     status=bar.status.value,
                 ),
                 requestedBy=ChangeRequester(
@@ -331,6 +381,7 @@ def change_request_responses(
                 rejectionReason=change_request.rejection_reason,
                 reviewedAt=change_request.reviewed_at,
                 canceledAt=change_request.canceled_at,
+                dismissedAt=change_request.dismissed_at,
                 createdAt=change_request.created_at,
             )
         )

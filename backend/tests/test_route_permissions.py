@@ -113,6 +113,7 @@ OPERATOR_ONLY = [
         (404, "BAR_CHANGE_REQUEST_NOT_FOUND"),
         (404, "USER_NOT_FOUND"),
     ),
+    Route("post", "/api/bars/{barId}/reopen", {}, (404, "BAR_NOT_FOUND")),
     # Called with a missing user, so the shared limiter is left alone.
     Route("post", "/api/request-limits/reset", {"json": {"userId": MISSING_ID}}, (404, "USER_NOT_FOUND")),
 ]
@@ -129,6 +130,15 @@ BAR_MANAGER = [
         {operator: (403, "FORBIDDEN") for operator in ("temporary operator", "Supabase operator")},
     ),
     ManagerRoute("get", "/api/bars/{barId}/change-requests", {}, (404, "BAR_NOT_FOUND"), (200, None)),
+    # Records who closed the bar, so a temporary-login operator without a users row is asked to create one.
+    ManagerRoute(
+        "post",
+        "/api/bars/{barId}/close",
+        {},
+        (404, "BAR_NOT_FOUND"),
+        (200, None),
+        {"temporary operator": (404, "USER_NOT_FOUND")},
+    ),
     # The target bar's owner ends their own ownership. An operator finds no owner on the target bar, and a
     # temporary-login operator needs a users row first, as who revoked the ownership is recorded.
     ManagerRoute(
@@ -237,7 +247,8 @@ CATALOG = [
 # test_business_check_api.py, test_my_bars_api.py, test_owner_applications_api.py (which also covers the
 # applicant-or-operator rule of GET /api/owner-applications/{applicationId}),
 # test_owner_application_menu_photos_api.py, test_owner_application_cover_photo_api.py and
-# test_bar_change_requests_api.py (the requester-only rule of cancel).
+# test_bar_change_requests_api.py (the requester-only rule of cancel and dismiss) and test_bar_closure_api.py
+# (the caller's own closed-bar card).
 SIGNED_IN = {
     ("get", "/api/me"),
     ("patch", "/api/me"),
@@ -252,6 +263,8 @@ SIGNED_IN = {
     ("delete", "/api/owner-applications/{applicationId}/cover-photo"),
     ("get", "/api/me/bars"),
     ("post", "/api/bar-change-requests/{changeRequestId}/cancel"),
+    ("post", "/api/bar-change-requests/{changeRequestId}/dismiss"),
+    ("post", "/api/me/closed-bars/{barId}/hide"),
 }
 # No token needed; tested in test_search_api.py, test_nearby_bars_api.py, test_map_bars_api.py,
 # test_all_bars_api.py, test_bar_names_api.py, test_popular_products_api.py, test_bar_menu_api.py

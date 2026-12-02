@@ -1026,6 +1026,9 @@ function handleActionError(app, error) {
       closeDetail("신청을 찾을 수 없습니다. 목록을 다시 불러옵니다.");
       loadList(true);
       return;
+    case "BAR_CLOSED":
+      setNotice("error", "신청한 뒤에 폐업한 업장이라 승인할 수 없습니다. 이 신청은 거절하세요.");
+      return;
     case "BAR_OWNER_EXISTS":
       setNotice("error", "이 업장에는 이미 업주가 있습니다. 같은 업장의 다른 신청이 먼저 승인되었으면 이 신청은 거절하세요.");
       return;

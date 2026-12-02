@@ -31,7 +31,7 @@ function statusServer(initial: Partial<BarDetail> = {}, answer?: (body: Record<s
   server.use(
     http.get("/api/me/bars", () => {
       reads.myBars++;
-      return HttpResponse.json({ items: [current] });
+      return HttpResponse.json({ closedBars: [], items: [current] });
     }),
     http.get("/api/bars/:barId", () => {
       reads.bar++;
@@ -406,7 +406,7 @@ describe("operating status page (OwnerOperatingQuickScreen, spec 3.15.2)", () =>
       owned = false;
       return HttpResponse.json(errorBody("FORBIDDEN"), { status: 403 });
     });
-    server.use(http.get("/api/me/bars", () => HttpResponse.json({ items: owned ? [api.current()] : [] })));
+    server.use(http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: owned ? [api.current()] : [] })));
     await openStatus();
     await user().click(screen.getByRole("radio", { name: /오늘 휴무/ }));
     await applyWithSheet();

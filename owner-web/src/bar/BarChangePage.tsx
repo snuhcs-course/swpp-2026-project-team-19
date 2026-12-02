@@ -28,10 +28,11 @@ import { characterCount } from "./barInfo";
 import { useLeaveGuard } from "./useLeaveGuard";
 import styles from "./bar.module.css";
 
-const NO_CHANGES = "지금 매장 정보와 같아요. 바꿀 매장명이나 주소를 입력해 주세요.";
+const NO_CHANGES = "지금 매장 정보와 같아요. 바꿀 매장명, 주소나 전화번호를 입력해 주세요.";
+export const CHANGE_TITLE = "기본 정보 변경 요청";
 
 /**
- * /owner/bars/:barId/info/change: asks an operator to change the bar's name or address (spec 3.20.2). The
+ * /owner/bars/:barId/info/change: asks an operator to change the bar's name, address or phone (spec 3.20.2). The
  * address is picked from the Kakao search, which gives its coordinates; a floor or unit goes after it. While
  * a request is in review this screen only shows it: one pending request per bar.
  */
@@ -39,7 +40,7 @@ export function BarChangePage({ bar }: { bar: OwnedBar }) {
   const detail = useBar(bar.barId);
   const requests = useBarChangeRequests(bar.barId);
   return (
-    <OwnerScreen title="매장명, 주소 변경 요청" backTo={`/bars/${bar.barId}/info`}>
+    <OwnerScreen title={CHANGE_TITLE} backTo={`/bars/${bar.barId}/info`}>
       <BarQuery query={detail} keepDataOnRefetchError>
         {(data) => (
           <BarQuery query={requests} keepDataOnRefetchError>
@@ -91,7 +92,7 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
   const [error, setError] = useState<string | null>(null);
   const guard = useLeaveGuard(hasChangeEdits(opened, form), request.isPending);
 
-  const inputErrors = barChangeErrors(form);
+  const inputErrors = barChangeErrors(form, changeFormFromBar(opened));
   const fieldError = (field: BarChangeField) => inputErrors[field] ?? serverErrors[field];
   const body = barChangeBody(opened, form);
   const ready = Object.keys(inputErrors).length === 0 && Object.keys(body).length > 0;
@@ -268,6 +269,21 @@ function ChangeForm({ bar }: { bar: BarDetail }) {
               </p>
             ) : null}
           </section>
+
+          <TextField
+            label="전화번호"
+            value={form.phone}
+            type="tel"
+            placeholder="비우면 매장 번호를 지워요"
+            hint={
+              form.phone.trim() === "" && opened.phone !== null
+                ? "번호를 지우면, 사장님이 공개에 동의한 연락처가 있을 때 그 번호가 손님에게 대신 보여요."
+                : "손님이 매장에 연락할 번호예요."
+            }
+            error={fieldError("phone")}
+            // OwnerInfoHtmlV4Screen.kt: at most 30 characters.
+            onChange={(event) => change({ phone: event.currentTarget.value.slice(0, 30) }, "phone")}
+          />
 
           {error ? (
             <p className={styles.error} role="alert">

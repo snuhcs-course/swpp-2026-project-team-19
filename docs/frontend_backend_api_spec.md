@@ -125,11 +125,14 @@ GET 활성 업장 전체 조회 (3.19)
 | `GET /api/menu-item-checks`, `POST /api/menu-item-checks/{checkId}/resolve` | | | | O |
 | `GET /api/bars`, `POST /api/bars`(지금은 구현하지 않음, 3.5) | | | | O |
 | `GET /api/bars/{barId}` | | | O | O |
-| `PATCH /api/bars/{barId}` | | | O (이름, 주소, 좌표는 바꿀 수 없음, 3.7) | O |
+| `PATCH /api/bars/{barId}` | | | O (이름, 주소, 좌표, 전화번호는 바꿀 수 없음, 3.7) | O |
 | `POST /api/bars/{barId}/change-requests` | | | O | 그 업장의 업주일 때만 (3.20.2) |
 | `GET /api/bars/{barId}/change-requests` | | | 본인 요청만 | O |
-| `POST /api/bar-change-requests/{changeRequestId}/cancel` | | 본인 요청만 | 본인 요청만 | 본인 요청만 |
+| `POST /api/bar-change-requests/{changeRequestId}/cancel`, `POST .../dismiss` | | 본인 요청만 | 본인 요청만 | 본인 요청만 |
 | `GET /api/bar-change-requests`, `POST .../approve`, `POST .../reject` | | | | O |
+| `POST /api/bars/{barId}/close` | | | O | O |
+| `POST /api/bars/{barId}/reopen` | | | | O |
+| `POST /api/me/closed-bars/{barId}/hide` | | 본인 카드만 | 본인 카드만 | 본인 카드만 |
 | `GET /api/bars/{barId}/menu-imports`, `POST /api/bars/{barId}/menu-imports` | | | O | O |
 | `POST /api/bars/{barId}/menu/items`, `PUT .../menu/items/{barMenuItemId}`, `DELETE .../menu/items/{barMenuItemId}`, `POST /api/bars/{barId}/menu/reset` | | | O | O |
 | `PUT /api/bars/{barId}/menu/items/{barMenuItemId}/sold-out`, `POST /api/bars/{barId}/menu/confirm` | | | O | O |
@@ -145,7 +148,7 @@ GET 활성 업장 전체 조회 (3.19)
 
 `/media/{key}`는 로컬 저장소를 쓰는 개발 환경에서만 있는 사진 파일 경로이며 API 계약이 아니다. 배포 서버(S3)에는 없다. 매장 사진은 이 경로가 아니라 `GET /api/bar-photos/{photoId}`와 `GET /api/bar-photos/{photoId}/thumbnail`(3.16.5)로 전달하며, 이 경로는 모든 환경에 있다.
 
-`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 업장 정보 변경 화면은 3.20의 API를 호출하며, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 업장 정보 변경 화면도 같은 키로 지금 위치와 요청한 위치를 지도에 함께 보여 주고, 요청한 주소의 위치를 찾아 요청한 좌표와의 거리를 보여 준다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
+`/admin/`은 operator 웹 대시보드의 정적 파일(HTML, JS, CSS)이며 API 계약이 아니다. 페이지가 브라우저에서 Supabase Google 로그인을 하고 3.11의 API를 그대로 호출하므로, 권한은 위 표와 같다(operator만 신청 목록을 보고 승인·거절한다). 메뉴 항목 확인 화면도 같은 방식으로 3.18의 API를 호출하고, 업장 정보 변경 화면은 3.20의 API를 호출하고, 업장 화면은 3.4, 3.6, 3.7, 3.11.10과 폐업, 다시 열기(3.21.1, 3.21.2)의 API를 호출하며, 요청 수 초기화 화면은 3.11.19의 API를 호출한다. `/admin/config.js`는 페이지에 공개 설정만 준다: Supabase 프로젝트 URL과 publishable key, 그리고 `new_bar` 승인 화면의 지도와 주소 검색에 쓰는 Kakao JavaScript 키(등록한 도메인에서만 동작). 좌표는 브라우저에서 Kakao Maps JavaScript SDK로 찾으며 백엔드 API는 쓰지 않는다. 업장 정보 변경 화면도 같은 키로 지금 위치와 요청한 위치를 지도에 함께 보여 주고, 요청한 주소의 위치를 찾아 요청한 좌표와의 거리를 보여 준다. 승인 요청(3.11.7)의 `latitude`, `longitude`는 지금과 같다.
 
 인증이 필요한 요청에서 백엔드는 다음 순서로 검증한다. 단, JSON 본문을 읽을 수 없거나 multipart 본문의 구조(경계 문자열 등)가 깨졌으면 이 순서와 관계없이 먼저 `400 INVALID_REQUEST`다(9.2).
 
@@ -229,6 +232,14 @@ remove
 ```text
 apply
 ignore
+```
+
+`BarStatus`: 업장 상태(3.6)
+
+```text
+active     고객에게 보인다
+inactive   비공개. 업주나 operator가 3.7로 다시 active로 바꿀 수 있다
+closed     폐업. 3.21.1로만 바뀌고, operator만 3.21.2로 inactive로 되돌린다
 ```
 
 ### 2.4 실제 응답 예시
@@ -331,6 +342,10 @@ ignore
 | `GET` | `/api/bar-change-requests` | operator의 변경 요청 목록 |
 | `POST` | `/api/bar-change-requests/{changeRequestId}/approve` | 변경 요청 승인과 업장 반영 |
 | `POST` | `/api/bar-change-requests/{changeRequestId}/reject` | 변경 요청 반려 |
+| `POST` | `/api/bar-change-requests/{changeRequestId}/dismiss` | 반려되거나 취소된 변경 요청을 업주 화면에서 숨김 |
+| `POST` | `/api/bars/{barId}/close` | 매장 폐업 처리 (업주, operator) |
+| `POST` | `/api/bars/{barId}/reopen` | 폐업 업장 다시 열기 (operator) |
+| `POST` | `/api/me/closed-bars/{barId}/hide` | 내 매장 목록의 폐업 카드 숨김 |
 
 별도의 신규 브랜드·상품 생성 API는 두지 않는다. 신규 카탈로그 데이터는 `review-and-apply` 요청(8.5, 8.6)이나 메뉴 항목 직접 추가 요청(3.14.3) 안에서 제안하고, 그 요청의 트랜잭션에서 생성한다.
 
@@ -574,7 +589,7 @@ Authorization: Bearer <access-token>
 | Query | 필수 | 기본값 | 설명 |
 |---|---|---|---|
 | `query` | 아니오 | 없음 | 업장명 또는 주소 검색어 |
-| `status` | 아니오 | `active` | `active`, `inactive`, `all` |
+| `status` | 아니오 | `active` | `active`, `inactive`, `closed`, `all` |
 | `limit` | 아니오 | `20` | 최대 `100` |
 | `cursor` | 아니오 | 없음 | 다음 페이지 cursor |
 
@@ -657,7 +672,7 @@ Location: /api/bars/22222222-2222-4222-8222-222222222222
 
 operator와 업주의 업장 관리 화면용 API다. 업장 정보와 관리 상태(진행 중인 메뉴 등록 작업, 현재 메뉴판 요약, 업주)를 반환하며 메뉴 항목은 포함하지 않는다. 메뉴 항목은 3.9로 조회한다. 업장 수정 뒤 재조회와 관리 화면 직접 진입에 사용한다.
 
-operator와 해당 업장의 현재 업주만 호출할 수 있다. 비활성 업장도 `200 OK`로 반환한다.
+operator와 해당 업장의 현재 업주만 호출할 수 있다. 비활성 업장도 `200 OK`로 반환한다. 폐업 업장(3.21)은 업주가 없으므로 operator만 조회한다.
 
 ```http
 GET /api/bars/{barId}
@@ -693,6 +708,8 @@ Authorization: Bearer <access-token>
     { "photoId": "12121212-1212-4212-8212-121212121211", "imageUrl": "https://bottlemap.o-r.kr/api/bar-photos/12121212-1212-4212-8212-121212121211", "thumbnailUrl": "https://bottlemap.o-r.kr/api/bar-photos/12121212-1212-4212-8212-121212121211/thumbnail" }
   ],
   "status": "active",
+  "closedAt": null,
+  "closedBy": null,
   "activeMenuImport": {
     "menuImportId": "77777777-7777-4777-8777-777777777777",
     "status": "ready_for_review"
@@ -724,7 +741,7 @@ Authorization: Bearer <access-token>
 | `name` | 문자열 | 아니오 | 업장명 |
 | `address` | 문자열 | 아니오 | 층·호수를 포함한 표시용 주소 |
 | `latitude`, `longitude` | 숫자 | 아니오 | 업장 좌표(WGS84). 3.9.4 |
-| `phone` | 문자열 | 예 | 매장 전화번호. 업주나 operator가 정한다(3.7). 없으면 `null`. 고객에게 숨겨도(`phonePublic = false`) 이 값은 그대로 온다. 고객에게 실제로 보이는 번호는 `customerPhone`이다. 수정 화면은 이 값으로 입력 칸을 채운다 |
+| `phone` | 문자열 | 예 | 매장 전화번호. operator가 3.7로 바꾸고, 업주는 변경 요청(3.20)으로 바꾼다. 없으면 `null`. 고객에게 숨겨도(`phonePublic = false`) 이 값은 그대로 온다. 고객에게 실제로 보이는 번호는 `customerPhone`이다. 수정 화면은 이 값으로 입력 칸을 채운다 |
 | `description` | 문자열 | 예 | 한 줄 소개. 업주나 operator가 정한다(3.7). 고객 화면(3.9)에도 나온다. 없으면 `null` |
 | `defaultPourMl` | 정수 | 예 | 매장 기본 잔 용량(ml). 업주가 매장 정보에서 정한다(3.7). 메뉴 편집과 검수 화면이 잔 옵션의 용량 입력 칸을 미리 채우는 데 쓴다(3.14.2). 서버가 메뉴에 자동으로 적용하지 않으며 고객 화면(3.9)에는 없다. 없으면 `null` |
 | `tags` | 문자열 배열 | 아니오 | 매장 태그. 업주나 operator가 정한 순서대로 최대 5개(3.7). 없으면 `[]` |
@@ -734,7 +751,9 @@ Authorization: Bearer <access-token>
 | `photos[].photoId` | UUID 문자열 | 아니오 | |
 | `photos[].imageUrl` | 문자열 | 아니오 | 사진 파일의 절대 URL(3.16.5). 만료되지 않으며, 같은 `photoId`의 내용은 바뀌지 않는다. 전체 화면과 상세 갤러리에 쓴다 |
 | `photos[].thumbnailUrl` | 문자열 | 아니오 | 긴 변 480px 썸네일의 절대 URL(3.16.5). 목록, 격자, 작은 카드에 쓴다 |
-| `status` | `active` \| `inactive` | 아니오 | |
+| `status` | `BarStatus` | 아니오 | `active`, `inactive`, `closed`(2.3) |
+| `closedAt` | RFC 3339 문자열 | 예 | 폐업 시각(3.21.1). 폐업 업장이 아니면 `null` |
+| `closedBy` | 객체 | 예 | 폐업을 처리한 사람(업주 또는 operator). `userId`, `email`, `displayName`은 3.2와 같다. 폐업 업장이 아니면 `null` |
 | `activeMenuImport` | 객체 | 예 | 미완료 메뉴 등록 작업. 없으면 `null`. 3.4와 같다. 있으면 메뉴 직접 편집을 할 수 없다(3.14.1) |
 | `activeMenuImport.menuImportId` | UUID 문자열 | 아니오 | `GET /api/menu-imports/{menuImportId}`로 이어서 진행한다 |
 | `activeMenuImport.status` | `uploaded` \| `processing` \| `ready_for_review` | 아니오 | |
@@ -782,18 +801,19 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 |---|---|---|
 | `name`, `address` | operator. 업주는 현재 값과 같을 때만 | `null`을 보낼 수 없다. 업주는 변경 요청(3.20)으로 바꾼다 |
 | `latitude`, `longitude` | operator. 업주는 현재 값과 같을 때만 | 둘을 함께 보낸다. 하나만 보내면 `LAT_LNG_REQUIRED_TOGETHER`. 업주는 변경 요청(3.20)으로 바꾼다 |
-| `phone` | operator, 업주 | `null`을 보내면 연락처를 지운다. 매장 전화번호가 있으면 `phonePublic = true`인 동안 고객에게 이 번호가 보이고, `false`인 동안은 아무 번호도 보이지 않는다. 지우면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9, 3.6의 `customerPhone`). 번호를 바꾸거나 지워도 `phonePublic`은 그대로다 |
-| `phonePublic` | operator, 업주 (`phone`과 같다) | 매장 전화번호를 고객에게 보여 줄지. `false`이면 번호를 지우지 않고 고객에게만 숨긴다. 이때 고객에게는 번호가 보이지 않으며, 업주 연락처로 대신하지 않는다(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 보내지 않으면 현재 값을 유지한다. 이 필드를 모르는 이전 빌드가 다른 필드만 고쳐도 숨긴 번호가 다시 보이지 않게 하기 위해서다 |
+| `phone` | operator. 업주는 현재 값과 같을 때만 | 업주는 변경 요청(3.20)으로 바꾼다. `null`을 보내면 연락처를 지운다. 매장 전화번호가 있으면 `phonePublic = true`인 동안 고객에게 이 번호가 보이고, `false`인 동안은 아무 번호도 보이지 않는다. 지우면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9, 3.6의 `customerPhone`). 번호를 바꾸거나 지워도 `phonePublic`은 그대로다 |
+| `phonePublic` | operator, 업주 | 매장 전화번호를 고객에게 보여 줄지. `false`이면 번호를 지우지 않고 고객에게만 숨긴다. 이때 고객에게는 번호가 보이지 않으며, 업주 연락처로 대신하지 않는다(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 보내지 않으면 현재 값을 유지한다. 이 필드를 모르는 이전 빌드가 다른 필드만 고쳐도 숨긴 번호가 다시 보이지 않게 하기 위해서다 |
 | `description` | operator, 업주 | 한 줄 소개. 앞뒤 공백을 지운 뒤 100자 이하(줄바꿈도 한 글자로 센다). 공백뿐이면 `null`로 저장한다. `null`을 보내면 지운다. 줄바꿈을 허용하며, 서버는 HTML 이스케이프나 금칙어 검사 없이 받은 그대로 저장한다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
 | `defaultPourMl` | operator, 업주 | 1~999 정수. `null`을 보내면 지운다. 바꿔도 이미 게시된 메뉴의 용량은 바뀌지 않는다. 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 `null`이다 |
 | `tags` | operator, 업주 | 매장 태그 전체를 이 배열로 바꾼다. `[]`이면 모두 지우며 `null`은 보낼 수 없다. 최대 5개이고, 태그마다 앞뒤 공백을 지운 뒤 1~24자다. 줄바꿈과 제어 문자는 받지 않는다(`INVALID_CHARACTER`). 대소문자만 다른 태그도 같은 태그로 보며, 중복이면 `DUPLICATE_TAG`다. 서버는 앞뒤 공백만 지우고 대소문자와 순서는 받은 그대로 저장한다. 자유 입력이며 서버가 정한 태그 목록은 없다 |
 | `weeklyHours` | operator, 업주 | 정규 영업시간 전체를 이 배열로 바꾼다. 형식과 규칙은 3.15.1. `[]`이면 영업시간 정보가 없는 상태가 되며 `null`은 보낼 수 없다 |
 | `ownerContactPhonePublic` | 업주(`true`, `false`), operator(`false`만) | 매장 전화번호가 없을 때 현재 업주의 신청 연락처를 고객에게 보여 줄지(3.9). JSON 불리언만 받으며(`BOOL_TYPE`), `null`은 보낼 수 없다(`NULL_NOT_ALLOWED`). 현재 업주가 승인받은 신청의 `contactPhonePublic`을 바꾸므로 3.11.1에도 바뀐 값이 보인다. 동의는 업주 본인만 할 수 있어서, operator가 `true`를 보내면 `OWNER_CONSENT_REQUIRED`다. operator는 업주의 철회 요청을 처리할 때 `false`를 보낸다. operator가 그 업장의 업주이기도 하면 업주로 본다. 현재 업주가 없는 업장이면 `BAR_OWNER_NOT_FOUND`다. 값이 바뀌면 `updatedAt`도 바뀐다 |
-| `status` | operator, 업주 | `active` 또는 `inactive`. 승인 단계 없이 바로 반영한다. 업주는 비활성 업장도 계속 관리하며(3.6, 3.11.9) 다시 `active`로 바꿀 수 있다. operator가 비활성화한 업장도 같다. 바꾼 사람은 기록하지 않는다 |
+| `status` | operator, 업주 | `active` 또는 `inactive`. 승인 단계 없이 바로 반영한다. 업주는 비활성 업장도 계속 관리하며(3.6, 3.11.9) 다시 `active`로 바꿀 수 있다. operator가 비활성화한 업장도 같다. 바꾼 사람은 기록하지 않는다. `closed`는 보낼 수 없으며(`LITERAL_ERROR`) 폐업은 3.21.1로 한다. 폐업 업장에 `status`를 보내면 `409 BAR_CLOSED`다 |
 
 - `address`를 바꿀 때는 `latitude`와 `longitude`도 함께 보낸다. 주소만 보내면 `422`이고 `fieldErrors[].code = COORDINATES_REQUIRED`다. 주소 없이 좌표만 바꿔 위치를 보정할 수는 있다.
-- 업장 이름, 주소, 좌표는 operator만 이 API로 바로 바꾼다. 업주가 보낸 `name`, `address`, `latitude`, `longitude`가 현재 값과 다르면 요청 전체를 반영하지 않고 `422 VALIDATION_FAILED`를 반환한다. 다른 값마다 `fieldErrors[].code = CHANGE_REQUIRES_APPROVAL`이고 `path`는 그 필드다. 다른 필드 오류와 함께 한 번에 온다. 업주는 변경 요청(3.20)을 보내 operator의 승인을 받는다. 같은 요청의 다른 필드는 업주도 보낼 수 있으므로 `403`이 아니라 필드 오류로 알린다(2.2의 `OPERATOR_ONLY`와 같은 이유).
-- 업주가 보낸 값이 현재 값과 같으면 바뀌는 것이 없으므로 받는다. 이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 저장하는 소수 6자리로 반올림한 뒤 비교한다. 그래서 모든 필드를 보내는 수정 화면도 이름, 주소, 좌표를 고치지 않았으면 그대로 저장된다. 비교는 업장 행을 잠근 뒤 다시 읽은 값과 하며, 같은 값은 업장에 쓰지 않는다. 업주가 화면을 연 뒤 operator가 바꾼 값을 업주의 예전 값이 되돌리지 않게 하기 위해서다. operator가 그 업장의 업주이기도 하면 operator로 본다.
+- 업장 이름, 주소, 좌표, 전화번호는 operator만 이 API로 바로 바꾼다. 업주가 보낸 `name`, `address`, `latitude`, `longitude`, `phone`이 현재 값과 다르면 요청 전체를 반영하지 않고 `422 VALIDATION_FAILED`를 반환한다. 다른 값마다 `fieldErrors[].code = CHANGE_REQUIRES_APPROVAL`이고 `path`는 그 필드다. 다른 필드 오류와 함께 한 번에 온다. 업주는 변경 요청(3.20)을 보내 operator의 승인을 받는다. 같은 요청의 다른 필드는 업주도 보낼 수 있으므로 `403`이 아니라 필드 오류로 알린다(2.2의 `OPERATOR_ONLY`와 같은 이유).
+- 업주가 보낸 값이 현재 값과 같으면 바뀌는 것이 없으므로 받는다. 이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 저장하는 소수 6자리로 반올림한 뒤, 전화번호는 앞뒤 공백을 지우고 빈 값을 `null`로 본 뒤 비교한다. 그래서 모든 필드를 보내는 수정 화면도 이름, 주소, 좌표, 전화번호를 고치지 않았으면 그대로 저장된다. `phonePublic`은 승인 대상이 아니므로 업주도 바로 바꾼다.
+- 전화번호가 승인 대상이 되기 전의 이전 빌드(Android 앱, owner-web)는 업주가 고친 `phone`을 이 API로 보낸다. 이런 요청은 `422`(`phone`의 `CHANGE_REQUIRES_APPROVAL`)이고, 같은 저장에 들어 있던 다른 필드도 반영되지 않는다. 번호를 고치지 않은 저장은 그대로 된다. 클라이언트는 `phone`을 바뀌지 않았을 때만 이 API로 보내고, 번호 변경은 변경 요청(3.20.2)으로 보낸다. 이 오류를 받은 업주 화면은 번호 칸에 "전화번호는 운영자 확인 뒤에 바뀌어요"처럼 안내하고 변경 요청으로 이어 준다. 비교는 업장 행을 잠근 뒤 다시 읽은 값과 하며, 같은 값은 업장에 쓰지 않는다. 업주가 화면을 연 뒤 operator가 바꾼 값을 업주의 예전 값이 되돌리지 않게 하기 위해서다. operator가 그 업장의 업주이기도 하면 operator로 본다.
 - `tags`와 `weeklyHours`도 `description`, `defaultPourMl`처럼 업장 수정에서만 받는다. 업장 생성(3.5)과 신청 승인(3.11.7)에서 보내면 `422`이고 `fieldErrors[].code = EXTRA_FORBIDDEN`이다. 새 업장은 둘 다 `[]`이다.
 - 임시 휴무는 3.15.2, 매장 사진은 3.16으로 바꾼다. 이 API로 `operatingException`이나 `photos`를 보내면 `EXTRA_FORBIDDEN`이다.
 - 태그는 고객 검색(3.10, 3.12, 3.13)에 쓰지 않는다. 태그로 거르는 검색은 후속 작업이다.
@@ -802,14 +822,15 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 바꿀 필�
 - 빈 본문 `{}`이면 아무것도 바꾸지 않고 현재 값을 반환한다.
 - 응답은 `200 OK`이며 본문은 3.6과 같은 형식이다.
 
-업장을 물리 삭제하는 API는 두지 않는다. 운영 중단은 operator나 업주가 `status = inactive`로 처리해 메뉴 등록과 이미지 이력을 유지한다. 비활성 업장은 고객 검색과 고객용 업장 상세에서 빠지고, 새 메뉴 등록을 받지 않는다(4.4).
+업장을 물리 삭제하는 API는 두지 않는다. 잠시 쉬는 매장은 operator나 업주가 `status = inactive`로, 문을 닫은 매장은 폐업(3.21)으로 처리해 메뉴 등록과 이미지 이력을 유지한다. 비활성 업장은 고객 검색과 고객용 업장 상세에서 빠지고, 새 메뉴 등록을 받지 않는다(4.4).
 
 | HTTP | code | 발생 조건 | 프론트엔드 처리 |
 |---|---|---|---|
 | `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
 | `403` | `FORBIDDEN` | operator도 해당 업장의 업주도 아님 | 3.1.5 |
 | `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
-| `422` | `VALIDATION_FAILED` | 필드 규칙 위반(`phonePublic`의 `BOOL_TYPE`, `NULL_NOT_ALLOWED` 포함), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `CHANGE_REQUIRES_APPROVAL`(업주가 현재 값과 다른 `name`, `address`, `latitude`, `longitude`를 보냄. 수정 화면은 변경 요청(3.20)으로 안내), `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
+| `409` | `BAR_CLOSED` | 폐업 업장(3.21)에 `status`를 보냄. `details.closedAt` | 업장 상세(3.6) 재조회. 다시 열려면 3.21.2 |
+| `422` | `VALIDATION_FAILED` | 필드 규칙 위반(`phonePublic`의 `BOOL_TYPE`, `NULL_NOT_ALLOWED` 포함), `LAT_LNG_REQUIRED_TOGETHER`, `COORDINATES_REQUIRED`, `CHANGE_REQUIRES_APPROVAL`(업주가 현재 값과 다른 `name`, `address`, `latitude`, `longitude`, `phone`을 보냄. 수정 화면은 변경 요청(3.20)으로 안내), `INVALID_CHARACTER`, `DUPLICATE_TAG`, 영업시간 규칙 위반(3.15.1), `OWNER_CONSENT_REQUIRED`(operator가 `ownerContactPhonePublic = true`를 보냄), `BAR_OWNER_NOT_FOUND`(`ownerContactPhonePublic`을 보냈지만 현재 업주가 없음) | `fieldErrors` 표시 |
 
 ### 3.8 업장별 메뉴 등록 작업 목록
 
@@ -863,7 +884,7 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
 
 `Authorization` 헤더는 선택이다. 보내면 token을 검증하며, 잘못된 token은 `401`이다(3.1.5). 서버가 token을 확인할 수 없으면 비로그인 사용자로 처리한다(3.1.5).
 
-| 호출자 | 활성 업장 | 비활성 업장 |
+| 호출자 | 활성 업장 | 비활성, 폐업 업장 |
 |---|---|---|
 | 비로그인 사용자, customer | `200` | `404 BAR_NOT_FOUND` (업장이 없는 경우와 구분하지 않는다) |
 | 해당 업장의 업주 | `200` | `200` |
@@ -1104,7 +1125,7 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
 | HTTP | code | 발생 조건 | 프론트엔드 처리 |
 |---|---|---|---|
 | `401` | `UNAUTHENTICATED` | `Authorization` 헤더로 보낸 token이 만료되었거나 검증 실패 | 3.1.5. 세션 갱신에 실패하면 헤더 없이 비로그인 사용자로 다시 요청 |
-| `404` | `BAR_NOT_FOUND` | 업장이 없음, `barId`가 UUID 형식이 아님, operator나 해당 업장의 업주가 아닌 호출자의 비활성 업장 조회. `details.barId`에 요청한 값을 담는다 | "업장을 찾을 수 없습니다" 안내 후 이전 화면으로 이동. 검색 결과에서 진입했다면 검색 결과를 다시 불러온다 |
+| `404` | `BAR_NOT_FOUND` | 업장이 없음, `barId`가 UUID 형식이 아님, operator나 해당 업장의 업주가 아닌 호출자의 비활성이나 폐업(3.21) 업장 조회. `details.barId`에 요청한 값을 담는다 | "업장을 찾을 수 없습니다" 안내 후 이전 화면으로 이동. 검색 결과에서 진입했다면 검색 결과를 다시 불러온다 |
 | `422` | `VALIDATION_FAILED` | `includeSoldOut`이 불리언이 아님(예: `abc`). `fieldErrors[].path = includeSoldOut`, `code = BOOL_PARSING` | 앱 버그. 일반 오류와 재시도 |
 | 네트워크 오류, `5xx` | | | 오류 상태와 재시도 버튼 |
 
@@ -1199,7 +1220,7 @@ GET /api/search/bars?query=%EA%B8%80%EB%A0%8C%ED%94%BC%EB%94%95&lat=37.478&lng=1
 |---|---|
 | 게시되지 않은 메뉴 | 처리 중, 검수 중(`ready_for_review`), 실패한 메뉴 등록 작업은 현재 메뉴판을 바꾸지 않는다. `review-and-apply`로 반영된 뒤부터 검색된다 |
 | 현재 메뉴판에서 내려간 항목 | `bar_menu_items`에 남아 있어도 현재 `menu_board_entries`에 없으면 제외한다 |
-| 비활성 업장 | `bars.status = inactive` |
+| 비활성, 폐업 업장 | `bars.status`가 `inactive`나 `closed` |
 | 메뉴판이 없는 업장 | 반영된 메뉴가 아직 없다 |
 | 비상품 항목 | 섹션 제목, 설명 등 상품이 아닌 줄은 상품과 연결된 메뉴 항목이 되지 않는다 |
 | 상품에 연결되지 않은 메뉴 항목 | 연결을 기다리는 위스키와 위스키가 아닌 메뉴(3.9의 `productId = null`). 업장 메뉴(3.9)에는 보이지만 상품이 없어 검색어와 일치할 수 없다. 운영자가 위스키 항목을 상품에 연결하면 그때부터 검색된다. 인기 위스키(3.17)의 `barCount`에도 세지 않는다 |
@@ -1737,7 +1758,7 @@ Content-Type: application/json
 |---|---|---|---|
 | `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
 | `404` | `USER_NOT_FOUND` | `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도 |
-| `404` | `BAR_NOT_FOUND` | `existing_bar`의 업장이 없거나, 비활성이거나, `barId`가 UUID 형식이 아님 | 업장 선택 화면으로 돌아가 다시 선택 |
+| `404` | `BAR_NOT_FOUND` | `existing_bar`의 업장이 없거나, 비활성이거나, 폐업했거나(3.21), `barId`가 UUID 형식이 아님 | 업장 선택 화면으로 돌아가 다시 선택 |
 | `409` | `BAR_OWNER_EXISTS` | 업장에 이미 현재 업주가 있음(본인 포함) | "이미 업주가 등록된 업장입니다" 안내 |
 | `409` | `OWNER_APPLICATION_EXISTS` | 같은 사용자의 대기 중인 신청이 있음. `existing_bar`는 같은 업장, `new_bar`는 같은 사업자등록번호의 `new_bar` 신청. `details.applicationId`에 기존 신청 ID | 기존 신청 상세로 이동 |
 | `422` | `VALIDATION_FAILED` | 위 규칙 위반. 사업자등록번호 형식이나 검증번호 오류는 `fieldErrors[].code = INVALID_BUSINESS_NUMBER`, 미래의 개업일자는 `DATE_IN_FUTURE` | `fieldErrors` 표시 |
@@ -1846,7 +1867,7 @@ operator만 호출할 수 있다. 사업자등록 정보 검증 결과가 `match
 
 승인은 하나의 트랜잭션에서 처리한다.
 
-- `existing_bar`: 업장 행을 잠그고 현재 업주가 없는지 다시 확인한 뒤 업주 관계를 만든다. 신청 뒤 업장이 비활성화되었어도 승인할 수 있다.
+- `existing_bar`: 업장 행을 잠그고 현재 업주가 없는지 다시 확인한 뒤 업주 관계를 만든다. 신청 뒤 업장이 비활성화되었어도 승인할 수 있다. 신청 뒤 폐업한 업장(3.21)은 승인할 수 없으며 `409 BAR_CLOSED`다. operator가 신청을 거절한다.
 - `new_bar`: `bar`로 `status = active`인 업장을 만들고 업주 관계를 만든다. 만든 업장의 `phonePublic`(3.6)은 신청의 `proposedBar.phonePublic`이다. operator가 확인한 `bar`에는 이 값을 보내지 않는다(`EXTRA_FORBIDDEN`). 만든 업장은 응답의 `bar`에 담긴다. 메뉴가 없으므로 상품 검색에는 메뉴를 반영한 뒤부터 나온다.
 - `new_bar`에 대표 사진(3.11.17)이 있으면 같은 트랜잭션에서 그 사진을 새 업장의 첫 매장 사진(3.16, 대표 사진)으로 만든다. 파일은 다시 저장하지 않고 신청 때 저장한 두 파일을 그대로 쓰며, 업로드한 사람은 신청자다. 승인 응답의 `coverPhoto`는 `null`이고, 사진은 업장 상세(3.6)와 업장 목록의 `coverThumbnailUrl`에 나온다. 이때부터 공개 URL(3.16.5)로 누구나 볼 수 있다.
 - 공통: 신청에 메뉴판 사진(3.11.15)이 있고 업장에 미완료 메뉴 등록 작업(4.3)이 없으면, 같은 트랜잭션에서 그 사진들로 메뉴 등록 작업을 만든다. 사진 순서가 `imageOrder`이고, `mode`는 업장에 현재 메뉴판이 없으면 `full_replace`, 있으면 `partial_update`이며, `ownerNote`는 `null`이다. 트랜잭션을 커밋한 뒤 4장의 업로드와 같은 AI 처리를 시작한다. 검수에서 확정하기 전에는 메뉴가 게시되지 않는다(8장).
@@ -1861,7 +1882,7 @@ operator만 호출할 수 있다. 사업자등록 정보 검증 결과가 `match
 3. 호출자의 `users` 행 (`404 USER_NOT_FOUND`). 승인한 operator를 기록해야 하기 때문이다. `users` 행이 없는 operator는 임시 로그인(3.1.3)으로만 생기며, `GET /api/me`를 먼저 호출하면 된다
 4. 신청 (`404 OWNER_APPLICATION_NOT_FOUND`)과 상태 (`409 INVALID_APPLICATION_STATE`)
 5. 신청 종류에 맞는 본문 (`422 VALIDATION_FAILED`, `bar` 없음은 `MISSING`, `existing_bar`에 `bar`는 `EXTRA_FORBIDDEN`)
-6. 업장의 현재 업주 (`409 BAR_OWNER_EXISTS`)
+6. 업장의 상태 (`409 BAR_CLOSED`, `existing_bar`만)와 현재 업주 (`409 BAR_OWNER_EXISTS`)
 
 | HTTP | code | 발생 조건 | 프론트엔드 처리 |
 |---|---|---|---|
@@ -1870,6 +1891,7 @@ operator만 호출할 수 있다. 사업자등록 정보 검증 결과가 `match
 | `404` | `OWNER_APPLICATION_NOT_FOUND` | 신청이 없음 | 신청 목록 재조회 |
 | `409` | `INVALID_APPLICATION_STATE` | `pending`이 아님. `details.status`에 현재 상태 | 신청 상세 재조회 |
 | `409` | `BAR_OWNER_EXISTS` | 업장에 이미 현재 업주가 있음. 같은 업장의 다른 신청이 먼저 승인된 경우 | 이 신청은 거절 처리 |
+| `409` | `BAR_CLOSED` | `existing_bar` 신청의 업장이 신청 뒤 폐업함(3.21). `details.closedAt` | 이 신청은 거절 처리 |
 | `422` | `VALIDATION_FAILED` | `new_bar`인데 `bar`가 없거나 규칙 위반, `existing_bar`인데 `bar`를 보냄(`EXTRA_FORBIDDEN`) | `fieldErrors` 표시 |
 
 #### 3.11.8 업주 신청 거절
@@ -1895,7 +1917,7 @@ GET /api/me/bars
 Authorization: Bearer <access-token>
 ```
 
-로그인한 사용자 누구나 호출할 수 있다. 호출자가 현재 업주인 업장을 이름순으로 반환한다. 업주가 아니거나 `users` 행이 아직 없으면 `items = []`이며, operator도 본인이 업주인 업장만 나온다(전체 업장은 3.4). 프론트엔드는 목록이 비어 있지 않으면 업주 메뉴를 보여 준다. 업장마다 3.6과 같은 형식이다.
+로그인한 사용자 누구나 호출할 수 있다. 호출자가 현재 업주인 업장을 이름순으로 `items`에 반환한다. 폐업(3.21)으로 업주 관계가 끝난 업장은 `closedBars`에 폐업 카드로 따로 온다(3.21.3). 업주가 아니거나 `users` 행이 아직 없으면 `items = []`이며, operator도 본인이 업주인 업장만 나온다(전체 업장은 3.4). 프론트엔드는 목록이 비어 있지 않으면 업주 메뉴를 보여 준다. 업장마다 3.6과 같은 형식이다.
 
 ```json
 {
@@ -1944,7 +1966,7 @@ DELETE /api/bars/{barId}/owner
 Authorization: Bearer <access-token>
 ```
 
-operator와 해당 업장의 현재 업주가 호출할 수 있다. operator는 업주를 해제하고, 업주는 그 업장의 관리를 스스로 끝낸다. 요청 본문은 없다. 승인 단계 없이 업장의 현재 업주 관계를 바로 해제하고 `204 No Content`를 반환한다. 기록은 지우지 않고 해제 시각과 해제한 사람(operator, 또는 업주 본인)을 남긴다. 승인한 업주 신청은 `approved`로 남는다. 해제된 사용자는 다음 요청부터 그 업장의 업주 권한이 없고 `GET /api/me/bars`(3.11.9)에서도 그 업장이 빠지며, 같은 업장에 다시 업주 신청을 낼 수 있다(3.11.2). 매장 전화번호가 없어 고객에게 보이던 그 업주의 연락처(3.9)도 다음 요청부터 보이지 않는다. 비활성 업장도 해제할 수 있다. 해제해도 업장의 `status`는 바뀌지 않는다. 업장을 닫거나 숨기려면 3.7의 `status`를 따로 바꾼다. 업장에 진행 중인 메뉴 등록 작업은 그대로 남으며 operator나 새 업주가 이어서 처리할 수 있다. 대기 중인 변경 요청(3.20)은 같은 트랜잭션에서 `canceled`가 된다(3.20.8).
+operator와 해당 업장의 현재 업주가 호출할 수 있다. operator는 업주를 해제하고, 업주는 그 업장의 관리를 스스로 끝낸다. 요청 본문은 없다. 승인 단계 없이 업장의 현재 업주 관계를 바로 해제하고 `204 No Content`를 반환한다. 기록은 지우지 않고 해제 시각과 해제한 사람(operator, 또는 업주 본인)을 남긴다. 승인한 업주 신청은 `approved`로 남는다. 해제된 사용자는 다음 요청부터 그 업장의 업주 권한이 없고 `GET /api/me/bars`(3.11.9)에서도 그 업장이 빠지며, 같은 업장에 다시 업주 신청을 낼 수 있다(3.11.2). 매장 전화번호가 없어 고객에게 보이던 그 업주의 연락처(3.9)도 다음 요청부터 보이지 않는다. 비활성 업장도 해제할 수 있다. 해제해도 업장의 `status`는 바뀌지 않는다. 업장을 잠시 숨기려면 3.7의 `status`를 바꾸고, 닫으려면 폐업(3.21.1)으로 처리한다. 업장에 진행 중인 메뉴 등록 작업은 그대로 남으며 operator나 새 업주가 이어서 처리할 수 있다. 대기 중인 변경 요청(3.20)은 같은 트랜잭션에서 `canceled`가 된다(3.20.8). 폐업 처리(3.21.1)도 이 해제를 함께 한다.
 
 - 해제는 업장 행을 잠근 뒤 하고, 잠근 뒤 호출자 권한을 다시 확인한다(3.14.1). 업장 행을 잠그는 요청(메뉴 등록 작업 생성, 검수 반영, 메뉴 직접 편집, 품절, 판매 정보 확인, 임시 휴무, 매장 사진, 업주 해제)은 잠근 뒤 업주 권한을 다시 확인하므로, 해제보다 늦게 잠금을 잡은 이전 업주의 요청은 `403 FORBIDDEN`이다. 같은 업장의 `existing_bar` 신청 승인(3.11.7)과도 차례로 처리된다.
 - 업주가 응답을 받지 못해 다시 보내면 이미 업주가 아니므로 `403 FORBIDDEN`이다. operator가 이미 해제한 업장에 다시 보내면 `404 BAR_OWNER_NOT_FOUND`다.
@@ -2010,7 +2032,7 @@ GET /api/search/bar-names?query=%EA%B4%80%EC%95%85&limit=20
 | `items[].hasOwner` | 불리언 | 아니오 | 현재 업주가 있으면 `true`. 이 업장에 신청하면 `409 BAR_OWNER_EXISTS`다 |
 | `truncated` | 불리언 | 아니오 | `limit`보다 많이 일치했으면 `true` |
 
-비활성 업장은 결과에 없다.
+비활성 업장과 폐업 업장(3.21)은 결과에 없다.
 
 - 업주 신청: 프론트엔드(Android 앱, 업주 웹)는 신청자가 입력한 매장 이름으로 검색하고, 이름이 정확히 같은 업장(앞뒤 공백을 지우고 대소문자를 구분하지 않음)마다 "BottleMap에 이미 등록된 매장이 있어요" 확인 카드를 보여 준다. 카드의 "우리 매장이에요"를 고르면 그 업장의 `existing_bar` 신청으로 진행하고, "아니에요"를 고르면 `new_bar` 신청으로 진행한다. 이름이 같은 업장이 없으면 `new_bar` 신청이다.
   - `hasOwner = true`인 업장도 같은 카드를 보여 준다. "우리 매장이에요"를 고르면 신청하지 않고 "이미 업주가 등록된 매장입니다. 운영자에게 문의해 주세요."라고 안내한다. "아니에요"를 고르면 `new_bar` 신청으로 진행할 수 있다.
@@ -3690,7 +3712,7 @@ GET /api/search/popular-products?limit=10
 | `attribute_conflict` | 고른 상품의 연수나 에디션이 사진에서 읽은 값과 다름 | 나온다 | 검수 제출(8.7) |
 | `price_conflict` | 다시 매칭이나 운영자의 연결로 같은 상품의 줄이 여럿이 되거나, 상품 없는 줄이 같은 이름 키로 합쳐져 같은 용량의 가격이 부딪침. 서버가 한 가격을 골랐다 | 상품이 있으면 나온다 | 검수 제출(8.11, 8.12), 직접 수정의 다시 매칭(3.14.1, 3.14.4), 운영자의 연결로 두 줄이 합쳐짐(3.14.1, 3.18.3) |
 
-- 현재 메뉴판에 있는 상품 없는 위스키 항목에는 항상 `unlinked` 또는 `unlinked_by_name` 사유의 열린 확인이 있다. 검수 반영이나 직접 추가로 그런 항목이 생기거나, 위스키가 아닌 메뉴가 다음 검수에서 `kind = whisky`로 바뀌면 같은 트랜잭션에서 확인을 만든다.
+- 현재 메뉴판에 있는 상품 없는 위스키 항목에는 항상 `unlinked` 또는 `unlinked_by_name` 사유의 열린 확인이 있다. 폐업 업장(3.21)만 예외이며, 폐업할 때 열린 확인을 닫고 다시 열 때 만든다(3.21.1, 3.21.2). 검수 반영이나 직접 추가로 그런 항목이 생기거나, 위스키가 아닌 메뉴가 다음 검수에서 `kind = whisky`로 바뀌면 같은 트랜잭션에서 확인을 만든다.
 - `kind = other`인 항목에는 확인을 만들지 않는다. 열린 확인이 있는 항목이 `other`가 되면(다음 검수에서 같은 이름 키의 줄을 `kind = other`로 게시한 경우, 8.10) 같은 트랜잭션에서 그 확인을 `dismissed`로 바꾼다. 운영자의 `mark_as_other`(3.18.3)는 확인을 `resolved`로 닫는다.
 - **확인 정리**: 다음 두 경우에는 같은 트랜잭션에서 확인을 이렇게 정리한다. 확인의 `reasons`는 닫힌 뒤에도 비지 않는다.
   - 상품 없는 위스키 항목이 운영자 처리 없이 상품에 연결되면(5.4의 미연결 항목과 비교된 줄을 검수에서 상품에 연결해 게시, 8.11과 3.14.4의 다시 매칭) `unlinked`, `unlinked_by_name` 사유는 더 맞지 않는다. 다른 사유가 남아 있으면 이 두 사유의 항목만 빼고 확인을 열어 둔다. 다른 사유가 없으면 사유는 그대로 두고 확인을 `dismissed`로 바꾼다. 연수와 에디션이 다르면 8.7의 `attribute_conflict`로 다시 올라간다.
@@ -3771,7 +3793,7 @@ Authorization: Bearer <access-token>
 | 필드 | 타입 | null 가능 | 설명 |
 |---|---|---|---|
 | `checkId` | UUID 문자열 | 아니오 | |
-| `status` | 문자열 | 아니오 | `open`(처리 전), `resolved`(운영자가 처리함), `dismissed`(항목이 메뉴판에서 빠져 닫힘) |
+| `status` | 문자열 | 아니오 | `open`(처리 전), `resolved`(운영자가 처리함), `dismissed`(항목이 메뉴판에서 빠지거나 업장이 폐업해 닫힘) |
 | `reasons` | 배열 | 아니오 | 사유 항목. 생긴 순서이며 최소 1개. 확인이 닫힌 뒤에도 비지 않는다(3.18.1) |
 | `reasons[].reason` | 문자열 | 아니오 | 3.18.1의 사유 |
 | `reasons[].addedAt` | RFC 3339 문자열 | 아니오 | 이 사유가 더해진 시각 |
@@ -3788,7 +3810,8 @@ Authorization: Bearer <access-token>
 | `discardedOptions[].optionLabel`, `pourMl`, `priceKrw` | | `priceKrw`만 아니오 | 버린 옵션의 값(3.9의 옵션과 같은 의미) |
 | `discardedOptions[].displayName` | 문자열 | 아니오 | 버린 옵션이 있던 줄의 메뉴판 이름 |
 | `discardedOptions[].extractedItemId` | UUID 문자열 | 예 | 버린 옵션이 있던 검수 줄. 직접 수정(3.14.4)에서 생겼으면 `null` |
-| `bar.barId`, `bar.name`, `bar.status` | | 아니오 | 업장. 비활성 업장의 확인도 목록에 나오지만 처리할 수 없다(3.18.3) |
+| `bar.barId`, `bar.name` | | 아니오 | 업장 |
+| `bar.status` | `BarStatus` | 아니오 | 업장 상태(2.3). 비활성 업장의 확인도 목록에 나오지만 처리할 수 없다(3.18.3). 폐업 업장의 열린 확인은 폐업할 때 `dismissed`가 되므로(3.21.1) `open` 목록에 나오지 않는다 |
 | `item.barMenuItemId` | UUID 문자열 | 아니오 | 확인 대상 항목 |
 | `item.kind` | `MenuItemKind` | 아니오 | 2.3 |
 | `item.displayName` | 문자열 | 아니오 | 메뉴판에 보이는 이름. 메뉴판에서 빠진 항목이면 마지막으로 보였던 이름이다. 메뉴판의 줄은 빠지면 지워지므로, 서버는 확인을 만들 때와 그 줄의 이름이 바뀔 때 이름을 확인에 함께 저장해 둔다 |
@@ -3966,10 +3989,10 @@ Query 파라미터는 없다. 모르는 파라미터는 다른 공개 API처럼 
 
 ### 3.20 업장 정보 변경 요청
 
-업장 이름, 주소, 위치(좌표)는 고객 검색과 지도에 바로 쓰이므로, 업주가 바꾸면 operator가 승인한 뒤에 반영한다. 업주는 변경 요청을 보내고, operator는 웹 대시보드(`/admin`)에서 지금 값과 요청한 값을 비교해 승인하거나 반려한다. operator는 요청 없이 3.7로 바로 바꾼다.
+업장 이름, 주소, 위치(좌표)는 고객 검색과 지도에 바로 쓰이고, 전화번호는 고객이 매장에 연락하는 수단이므로, 업주가 바꾸면 operator가 승인한 뒤에 반영한다. 업주는 변경 요청을 보내고, operator는 웹 대시보드(`/admin`)에서 지금 값과 요청한 값을 비교해 승인하거나 반려한다. operator는 요청 없이 3.7로 바로 바꾼다.
 
-- 업주는 3.7로 이름, 주소, 좌표를 바꿀 수 없다. 현재 값과 다른 값을 보내면 `422`(`CHANGE_REQUIRES_APPROVAL`)이다(3.7).
-- 전화번호, 소개, 태그, 영업시간, 공개 여부 등 나머지 필드는 지금처럼 3.7로 바로 바꾼다.
+- 업주는 3.7로 이름, 주소, 좌표, 전화번호를 바꿀 수 없다. 현재 값과 다른 값을 보내면 `422`(`CHANGE_REQUIRES_APPROVAL`)이다(3.7). 전화번호를 3.7로 보내던 이전 빌드의 동작과 클라이언트가 할 일은 3.7에 있다.
+- 전화번호 공개 여부(`phonePublic`), 소개, 태그, 영업시간, 업장 공개 여부 등 나머지 필드는 지금처럼 3.7로 바로 바꾼다.
 - 업장마다 대기 중(`pending`)인 요청은 하나다. 다른 값으로 바꾸려면 대기 중인 요청을 취소하고 다시 요청한다.
 - 요청 결과는 알림으로 보내지 않는다. 업주는 3.20.3으로 상태를 확인한다.
 
@@ -3978,6 +4001,7 @@ Query 파라미터는 없다. 모르는 파라미터는 다른 공개 API처럼 
 POST /api/bars/{barId}/change-requests          → pending (3.20.2)
 GET /api/bars/{barId}/change-requests           → 상태 확인. 첫 항목이 pending이면 "검토 중" (3.20.3)
 POST /api/bar-change-requests/{id}/cancel       → canceled (pending일 때만, 3.20.4)
+POST /api/bar-change-requests/{id}/dismiss      → 반려나 취소된 요청을 업주 화면에서 숨김 (3.20.9)
 
 [operator, 웹 대시보드]
 GET /api/bar-change-requests?status=pending     → 대기 목록. current와 requested를 비교 (3.20.5)
@@ -3991,7 +4015,7 @@ POST /api/bar-change-requests/{id}/reject       → rejected, 사유를 업주�
 pending    operator 결정 대기
 approved   operator가 승인함. 요청한 값이 업장에 반영됨
 rejected   operator가 반려함. rejectionReason을 업주에게 보여 줌
-canceled   업주가 취소했거나, 업주 관계가 해제되어 함께 취소됨 (3.20.8)
+canceled   업주가 취소했거나, 업주 관계가 해제되거나 업장이 폐업해 함께 취소됨 (3.20.8)
 ```
 
 `approved`, `rejected`, `canceled`는 최종 상태이며 다시 바뀌지 않는다.
@@ -4009,13 +4033,16 @@ canceled   업주가 취소했거나, 업주 관계가 해제되어 함께 취�
     "name": null,
     "address": "서울특별시 관악구 신림로 2 3층",
     "latitude": 37.484102,
-    "longitude": 126.929815
+    "longitude": 126.929815,
+    "phone": null,
+    "phoneRemoved": false
   },
   "current": {
     "name": "관악 위스키 바",
     "address": "서울특별시 관악구 관악로 1 2층",
     "latitude": 37.478321,
     "longitude": 126.951234,
+    "phone": "02-000-0000",
     "status": "active"
   },
   "requestedBy": {
@@ -4026,6 +4053,7 @@ canceled   업주가 취소했거나, 업주 관계가 해제되어 함께 취�
   "rejectionReason": null,
   "reviewedAt": null,
   "canceledAt": null,
+  "dismissedAt": null,
   "createdAt": "2026-12-01T08:00:00Z"
 }
 ```
@@ -4039,14 +4067,18 @@ canceled   업주가 취소했거나, 업주 관계가 해제되어 함께 취�
 | `requested.name` | 문자열 | 예 | 요청한 업장명. 요청하지 않았으면 `null` |
 | `requested.address` | 문자열 | 예 | 요청한 주소. 요청하지 않았으면 `null`. 값이 있으면 `latitude`, `longitude`도 있다 |
 | `requested.latitude`, `requested.longitude` | 숫자 | 예 | 요청한 좌표(WGS84, 소수 6자리까지). 요청하지 않았으면 둘 다 `null`. 새 주소를 요청하면 좌표가 업장과 같아도 들어 있다 |
+| `requested.phone` | 문자열 | 예 | 요청한 새 전화번호. 번호를 요청하지 않았거나 번호 제거를 요청했으면 `null` |
+| `requested.phoneRemoved` | 불리언 | 아니오 | 매장 전화번호 제거를 요청했으면 `true`. `phone`이 `null`이고 이 값이 `false`이면 전화번호는 요청에 없다. 저장된 값과의 관계는 `requested.phone = phone`, `phoneRemoved = phone_requested AND phone IS NULL`이다(`docs/schema_guide.md` 5.9) |
 | `current` | 객체 | 아니오 | 지금 업장의 값. 응답을 만든 시각의 값이므로, 승인한 요청에서는 반영된 뒤의 값이다. 대시보드가 `requested`와 비교해 보여 준다 |
 | `current.name`, `current.address` | 문자열 | 아니오 | |
 | `current.latitude`, `current.longitude` | 숫자 | 아니오 | |
-| `current.status` | `active` \| `inactive` | 아니오 | 업장 활성 상태(3.7) |
+| `current.phone` | 문자열 | 예 | 지금 매장 전화번호(3.6의 `phone`). 고객에게 숨긴 번호도 그대로 온다. 없으면 `null` |
+| `current.status` | `BarStatus` | 아니오 | 업장 상태(2.3) |
 | `requestedBy` | 객체 | 아니오 | 요청한 업주. `email`, `displayName`은 3.2와 같으며 `null`일 수 있다 |
 | `rejectionReason` | 문자열 | 예 | 반려 사유. `status = rejected`일 때만 값이 있다 |
 | `reviewedAt` | RFC 3339 문자열 | 예 | operator가 승인하거나 반려한 시각 |
-| `canceledAt` | RFC 3339 문자열 | 예 | 업주가 취소했거나 업주 관계 해제로 취소된 시각 |
+| `canceledAt` | RFC 3339 문자열 | 예 | 업주가 취소했거나 업주 관계 해제나 폐업으로 취소된 시각 |
+| `dismissedAt` | RFC 3339 문자열 | 예 | 업주가 화면에서 숨긴 시각(3.20.9). 숨기지 않았으면 `null`. 업주의 목록에는 숨긴 요청이 오지 않으므로 operator 응답에서만 값이 있을 수 있다 |
 | `createdAt` | RFC 3339 문자열 | 아니오 | 요청한 시각 |
 
 #### 3.20.2 변경 요청
@@ -4065,7 +4097,8 @@ Content-Type: application/json
 {
   "address": "서울특별시 관악구 신림로 2 3층",
   "latitude": 37.484102,
-  "longitude": 126.929815
+  "longitude": 126.929815,
+  "phone": "02-1234-5678"
 }
 ```
 
@@ -4074,10 +4107,12 @@ Content-Type: application/json
 | `name` | 앞뒤 공백을 지운 뒤 1~150자. `null`을 보낼 수 없다 |
 | `address` | 앞뒤 공백을 지운 뒤 1~500자. `null`을 보낼 수 없다. 보내면 `latitude`, `longitude`도 함께 보낸다(`COORDINATES_REQUIRED`) |
 | `latitude`, `longitude` | 둘을 함께 보낸다(`LAT_LNG_REQUIRED_TOGETHER`). 범위는 3.5와 같다. 주소 없이 좌표만 보내 위치를 보정할 수 있다 |
+| `phone` | 앞뒤 공백을 지운 뒤 30자 이하. `null`이나 빈 문자열(공백뿐 포함)은 매장 전화번호 제거 요청이다. 보내지 않으면 전화번호는 요청에 없다. 3.7처럼 형식은 검사하지 않는다 |
 
-- 백엔드는 보낸 값 중 지금 업장의 값과 다른 것만 저장한다. 비교 방법은 3.7과 같다(이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 소수 6자리로 반올림한 뒤). 다른 값이 하나도 없거나 본문이 `{}`이면 `422`이고 `fieldErrors[0]`은 `path = ""`, `code = NO_CHANGES`다.
+- 백엔드는 보낸 값 중 지금 업장의 값과 다른 것만 저장한다. 비교 방법은 3.7과 같다(이름과 주소는 앞뒤 공백을 지운 뒤, 좌표는 소수 6자리로 반올림한 뒤, 전화번호는 빈 값을 `null`로 본 뒤). 번호가 없는 업장에 제거를 요청하면 다른 값이 아니다. 다른 값이 하나도 없거나 본문이 `{}`이면 `422`이고 `fieldErrors[0]`은 `path = ""`, `code = NO_CHANGES`다.
 - 주소가 다르면 좌표가 지금 값과 같아도 함께 저장한다. 승인했을 때 지도 위치가 확인하지 않은 주소에 남지 않게 하기 위해서다.
-- 다른 필드(`phone` 등)를 보내면 `EXTRA_FORBIDDEN`이다. 그 필드는 3.7로 바꾼다.
+- 다른 필드(`phonePublic`, `description` 등)를 보내면 `EXTRA_FORBIDDEN`이다. 그 필드는 3.7로 바꾼다.
+- 전화번호 공개 여부(`phonePublic`)는 요청에 넣지 않는다. 승인되어 번호가 바뀌어도 지금 공개 여부가 그대로 적용된다(3.7). 번호 제거가 승인되면 업주가 공개에 동의한 연락처가 대신 보일 수 있다(3.9).
 - 업장 행을 잠근 뒤 현재 업주인지 다시 확인하고 요청을 만든다. 업주 해제(3.11.10)보다 늦게 잠금을 잡은 이전 업주의 요청은 `403 FORBIDDEN`이다.
 
 `201 Created`, 본문은 `BarChangeRequest`(`status = pending`)다.
@@ -4106,7 +4141,7 @@ GET /api/bars/{barId}/change-requests
 Authorization: Bearer <access-token>
 ```
 
-operator와 해당 업장의 현재 업주가 호출할 수 있다. 모든 상태의 요청을 최근 요청부터 반환하며 페이지네이션은 두지 않는다. operator는 그 업장의 요청을 모두 받고, 업주는 본인이 보낸 요청만 받는다. 새 업주에게 이전 업주의 요청과 연락처를 보여 주지 않기 위해서다. 요청이 없으면 `items = []`다.
+operator와 해당 업장의 현재 업주가 호출할 수 있다. 모든 상태의 요청을 최근 요청부터 반환하며 페이지네이션은 두지 않는다. operator는 그 업장의 요청을 모두 받고(숨긴 요청 포함, `dismissedAt`으로 구분), 업주는 본인이 보낸 요청 중 숨기지 않은 것(3.20.9)만 받는다. 새 업주에게 이전 업주의 요청과 연락처를 보여 주지 않기 위해서다. 요청이 없으면 `items = []`다.
 
 ```json
 {
@@ -4116,7 +4151,7 @@ operator와 해당 업장의 현재 업주가 호출할 수 있다. 모든 상�
 }
 ```
 
-업주 화면은 첫 항목이 `pending`이면 업장 정보 화면의 이름, 주소, 위치 옆에 "검토 중"과 요청한 값을 보여 주고 취소(3.20.4) 버튼을 둔다. 첫 항목이 `rejected`이면 `rejectionReason`을 보여 준다. 오류는 3.6의 `401`, `403`, `404`와 같다.
+업주 화면은 첫 항목이 `pending`이면 업장 정보 화면의 이름, 주소, 위치, 전화번호 옆에 "검토 중"과 요청한 값을 보여 주고 취소(3.20.4) 버튼을 둔다. 첫 항목이 `rejected`이면 `rejectionReason`과 닫기(3.20.9) 버튼을 보여 준다. 오류는 3.6의 `401`, `403`, `404`와 같다.
 
 #### 3.20.4 변경 요청 취소
 
@@ -4172,7 +4207,7 @@ Authorization: Bearer <access-token>
 
 operator만 호출할 수 있다. 요청 본문은 없다. operator는 대시보드에서 `current`와 `requested`를 비교하고, 주소가 바뀌면 지도에서 새 좌표를 확인한 뒤 승인한다.
 
-- 업장 행을 잠근 뒤 `requested`에서 값이 있는 필드를 업장에 쓴다. 값이 실제로 바뀌면 업장의 `updatedAt`(3.6)이 바뀐다. 다음 요청부터 고객 검색, 지도, 업장 상세에 새 값이 나온다.
+- 업장 행을 잠근 뒤 `requested`에서 값이 있는 필드를 업장에 쓴다. `phoneRemoved = true`이면 매장 전화번호를 지운다. 이름, 주소, 좌표, 전화번호는 한 트랜잭션에서 함께 반영된다. 값이 실제로 바뀌면 업장의 `updatedAt`(3.6)이 바뀐다. 다음 요청부터 고객 검색, 지도, 업장 상세에 새 값이 나온다.
 - 비활성 업장도 승인할 수 있다. 업장의 `status`는 바뀌지 않는다.
 - 요청한 뒤 operator가 3.7로 업장을 바꿨더라도 승인하면 요청한 값이 반영된다. 이미 같은 값이면 아무것도 바뀌지 않고 요청만 `approved`가 된다.
 - 업주가 응답을 받은 뒤 업장을 다시 불러야 새 값이 보인다. 업주 화면은 요청 목록이나 업장 상세를 다시 조회한다.
@@ -4209,11 +4244,148 @@ Content-Type: application/json
 
 operator만 호출할 수 있다. `reason`은 필수이며 앞뒤 공백을 지운 뒤 1~500자다. 업주에게 그대로 보여 준다. 업장은 바뀌지 않는다. 업주는 새 요청을 보낼 수 있다. `200 OK`, 본문은 `BarChangeRequest`(`status = rejected`)다. 오류는 3.20.6과 같고, `422 VALIDATION_FAILED`는 `reason`이 없거나(`MISSING`), 공백뿐이거나(`BLANK`), 500자를 넘을 때(`STRING_TOO_LONG`)다.
 
-#### 3.20.8 업주 해제와 업장 비활성화
+#### 3.20.8 업주 해제, 업장 비활성화, 폐업
 
 - **업주 해제(3.11.10)**: operator가 해제하든 업주가 스스로 관리를 끝내든, 같은 트랜잭션에서 그 업장의 대기 중인 요청을 `canceled`로 바꾼다. 다음 업주가 이전 업주의 요청을 물려받지 않게 하기 위해서다. 그래서 대기 중인 요청은 늘 그 업장의 현재 업주가 보낸 것이다. 이미 승인, 반려, 취소된 요청은 그대로 남는다.
 - **업장 비활성화(3.7의 `status = inactive`)**: 요청은 그대로 남는다. 업주는 비활성 업장도 계속 관리하고 다시 활성화할 수 있기 때문이다(3.7). 비활성 업장에서도 요청, 취소, 승인, 반려를 할 수 있다.
-- 요청, 취소, 승인, 반려와 업주 해제는 모두 업장 행을 먼저 잠그므로 차례로 처리된다. 해제보다 늦게 처리된 승인은 `409 INVALID_CHANGE_REQUEST_STATE`(`status = canceled`)다.
+- **폐업(3.21.1)**: 업주 관계 해제와 함께 대기 중인 요청을 `canceled`로 바꾼다. 폐업 업장에는 업주가 없으므로 새 요청도 없다.
+- 요청, 취소, 승인, 반려와 업주 해제, 폐업은 모두 업장 행을 먼저 잠그므로 차례로 처리된다. 해제나 폐업보다 늦게 처리된 승인은 `409 INVALID_CHANGE_REQUEST_STATE`(`status = canceled`)다.
+
+#### 3.20.9 변경 요청 숨김
+
+```http
+POST /api/bar-change-requests/{changeRequestId}/dismiss
+Authorization: Bearer <access-token>
+```
+
+요청한 업주 본인만 호출할 수 있다. 요청 본문은 없다. 반려(`rejected`)나 취소(`canceled`)된 요청을 업주 화면에서 정리할 때 쓴다. 숨긴 요청은 그 업주의 목록(3.20.3)에 다시 나오지 않으며, 같은 계정이면 앱과 owner-web 등 모든 기기에서 같다. 요청의 상태, 반려 사유, 처리 시각은 바뀌지 않고 operator는 계속 본다.
+
+- 고른 요청과 함께, 같은 업주가 같은 업장에 낸 그보다 오래된 반려와 취소 요청도 모두 숨긴다. 업주 화면은 목록의 첫 항목이 `rejected`일 때 사유를 보여 주므로(3.20.3), 최신 반려만 숨기면 그 전의 반려가 첫 항목이 되어 오래된 사유가 다시 보이기 때문이다. 승인된 요청은 숨기지 않으므로, 숨긴 뒤의 첫 항목은 대기 중이거나 승인된 요청이다.
+- `204 No Content`이며 본문이 없다. 요청에는 업장의 지금 값(`current`)이 들어 있어서, 업주 관계가 끝난 이전 업주에게 지금 업장 정보를 주지 않기 위해서다(3.20.3과 같은 원칙). 업주 화면은 요청 목록(3.20.3)을 다시 불러온다.
+- 이미 숨긴 요청을 다시 숨겨도 `204`다. 처음 숨긴 시각은 바뀌지 않는다. 네트워크 재시도에 안전하다.
+- 대기 중인 요청은 숨길 수 없다(취소 3.20.4를 쓴다). 승인된 요청은 업장에 이미 반영되어 숨길 것이 없으므로 받지 않는다.
+- 업주 관계가 끝난 뒤에도 본인이 보낸 요청이면 숨길 수 있다.
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
+| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 요청이 없거나, 본인의 요청이 아니거나(operator 포함), `changeRequestId`가 UUID 형식이 아님. `details.changeRequestId` | 요청 목록 다시 조회 |
+| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이나 `approved`인 요청. `details.changeRequestId`, `details.status` | 요청 목록 다시 조회 |
+
+### 3.21 매장 폐업
+
+매장이 문을 닫으면 업주나 operator가 업장을 폐업(`closed`)으로 처리한다. 비공개(3.7의 `inactive`)는 업주가 언제든 다시 공개할 수 있는 일시적인 상태이고, 폐업은 업주 관계가 끝나며 operator만 되돌릴 수 있는 상태다. 어느 쪽이든 업장과 기록은 지우지 않는다(3.7).
+
+- 고객에게 폐업 업장은 비활성 업장과 같다. 다음 절에서 비활성 업장에 대해 정한 규칙은 폐업 업장에도 그대로 적용하며, 이 목록이 전부다: 3.9(고객 업장 상세), 3.10(고객 상품 검색), 3.11.2(업주 신청), 3.11.11(업장 이름 검색), 3.12, 3.13, 3.19(주변, 지도, 전체 업장), 3.14(메뉴 직접 편집, 품절, 판매 정보 확인), 3.16.5(사진 파일 조회), 3.18.3(메뉴 항목 확인 처리), 4.4(메뉴 등록), 8장(검수 반영). 이 목록에 없는 절의 "비활성 업장"은 폐업 업장을 포함하지 않는다.
+- 폐업 업장에는 업주가 없다(3.21.1). operator는 폐업 업장도 3.6으로 조회하고, 기록을 바로잡기 위해 3.7, 3.15, 3.16으로 정보를 고칠 수 있다. 단 `status`는 3.7로 바꿀 수 없으며(`409 BAR_CLOSED`), 다시 열 때는 3.21.2를 쓴다.
+- 폐업 업장에는 기존 업장 업주 신청(`existing_bar`)을 낼 수 없다(`404 BAR_NOT_FOUND`, 3.11.2). 폐업 전에 낸 대기 중인 신청은 승인할 수 없으며(`409 BAR_CLOSED`, 3.11.7), operator가 거절한다.
+
+```text
+[업주 또는 operator]
+POST /api/bars/{barId}/close          → closed. 업주 관계 해제, 대기 중인 변경 요청과 미완료 메뉴 등록 작업 취소 (3.21.1)
+
+[해제된 업주]
+GET /api/me/bars                      → closedBars에 폐업 카드 (3.21.3)
+POST /api/me/closed-bars/{barId}/hide → 카드 숨김 (3.21.3)
+
+[operator]
+POST /api/bars/{barId}/reopen         → inactive. 업주는 다시 신청한다 (3.21.2)
+```
+
+#### 3.21.1 폐업 처리
+
+```http
+POST /api/bars/{barId}/close
+Authorization: Bearer <access-token>
+```
+
+operator와 해당 업장의 현재 업주가 호출할 수 있다. 요청 본문은 없다. 비활성 업장도 폐업할 수 있다. 업장 행을 잠근 뒤 하나의 트랜잭션에서 다음을 처리한다.
+
+1. 업장의 `status`를 `closed`로 바꾸고, 폐업 시각(`closedAt`)과 처리한 사람(`closedBy`)을 기록한다. 업장의 `updatedAt`도 바뀐다.
+2. 현재 업주 관계를 해제한다. 3.11.10의 해제와 같이 기록하며, 해제한 사람은 폐업을 처리한 사람이다. 해제 시각에는 1의 폐업 시각과 똑같은 값을 쓴다(따로 시각을 읽지 않는다). 폐업 카드(3.21.3)는 업주 관계의 해제 시각이 업장의 지금 폐업 시각과 같은지로 찾기 때문이다. 그래서 폐업, 다시 열기(3.21.2), 다시 폐업 순서로 바뀌어도 앞선 폐업의 카드는 되살아나지 않는다. 해제된 업주는 다음 요청부터 이 업장을 관리할 수 없고, 내 매장 목록에는 폐업 카드(3.21.3)로 남는다. 업주가 없으면 이 단계는 건너뛴다.
+3. 대기 중인 변경 요청(3.20)을 `canceled`로 바꾼다(3.20.8).
+4. 미완료 메뉴 등록 작업이 있으면 5.7의 취소와 같이 `canceled`로 바꾼다. 처리 중인 AI 작업은 결과를 저장하지 않고 끝나며, 검수 초안(5.9)은 지운다.
+5. 열린 메뉴 항목 확인(3.18)을 `dismissed`로 닫는다. 폐업 업장의 확인은 처리할 수 없으므로(3.18.3) operator의 대기 목록에 남기지 않는다.
+
+게시 메뉴, 매장 사진, 영업시간, 업주 신청 이력은 지우지 않는다. 그 업장에 대한 대기 중인 기존 업장 업주 신청(`existing_bar`)은 바꾸지 않는다. 승인하면 `409 BAR_CLOSED`이므로(3.11.7) operator가 사유를 적어 거절한다. 거절 사유는 신청자에게 그대로 보이므로 자동으로 거절하지 않는다.
+
+`200 OK`, 본문은 3.6과 같은 형식이다(`status = closed`, `owner = null`). 업주가 호출했으면 이 응답 뒤로는 그 업장의 관리 API가 `403`이다. 업주 화면은 내 매장 목록(3.11.9)을 다시 불러온다.
+
+백엔드는 다음 순서로 확인하고, 처음 걸린 단계의 오류를 반환한다.
+
+1. 업장 (`404 BAR_NOT_FOUND`)
+2. 호출자가 operator이거나 그 업장의 현재 업주인지 (`403 FORBIDDEN`, 2.2)
+3. 업장 행을 잠근 뒤 2를 다시 확인 (`403 FORBIDDEN`). 업주 해제보다 늦게 잠금을 잡은 이전 업주의 요청도 여기서 거절된다
+4. 호출자의 `users` 행 (`404 USER_NOT_FOUND`). 처리한 사람을 기록해야 하기 때문이다. 3.11.7과 같다
+5. 이미 폐업했는지 (`409 BAR_CLOSED`). 폐업 업장에는 업주가 없으므로 operator만 받는다
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
+| `403` | `FORBIDDEN` | operator도 그 업장의 현재 업주도 아님. 응답을 받지 못해 다시 보낸 업주의 요청도 포함 | 업주 화면은 내 매장 목록을 다시 불러와 그 업장이 `closedBars`에 있으면 성공으로 본다. 그 밖에는 3.1.5 |
+| `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
+| `404` | `USER_NOT_FOUND` | 호출한 operator의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도 |
+| `409` | `BAR_CLOSED` | 이미 폐업한 업장. `details.closedAt` | 업장 상세(3.6) 재조회. 폐업 업장에는 업주가 없으므로 이 응답은 operator만 받는다. 응답을 받지 못해 다시 보낸 operator의 요청이면 이미 폐업된 것이므로 성공으로 본다 |
+
+업주 화면은 폐업 전에 확인을 받는다. 폐업하면 업주가 되돌릴 수 없고 매장 관리가 끝나며, 같은 매장을 다시 관리하려면 operator가 다시 연 뒤 업주 신청을 새로 내야 한다고 알린다. 잠시 쉬는 경우에는 비공개(3.7의 `status = inactive`)를 안내한다.
+
+#### 3.21.2 폐업 업장 다시 열기
+
+```http
+POST /api/bars/{barId}/reopen
+Authorization: Bearer <access-token>
+```
+
+operator만 호출할 수 있다. 요청 본문은 없다. 잘못 폐업한 업장을 되돌릴 때 쓴다. 업장 행을 잠근 뒤 `status`를 `inactive`로 바꾸고 `closedAt`, `closedBy`를 지운다. 업장의 `updatedAt`도 바뀐다.
+
+- 업주 관계는 되살리지 않는다. 이전 업주를 포함해 누구든 업주 신청(3.11.2)으로 다시 업주가 된다. 이전 업주의 폐업 카드(3.21.3)는 사라진다.
+- 폐업할 때 닫은 메뉴 항목 확인은 되살리지 않는다. 대신 같은 트랜잭션에서 현재 메뉴판의 상품 없는 위스키 항목마다 `unlinked` 사유의 열린 확인을 만들어, 3.18.1의 규칙(그런 항목에는 늘 열린 확인이 있다)을 다시 지킨다.
+- 고객에게 다시 보이려면 operator나 새 업주가 3.7로 `status = active`로 바꾼다.
+
+`200 OK`, 본문은 3.6과 같은 형식이다(`status = inactive`).
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
+| `403` | `FORBIDDEN` | operator가 아님 | 3.1.5 |
+| `404` | `BAR_NOT_FOUND` | 업장이 없거나 `barId`가 UUID 형식이 아님 | 업장 목록으로 이동 |
+| `409` | `BAR_NOT_CLOSED` | 폐업 업장이 아님. `details.status`에 현재 상태 | 업장 상세(3.6) 재조회 |
+
+#### 3.21.3 업주의 폐업 카드
+
+폐업으로 업주 관계가 끝난 사용자는 내 매장 목록(3.11.9)에서 그 매장을 폐업 카드로 본다. 카드에는 매장 이름과 폐업일만 있고 주소와 관리 버튼은 없다. 업주가 카드를 숨기면 다시 보이지 않지만, 업장과 폐업 기록, 업주 관계 기록은 그대로 남는다.
+
+`GET /api/me/bars`의 응답에 `closedBars`가 있다.
+
+```json
+{
+  "items": [],
+  "closedBars": [
+    { "barId": "22222222-2222-4222-8222-222222222222", "name": "관악 위스키 바", "closedAt": "2026-12-02T09:00:00Z" }
+  ]
+}
+```
+
+| 필드 | 타입 | null 가능 | 설명 |
+|---|---|---|---|
+| `closedBars` | 배열 | 아니오 | 지금 폐업 상태인 업장 중, 호출자의 업주 관계가 그 폐업(3.21.1)으로 끝났고 호출자가 숨기지 않은 것. 폐업 시각이 늦은 것부터. 없으면 `[]` |
+| `closedBars[].barId` | UUID 문자열 | 아니오 | 카드를 숨길 때 쓴다. 이 업장의 다른 API는 업주가 아니므로 `403`이다 |
+| `closedBars[].name` | 문자열 | 아니오 | 지금 업장명 |
+| `closedBars[].closedAt` | RFC 3339 문자열 | 아니오 | 폐업 시각. 화면에는 서울 날짜로 보여 준다 |
+
+이 필드를 모르는 이전 빌드는 무시하므로 응답의 `items`는 바뀌지 않는다. 폐업 업장은 업주가 없으므로 `items`에 나오지 않는다.
+
+```http
+POST /api/me/closed-bars/{barId}/hide
+Authorization: Bearer <access-token>
+```
+
+로그인한 사용자 누구나 호출할 수 있으며, 본인의 폐업 카드만 숨긴다. 요청 본문은 없다. 성공하면 `204 No Content`다. 이미 숨긴 카드를 다시 숨겨도 `204`이므로 네트워크 재시도에 안전하다.
+
+| HTTP | code | 발생 조건 | 프론트엔드 처리 |
+|---|---|---|---|
+| `401` | `UNAUTHENTICATED` | 3.1.5 | 3.1.5 |
+| `404` | `CLOSED_BAR_NOT_FOUND` | 호출자의 폐업 카드가 아님. 업장이 없거나, 폐업 업장이 아니거나(다시 열린 경우 포함), 호출자의 업주 관계가 그 폐업으로 끝나지 않았거나, `barId`가 UUID 형식이 아님. `details.barId` | 내 매장 목록 다시 조회 |
 
 ## 4. 메뉴 등록 요청
 
@@ -5834,17 +6006,20 @@ API가 보내는 오류는 예상하지 못한 서버 오류(`500 INTERNAL_ERROR
 | `404` | `BAR_OWNER_NOT_FOUND` | operator의 업주 해제 대상 업장에 현재 업주가 없음 (3.11.10) | 업장 상세 재조회 |
 | `404` | `MENU_IMPORT_NOT_FOUND` | 등록 작업이 없음 | 작업 목록 이동 |
 | `404` | `MENU_ITEM_NOT_FOUND` | 직접 수정, 삭제할 항목이 현재 메뉴판에 없음. `details.barMenuItemId` (3.14) | 메뉴 다시 조회 |
-| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 변경 요청이 없거나, 취소하려는 요청이 본인의 것이 아님. `details.changeRequestId` (3.20) | 변경 요청 목록 다시 조회 |
+| `404` | `BAR_CHANGE_REQUEST_NOT_FOUND` | 변경 요청이 없거나, 취소하거나 숨기려는 요청이 본인의 것이 아님. `details.changeRequestId` (3.20) | 변경 요청 목록 다시 조회 |
+| `404` | `CLOSED_BAR_NOT_FOUND` | 숨기려는 폐업 카드가 호출자의 것이 아님. `details.barId` (3.21.3) | 내 매장 목록 다시 조회 |
 | `404` | `MENU_ITEM_CHECK_NOT_FOUND` | 운영자가 처리할 메뉴 항목 확인이 없음. `details.checkId` (3.18.3) | 확인 목록 다시 조회 |
 | `404` | `PHOTO_NOT_FOUND` | 삭제하거나 조회할 매장 사진이 없음. `details.photoId` (3.16) | 업장 상세 다시 조회 |
-| `404` | `USER_NOT_FOUND` | `GET /api/me`로 사용자를 만들기 전에 `PATCH /api/me`, `POST /api/owner-applications`, 업주 신청 승인과 거절(3.11.7, 3.11.8), 업주 해제(3.11.10), 변경 요청 승인과 반려(3.20.6, 3.20.7) 호출. 요청 수 초기화(3.11.19)에서는 대상 `userId`의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도. 3.11.19는 사용자 id 확인 |
+| `404` | `USER_NOT_FOUND` | `GET /api/me`로 사용자를 만들기 전에 `PATCH /api/me`, `POST /api/owner-applications`, 업주 신청 승인과 거절(3.11.7, 3.11.8), 업주 해제(3.11.10), 변경 요청 승인과 반려(3.20.6, 3.20.7), 폐업 처리(3.21.1) 호출. 요청 수 초기화(3.11.19)에서는 대상 `userId`의 `users` 행이 없음 | `GET /api/me` 호출 후 같은 요청 재시도. 3.11.19는 사용자 id 확인 |
 | `404` | `NOT_FOUND` | 존재하지 않는 경로, 또는 비활성화된 임시 로그인 호출 | 요청 경로·서버 설정 확인 |
 | `405` | `METHOD_NOT_ALLOWED` | 경로는 있지만 허용하지 않는 HTTP 메서드 | 요청 메서드 확인 |
 | `409` | `BAR_OWNER_EXISTS` | 이미 현재 업주가 있는 업장에 신청 또는 승인 (3.11) | 안내. operator는 해당 신청을 거절 |
 | `409` | `OWNER_APPLICATION_EXISTS` | 같은 업장, 또는 같은 사업자등록번호의 `new_bar`에 본인의 대기 중 신청이 있음 (3.11.2) | `details.applicationId`의 신청으로 이동 |
 | `409` | `INVALID_APPLICATION_STATE` | `pending`이 아닌 신청의 승인·거절·취소·다시 검증, 사진 변경 (3.11) | 신청 상세 재조회 |
 | `409` | `BAR_CHANGE_REQUEST_EXISTS` | 업장에 대기 중인 변경 요청이 이미 있는데 새로 요청함. `details.changeRequestId` (3.20.2) | 그 요청을 보여 주고, 바꾸려면 취소한 뒤 다시 요청하게 함 |
-| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이 아닌 변경 요청의 취소, 승인, 반려. `details.changeRequestId`, `details.status` (3.20) | 변경 요청 목록 다시 조회 |
+| `409` | `INVALID_CHANGE_REQUEST_STATE` | `pending`이 아닌 변경 요청의 취소, 승인, 반려, 또는 `pending`이나 `approved`인 요청의 숨김. `details.changeRequestId`, `details.status` (3.20) | 변경 요청 목록 다시 조회 |
+| `409` | `BAR_CLOSED` | 폐업 업장의 상태 변경(3.7), 다시 폐업(3.21.1), 폐업 업장에 낸 신청의 승인(3.11.7). `details.closedAt` | 업장 상세 재조회 |
+| `409` | `BAR_NOT_CLOSED` | 폐업하지 않은 업장을 다시 열려 함. `details.status` (3.21.2) | 업장 상세 재조회 |
 | `409` | `INVALID_APPLICATION_TYPE` | `existing_bar` 신청에 대표 사진을 올리거나 지움. `details.applicationType` (3.11.17) | 기존 업장의 사진은 승인 뒤 3.16으로 올림 |
 | `409` | `IDEMPOTENCY_KEY_REUSED` | 같은 키에 다른 요청 내용 | 새 키로 명시적 재요청 |
 | `409` | `ACTIVE_IMPORT_EXISTS` | 업장에 미완료 작업이 이미 있는데 새 작업을 올리거나(4.4) 메뉴를 직접 편집하거나(3.14) 운영자가 메뉴 항목 확인을 처리함(3.18.3). `details.menuImportId`, `details.status` | 기존 작업으로 이동하거나 취소(5.7) 후 다시 요청 |

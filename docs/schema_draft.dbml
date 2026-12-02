@@ -38,6 +38,7 @@ Enum user_type {
 Enum bar_status {
   active
   inactive
+  closed
 }
 
 Enum import_status {
@@ -204,6 +205,8 @@ Table bars {
   default_pour_ml smallint [note: 'CHECK between 1 and 999; owner-chosen default glass size, null when unset']
   tags "varchar(24)[]" [not null, default: '{}', note: 'Up to 5 owner-chosen tags in display order; trimmed, no line breaks or control characters, unique ignoring case']
   status bar_status [not null, default: 'active']
+  closed_at timestamptz [note: 'When the bar was closed (API 3.21.1); set exactly when status is closed']
+  closed_by_user_id uuid [ref: > users.id, note: 'Who closed it, the owner or an operator; set exactly when closed_at is']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
 
@@ -316,6 +319,8 @@ Table bar_owners {
   created_at timestamptz [not null, note: 'When the application was approved']
   revoked_at timestamptz
   revoked_by_user_id uuid [ref: > users.id, note: 'Who revoked the ownership: the operator, or the owner themselves; set exactly when revoked_at is']
+  ended_by_closure boolean [not null, default: false, note: 'The ownership ended because the bar was closed (API 3.21.1); revoked_at is then the bar closed_at']
+  closure_card_hidden_at timestamptz [note: 'When the former owner hid the closed-bar card (API 3.21.3); only when ended_by_closure']
 
   indexes {
     bar_id [note: 'Unique where revoked_at is null: at most one current owner per bar']
@@ -399,12 +404,15 @@ Table bar_change_requests {
   address varchar(500) [note: 'Requested address; null when not requested. Comes with latitude and longitude']
   latitude numeric(9,6) [note: 'Requested coordinates; null when not requested. Set together with longitude']
   longitude numeric(9,6)
+  phone_requested boolean [not null, default: false, note: 'Whether the phone is part of the request']
+  phone varchar(30) [note: 'Requested phone; null with phone_requested means removing the phone, and it is null when not requested']
   status bar_change_request_status [not null, default: 'pending']
   rejection_reason varchar(500) [note: 'Shown to the owner; set exactly when rejected']
   reviewed_by_user_id uuid [ref: > users.id, note: 'The operator who approved or rejected']
   reviewed_at timestamptz [note: 'Set exactly when approved or rejected']
   canceled_by_user_id uuid [ref: > users.id, note: 'The owner who canceled, or whoever ended the ownership (API 3.11.10)']
   canceled_at timestamptz [note: 'Set exactly when canceled']
+  dismissed_at timestamptz [note: 'When the requester hid it from their screens (API 3.20.9); only for rejected or canceled']
   created_at timestamptz [not null]
 
   indexes {
@@ -414,10 +422,10 @@ Table bar_change_requests {
   }
 
   Note: '''
-  An owner's request to change their bar's name, address or coordinates, applied to bars only when an operator
-  approves it (API 3.20). Only the values that differed from the bar's are stored; at least one is set, and a new
-  address always comes with its coordinates. Ending the ownership cancels the pending request; deactivating the
-  bar does not. Operators change these fields directly with PATCH /api/bars/{barId} and make no requests.
+  An owner's request to change their bar's name, address, coordinates or phone, applied to bars only when an
+  operator approves it (API 3.20). Only the values that differed from the bar's are stored; at least one is set
+  (a phone removal counts), and a new address always comes with its coordinates. Ending the ownership or closing
+  the bar cancels the pending request; deactivating the bar does not. Operators change these fields directly with PATCH /api/bars/{barId} and make no requests.
   '''
 }
 

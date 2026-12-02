@@ -1,5 +1,5 @@
 // Operator review of owners' bar change requests (API spec 3.20): the "정보 변경" tab of the dashboard. An owner's
-// new name, address or location takes effect only when an operator approves it here.
+// new name, address, location or phone takes effect only when an operator approves it here.
 // Uses the helpers of app.js ($, el, api, withUsersRow, formatTime, fields, copyableId, showMessage, mapSearchLink,
 // loadKakao, addressSearch, withoutUnit, resultLabel) and barBadge of bars.js.
 // Data from the API is always put on the page as text (textContent), never as HTML.
@@ -8,7 +8,7 @@
 const CHANGE_PAGE_SIZE = 20;
 const CHANGE_DEFAULT_STATUS = "pending";
 const CHANGE_STATUS_LABELS = { pending: "대기", approved: "승인됨", rejected: "반려됨", canceled: "취소됨" };
-const CHANGE_FIELD_LABELS = { name: "업장명", address: "주소", location: "위치" };
+const CHANGE_FIELD_LABELS = { name: "업장명", address: "주소", location: "위치", phone: "전화번호" };
 const NO_KAKAO_TEXT = "서버에 카카오 지도 설정(KAKAO_JAVASCRIPT_KEY)이 없어 지도를 보여 줄 수 없어요. 좌표와 카카오맵 링크로 확인하세요.";
 
 const changes = {
@@ -40,6 +40,7 @@ function requestedFields(item) {
   if (item.requested.name !== null) names.push("name");
   if (item.requested.address !== null) names.push("address");
   if (item.requested.latitude !== null) names.push("location");
+  if (item.requested.phone !== null || item.requested.phoneRemoved) names.push("phone");
   return names;
 }
 
@@ -231,6 +232,12 @@ function compareTable(item) {
         coordinateText(current.latitude, current.longitude),
         requested.latitude === null ? null : coordinateText(requested.latitude, requested.longitude),
       ),
+      // A removal is asked for explicitly (phoneRemoved); a null phone alone is no request.
+      row(
+        "phone",
+        current.phone ?? el("span", { class: "placeholder" }, "없음"),
+        requested.phoneRemoved ? el("span", { class: "removed" }, "번호 삭제") : requested.phone,
+      ),
     ),
   );
 }
@@ -243,7 +250,7 @@ function renderChangeDetail() {
   const pending = item.status === "pending";
   const children = [
     el("h2", {}, current.name),
-    el("div", { class: "action-row" }, changeBadge(item.status), current.status === "inactive" ? barBadge("inactive") : null),
+    el("div", { class: "action-row" }, changeBadge(item.status), current.status !== "active" ? barBadge(current.status) : null),
   ];
   if (changes.notice) children.push(el("p", { class: `notice ${changes.notice.kind}`, role: "status" }, changes.notice.text));
 
@@ -273,9 +280,16 @@ function renderChangeDetail() {
   if (item.reviewedAt) rows.push([item.status === "approved" ? "승인 시각" : "반려 시각", formatTime(item.reviewedAt)]);
   if (item.canceledAt) rows.push(["취소 시각", formatTime(item.canceledAt)]);
   if (item.rejectionReason) rows.push(["반려 사유", item.rejectionReason]);
+  // The owner hid it from their screens (3.20.9); it stays here for the record.
+  if (item.dismissedAt) rows.push(["업주가 숨긴 시각", formatTime(item.dismissedAt)]);
   children.push(fields(rows));
   if (item.status === "canceled") {
-    children.push(el("p", { class: "hint" }, "업주가 취소했거나, 업주가 해제되어 함께 취소된 요청이에요."));
+    children.push(el("p", { class: "hint" }, "업주가 취소했거나, 업주가 해제되거나 매장이 폐업해 함께 취소된 요청이에요."));
+  }
+  if (item.requested.phoneRemoved) {
+    children.push(
+      el("p", { class: "hint" }, "번호를 지우면 업주가 공개에 동의한 연락처가 있을 때 그 연락처가 손님에게 대신 보여요."),
+    );
   }
 
   if (pending) {
