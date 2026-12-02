@@ -2,21 +2,28 @@ import { useState } from "react";
 import { ApiError, errorMessage } from "../api/errors";
 import { SummaryRow } from "../application/parts";
 import { seoulMonthDay } from "../owner/applications";
-import { useBarChangeRequests, useCancelBarChange, type BarDetail } from "../owner/queries";
+import { useBarChangeRequests, useCancelBarChange, useDismissBarChange, type BarDetail } from "../owner/queries";
 import { BottomSheet } from "../ui/BottomSheet";
 import { Button, ButtonLink } from "../ui/Button";
 import { inReview, lastRejected, requestedLines } from "./barChange";
+import { customerPhoneHint } from "./barInfo";
 import styles from "./bar.module.css";
 
 export const CHANGE_CANCELED_NOTICE = "변경 요청을 취소했어요.";
 export const CHANGE_HANDLED_NOTICE = "운영자가 이미 처리한 요청이에요. 지금 상태를 다시 불러왔어요.";
+export const CHANGE_LINK = "기본 정보 변경 요청";
 
 /**
- * The bar's name and address on the info screen, with the owner's change request (spec 3.20): "검토 중" and a
- * way to cancel while one is pending, why the last one was rejected, or a way to ask for a change.
- * The requests load on their own, so the form around this works while they load or fail.
+ * The bar's name, address and phone on the info screen, with the owner's change request (spec 3.20): "검토 중"
+ * and a way to cancel while one is pending, why the last one was rejected with a way to close that notice (hiding
+ * the request, 3.20.9), or a way to ask for a change. The requests load on their own, so the form around this
+ * works while they load or fail.
  */
-export function BarChangeSection({ bar }: { bar: Pick<BarDetail, "barId" | "name" | "address"> }) {
+export function BarChangeSection({
+  bar,
+}: {
+  bar: Pick<BarDetail, "barId" | "name" | "address" | "phone" | "customerPhone" | "customerPhoneSource">;
+}) {
   const requests = useBarChangeRequests(bar.barId);
   const [notice, setNotice] = useState<string | null>(null);
   const [cancelId, setCancelId] = useState<string | null>(null);
@@ -25,6 +32,8 @@ export function BarChangeSection({ bar }: { bar: Pick<BarDetail, "barId" | "name
     <section className={styles.section} aria-label="기본 정보">
       <SummaryRow label="매장명" value={bar.name} />
       <SummaryRow label="주소" value={bar.address} />
+      <SummaryRow label="전화번호" value={bar.phone ?? "없음"} />
+      <p className={styles.hint}>{customerPhoneHint(bar)}</p>
       {notice ? (
         <p className={styles.hint} role="status">
           {notice}
@@ -37,6 +46,7 @@ export function BarChangeSection({ bar }: { bar: Pick<BarDetail, "barId" | "name
           setNotice(null);
           setCancelId(changeRequestId);
         }}
+        onNotice={setNotice}
       />
       <CancelChangeSheet barId={bar.barId} changeRequestId={cancelId} onClose={() => setCancelId(null)} onNotice={setNotice} />
     </section>
@@ -47,11 +57,30 @@ function ChangeStatus({
   barId,
   requests,
   onCancel,
+  onNotice,
 }: {
   barId: string;
   requests: ReturnType<typeof useBarChangeRequests>;
   onCancel: (changeRequestId: string) => void;
+  onNotice: (message: string | null) => void;
 }) {
+  const dismiss = useDismissBarChange(barId);
+  const [dismissError, setDismissError] = useState<string | null>(null);
+
+  function close(changeRequestId: string) {
+    if (dismiss.isPending) return;
+    setDismissError(null);
+    onNotice(null);
+    dismiss.mutate(changeRequestId, {
+      onError: (failure) => {
+        const code = failure instanceof ApiError ? failure.code : null;
+        // Gone or no longer closable: the requests read again show what is there now.
+        if (code === "BAR_CHANGE_REQUEST_NOT_FOUND" || code === "INVALID_CHANGE_REQUEST_STATE") return onNotice(CHANGE_HANDLED_NOTICE);
+        setDismissError(errorMessage(failure));
+      },
+    });
+  }
+
   if (requests.isPending) {
     return (
       <p className={styles.hint} role="status">
@@ -96,10 +125,25 @@ function ChangeStatus({
   return (
     <>
       {rejected ? (
-        <p className={styles.error}>지난 변경 요청이 반려됐어요. 사유: {rejected.rejectionReason}</p>
+        <div className={styles.review} role="group" aria-label="반려된 변경 요청">
+          <p className={styles.error}>지난 변경 요청이 반려됐어요. 사유: {rejected.rejectionReason}</p>
+          <ul className={styles.reviewLines}>
+            {requestedLines(rejected).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <Button variant="text" busy={dismiss.isPending} onClick={() => close(rejected.changeRequestId)}>
+            확인했어요
+          </Button>
+          {dismissError ? (
+            <p className={styles.error} role="alert">
+              {dismissError}
+            </p>
+          ) : null}
+        </div>
       ) : null}
-      <p className={styles.hint}>매장명과 주소는 운영자가 확인한 뒤에 바뀌어요.</p>
-      <ButtonLink to={`/bars/${barId}/info/change`}>매장명, 주소 변경 요청</ButtonLink>
+      <p className={styles.hint}>매장명, 주소, 전화번호는 운영자가 확인한 뒤에 바뀌어요.</p>
+      <ButtonLink to={`/bars/${barId}/info/change`}>{CHANGE_LINK}</ButtonLink>
     </>
   );
 }

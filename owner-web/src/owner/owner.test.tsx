@@ -679,7 +679,7 @@ describe("my bars (/bars, spec 3.11.9)", () => {
       http.get("/api/me/bars", () =>
         failures-- > 0
           ? HttpResponse.json(errorBody("SERVICE_UNAVAILABLE"), { status: 503 })
-          : HttpResponse.json({ items: [bar(BAR_ID, "관악 위스키 바")] }),
+          : HttpResponse.json({ closedBars: [], items: [bar(BAR_ID, "관악 위스키 바")] }),
       ),
     );
     renderOwnerWeb("/bars");

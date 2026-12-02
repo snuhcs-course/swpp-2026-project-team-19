@@ -12,7 +12,10 @@ import { isOpenApplication, type OwnerApplication } from "./applications";
 export type OwnerEntry =
   /** Bars or applications are still loading: show loading, never the registration screen. */
   | "loading"
-  /** At least one approved bar, whatever the applications say: the managed-bar list. */
+  /**
+   * At least one approved bar, or a card of a bar closed while the owner had it (spec 3.21.3), whatever the
+   * applications say: the bar list.
+   */
   | "bars"
   /** No bar yet, and an application that is pending or a rejection not removed from the list: the status. */
   | "application"

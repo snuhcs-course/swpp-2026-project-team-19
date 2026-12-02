@@ -45,7 +45,7 @@ function barServer(initial: Partial<BarDetail> = {}, answer?: (body: Record<stri
   server.use(
     http.get("/api/me/bars", () => {
       reads.myBars++;
-      return HttpResponse.json({ items: [current] });
+      return HttpResponse.json({ closedBars: [], items: [current] });
     }),
     http.get("/api/bars/:barId", () => {
       reads.bar++;
@@ -159,12 +159,14 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
 
     expect(screen.getByLabelText("한 줄 소개")).toHaveValue("싱글몰트 위주의 조용한 바");
     expect(screen.getByLabelText("매장 기본 잔 용량 (ml)")).toHaveValue("30");
-    expect(screen.getByLabelText("전화번호")).toHaveValue("02-555-1234");
     expect(screen.getByRole("list", { name: "선택한 태그" })).toHaveTextContent("싱글몰트 ×");
     const basics = screen.getByRole("region", { name: "기본 정보" });
     expect(basics).toHaveTextContent("매장명관악 위스키 바");
     expect(basics).toHaveTextContent("주소서울특별시 관악구 관악로 1");
+    // The phone needs an operator's approval too (spec 3.20), so it is shown here, not edited.
+    expect(basics).toHaveTextContent("전화번호02-555-1234");
     expect(within(basics).queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("전화번호")).not.toBeInTheDocument();
   });
 
   it("changes nothing on the server until saved, then sends only the edited field and shows the saved value", async () => {
@@ -198,36 +200,24 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
     barServer();
     await openForm();
 
-    expect(screen.getByLabelText("전화번호")).toHaveAccessibleDescription("손님에게 이 번호가 보여요.");
+    expect(screen.getByRole("region", { name: "기본 정보" })).toHaveTextContent("손님에게 이 번호가 보여요.");
   });
 
-  it("says which contact phone customers see while the bar has none, without putting it in the field", async () => {
+  it("says which contact phone customers see while the bar has none", async () => {
     // Spec 3.6 customerPhone: the owner agreed to show their contact phone when applying (3.11.2).
-    const api = barServer({ phone: null, ownerContactPhonePublic: true });
+    barServer({ phone: null, ownerContactPhonePublic: true });
     await openForm();
 
-    const phone = screen.getByLabelText("전화번호");
-    expect(phone).toHaveValue("");
-    expect(phone).toHaveAccessibleDescription(
-      "매장 번호가 없어서 손님에게는 사장님 연락처(010-1234-5678)가 보여요. 매장 번호를 입력하면 매장 번호가 대신 보여요.",
-    );
-
-    // A bar phone the owner enters comes first (spec 3.9).
-    await user().type(phone, "02-777-8888");
-    await user().click(save());
-
-    await title("관악 위스키 바");
-    expect(api.patches).toEqual([{ phone: "02-777-8888" }]);
-    expect(api.current().customerPhoneSource).toBe("bar");
-    await user().click(screen.getByRole("link", { name: /매장 정보 관리/ }));
-    expect(await screen.findByLabelText("전화번호")).toHaveAccessibleDescription("손님에게 이 번호가 보여요.");
+    const basics = screen.getByRole("region", { name: "기본 정보" });
+    expect(basics).toHaveTextContent("전화번호없음");
+    expect(basics).toHaveTextContent("매장 번호가 없어서 손님에게는 사장님 연락처(010-1234-5678)가 보여요. 매장 번호가 생기면 매장 번호가 대신 보여요.");
   });
 
   it("says that customers see no phone without a bar phone or consent", async () => {
     barServer({ phone: null, ownerContactPhonePublic: false });
     await openForm();
 
-    expect(screen.getByLabelText("전화번호")).toHaveAccessibleDescription("손님에게 보이는 번호가 없어요.");
+    expect(screen.getByRole("region", { name: "기본 정보" })).toHaveTextContent("손님에게 보이는 번호가 없어요.");
   });
 
   it("lets the owner agree to show their contact phone after approval (spec 3.7 ownerContactPhonePublic)", async () => {
@@ -242,9 +232,7 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
     await title("관악 위스키 바");
     expect(api.patches).toEqual([{ ownerContactPhonePublic: true }]);
     await user().click(screen.getByRole("link", { name: /매장 정보 관리/ }));
-    expect(await screen.findByLabelText("전화번호")).toHaveAccessibleDescription(
-      "매장 번호가 없어서 손님에게는 사장님 연락처(010-1234-5678)가 보여요. 매장 번호를 입력하면 매장 번호가 대신 보여요.",
-    );
+    expect(await screen.findByRole("region", { name: "기본 정보" })).toHaveTextContent("매장 번호가 없어서 손님에게는 사장님 연락처(010-1234-5678)가 보여요. 매장 번호가 생기면 매장 번호가 대신 보여요.");
     expect(consentBox()).toBeChecked();
   });
 
@@ -280,17 +268,17 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
     expect(screen.queryByRole("checkbox", { name: /내 연락처/ })).not.toBeInTheDocument();
   });
 
-  it("removes the phone, description and pour when cleared", async () => {
+  it("removes the description and pour when cleared", async () => {
     const api = barServer();
     await openForm();
 
     await user().clear(screen.getByLabelText("한 줄 소개"));
-    await user().clear(screen.getByLabelText("전화번호"));
     await user().clear(screen.getByLabelText("매장 기본 잔 용량 (ml)"));
     await user().click(save());
 
     await title("관악 위스키 바");
-    expect(api.patches).toEqual([{ description: null, phone: null, defaultPourMl: null }]);
+    // The phone is removed through a change request (spec 3.20), never through this PATCH.
+    expect(api.patches).toEqual([{ description: null, defaultPourMl: null }]);
   });
 
   it("returns without a request when nothing changed", async () => {
@@ -354,9 +342,8 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
     expect(screen.getByText("기본 잔 용량은 1~999ml 사이로 입력해 주세요.")).toBeInTheDocument();
     expect(save()).toBeDisabled();
 
-    await user().clear(screen.getByLabelText("전화번호"));
-    await user().type(screen.getByLabelText("전화번호"), "02-123 내선 4");
-    expect(screen.getByText("전화번호는 숫자와 전화번호 기호만 입력해 주세요.")).toBeInTheDocument();
+    await user().type(screen.getByLabelText("한 줄 소개"), "가".repeat(100));
+    expect(screen.getByText("한 줄 소개는 100자 이하여야 해요.")).toBeInTheDocument();
   });
 
   it("sends one request when pressed again while the answer is slow", async () => {
@@ -392,7 +379,7 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
     await user().click(save());
 
     expect(screen.getByLabelText("한 줄 소개")).toBeDisabled();
-    expect(screen.getByLabelText("전화번호")).toBeDisabled();
+    expect(screen.getByLabelText("매장 기본 잔 용량 (ml)")).toBeDisabled();
     expect(screen.getByLabelText("태그 검색")).toBeDisabled();
     expect(screen.getByRole("button", { name: "싱글몰트 빼기" })).toBeDisabled();
 
@@ -436,26 +423,6 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
 
     await title("관악 위스키 바");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("saves other fields when a stored phone does not fit the app's rule, and checks it once edited", async () => {
-    // An operator may store any phone up to 30 characters (spec 3.7); the app's rule applies to new input.
-    const api = barServer({ phone: "02-123 내선 4" });
-    await openForm();
-
-    expect(screen.queryByText("전화번호는 숫자와 전화번호 기호만 입력해 주세요.")).not.toBeInTheDocument();
-    await user().type(screen.getByLabelText("한 줄 소개"), "!");
-    expect(save()).toBeEnabled();
-
-    await user().type(screen.getByLabelText("전화번호"), "0");
-    expect(screen.getByText("전화번호는 숫자와 전화번호 기호만 입력해 주세요.")).toBeInTheDocument();
-    expect(save()).toBeDisabled();
-
-    await user().type(screen.getByLabelText("전화번호"), "{Backspace}");
-    await user().click(save());
-
-    await title("관악 위스키 바");
-    expect(api.patches).toEqual([{ description: "싱글몰트 위주의 조용한 바!" }]);
   });
 
   it("keeps the unsaved form when reading the bar again fails, and retries on request", async () => {
@@ -619,7 +586,7 @@ describe("bar info editor (/bars/:barId/info, spec 3.7)", () => {
       owned = false;
       return HttpResponse.json(errorBody("FORBIDDEN"), { status: 403 });
     });
-    server.use(http.get("/api/me/bars", () => HttpResponse.json({ items: owned ? [api.current()] : [] })));
+    server.use(http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: owned ? [api.current()] : [] })));
     await openForm();
 
     await user().type(screen.getByLabelText("한 줄 소개"), "!");
@@ -674,7 +641,7 @@ describe("leaving unsaved edits", () => {
     await user().click(await screen.findByRole("link", { name: /매장 정보 관리/ }));
     await screen.findByRole("button", { name: "저장하기" });
 
-    await user().type(screen.getByLabelText("전화번호"), "9");
+    await user().type(screen.getByLabelText("한 줄 소개"), "9");
     await router.navigate(-1);
 
     expect(await screen.findByRole("dialog", { name: "변경을 취소할까요?" })).toBeInTheDocument();

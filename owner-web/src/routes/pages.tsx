@@ -79,7 +79,9 @@ export function EntryPage() {
       </OwnerScreen>
     );
   }
-  switch (ownerEntry(bars.data?.items, applications.data?.items, loadHiddenApplications(me.data?.userId))) {
+  // A closed-bar card (spec 3.21.3) counts as a bar: the list is where the owner sees and hides it.
+  const listed = bars.data ? [...bars.data.items, ...bars.data.closedBars] : undefined;
+  switch (ownerEntry(listed, applications.data?.items, loadHiddenApplications(me.data?.userId))) {
     case "loading":
       return <LoadingState message="매장 상태를 확인하고 있어요." />;
     case "bars":

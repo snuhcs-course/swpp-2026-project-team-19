@@ -63,6 +63,8 @@ def test_lists_my_bars_with_their_management_state(client, db_session, supabase)
         "operatingException": None,
         "photos": [],
         "status": "active",
+        "closedAt": None,
+        "closedBy": None,
         "activeMenuImport": {"menuImportId": str(unfinished.id), "status": "ready_for_review"},
         "currentMenu": {
             "menuBoardId": str(board.id),

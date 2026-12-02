@@ -1,5 +1,5 @@
-// Operator bar management (API spec 3.4, 3.6, 3.7, 3.11.10): the "업장" tab of the dashboard. Lists bars,
-// shows one, deactivates or reactivates it, and removes its owner. Bars are never deleted.
+// Operator bar management (API spec 3.4, 3.6, 3.7, 3.11.10, 3.21): the "업장" tab of the dashboard. Lists bars,
+// shows one, deactivates or reactivates it, removes its owner, and closes or reopens it. Bars are never deleted.
 // Uses the helpers of app.js ($, el, api, withUsersRow, formatTime, fields, copyableId, showMessage).
 // Data from the API is always put on the page as text (textContent), never as HTML.
 "use strict";
@@ -7,7 +7,7 @@
 const BAR_PAGE_SIZE = 20;
 const BAR_DEFAULT_FILTERS = { status: "active", query: "" };
 const BAR_LABELS = {
-  status: { active: "활성", inactive: "비활성" },
+  status: { active: "활성", inactive: "비활성", closed: "폐업" },
   importStatus: { uploaded: "업로드됨", processing: "처리 중", ready_for_review: "검수 대기" },
 };
 
@@ -235,6 +235,12 @@ function renderBarDetail() {
       ["매장 전화", bar.phone],
       ["고객에게 보이는 전화", bar.customerPhone],
       ["상태", barLabel("status", bar.status)],
+      ...(bar.status === "closed"
+        ? [
+            ["폐업", formatTime(bar.closedAt)],
+            ["폐업 처리", bar.closedBy ? ownerText(bar.closedBy) : "-"],
+          ]
+        : []),
       ["등록", formatTime(bar.createdAt)],
       ["수정", formatTime(bar.updatedAt)],
     ]),
@@ -262,25 +268,41 @@ function renderBarDetail() {
   );
 
   children.push(el("h3", {}, "관리"));
-  const active = bar.status === "active";
-  const actions = el(
-    "div",
-    { class: "action-row" },
-    active
-      ? el("button", { type: "button", class: "danger", onclick: () => setBarStatus(bar, "inactive") }, "비활성화")
-      : el("button", { type: "button", onclick: () => setBarStatus(bar, "active") }, "다시 활성화"),
-    bar.owner
-      ? el("button", { type: "button", class: "danger", onclick: () => removeBarOwner(bar) }, "업주 해제")
-      : null,
-  );
-  children.push(actions);
-  children.push(
-    el(
-      "p",
-      { class: "hint" },
-      "업장은 지우지 않아요. 비활성 업장은 고객 검색과 고객용 상세에서 빠지고 새 메뉴 등록을 받지 않으며, 업주는 계속 관리할 수 있어요. 업주를 해제해도 업장 상태는 그대로예요.",
-    ),
-  );
+  if (bar.status === "closed") {
+    // A closed bar has no owner and its status is not changed with PATCH (3.21): it is only reopened.
+    children.push(
+      el("div", { class: "action-row" }, el("button", { type: "button", onclick: () => reopenBar(bar) }, "다시 열기 (비공개로)")),
+    );
+    children.push(
+      el(
+        "p",
+        { class: "hint" },
+        "폐업한 업장이에요. 고객 검색과 지도에서 빠져 있고 업주가 없어요. 다시 열면 비공개 업장이 되고, 업주는 업주 신청으로 다시 등록해요. 정보, 영업시간, 사진은 기록을 바로잡을 때만 고치세요.",
+      ),
+    );
+  } else {
+    const active = bar.status === "active";
+    children.push(
+      el(
+        "div",
+        { class: "action-row" },
+        active
+          ? el("button", { type: "button", class: "danger", onclick: () => setBarStatus(bar, "inactive") }, "비활성화")
+          : el("button", { type: "button", onclick: () => setBarStatus(bar, "active") }, "다시 활성화"),
+        bar.owner
+          ? el("button", { type: "button", class: "danger", onclick: () => removeBarOwner(bar) }, "업주 해제")
+          : null,
+        el("button", { type: "button", class: "danger", onclick: () => closeBar(bar) }, "폐업 처리"),
+      ),
+    );
+    children.push(
+      el(
+        "p",
+        { class: "hint" },
+        "업장은 지우지 않아요. 비활성 업장은 고객 검색과 고객용 상세에서 빠지고 새 메뉴 등록을 받지 않으며, 업주는 계속 관리할 수 있어요. 업주를 해제해도 업장 상태는 그대로예요. 문을 닫은 매장은 폐업 처리해요.",
+      ),
+    );
+  }
   $("bar-detail").replaceChildren(...children);
 }
 
@@ -347,8 +369,49 @@ function removeBarOwner(bar) {
   });
 }
 
+function closeBar(bar) {
+  const lines = [
+    `${bar.name}을(를) 폐업 처리할까요?`,
+    "",
+    "고객 검색과 지도에서 빠지고, 업주 관계가 끝나며, 검토 중인 변경 요청과 진행 중인 메뉴 등록 작업이 취소돼요. 처리하지 않은 메뉴 항목 확인도 닫혀요.",
+    "메뉴, 사진, 기록은 지우지 않아요. 업주는 되돌릴 수 없고, 운영자만 다시 열 수 있어요.",
+  ];
+  if (!window.confirm(lines.join("\n"))) return;
+  runBarAction(bar, async (stillOpen) => {
+    // Records who closed it, who needs a users row (3.21.1).
+    const closed = await withUsersRow(() => api("POST", barPath(bar.barId, "/close")));
+    if (bars.listLoading) loadBars(true);
+    else replaceBarItem(closed);
+    if (!stillOpen()) return null;
+    bars.detail = closed;
+    return { kind: "ok", text: "폐업 처리했어요." };
+  });
+}
+
+function reopenBar(bar) {
+  const ok = window.confirm(
+    `${bar.name}을(를) 다시 열까요?\n\n비공개 업장이 되며 고객에게는 아직 보이지 않아요. 이전 업주는 되살아나지 않아요.`,
+  );
+  if (!ok) return;
+  runBarAction(bar, async (stillOpen) => {
+    const reopened = await api("POST", barPath(bar.barId, "/reopen"));
+    if (bars.listLoading) loadBars(true);
+    else replaceBarItem(reopened);
+    if (!stillOpen()) return null;
+    bars.detail = reopened;
+    return { kind: "ok", text: "다시 열었어요. 지금은 비공개예요." };
+  });
+}
+
 function handleBarActionError(bar, error) {
   switch (error.code) {
+    case "BAR_CLOSED":
+      // Closed meanwhile, or a close sent again after its answer was lost: either way it is closed now (3.21.1).
+      openBarDetail(bar.barId, { kind: "warn", text: "이미 폐업한 업장이에요. 최신 상태를 불러왔어요." });
+      return;
+    case "BAR_NOT_CLOSED":
+      openBarDetail(bar.barId, { kind: "warn", text: "폐업한 업장이 아니에요. 최신 상태를 불러왔어요." });
+      return;
     case "BAR_OWNER_NOT_FOUND":
       openBarDetail(bar.barId, { kind: "warn", text: "이 업장에는 이미 업주가 없어요. 최신 상태를 불러왔어요." });
       return;

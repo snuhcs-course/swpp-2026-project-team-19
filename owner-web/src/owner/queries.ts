@@ -273,6 +273,22 @@ export function useRequestBarChange(barId: string) {
 }
 
 /**
+ * POST /api/bar-change-requests/{changeRequestId}/dismiss (spec 3.20.9): hides a rejected or canceled request and
+ * every older one of the owner's from their list, on every device. No body comes back (`204`), so the requests are
+ * read again whatever the answer: on 404 or 409 too, since the list then shows what happened.
+ */
+export function useDismissBarChange(barId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changeRequestId: string) => {
+      unwrap(await api.POST("/api/bar-change-requests/{changeRequestId}/dismiss", { params: { path: { changeRequestId } } }));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ownerQueryKeys.changeRequests(barId), refetchType: "all" }),
+  });
+}
+
+/**
  * POST /api/bar-change-requests/{changeRequestId}/cancel (spec 3.20.4). The requests are read again whatever
  * the answer: a 409 means an operator handled it meanwhile, and the bar too, since an approval changed it.
  */
@@ -291,5 +307,32 @@ export function useCancelBarChange(barId: string) {
         error ? queryClient.invalidateQueries({ queryKey: ownerQueryKeys.myBars, refetchType: "all" }) : null,
       ]);
     },
+  });
+}
+
+export type ClosedBarCard = MyBars["closedBars"][number];
+
+/**
+ * POST /api/bars/{barId}/close (spec 3.21.1). The owner's ownership ends with it, so the bar leaves `items` of the
+ * bar list and comes back as a closed-bar card. The caller moves to the bar list first and only then reads it
+ * again: read while on the bar's screens, the list without the bar would close them (RequireOwnedBar) before
+ * the move.
+ */
+export function useCloseBar(barId: string) {
+  const { api } = useSession();
+  return useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/bars/{barId}/close", { params: { path: { barId } } })),
+  });
+}
+
+/** POST /api/me/closed-bars/{barId}/hide (spec 3.21.3): the card leaves the bar list; the list is read again. */
+export function useHideClosedBar() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (barId: string) => {
+      unwrap(await api.POST("/api/me/closed-bars/{barId}/hide", { params: { path: { barId } } }));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ownerQueryKeys.myBars, refetchType: "all" }),
   });
 }

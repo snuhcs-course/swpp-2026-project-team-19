@@ -140,7 +140,7 @@ function importServer({
   const conflict = (code: string, details: Record<string, unknown>) => HttpResponse.json({ error: { code, message: code, details, fieldErrors: [] } }, { status: 409 });
 
   server.use(
-    http.get("/api/me/bars", () => HttpResponse.json({ items: [owned()] })),
+    http.get("/api/me/bars", () => HttpResponse.json({ closedBars: [], items: [owned()] })),
     http.get("/api/bars/:barId", () => HttpResponse.json(owned())),
     http.patch("/api/bars/:barId", async ({ request }) => {
       const body = (await request.json()) as { defaultPourMl: number };

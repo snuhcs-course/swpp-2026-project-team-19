@@ -103,7 +103,7 @@ export function errorBody(code: string, message = "오류") {
 export function useOwnerApi({ bars = [], applications = [] }: { bars?: MyBars["items"]; applications?: MyApplications["items"] } = {}) {
   server.use(
     http.get("/api/me", () => HttpResponse.json(ME)),
-    http.get("/api/me/bars", () => HttpResponse.json({ items: bars })),
+    http.get("/api/me/bars", () => HttpResponse.json({ items: bars, closedBars: [] })),
     http.get("/api/me/owner-applications", () => HttpResponse.json({ items: applications })),
     // Spec 3.6: an owned bar, or 403 for a bar the user does not own.
     http.get("/api/bars/:barId", ({ params }) => {
