@@ -70,20 +70,19 @@ def update_bar(
     # bar's is no change, so a form that sends every field still saves the others. Such a value is never
     # written: it can only restore what the owner last saw, over an operator's change made since.
     writable = sent if is_operator(session, principal) else sent - set(APPROVAL_FIELDS)
+    if sent:
+        # Every change is decided under the bar row lock, as closing (3.21) and owner removal (3.11.10) take it,
+        # with the bar read again as committed now, not as the route read it before. An owner whose ownership a
+        # closing or a removal ended meanwhile is refused (403) instead of writing to a bar no longer theirs, and
+        # an operator's change or an approval (3.20.6) committed meanwhile counts in the comparison below.
+        lock_bar_for_manager(session, principal, bar.id)
+        session.refresh(bar)
     if approval_sent := (set(APPROVAL_FIELDS) & sent) - writable:
-        # Compared with the bar as committed now, read again under its row lock, not as the route read it
-        # before: an operator's change or an approval (3.20.6) committed meanwhile counts. A caller removed
-        # meanwhile is refused (403).
-        lock_bar_for_manager(session, principal, bar.id)
-        session.refresh(bar)
         errors += approval_errors(bar, patch.model_dump(include=approval_sent))
-    if "status" in sent:
-        # Under the bar row lock, as closing takes it: a status written over a closing would leave a bar both
-        # reopened and closed. Only an operator can get here for a closed bar, which has no owner.
-        lock_bar_for_manager(session, principal, bar.id)
-        session.refresh(bar)
-        if bar.status == BarStatus.CLOSED:
-            raise bar_closed(bar)
+    if "status" in sent and bar.status == BarStatus.CLOSED:
+        # A status written over a closing would leave a bar both reopened and closed. Only an operator can get
+        # here for a closed bar, which has no owner.
+        raise bar_closed(bar)
     if patch.tags is not None:
         errors += tag_errors(patch.tags)
     if patch.weeklyHours is not None:

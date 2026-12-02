@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.api import deps
+from app.api.permissions import BarId, require_bar_manager
 from app.main import app
 from app.models import (
     Bar,
@@ -227,6 +228,26 @@ def test_an_operator_can_still_correct_a_closed_bar(client, auth, bar):
 
     assert response.status_code == 200, response.text
     assert (response.json()["status"], response.json()["description"]) == ("closed", "2026년 12월 폐업")
+
+
+def test_an_owner_patch_that_passed_its_check_before_a_closing_writes_nothing(
+    client, db_session, owner_auth, auth, bar, ownership
+):
+    # The route's check ran before the closing committed; the service checks again under the bar row lock, so
+    # even a change needing no approval is refused instead of written to a bar the caller no longer owns.
+    def checked_before_the_closing(bar_id: BarId) -> Bar:
+        return db_session.get(Bar, bar_id)
+
+    app.dependency_overrides[require_bar_manager] = checked_before_the_closing
+    try:
+        assert close(client, auth, bar.id).status_code == 200
+        response = client.patch(f"/api/bars/{bar.id}", headers=owner_auth, json={"description": "새 소개"})
+    finally:
+        app.dependency_overrides.pop(require_bar_manager, None)
+
+    assert error_of(response) == (403, "FORBIDDEN")
+    db_session.expire_all()
+    assert db_session.get(Bar, bar.id).description is None
 
 
 def test_an_application_for_a_bar_closed_since_cannot_be_approved(client, db_session, auth, bar):

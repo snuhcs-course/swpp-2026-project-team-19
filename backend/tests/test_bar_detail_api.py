@@ -518,8 +518,20 @@ def test_hours_are_replaced_under_the_bar_lock(client, db_session, bar, owner):
     assert lock < replace < stamp
 
 
-def test_other_fields_take_no_lock(client, db_session, bar, owner):
+def test_every_change_is_written_under_the_bar_lock(client, db_session, bar, owner):
+    """Closing (3.21) and owner removal take the same lock, so a change of any field is decided by an owner
+    who still owns the bar."""
     with recorded_statements(db_session) as statements:
         assert patch(client, owner, bar, {"tags": ["a"]}).status_code == 200
+
+    lock = next(i for i, sql in enumerate(statements) if "FOR UPDATE" in sql)
+    assert "FROM bars" in statements[lock]
+    update = next(i for i, sql in enumerate(statements) if sql.startswith("UPDATE bars"))
+    assert lock < update
+
+
+def test_an_empty_patch_takes_no_lock(client, db_session, bar, owner):
+    with recorded_statements(db_session) as statements:
+        assert patch(client, owner, bar, {}).status_code == 200
 
     assert not any("FOR UPDATE" in sql for sql in statements)
