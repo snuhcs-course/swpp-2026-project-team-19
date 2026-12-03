@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
@@ -279,7 +280,8 @@ internal fun OwnerManualMenuScreen(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by remember(bar?.barId) { mutableStateOf(false) }
     val saveScope = rememberCoroutineScope()
-    val draftOptions = decodedOptions(optionText)
+    // Input and save callbacks can run before the next recomposition.
+    val draftOptions by remember(bar?.barId) { derivedStateOf { decodedOptions(optionText) } }
     fun setOptions(v: List<DraftOption>) { optionText = encodedOptions(v) }
     fun changeOption(index: Int, transform: (DraftOption) -> DraftOption) {
         setOptions(draftOptions.mapIndexed { i, d -> if (i == index) transform(d) else d })
@@ -324,6 +326,7 @@ internal fun OwnerManualMenuScreen(
 
     fun save() {
         if (bar == null || saving) return
+        error = null
         try {
             if(editId == null && category == "위스키") {
                 requireUserInput(inactiveOwnerCatalogMatch(candidates, itemName) == null) {

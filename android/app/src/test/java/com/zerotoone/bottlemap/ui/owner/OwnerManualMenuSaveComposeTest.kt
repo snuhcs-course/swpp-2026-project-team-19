@@ -2,6 +2,7 @@ package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import com.zerotoone.bottlemap.data.OwnerApiFixture
 import com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository
 import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
@@ -23,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,17 +83,28 @@ class OwnerManualMenuSaveComposeTest {
             }
             compose.onNodeWithText("맞아요").performClick()
             compose.onNodeWithTag("manual-menu-ml-0").performScrollTo().performTextReplacement("30")
-            compose.onNodeWithTag("manual-menu-price-0").performScrollTo().performTextReplacement("12000")
             val save = compose.onNodeWithTag("manual-menu-save").performScrollTo()
             save.performClick()
+            val priceError = compose.onNodeWithText("가격을 숫자로 입력해 주세요.")
+            priceError.assertExists()
+            val priceField = compose.onNodeWithTag("manual-menu-price-0").performScrollTo()
+            val setPrice = requireNotNull(priceField.fetchSemanticsNode().config[SemanticsActions.SetText].action)
+            val submit = requireNotNull(save.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            compose.runOnIdle {
+                assertTrue(setPrice(AnnotatedString("12000")))
+                assertTrue(submit())
+            }
 
+            priceError.assertDoesNotExist()
             compose.waitUntil(10_000) {
                 val state = repository.state.value as? MockOwnerLoadState.Ready
                 state?.snapshot?.menuItems?.any { it.productId == productId } == true
             }
             save.assertTextEquals("저장 중…").assertIsNotEnabled()
             compose.onNodeWithText("기존 메뉴에서 용량·가격 수정").assertDoesNotExist()
-            assertEquals(1, api.callsTo("addOwnedMenuItem").size)
+            val request = api.callsTo("addOwnedMenuItem").single().args.last() as Map<*, *>
+            val option = (request["options"] as List<*>).single() as Map<*, *>
+            assertEquals(12000, option["priceKrw"])
 
             allowRefresh.complete(Unit)
             compose.waitUntil(10_000) {
