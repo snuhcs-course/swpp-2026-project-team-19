@@ -127,8 +127,9 @@ def server_output(record: dict) -> dict:
     """A recorded model answer through the server code that follows the model call.
 
     Returns {"items": flow items sent to matching, "otherItems": non-whisky lines kept aside}.
-    A prompt v2 record (prompt_version "hybrid-v2") goes through hybrid_v2.convert_output; any
-    other record is prompt v1 output, which has no non-whisky lines.
+    A record of prompt v2, v2.1 or v2.2 (prompt_version "hybrid-v2", "hybrid-v2.1", "hybrid-v2.2")
+    goes through hybrid_v2.convert_output with that prompt's answer model; any other record is
+    prompt v1 output, which has no non-whisky lines.
     """
     sys.path.insert(0, str(REPO_ROOT / "backend"))
     from app.extraction import hybrid_v2
@@ -136,9 +137,13 @@ def server_output(record: dict) -> dict:
     from app.extraction.hybrid import HybridExtraction
     from app.extraction.schema import ExtractionItems
 
+    from app.extraction import routed
+
     raw_text = record.get("raw_text") or ""
-    if record.get("prompt_version") == hybrid_v2.PROMPT_VERSION:
-        out = hybrid_v2.convert_output(raw_text, record.get("ocr_lines") or [])
+    # prompt_version as the run recorded it ("hybrid-v2", "hybrid-v2.1", "hybrid-v2.2") -> answer model
+    schemas = {version: routed.SCHEMAS[prompt] for prompt, (version, _) in routed.PROMPTS.items()}
+    if record.get("prompt_version") in schemas:
+        out = hybrid_v2.convert_output(raw_text, record.get("ocr_lines") or [], schemas[record["prompt_version"]])
         return {"items": out["items"], "otherItems": out["otherItems"]}
     hybrid = HybridExtraction.model_validate_json(raw_text).model_dump()
     v1_items = [{k: v for k, v in item.items() if k != "source_lines"} for item in hybrid["items"]]

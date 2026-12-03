@@ -56,7 +56,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from google import genai
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.extraction import gemini, openrouter
 from app.extraction.clova import ClovaSettings
@@ -65,13 +65,20 @@ from app.extraction.edge_guard import DEFAULT_STRIP_PERMILLE, load_strip_permill
 from app.extraction.errors import ExtractionConfigError, InvalidModelOutputError, ModelCallError
 from app.extraction.hybrid import run_ocr, user_text
 from app.extraction.hybrid_v2 import HybridExtractionV2, convert_output
+from app.extraction.hybrid_v2_2 import PROMPT_VERSION as PROMPT_VERSION_V2_2
+from app.extraction.hybrid_v2_2 import ExtractionV22
 from app.extraction.openrouter import OpenRouterSettings, load_openrouter_settings
 
 logger = logging.getLogger(__name__)
 
 # prompt setting -> (version recorded on the run, file)
-PROMPTS = {"v2": ("hybrid-v2", "hybrid_prompt_v2.md"), "v2.1": ("hybrid-v2.1", "hybrid_prompt_v2_1.md")}
-DEFAULT_PROMPT = "v2.1"
+PROMPTS = {"v2": ("hybrid-v2", "hybrid_prompt_v2.md"), "v2.1": ("hybrid-v2.1", "hybrid_prompt_v2_1.md"),
+           "v2.2": (PROMPT_VERSION_V2_2, "hybrid_prompt_v2_2.md")}
+# prompt setting -> the model of its answer, sent as the response schema and used to read the answer
+SCHEMAS: dict[str, type[BaseModel]] = {"v2": HybridExtractionV2, "v2.1": HybridExtractionV2, "v2.2": ExtractionV22}
+# v2.2 since the I5 category experiments: no non-whisky line read as whisky (v2.1: 33 of 332), no
+# whisky line lost (ai/runs/2026-12-02_i5_category_experiments/report.md).
+DEFAULT_PROMPT = "v2.2"
 PATHS = {0: "openrouter", 1: "openrouter-fallback", 2: "gemini-direct", 3: "gemini-direct-lite"}
 
 
@@ -193,6 +200,7 @@ def extract_menu_routed(
     """
     ocr = run_ocr(image, mime_type, clova, ocr_client)
     prompt = load_prompt(route.prompt)
+    schema = SCHEMAS[route.prompt]
     meta: dict[str, Any] = {
         "mode": "hybrid",
         "promptVersion": PROMPTS[route.prompt][0],
@@ -215,7 +223,7 @@ def extract_menu_routed(
                        "are used up, or could not be counted); starting at stage 2", budget.limit)
     else:
         try:
-            call = _call_openrouter(route.openrouter, prompt, ocr, http_client)
+            call = _call_openrouter(route.openrouter, prompt, schema, ocr, http_client)
         except ModelCallError as error:
             billed = getattr(error, "billed_usd", None)  # a cut answer arrived and was billed first
             # a request given up before its answer (wall-clock cap, read timeout) may be billed: keep the place
@@ -229,19 +237,19 @@ def extract_menu_routed(
                            f"; OpenRouter is paused for {route.breaker_cooldown_s:.0f}s" if paused else "")
         else:
             breaker.record_success()
-            return _finish(meta, call, skipped, ocr["table"])
+            return _finish(meta, call, skipped, ocr["table"], schema)
 
     for stage, settings in ((2, route.direct), (3, route.lite)):
         if settings is None:  # stage 2 is off: no call
             skipped.append({"stage": stage, "reason": "direct_disabled"})
             continue
         try:
-            call = _call_gemini(stage, settings, prompt, ocr, gemini_client)
+            call = _call_gemini(stage, settings, prompt, schema, ocr, gemini_client)
         except ModelCallError as error:
             skipped.append(_skip(stage, error))
             logger.warning("extraction route stage=%d failed (%s: %.200s)", stage, type(error).__name__, error)
             continue
-        return _finish(meta, call, skipped, ocr["table"])
+        return _finish(meta, call, skipped, ocr["table"], schema)
 
     logger.error("extraction route stage=4: every route failed (%s)", "; ".join(_reason(s) for s in skipped))
     raise AllRoutesFailedError(
@@ -268,13 +276,14 @@ def _reason(skip: dict[str, Any]) -> str:
     return f"stage {skip['stage']} {skip['reason']}" + (f" ({skip['message']})" if "message" in skip else "")
 
 
-def _call_openrouter(settings: OpenRouterSettings, prompt: str, ocr: dict[str, Any], client: Any) -> dict[str, Any]:
+def _call_openrouter(settings: OpenRouterSettings, prompt: str, schema: type[BaseModel], ocr: dict[str, Any],
+                     client: Any) -> dict[str, Any]:
     """Stages 0 and 1. An answer cut at max_tokens is asked for once more; both calls are billed.
 
     When the second call fails, the ModelCallError carries `billed_usd` (what the cut answer cost):
     the photo did cost money, so its place in the daily paid budget is kept."""
     body = openrouter.build_body(settings, prompt, user_text(ocr["table"]), ocr["prepared"], ocr["preparedMime"],
-                                 HybridExtractionV2.model_json_schema())
+                                 schema.model_json_schema())
     started_at = datetime.now(UTC).isoformat()
     attempts, cost, truncated = 0, 0.0, 0
     while True:
@@ -328,10 +337,11 @@ def same_model(answered: str, configured: str) -> bool:
     return re.fullmatch(re.escape(configured) + r"(?:-\d{8}|:[\w.-]+)?", answered) is not None
 
 
-def _call_gemini(stage: int, settings: ExtractionSettings, prompt: str, ocr: dict[str, Any], client: Any) -> dict[str, Any]:
+def _call_gemini(stage: int, settings: ExtractionSettings, prompt: str, schema: type[BaseModel], ocr: dict[str, Any],
+                 client: Any) -> dict[str, Any]:
     """Stages 2 and 3: the request of hybrid_v2.extract_menu_hybrid_v2, with this ladder's prompt."""
     request = gemini.build_request(settings, prompt, ocr["prepared"], ocr["preparedMime"],
-                                   HybridExtractionV2.model_json_schema())
+                                   schema.model_json_schema())
     request["input"][0]["text"] = user_text(ocr["table"])
     started_at = datetime.now(UTC).isoformat()
     result = gemini.call_with_retries(settings, request, client)
@@ -360,7 +370,7 @@ def _call_gemini(stage: int, settings: ExtractionSettings, prompt: str, ocr: dic
 
 
 def _finish(meta: dict[str, Any], call: dict[str, Any], skipped: list[dict[str, Any]],
-            table: list[dict[str, Any]]) -> dict[str, Any]:
+            table: list[dict[str, Any]], schema: type[BaseModel]) -> dict[str, Any]:
     stage = call["stage"]
     meta.update(call["meta"], model=call["model"], status=call["status"],
                 route=_paid({"stage": stage, "path": PATHS[stage], "model": call["model"],
@@ -377,7 +387,7 @@ def _finish(meta: dict[str, Any], call: dict[str, Any], skipped: list[dict[str, 
     if meta["status"] != "completed":
         raise InvalidModelOutputError(f"the answer ended with status {meta['status']!r}", raw_text=text, meta=meta)
     try:
-        converted = convert_output(text, table)
+        converted = convert_output(text, table, schema)
     except ValidationError as exc:
         raise InvalidModelOutputError(f"response is not valid hybrid v2 output: {exc}", raw_text=text, meta=meta) from exc
     items = converted.pop("items")

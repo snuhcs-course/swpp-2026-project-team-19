@@ -78,22 +78,9 @@ EXTRACTION_DIR = REPO_ROOT / "backend" / "app" / "extraction"
 E2_LABELS = REPO_ROOT / "eval" / "labels_e2_v1_DRAFT.json"
 E2_PHOTO_DIR = "eval_photos_e2"
 
-Category = Literal["whisky", "spirit", "beer", "wine", "sake", "cocktail", "food", "unknown"]
-Subtype = Literal["whisky", "brandy", "cocktail", "beer", "wine", "sake", "gin", "rum", "vodka", "tequila", "food", "other"]
-Base = Literal["whisky", "brandy", "gin", "rum", "vodka", "tequila", "liqueur", "wine", "sake", "beer", "soju", "other"]
-Glass = Literal["rock", "highball", "martini", "coupe", "margarita", "mule", "wine", "tiki"]
-
-
-class HybridItemV22(HybridItem):
-    category: Category
-    subtype: Subtype
-    base: Optional[Base]
-    base_source: Optional[Literal["written", "inferred"]]
-    glass: Optional[Glass]
-
-
-class ExtractionV22(BaseModel):
-    items: list[HybridItemV22]
+# The v2.2 answer model lives with the server code since v2.2 was registered there; the names are
+# the ones this script sent (they are titles in the response schema).
+from app.extraction.hybrid_v2_2 import Base, Category, ExtractionV22, Glass, Subtype  # noqa: E402
 
 
 class LineKind(BaseModel):
