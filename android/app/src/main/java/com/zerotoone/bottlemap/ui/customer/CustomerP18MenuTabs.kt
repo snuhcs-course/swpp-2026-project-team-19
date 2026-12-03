@@ -229,6 +229,10 @@ private fun P18ShelfPage(shelf:P18Shelf,onOpen:(BarMenuItemUiModel)->Unit) {
                 row.forEach { item ->
                     Box(Modifier.weight(1f).height(84.dp)
                         .clickable(onClickLabel="가격 보기") { onOpen(item) }
+                        // The drawing says nothing; the name is a separate row under the shelf.
+                        .semantics {
+                            contentDescription=item.menuDisplayName+if(item.soldOut)", 품절" else ""
+                        }
                         .testTag("customer-shelf-bottle"),
                         contentAlignment=Alignment.BottomCenter) {
                         P18BottleArt(item,Modifier.size(width=40.dp,height=64.dp),shelf.key)
@@ -431,9 +435,11 @@ private fun P18CocktailBlock(item:BarMenuItemUiModel,now:ZonedDateTime,modifier:
                     Row(verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         P18BoardDiscountBadge(option,now)
+                        // Wraps on a narrow card or with large text, so the price is never cut.
                         Text((if(label.isEmpty())"" else "$label  ")+boardPrice(option,now)+"원",
+                            Modifier.weight(1f,fill=false),
                             color=text,fontSize=12.sp,lineHeight=16.sp,
-                            fontWeight=FontWeight.Medium,maxLines=1)
+                            fontWeight=FontWeight.Medium,textAlign=TextAlign.End)
                     }
                 }
                 if(item.options.isEmpty()) Text("가격 없음",color=P18Muted,fontSize=12.sp)
@@ -596,7 +602,7 @@ private fun P18BoardPrice(option:BarMenuOptionUiModel,now:ZonedDateTime,color:Co
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         P18BoardDiscountBadge(option,now)
-        Text(boardPrice(option,now),color=color,fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1)
+        Text(boardPrice(option,now)+"원",color=color,fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1)
     }
 }
 

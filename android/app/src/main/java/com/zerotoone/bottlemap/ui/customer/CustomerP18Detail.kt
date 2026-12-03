@@ -301,7 +301,7 @@ internal fun CustomerP18BarDetail(
                 Text(bar.name,fontSize=18.sp,lineHeight=24.sp,
                     fontFamily=MaterialTheme.typography.headlineSmall.fontFamily,
                     fontWeight=FontWeight.Bold,color=P18Text,
-                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                     Text(open.text,color=if(open.open)BottleMapPalette.success else P18Muted,
                         fontSize=11.sp,fontWeight=FontWeight.Bold)
