@@ -3,6 +3,7 @@ package com.zerotoone.bottlemap.ui.customer
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -25,11 +26,15 @@ import org.junit.runner.RunWith
 class BarCopyFeedbackComposeTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun bar(phone: String? = "02-1234-5678") = BarDetailUiModel(
+    private fun bar(
+        phone: String? = "02-1234-5678",
+        phoneSource: BarPhoneSource? = null,
+    ) = BarDetailUiModel(
         barId = "test-bar",
         name = "테스트 매장",
         address = "서울특별시 관악구 테스트길 1",
         phone = phone,
+        phoneSource = phoneSource,
         latitude = null,
         longitude = null,
         publishedAtText = null,
@@ -86,5 +91,32 @@ class BarCopyFeedbackComposeTest {
         compose.onNodeWithText("전화").performScrollTo().performClick()
         compose.onNodeWithText("복사").assertIsNotEnabled()
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
+    }
+
+    @Test fun updatedPhoneReplacesItsLabelAndClearingItDisablesCopy() {
+        val detail = mutableStateOf(bar("010-0000-1234", BarPhoneSource.OWNER_CONTACT))
+        compose.setContent {
+            MaterialTheme {
+                CustomerP18BarDetail(
+                    bar = detail.value, empty = null, onBack = {}, highlightProductId = null,
+                )
+            }
+        }
+        compose.onNodeWithText("전화").performScrollTo().performClick()
+        compose.onNodeWithText("사장님 연락처").assertExists()
+        compose.onNodeWithText("010-0000-1234").assertExists()
+
+        compose.runOnIdle { detail.value = bar(phone = null) }
+        compose.onNodeWithText("사장님 연락처").assertDoesNotExist()
+        compose.onNodeWithText("010-0000-1234").assertDoesNotExist()
+        compose.onNodeWithText("복사").assertIsNotEnabled()
+
+        compose.runOnIdle { detail.value = bar(phoneSource = BarPhoneSource.BAR) }
+        compose.onNodeWithText("매장 전화번호").assertExists()
+        compose.onNodeWithText("02-1234-5678").assertExists()
+
+        compose.runOnIdle { detail.value = bar() }
+        compose.onNodeWithText("연락처").assertExists()
+        compose.onNodeWithText("매장 전화번호").assertDoesNotExist()
     }
 }

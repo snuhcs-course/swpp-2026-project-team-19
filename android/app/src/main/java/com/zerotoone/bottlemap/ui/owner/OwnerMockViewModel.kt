@@ -76,23 +76,30 @@ class OwnerMockViewModel(
         else -> "matched"
     }
 
-    suspend fun submitRegistrationDraftLive() {
+    suspend fun submitRegistrationDraftLive(): Boolean {
         val draft = snapshot()?.registrationDraft
         if (draft != null) startApplication(draft)
         try {
             if (draft != null) registrationPhoneError(draft)?.let {
                 throw com.zerotoone.bottlemap.ui.common.UserInputException(it)
             }
-            when {
-                registrationSubmissionFixture != null -> registrationSubmissionFixture.invoke()
+            val coverUploadDeferred = when {
+                registrationSubmissionFixture != null -> {
+                    registrationSubmissionFixture.invoke()
+                    false
+                }
                 repository is com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository ->
                     repository.submitRegistrationDraftLive()
-                else -> repository.submitRegistrationDraftForFixture()
+                else -> {
+                    repository.submitRegistrationDraftForFixture()
+                    false
+                }
             }
             if (!applicationSubmitted) {
                 telemetry.log(TelemetryEvent.OwnerApplicationSubmitted(applicationType ?: ApplicationType.NEW))
                 applicationSubmitted = true
             }
+            return coverUploadDeferred
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (error: Exception) {
             telemetry.log(TelemetryEvent.OwnerApplicationFailed(ErrorCode.from(error)))

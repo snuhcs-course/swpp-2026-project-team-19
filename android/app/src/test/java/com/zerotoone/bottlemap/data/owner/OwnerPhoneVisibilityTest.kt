@@ -29,11 +29,28 @@ class OwnerPhoneVisibilityTest {
     @Test fun retryCannotAcknowledgeAnOlderPublicApplicationAsPrivate() {
         val application=com.zerotoone.bottlemap.network.OwnerApplicationDto("a","new_bar","pending",
             proposedBar=com.zerotoone.bottlemap.network.OwnerApplicationProposedBarDto("Bar","Seoul","0200000000",true),
+            contactPhone="01012345678",contactPhonePublic=false,
             createdAt="2026-11-29T00:00:00Z")
-        val draft=MockRegistrationDraft(storePhone="0200000000",phonePublic=false)
+        val draft=MockRegistrationDraft(storePhone="0200000000",contactPhone="01012345678",phonePublic=false)
         try {requirePendingApplicationPhone(application,draft);fail("different privacy choice")}
         catch(expected:UserInputException) {assertTrue(expected.message!!.contains("이미 제출된"))}
         requirePendingApplicationPhone(application.copy(proposedBar=application.proposedBar!!.copy(phonePublic=false)),draft)
+    }
+    @Test fun linkedContactRetryAcceptsMatchingCurrentAndLegacyPayloadsButChecksConsent() {
+        val phone = "01012345678"
+        val draft = MockRegistrationDraft(
+            storePhone=phone,contactPhone=phone,storePhoneMatchesContact=true,phonePublic=true)
+        val proposed = com.zerotoone.bottlemap.network.OwnerApplicationProposedBarDto("Bar","Seoul")
+        val application = com.zerotoone.bottlemap.network.OwnerApplicationDto("a","new_bar","pending",
+            proposedBar=proposed,contactPhone=phone,contactPhonePublic=true,createdAt="2026-11-29T00:00:00Z")
+        requirePendingApplicationPhone(application,draft)
+        requirePendingApplicationPhone(application.copy(proposedBar=proposed.copy(phone=phone)),draft)
+        assertThrows(UserInputException::class.java) {
+            requirePendingApplicationPhone(application.copy(contactPhonePublic=false),draft)
+        }
+        assertThrows(UserInputException::class.java) {
+            requirePendingApplicationPhone(application.copy(contactPhone="01011112222"),draft)
+        }
     }
     @Test fun changingTheNumberInvalidatesItsPriorConsentAndOldReviewCheckpoint() {
         val photo=MockPhoto("photo","content://mock",MockPhotoKind.MENU_CAPTURE)

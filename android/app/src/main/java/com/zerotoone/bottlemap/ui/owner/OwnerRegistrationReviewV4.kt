@@ -32,6 +32,7 @@ internal data class RegistrationReviewValues(
     val phone:String?,
     val menuPhotoCount:Int,
     val contact:String,
+    val contactFallbackPublic:Boolean=false,
 )
 
 @Composable
@@ -78,7 +79,8 @@ internal fun RegistrationReviewDetails(
     Column(verticalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.fillMaxWidth()) {
         Text("신청자",color=RegistrationV4.secondary,fontSize=14.sp)
         RegistrationRow("연락처",values.contact,edit("contact"),hint=
-            if(!values.phone.isNullOrBlank() && ownerPhoneDigits(values.phone)==ownerPhoneDigits(values.contact))
+            if(values.contactFallbackPublic ||
+                (!values.phone.isNullOrBlank() && ownerPhoneDigits(values.phone)==ownerPhoneDigits(values.contact)))
                 "운영팀 연락 · 손님에게도 공개" else "운영팀 연락용")
     }
     Row(Modifier.fillMaxWidth().heightIn(min=56.dp)
