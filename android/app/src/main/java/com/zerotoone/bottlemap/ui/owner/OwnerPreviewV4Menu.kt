@@ -115,7 +115,7 @@ internal fun OwnerPreviewV4Menu(
                         } else Spacer(Modifier.height(8.dp))
                         group.value.forEachIndexed { index, (item, product) ->
                             OwnerMenuFlatRow(
-                                item = item, product = product, brandName = group.key,
+                                item = item, product = product,
                                 nowEpochMs = nowEpochMs, showStatus = item.soldOut
                             )
                             if (index < group.value.lastIndex)

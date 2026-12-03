@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.owner.MockBarMenuItem
 import com.zerotoone.bottlemap.data.owner.MockCatalogProduct
 import com.zerotoone.bottlemap.data.owner.MockMenuOption
-import com.zerotoone.bottlemap.data.owner.manualMenuShortName
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
@@ -44,7 +43,6 @@ internal val ownerMenuPriceSlotWidth = 129.dp
 internal fun OwnerMenuFlatRow(
     item: MockBarMenuItem,
     product: MockCatalogProduct?,
-    brandName: String,
     nowEpochMs: Long,
     showStatus: Boolean,
     selected: Boolean = false,
@@ -104,10 +102,7 @@ internal fun OwnerMenuFlatRow(
             }
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                val display = product?.let {
-                    manualMenuShortName(it.copy(
-                        displayName = item.displayNameOverride ?: it.displayName), brandName)
-                } ?: "상품 정보 없음"
+                val display = item.displayNameOverride ?: product?.displayName ?: "상품 정보 없음"
                 Text(display, modifier = Modifier.weight(1f, fill = false),
                     color = primary, fontSize = BottleMapTextSize.legacyCardTitle12, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
@@ -252,7 +253,6 @@ internal fun OwnerManualMenuScreen(
                 .onFailure { it.actionErrorMessage() }
         }
     }
-    var brandName by rememberSaveable(bar?.barId) { mutableStateOf("") }
     var confirmedBrandId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     var rejectedBrandId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     LaunchedEffect(screen,itemName,editId,linkedId,category) {
@@ -279,9 +279,10 @@ internal fun OwnerManualMenuScreen(
     var calendarTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var promoOptionExpanded by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    var saving by rememberSaveable(bar?.barId) { mutableStateOf(false) }
+    var saving by remember(bar?.barId) { mutableStateOf(false) }
     val saveScope = rememberCoroutineScope()
-    val draftOptions = decodedOptions(optionText)
+    // Input and save callbacks can run before the next recomposition.
+    val draftOptions by remember(bar?.barId) { derivedStateOf { decodedOptions(optionText) } }
     fun setOptions(v: List<DraftOption>) { optionText = encodedOptions(v) }
     fun changeOption(index: Int, transform: (DraftOption) -> DraftOption) {
         setOptions(draftOptions.mapIndexed { i, d -> if (i == index) transform(d) else d })
@@ -296,7 +297,6 @@ internal fun OwnerManualMenuScreen(
         linkedId = p?.productId?.takeIf { p.catalogMatched }
         rejectedId = null
         itemName = item?.displayNameOverride ?: p?.displayName.orEmpty()
-        brandName = brands.firstOrNull { it.brandId == p?.brandId }?.name.orEmpty()
         confirmedBrandId = if(item!=null) p?.brandId else null
         rejectedBrandId = null
         category = p?.let(::manualEditorCategory) ?: "위스키"
@@ -327,6 +327,7 @@ internal fun OwnerManualMenuScreen(
 
     fun save() {
         if (bar == null || saving) return
+        error = null
         try {
             if(editId == null && category == "위스키") {
                 requireUserInput(inactiveOwnerCatalogMatch(candidates, itemName) == null) {
@@ -758,8 +759,8 @@ internal fun OwnerManualMenuScreen(
                                                 color = V4Color.primary, fontSize = BottleMapTextSize.legacySectionLabel13,
                                                 fontWeight = FontWeight.Bold)
                                         } else Spacer(Modifier.height(8.dp))
-                                        entry.value.forEachIndexed { index, (item, product, brandLabel) ->
-                                            OwnerManualMenuRow(item, requireNotNull(product), brandLabel,
+                                        entry.value.forEachIndexed { index, (item, product) ->
+                                            OwnerManualMenuRow(item, requireNotNull(product),
                                                 nowEpochMs, selectedId == item.barMenuItemId,
                                                 onSelect = { selectedId = if (selectedId == item.barMenuItemId)
                                                     null else item.barMenuItemId },
@@ -847,17 +848,12 @@ internal fun OwnerManualMenuScreen(
                                 ManualButton("맞아요", {
                                     linkedId = suggested.productId
                                     confirmedBrandId = suggested.brandId
-                                    itemName = suggested.displayName
-                                    brandName = brands.firstOrNull {
-                                        it.brandId == suggested.brandId }?.name.orEmpty()
-                                    if (category == "기타 주류")
-                                        alcoholKind = manualEditorAlcoholKind(suggested)
                                 }, modifier = Modifier.weight(1f))
                                 ManualButton("아니에요", { rejectedId = suggested.productId },
                                     modifier = Modifier.weight(1f), secondary = true)
                             }
                         }
-                        if (linkedId != null) {
+                        if (!saving && linkedId != null) {
                             val old = existingBarProductMenu(items, bar.barId, requireNotNull(linkedId))
                             if (old != null) ManualButton("기존 메뉴에서 용량·가격 수정", {
                                 edit(old)
@@ -992,8 +988,10 @@ internal fun OwnerManualMenuScreen(
                     }
                     HorizontalDivider(color = V4Color.line, thickness = 1.dp)
                     error?.let { Text(it, color = BottleMapColors.error) }
-                    ManualButton(if(saving) "저장 중..." else if (editId == null) "메뉴 추가"
-                        else "저장하기", ::save, modifier = Modifier.testTag("manual-menu-save"))
+                    ManualButton(
+                        if (saving) "저장 중…" else if (editId == null) "메뉴 추가" else "저장하기",
+                        ::save, modifier = Modifier.testTag("manual-menu-save"), enabled = !saving,
+                    )
                 }
                 screen == "promo" -> {
                     Text("할인 설정", color = V4Color.text, fontFamily = FontFamily.Serif,
@@ -1191,26 +1189,32 @@ private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit)
 @Composable
 private fun ManualButton(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    secondary: Boolean = false
+    secondary: Boolean = false, enabled: Boolean = true,
 ) {
-    Box(modifier.fillMaxWidth().background(
-        if (secondary) V4Color.elevated else V4Color.primary, RoundedCornerShape(9.dp))
-        .border(1.dp, if (secondary) V4Color.line else V4Color.primary,
-            RoundedCornerShape(9.dp)).manualTap(onClick).padding(12.dp),
+    val shape = RoundedCornerShape(9.dp)
+    val background = if (!enabled || secondary) V4Color.elevated else V4Color.primary
+    val borderColor = if (!enabled || secondary) V4Color.line else V4Color.primary
+    val labelColor = when {
+        !enabled -> V4Color.sub
+        secondary -> V4Color.text
+        else -> V4Color.background
+    }
+    Box(modifier.fillMaxWidth().background(background, shape)
+        .border(1.dp, borderColor, shape)
+        .ownerQuietClick(enabled = enabled, onClick = onClick).padding(12.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (secondary) V4Color.text else V4Color.background,
-            fontSize = BottleMapTextSize.legacyButton13, fontWeight = FontWeight.Bold)
+        Text(label, color = labelColor, fontSize = BottleMapTextSize.legacyButton13, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun OwnerManualMenuRow(
-    item: MockBarMenuItem, product: MockCatalogProduct, brand: String,
+    item: MockBarMenuItem, product: MockCatalogProduct,
     nowEpochMs: Long, selected: Boolean,
     onSelect: () -> Unit, onEdit: () -> Unit, onStock: () -> Unit
 ) {
     OwnerMenuFlatRow(
-        item = item, product = product, brandName = brand,
+        item = item, product = product,
         nowEpochMs = nowEpochMs, showStatus = true,
         selected = selected, onSelect = onSelect, onEdit = onEdit, onStock = onStock
     )

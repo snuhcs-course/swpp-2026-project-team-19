@@ -185,9 +185,20 @@ class PhotoReviewViewModelTest {
     }
 
     @Test fun newMenuConfirmGoesToOperatorWithoutCatalogInput() = runTest(dispatcher) {
-        val vm = vm()
+        val base = MockPhotoReviewRepository(MockPhotoReviewScenario.BASIC)
+        val repo = object : PhotoReviewRepository by base {
+            override suspend fun loadReview(): PhotoReviewState {
+                val state = base.loadReview()
+                return state.copy(items = state.items.map { item ->
+                    if (item.id == "bookers") item.copy(newProductName = "부커스 25.1E / Booker's 25.1E")
+                    else item
+                })
+            }
+        }
+        val vm = PhotoReviewViewModel(repo)
         vm.confirmNew("bookers")
         val x = vm.item("bookers")
+        assertEquals("부커스 25.1E", x.name)
         assertNull(x.linkedProductId)
         assertEquals(OperatorReason.NEW, x.operatorReason)
         assertEquals(ReviewGroup.READY, vm.group("bookers"))

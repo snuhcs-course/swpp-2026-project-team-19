@@ -454,7 +454,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
         else MenuConfirmRow("메뉴를 확인해 주세요", x.name.ifBlank { "이름 입력 필요" },
             "맞아요" to { vm.confirmName(id) }, "아니에요" to { vm.editReviewName(id) }, "review-name-$id")
         ReviewIssue.NEW -> if (x.nameEditMode) NameEditorRow("새로운 메뉴예요", x, vm, focus)
-        else MenuConfirmRow("새로운 메뉴예요", (x.newProductName ?: x.name).ifBlank { "이름 입력 필요" },
+        else MenuConfirmRow("새로운 메뉴예요", x.name.ifBlank { "이름 입력 필요" },
             "확인" to { vm.confirmNew(id) }, "수정" to { vm.editReviewName(id) }, "review-new-$id")
         ReviewIssue.CANDIDATE -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             SelectionHead("위스키를 선택해 주세요", x.selectedCandidateId != null,

@@ -893,10 +893,17 @@ class PhotoReviewViewModel(
         mutateItem(x.id) { PhotoReviewRules.linkChosenProduct(it, product, false) }
     }
 
-    fun confirmNew(id: String) = mutateItem(id) {
-        it.copy(name = it.newProductName ?: it.name, nameSaved = true, newConfirmed = true, matchConfirmed = true,
-            nameEditMode = false, reviewNameDraft = null, linkedProductId = null, linkedProductName = null,
-            match = ReviewMatch.NEW, operatorPending = true, operatorReason = OperatorReason.NEW)
+    fun confirmNew(id: String) {
+        val x = item(id) ?: return
+        if (x.name.trim().length !in 1..200 || PhotoReviewRules.normalizedUnlinkedMenuName(x.name).isBlank()) {
+            editReviewName(id)
+            return
+        }
+        mutateItem(id) {
+            it.copy(nameSaved = true, newConfirmed = true, matchConfirmed = true,
+                nameEditMode = false, reviewNameDraft = null, linkedProductId = null, linkedProductName = null,
+                match = ReviewMatch.NEW, operatorPending = true, operatorReason = OperatorReason.NEW)
+        }
     }
 
     fun editReviewName(id: String) {

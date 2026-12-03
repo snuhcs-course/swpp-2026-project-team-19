@@ -35,12 +35,6 @@ fun manualMenuCategoryLabel(code: String): String = when (code.lowercase()) {
     "otheralcohol" -> "기타 주류"
     else -> code
 }
-fun manualMenuShortName(product: MockCatalogProduct, brandName: String): String {
-    val name = product.displayName.trim()
-    if (manualMenuCategoryLabel(product.category) != "위스키") return name
-    val remaining = name.removePrefix(brandName).trim().trimStart('·', ':', '-', '—').trim()
-    return if (name.startsWith(brandName) && remaining.isNotEmpty()) remaining else name
-}
 private fun normalizedUnlinkedMenuSearch(value: String): String =
     java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFKC)
         .lowercase(java.util.Locale.ROOT).filterNot(Char::isWhitespace)
