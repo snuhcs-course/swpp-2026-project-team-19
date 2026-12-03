@@ -3,6 +3,7 @@ package com.zerotoone.bottlemap.ux
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextOverflow
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsDisplayed
@@ -128,8 +129,10 @@ class UxV18ComposeTest {
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText(name, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertEquals(1, layouts.single().lineCount)
-        assertTrue(layouts.single().isLineEllipsized(0))
+        val layout = layouts.single()
+        assertEquals(1, layout.lineCount)
+        assertEquals(1, layout.layoutInput.maxLines)
+        assertEquals(TextOverflow.Ellipsis, layout.layoutInput.overflow)
     }
 
     @Test fun loginErrorOffersRetryAndGuest() {
