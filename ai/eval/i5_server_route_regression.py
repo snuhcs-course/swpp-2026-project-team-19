@@ -203,7 +203,8 @@ def main(argv=None) -> int:
     if not key:
         raise SystemExit("OPENROUTER_API_KEY is not set in the repo .env")
     closed = ExtractionSettings(api_key="closed", model="closed", thinking_level="medium", max_attempts=1)
-    route = RouteSettings(openrouter=OpenRouterSettings(api_key=key, model=MODEL), direct=closed, lite=closed)
+    route = RouteSettings(openrouter=OpenRouterSettings(api_key=key, model=MODEL), direct=closed, lite=closed,
+                          prompt="v2.1")  # the prompt these runs were recorded with
     breaker = CircuitBreaker(route.breaker_failures, route.breaker_cooldown_s)
     args.out.mkdir(parents=True, exist_ok=True)
     for n, stem in enumerate(todo):

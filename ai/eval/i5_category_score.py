@@ -139,6 +139,9 @@ def method_lines(out: Path, method: dict, stem: str, run: int) -> tuple[list[dic
         source = record(extract_folder(out, method["prompt"], method["model"]), stem, 1)
         if rec is None or source is None:
             return None, None
+        made_from = rec.get("source_record")  # absent in a record of a photo without lines
+        if made_from and Path(made_from).parent != extract_folder(out, method["prompt"], method["model"]).relative_to(out):
+            return None, None  # the answers are for another model's lines
         if source["items"] is None:
             return [], rec
         lines = out_lines(source["items"])
