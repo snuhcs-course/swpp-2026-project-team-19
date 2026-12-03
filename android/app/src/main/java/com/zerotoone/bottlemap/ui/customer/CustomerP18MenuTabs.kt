@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -529,26 +530,29 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
             Column(Modifier.fillMaxWidth().testTag("customer-food-entry"),
                 verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 val single=p18BoardSingleLine(item)
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.Bottom,
-                    horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    Text(item.menuDisplayName,Modifier.weight(1f,fill=false),color=text,
-                        fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Bold)
-                    if(item.soldOut) P18SoldOutBadge()
-                    if(single) {
-                        P18BoardLeader(Modifier.weight(1f))
-                        Text(boardPrice(item.options.single(),now),color=text,fontSize=13.sp,
-                            fontWeight=FontWeight.Bold,maxLines=1)
+                P18BoardLine(dotted=single) {
+                    Row(Modifier.weight(1f,fill=false).background(P18Surface).padding(end=6.dp),
+                        verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        Text(item.menuDisplayName,Modifier.weight(1f,fill=false),color=text,
+                            fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Bold)
+                        if(item.soldOut) P18SoldOutBadge()
                     }
+                    if(single) Text(boardPrice(item.options.single(),now),color=text,
+                        fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,
+                        modifier=Modifier.background(P18Surface).padding(start=6.dp))
                 }
                 if(!single) item.options.forEach { option ->
-                    Row(Modifier.fillMaxWidth().padding(start=12.dp),
-                        verticalAlignment=Alignment.Bottom,
-                        horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Text(p18BoardOptionLabel(option),color=P18Muted,fontSize=12.sp,
-                            maxLines=1)
-                        P18BoardLeader(Modifier.weight(1f))
-                        Text(boardPrice(option,now),color=text,fontSize=13.sp,
-                            fontWeight=FontWeight.Bold,maxLines=1)
+                    Box(Modifier.padding(start=12.dp)) {
+                        P18BoardLine {
+                            Text(p18BoardOptionLabel(option),color=P18Muted,fontSize=12.sp,
+                                maxLines=1,overflow=TextOverflow.Ellipsis,
+                                modifier=Modifier.weight(1f,fill=false).background(P18Surface)
+                                    .padding(end=6.dp))
+                            Text(boardPrice(option,now),color=text,fontSize=13.sp,
+                                fontWeight=FontWeight.Bold,maxLines=1,
+                                modifier=Modifier.background(P18Surface).padding(start=6.dp))
+                        }
                     }
                 }
                 if(item.options.isEmpty()) Text("가격 없음",color=P18Muted,fontSize=12.sp,
@@ -558,15 +562,24 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
     }
 }
 
-/** The dotted line between a name and its price. */
+/**
+ * One line of the board: what it is at the left, its price at the right, and a dotted line drawn
+ * behind both. The two ends paint the board's colour under themselves, so the dots show only in
+ * the gap between them, however long the name is.
+ */
 @Composable
-private fun P18BoardLeader(modifier:Modifier) {
+private fun P18BoardLine(
+    dotted:Boolean=true,
+    content:@Composable androidx.compose.foundation.layout.RowScope.()->Unit,
+) {
     val color=P18Muted
-    Canvas(modifier.height(12.dp)) { leader(color) }
+    Row(Modifier.fillMaxWidth().drawBehind { if(dotted) leader(color) },
+        verticalAlignment=Alignment.Bottom,
+        horizontalArrangement=Arrangement.SpaceBetween,content=content)
 }
 
 private fun DrawScope.leader(color:Color) {
-    val y=size.height-3.dp.toPx()
+    val y=size.height-5.dp.toPx()
     drawLine(color,Offset(0f,y),Offset(size.width,y),1.dp.toPx(),
         pathEffect=PathEffect.dashPathEffect(floatArrayOf(1.5.dp.toPx(),3.dp.toPx())))
 }
