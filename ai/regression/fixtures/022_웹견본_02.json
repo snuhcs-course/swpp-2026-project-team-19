@@ -1,0 +1,182 @@
+{
+  "photo_id": "022_웹견본_02",
+  "bar": "웹견본",
+  "photo": {
+    "file": "022_websample_02.jpg",
+    "photo_dir": "eval_photos_alpha",
+    "sha256": "f14f995a0f33384315e533542fdbb0d153be1ba3fc4ac85252d97530a98e5eb5"
+  },
+  "labels": "eval/labels_alpha_v1.json",
+  "gold": "eval/match_gold_alpha_v1.json",
+  "why": [
+    "table_columns",
+    "volume_column",
+    "abv_column",
+    "price",
+    "empty_cells",
+    "two_line_name"
+  ],
+  "history": "Same table (I5-P64), with empty 200ml and Bottle cells and one name on two lines. No recorded run yet: to be written after the 2026-12-02 check run.",
+  "expected_items": [
+    {
+      "raw_name": "발베니 12년",
+      "price_krw": 16500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "balvenie-12-doublewood"
+    },
+    {
+      "raw_name": "발베니 12년",
+      "price_krw": 95000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "balvenie-12-doublewood"
+    },
+    {
+      "raw_name": "발베니 12년",
+      "price_krw": 300000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "balvenie-12-doublewood"
+    },
+    {
+      "raw_name": "발베니 14년 캐리비안오크",
+      "price_krw": 23500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "balvenie-14-caribbean"
+    },
+    {
+      "raw_name": "발베니 14년 캐리비안오크",
+      "price_krw": 135000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "balvenie-14-caribbean"
+    },
+    {
+      "raw_name": "발베니 14년 캐리비안오크",
+      "price_krw": 450000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "balvenie-14-caribbean"
+    },
+    {
+      "raw_name": "맥캘란 12년 더블캐스크",
+      "price_krw": 16500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "macallan-12-double-cask"
+    },
+    {
+      "raw_name": "맥캘란 12년 더블캐스크",
+      "price_krw": 95000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "macallan-12-double-cask"
+    },
+    {
+      "raw_name": "맥캘란 12년 더블캐스크",
+      "price_krw": 300000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "macallan-12-double-cask"
+    },
+    {
+      "raw_name": "맥캘란 18년 셰리오크",
+      "price_krw": 56000,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "macallan-18-sherry-oak"
+    },
+    {
+      "raw_name": "맥캘란 18년 셰리오크",
+      "price_krw": 335000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "macallan-18-sherry-oak"
+    },
+    {
+      "raw_name": "맥캘란 18년 셰리오크",
+      "price_krw": 1150000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "macallan-18-sherry-oak"
+    },
+    {
+      "raw_name": "맥캘란 클래식컷 CS 2022",
+      "price_krw": 56000,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "new:macallan-classic-cut-2022"
+    },
+    {
+      "raw_name": "맥캘란 클래식컷 CS 2022",
+      "price_krw": 335000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "new:macallan-classic-cut-2022"
+    },
+    {
+      "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+      "price_krw": 53000,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "new:macallan-harmony-intense-arabica"
+    },
+    {
+      "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+      "price_krw": 310000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "new:macallan-harmony-intense-arabica"
+    },
+    {
+      "raw_name": "주라 12년 셰리캐스크",
+      "price_krw": 13500,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "jura-12"
+    },
+    {
+      "raw_name": "주라 12년 셰리캐스크",
+      "price_krw": 75000,
+      "pour_ml": 200,
+      "unit": "bottle",
+      "note": null,
+      "gold": "jura-12"
+    },
+    {
+      "raw_name": "주라 12년 셰리캐스크",
+      "price_krw": 250000,
+      "pour_ml": null,
+      "unit": "bottle",
+      "note": null,
+      "gold": "jura-12"
+    },
+    {
+      "raw_name": "주라 21년",
+      "price_krw": 40000,
+      "pour_ml": null,
+      "unit": "glass",
+      "note": null,
+      "gold": "new:jura-21"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Regression check on 15 labeled menu photos (I4-P6). Offline: no API key, no photo, no network.
+"""Regression check on 17 labeled menu photos (I4-P6: 15, I5-P64: 2). Offline: no API key, no photo, no network.
 
     python -m pytest ai/regression                       # what CI runs
     python ai/regression/regression.py                   # the same check with a per-photo table
@@ -68,6 +68,12 @@ SOURCES = {
                   "photo_dir": "eval_photos_test", "runs": ("ai/runs/2026-10-14_e2e/hybrid_test_v1",)},
     "final": {"labels": "eval/labels_final_v1.json", "gold": "eval/match_gold_final_v1.json",
               "photo_dir": "eval_photos_final", "runs": ("ai/runs/2026-10-17_p47/hybrid_final_v1",)},
+    # I5-P64: two table-layout photos (ABV / Glass / 200ml / Bottle) reported at the alpha test.
+    # Its records are the prompt v2.2 answers of the I5 category experiments, written by
+    # ai/eval/i5_category_run.py records.
+    "alpha": {"labels": "eval/labels_alpha_v1.json", "gold": "eval/match_gold_alpha_v1.json",
+              "photo_dir": "eval_photos_alpha",
+              "runs": ("ai/runs/2026-12-02_i5_category_experiments/alpha_v2_2",)},
 }
 # Lower is better. A line whose product is not in the catalog (or is not whisky) is right when
 # it stays unmatched, so "unmatched" is 0 for those kinds (severity()).
@@ -122,8 +128,9 @@ def server_output(record: dict) -> dict:
     """A recorded model answer through the server code that follows the model call.
 
     Returns {"items": flow items sent to matching, "otherItems": non-whisky lines kept aside}.
-    A prompt v2 record (prompt_version "hybrid-v2") goes through hybrid_v2.convert_output; any
-    other record is prompt v1 output, which has no non-whisky lines.
+    A record of prompt v2, v2.1 or v2.2 (prompt_version "hybrid-v2", "hybrid-v2.1", "hybrid-v2.2")
+    goes through hybrid_v2.convert_output with that prompt's answer model; any other record is
+    prompt v1 output, which has no non-whisky lines.
     """
     sys.path.insert(0, str(REPO_ROOT / "backend"))
     from app.extraction import hybrid_v2
@@ -131,9 +138,13 @@ def server_output(record: dict) -> dict:
     from app.extraction.hybrid import HybridExtraction
     from app.extraction.schema import ExtractionItems
 
+    from app.extraction import routed
+
     raw_text = record.get("raw_text") or ""
-    if record.get("prompt_version") == hybrid_v2.PROMPT_VERSION:
-        out = hybrid_v2.convert_output(raw_text, record.get("ocr_lines") or [])
+    # prompt_version as the run recorded it ("hybrid-v2", "hybrid-v2.1", "hybrid-v2.2") -> answer model
+    schemas = {version: routed.SCHEMAS[prompt] for prompt, (version, _) in routed.PROMPTS.items()}
+    if record.get("prompt_version") in schemas:
+        out = hybrid_v2.convert_output(raw_text, record.get("ocr_lines") or [], schemas[record["prompt_version"]])
         return {"items": out["items"], "otherItems": out["otherItems"]}
     hybrid = HybridExtraction.model_validate_json(raw_text).model_dump()
     v1_items = [{k: v for k, v in item.items() if k != "source_lines"} for item in hybrid["items"]]

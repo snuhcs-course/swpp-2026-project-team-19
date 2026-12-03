@@ -23,6 +23,7 @@ from app.api import deps
 from app.extraction import gemini, hybrid, openrouter, routed
 from app.extraction.clova import ClovaOCRError
 from app.extraction.hybrid_v2 import HybridExtractionV2
+from app.extraction.hybrid_v2_2 import ExtractionV22
 from app.extraction.openrouter import OpenRouterCreditError, OpenRouterSettings
 from app.extraction.routed import AllRoutesFailedError, CircuitBreaker, RouteSettings, extract_menu_routed
 from app.models import ExtractionApproach
@@ -33,8 +34,14 @@ from tests.test_hybrid_v2_extraction import V2_OUTPUT
 PRIMARY, FALLBACK, DIRECT = "google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5", "gemini-3.8-flash"
 OPENROUTER = OpenRouterSettings(api_key="or-secret-test-key", model=PRIMARY, fallback_models=(FALLBACK,), max_attempts=3)
 ROUTE = RouteSettings(openrouter=OPENROUTER, direct=replace(SETTINGS, model=DIRECT, max_attempts=2),
-                      lite=replace(SETTINGS, max_attempts=2))
+                      lite=replace(SETTINGS, max_attempts=2), prompt="v2.1")  # the ladder tests answer in the v2 shape
 ANSWER = json.dumps(V2_OUTPUT)
+V2_2_OUTPUT = {"items": [
+    {**row, "category": category, "subtype": subtype, "base": base, "base_source": base and "written", "glass": glass}
+    for row, (category, subtype, base, glass) in zip(V2_OUTPUT["items"], [
+        ("whisky", "whisky", None, None), ("whisky", "whisky", None, None),
+        ("cocktail", "cocktail", "whisky", "highball"), ("food", "food", None, None),
+        ("wine", "wine", None, None), ("wine", "wine", None, None)])]}
 ENV = ("MENU_EXTRACTOR", "EXTRACTION_MODE", "EXTRACTION_HYBRID_PROMPT", "GEMINI_API_KEY", "EXTRACTION_MODEL",
        "EXTRACTION_THINKING_LEVEL", "EXTRACTION_MAX_ATTEMPTS", "EXTRACTION_REQUEST_TIMEOUT_S",
        "EXTRACTION_WALL_TIMEOUT_S", "EXTRACTION_DIRECT_MODEL", "EXTRACTION_DIRECT_MAX_ATTEMPTS",
@@ -414,7 +421,7 @@ def test_route_settings_defaults(env):
     assert (route.openrouter.max_attempts, route.openrouter.wall_timeout_s) == (6, 330)
     assert (route.direct.model, route.direct.max_attempts, route.direct.thinking_level) == (DIRECT, 2, "medium")
     assert (route.lite.model, route.lite.max_attempts) == ("gemini-3.5-flash-lite", 6)
-    assert (route.prompt, route.breaker_failures, route.breaker_cooldown_s) == ("v2.1", 3, 600)
+    assert (route.prompt, route.breaker_failures, route.breaker_cooldown_s) == ("v2.2", 3, 600)
 
 
 def test_route_settings_from_the_environment(env):
@@ -446,7 +453,7 @@ def test_no_fallback_models_is_allowed(env):
 @pytest.mark.parametrize("name, value, message", [
     ("OPENROUTER_REASONING_EFFORT", "extreme", "OPENROUTER_REASONING_EFFORT must be one of"),
     ("OPENROUTER_FALLBACK_MODELS", f"{FALLBACK},{PRIMARY}", "must not repeat OPENROUTER_EXTRACTION_MODEL"),
-    ("OPENROUTER_EXTRACTION_PROMPT", "v1", "OPENROUTER_EXTRACTION_PROMPT must be one of v2, v2.1"),
+    ("OPENROUTER_EXTRACTION_PROMPT", "v1", "OPENROUTER_EXTRACTION_PROMPT must be one of v2, v2.1, v2.2"),
     ("OPENROUTER_MAX_TOKENS", "0", "OPENROUTER_MAX_TOKENS must be a positive int"),
     ("OPENROUTER_BREAKER_COOLDOWN_S", "soon", "OPENROUTER_BREAKER_COOLDOWN_S must be a positive float"),
 ])
@@ -479,7 +486,7 @@ def test_openrouter_is_selected(env):
     assert isinstance(extractor, OpenRouterMenuExtractor)
     assert (extractor.approach, extractor.provider, extractor.model_name) == (
         ExtractionApproach.OCR_LLM, "naver-clova+openrouter", PRIMARY)
-    assert extractor.pipeline_version == "bottlemap-menu-hybrid-prompthybrid-v2.1-reasoning-medium"
+    assert extractor.pipeline_version == "bottlemap-menu-hybrid-prompthybrid-v2.2-reasoning-medium"
     assert (extractor.breaker.threshold, extractor.breaker.cooldown_s) == (3, 600)
     assert extractor.fallback.model_name == "gemini-3.5-flash-lite"
 
@@ -548,6 +555,44 @@ def test_the_prompt_sent_is_v2_1_and_v2_when_set():
     assert meta["promptSha256"] == "b14b09b433057d6f6f4c0f6737c2cd9dac5269ee63ef566930510e8420c02e92"
     assert older["promptVersion"] == "hybrid-v2" and "카덴헤드" not in http.posts[1]["json"]["messages"][0]["content"]
     assert "<ocr_lines>" in http.posts[0]["json"]["messages"][1]["content"][0]["text"]
+
+
+def test_the_default_prompt_is_v2_2_with_its_own_answer_model():
+    http, gem = FakeHttp(ok(json.dumps(V2_2_OUTPUT))), gemini_fake()
+
+    result = run(http, gem, route=replace(ROUTE, prompt=RouteSettings.prompt))
+
+    meta, sent = result["meta"], http.posts[0]["json"]
+    assert RouteSettings.prompt == routed.DEFAULT_PROMPT == "v2.2" and meta["promptVersion"] == "hybrid-v2.2"
+    # the prompt and the response schema the category experiments sent (report section 4, sha 45b4d4a9a979)
+    assert meta["promptSha256"].startswith("45b4d4a9a979")
+    assert meta["promptSha256"] == hashlib.sha256(sent["messages"][0]["content"].encode("utf-8")).hexdigest()
+    schema = sent["response_format"]["json_schema"]["schema"]
+    assert schema == openrouter.strict_schema(ExtractionV22.model_json_schema())
+    assert set(schema["$defs"]["HybridItemV22"]["properties"]) >= {"category", "subtype", "base", "base_source", "glass"}
+    # whisky lines go to matching as before; every other category is a non-whisky line that keeps what v2.2 said
+    assert [item["rawText"] for item in result["items"]] == ["페른홀로우 12년"]
+    assert [(o["rawText"], o["category"], o["subtype"], o["glass"]) for o in meta["otherItems"]] == [
+        ("페른홀로우 하이볼", "cocktail", "cocktail", "highball"), ("치즈 플래터", "food", "food", None),
+        ("하우스 와인", "wine", "wine", None)]
+    assert all("base" not in other for other in meta["otherItems"])  # the base is not shown; it stays in rawOutput
+    assert meta["rawOutput"]["items"][2]["base"] == "whisky"
+
+
+def test_v2_2_asks_the_gemini_api_with_the_same_answer_model():
+    gem = gemini_fake(direct=json.dumps(V2_2_OUTPUT))
+
+    result = run(FakeHttp(failed(402)), gem, route=replace(ROUTE, prompt="v2.2"))
+
+    assert result["meta"]["route"]["stage"] == 2 and len(result["meta"]["otherItems"]) == 3
+    assert "HybridItemV22" in json.dumps(gem.requests[0]["response_format"])
+
+
+@pytest.mark.parametrize("prompt, answer", [("v2.2", V2_OUTPUT), ("v2.1", {"items": [{**V2_2_OUTPUT["items"][4]}]})])
+def test_an_answer_in_another_prompts_shape_fails_the_photo(prompt, answer):
+    # v2.2 needs subtype and the rest; v2.1 knows four categories, and "wine" is not one of them
+    with pytest.raises(extraction.InvalidModelOutputError):
+        run(FakeHttp(ok(json.dumps(answer))), route=replace(ROUTE, prompt=prompt))
 
 
 def test_stage_1_a_fallback_model_answered(caplog):
@@ -670,7 +715,7 @@ def test_with_a_direct_model_stage_2_is_on_as_before(env):
     set_openrouter_env(env)
 
     route = routed.load_route_settings()
-    meta = run(FakeHttp(failed(402)), route=route)["meta"]
+    meta = run(FakeHttp(failed(402)), gemini_fake(direct=json.dumps(V2_2_OUTPUT)), route=route)["meta"]
 
     assert (route.direct.model, route.direct.max_attempts) == (DIRECT, 2)
     assert (meta["route"]["stage"], meta["route"]["model"]) == (2, DIRECT)
@@ -881,6 +926,34 @@ def test_the_adapter_returns_every_menu_line_in_order_and_records_the_route(extr
         (4, "하우스 와인", "other")]
     assert result.raw_output["route"]["stage"] == 0 and result.raw_output["costUsd"] == 0.03
     assert [source["itemOrder"] for source in result.raw_output["itemSources"]] == [1, 2, 3, 4]
+
+
+def test_the_v2_2_adapter_stores_every_category_but_whisky_as_kind_other(extractor):
+    extractor.route = replace(ROUTE, prompt="v2.2")
+    extractor.http.answers = [ok(json.dumps(V2_2_OUTPUT))]
+
+    result = extractor.extract(jpeg(), "image/jpeg", None)
+
+    assert [(item.raw_text, item.kind.value) for item in result.items] == [
+        ("페른홀로우 12년", "whisky"), ("페른홀로우 하이볼", "other"), ("치즈 플래터", "other"), ("하우스 와인", "other")]
+    assert [o["category"] for o in result.raw_output["otherItems"]] == ["cocktail", "food", "wine"]
+
+
+def test_a_v2_2_subtype_or_glass_that_does_not_fit_the_category_is_stored_as_null(extractor):
+    # The schema checks each field alone. The category decides; the photo is not failed for it.
+    rows = json.loads(json.dumps(V2_2_OUTPUT))["items"]
+    rows[2].update(category="beer", subtype="gin", glass="highball")  # the highball line
+    rows[3].update(category="spirit", subtype="gin", glass="rock")  # the food line
+    rows[4].update(category="cocktail", subtype="wine", glass="wine")  # the wine line, glass row
+    rows[5].update(category="cocktail", subtype="wine", glass="wine")  # and its bottle row
+    extractor.route = replace(ROUTE, prompt="v2.2")
+    extractor.http.answers = [ok(json.dumps({"items": rows}))]
+
+    result = extractor.extract(jpeg(), "image/jpeg", None)
+
+    assert [(o["category"], o["subtype"], o["glass"]) for o in result.raw_output["otherItems"]] == [
+        ("beer", None, None), ("spirit", "gin", None), ("cocktail", None, "wine")]
+    assert result.raw_output["rawOutput"]["items"][2]["subtype"] == "gin"  # what the model said is kept
 
 
 def test_the_adapter_keeps_one_breaker_for_all_photos(extractor):

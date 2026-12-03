@@ -570,6 +570,7 @@ OCR LLM과 Vision LLM은 메뉴에서 인식한 모든 상품 또는 비상품 �
   - 순서: v2 변환(`backend/app/extraction/hybrid_v2.py`의 `convert_output`)은 위스키 줄(`items`)과 그 외 줄(`otherItems`)에 번호를 따로 매기고, 줄마다 전체 줄 가운데 몇 번째인지(`menuOrder`)를 남긴다. 어댑터는 이 값으로 두 목록을 합쳐 `itemOrder`를 다시 매긴다. 이름이나 옵션이 저장 한도를 넘어 버려진 줄은 순서에서 빠진다.
   - 영역: `raw_output.itemSources`는 합친 뒤의 `itemOrder` 기준으로 모든 줄의 OCR 줄과 영역(`box`)을 가진다. 검수 응답의 `sourceBox`가 위스키가 아닌 줄에도 나온다.
   - `raw_output.otherItems`에는 추출이 준 그대로의 줄이 종류(`cocktail`, `food`, `other`)와 함께 남는다. 이 종류는 저장하는 `kind`에는 반영하지 않는다.
+  - OpenRouter 경로(`MENU_EXTRACTOR=openrouter`)의 기본 프롬프트는 v2.2다(`OPENROUTER_EXTRACTION_PROMPT`, I5 종류 실험 `ai/runs/2026-12-02_i5_category_experiments/report.md`). v2.2는 줄마다 대분류 8종(`whisky`, `spirit`, `beer`, `wine`, `sake`, `cocktail`, `food`, `unknown`)과 세부 종류, 칵테일의 잔 모양을 함께 답한다. `whisky`만 위스키 줄로 매칭에 보내고 나머지는 모두 `kind = other`로 저장하며, 대분류·세부 종류·잔은 `raw_output.otherItems`의 `category`, `subtype`, `glass`에 남는다.
   - AI 평가가 SHA-256으로 고정한 파일(`backend/app/extraction/schema.py`, `hybrid.py`, `convert.py` 등, `ai/eval/p30_extract.py`의 `FROZEN_CODE`)은 바꾸지 않았다. `kind`는 고정된 검증 모델을 거친 뒤 어댑터에서 붙인다. 평가 스크립트가 쓰는 `convert_output`의 `items`는 그대로 위스키 줄만이다.
   - OCR이 실패해 Gemini 단독으로 되돌아간 사진은 v1과 같이 위스키 줄만 나온다.
 - 4.3 형식 전체를 채우는 prompt v2는 후속 과제다. v1과 결과가 달라지므로 새 평가 실행으로 정확도를 확인한 뒤 v1을 대체한다.

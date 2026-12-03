@@ -1,0 +1,358 @@
+{
+ "version": "match_gold_alpha_v1",
+ "created": "2026-12-01",
+ "split": {
+  "alpha": [
+   "웹견본"
+  ]
+ },
+ "labeling": "Claude draft from labels_alpha_v1 names and the service catalog (no extraction/matching output). 2026-12-01 박진우 검수: '발베니 12년'은 12 DoubleWood",
+ "catalog": "ai/catalog/catalog_v2_service.json + catalog_v2_service_i3_additions.json (keys); new: products are not in the catalog. new_products.brand = catalog brand key, brand_name = display name of the brand (as in match_gold_i3_v1)",
+ "review": {
+  "발베니 12년": "에디션 없음. 카탈로그에 12년이 4종(DoubleWood, American Oak, Single Barrel, Golden Cask). 이전 정답(match_gold_final_v1)과 같이 12 DoubleWood로 둠",
+  "맥캘란 클래식컷 CS 2022": "카탈로그에는 Classic Cut 2020, 2025만 있음 → 새 상품. 2020이나 2025로 확정되면 오확정",
+  "맥캘란 하모니 인텐시브 아라비카": "카탈로그에 없음 → 새 상품. 사진에서는 이름이 두 줄",
+  "주라 12년 셰리캐스크": "카탈로그 Jura 12로 둠. 별도 'Jura 12 Sherry Cask' 상품으로 나눌지 확인 필요",
+  "주라 21년": "카탈로그에 없음(Jura 10, 12, 18, French Oak) → 새 상품. ABV 47.2% 표기",
+  "글렌모렌지 12년 오리지널 / 16년 넥타도르": "I5-P59(#222)에서 연수를 둘 다 받게 한 상품. 확정돼야 함"
+ },
+ "new_products": {
+  "macallan-classic-cut-2022": {
+   "display_name": "The Macallan Classic Cut 2022",
+   "brand": "macallan",
+   "brand_name": "The Macallan",
+   "age_years": null,
+   "edition_name": "Classic Cut 2022"
+  },
+  "macallan-harmony-intense-arabica": {
+   "display_name": "The Macallan Harmony Collection Intense Arabica",
+   "brand": "macallan",
+   "brand_name": "The Macallan",
+   "age_years": null,
+   "edition_name": "Harmony Collection Intense Arabica"
+  },
+  "jura-21": {
+   "display_name": "Jura 21",
+   "brand": "jura",
+   "brand_name": "Jura",
+   "age_years": 21,
+   "edition_name": null
+  }
+ },
+ "photos": [
+  {
+   "photo_id": "022_웹견본_01",
+   "bar": "웹견본",
+   "split": "alpha",
+   "items": [
+    {
+     "raw_name": "글렌리벳 12년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenlivet-12"
+    },
+    {
+     "raw_name": "글렌리벳 12년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenlivet-12"
+    },
+    {
+     "raw_name": "글렌리벳 12년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenlivet-12"
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenlivet-15"
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenlivet-15"
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenlivet-15"
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenlivet-18"
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenlivet-18"
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenlivet-18"
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenfiddich-12"
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenfiddich-12"
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenfiddich-12"
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenfiddich-15"
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenfiddich-15"
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenfiddich-15"
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenfiddich-18"
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenfiddich-18"
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenfiddich-18"
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenmorangie-original"
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenmorangie-original"
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenmorangie-original"
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenmorangie-quinta-ruban"
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenmorangie-nectar-dor"
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenmorangie-nectar-dor"
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenmorangie-nectar-dor"
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "glenmorangie-signet"
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "glenmorangie-signet"
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "glenmorangie-signet"
+    }
+   ]
+  },
+  {
+   "photo_id": "022_웹견본_02",
+   "bar": "웹견본",
+   "split": "alpha",
+   "items": [
+    {
+     "raw_name": "발베니 12년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "balvenie-12-doublewood"
+    },
+    {
+     "raw_name": "발베니 12년",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "balvenie-12-doublewood"
+    },
+    {
+     "raw_name": "발베니 12년",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "balvenie-12-doublewood"
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "balvenie-14-caribbean"
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "balvenie-14-caribbean"
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "balvenie-14-caribbean"
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "macallan-12-double-cask"
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "macallan-12-double-cask"
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "macallan-12-double-cask"
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "macallan-18-sherry-oak"
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "macallan-18-sherry-oak"
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "macallan-18-sherry-oak"
+    },
+    {
+     "raw_name": "맥캘란 클래식컷 CS 2022",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "new:macallan-classic-cut-2022"
+    },
+    {
+     "raw_name": "맥캘란 클래식컷 CS 2022",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "new:macallan-classic-cut-2022"
+    },
+    {
+     "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "new:macallan-harmony-intense-arabica"
+    },
+    {
+     "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "new:macallan-harmony-intense-arabica"
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "jura-12"
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "unit": "bottle",
+     "pour_ml": 200,
+     "gold": "jura-12"
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "unit": "bottle",
+     "pour_ml": null,
+     "gold": "jura-12"
+    },
+    {
+     "raw_name": "주라 21년",
+     "unit": "glass",
+     "pour_ml": null,
+     "gold": "new:jura-21"
+    }
+   ]
+  }
+ ]
+}

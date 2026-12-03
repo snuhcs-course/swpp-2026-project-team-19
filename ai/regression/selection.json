@@ -60,6 +60,14 @@
     {"photo_id": "010_수이_05", "file": "010_sui_05.jpeg", "label_set": "final",
      "sha256": "80319ab3154801d0ce6cf45f38baf0b8fe593298f5bcab8f842f0c40d3e5942f",
      "why": ["bottle_only", "clean_baseline"],
-     "history": "Bottle-only page (17 items). No extraction error in the recorded run."}
+     "history": "Bottle-only page (17 items). No extraction error in the recorded run."},
+    {"photo_id": "022_웹견본_01", "file": "022_websample_01.jpg", "label_set": "alpha",
+     "sha256": "c2cda75e45acab364d45f4ee0fcb055ddcebb1c184210bb13bcea601d80a0c9f",
+     "why": ["table_columns", "volume_column", "abv_column", "price"],
+     "history": "Table reported at the alpha test (I5-P64): columns ABV / Glass / 200ml / Bottle, prices in thousands (\"14.5\", \"270-\"). No recorded run yet: to be written after the 2026-12-02 check run."},
+    {"photo_id": "022_웹견본_02", "file": "022_websample_02.jpg", "label_set": "alpha",
+     "sha256": "f14f995a0f33384315e533542fdbb0d153be1ba3fc4ac85252d97530a98e5eb5",
+     "why": ["table_columns", "volume_column", "abv_column", "price", "empty_cells", "two_line_name"],
+     "history": "Same table (I5-P64), with empty 200ml and Bottle cells and one name on two lines. No recorded run yet: to be written after the 2026-12-02 check run."}
   ]
 }

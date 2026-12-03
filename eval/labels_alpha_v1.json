@@ -1,0 +1,378 @@
+{
+ "version": "labels_alpha_v1",
+ "created": "2026-12-01",
+ "split": "alpha (I5-P64). 알파 테스트(11/30) 날 보고된 표 형식 메뉴판. 웹에서 가져온 견본이며 관악구 실제 매장이 아님",
+ "unit_basis": {
+  "022_웹견본_01~02": "열 제목 ABV / Glass / 200ml / Bottle. Glass → glass(pour_ml null). 200ml → bottle, pour_ml 200 (2026-12-01 진우 결정: 60ml까지가 잔, 200ml부터는 병). Bottle → bottle(pour_ml null). 가격은 천 원 단위 약식: '14.5' → 14,500, '270-' → 270,000, '1150-' → 1,150,000. ABV 열은 가격이 아님. 빈 칸은 항목을 만들지 않음"
+ },
+ "excluded": {
+  "022_웹견본_01~02": "제목 옆 안내문 '-바틀 구매시 사이드 메뉴중 두가지 서비스-'는 항목이 아님"
+ },
+ "labeling": "Claude draft (사진을 직접 보고 작성, 파이프라인 출력 미사용). 2026-12-01 박진우 검수: 잔·병 기준(60ml까지 잔, 200ml부터 병) 결정 반영",
+ "photos_source": "data/eval_photos_alpha (사진은 커밋하지 않음)",
+ "item_count": 50,
+ "photos": [
+  {
+   "photo_id": "022_웹견본_01",
+   "bar": "웹견본",
+   "items": [
+    {
+     "raw_name": "글렌리벳 12년",
+     "price_krw": 14500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 12년",
+     "price_krw": 85000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 12년",
+     "price_krw": 270000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "price_krw": 17500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "price_krw": 100000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 15년",
+     "price_krw": 330000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "price_krw": 28500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "price_krw": 160000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌리벳 18년",
+     "price_krw": 550000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "price_krw": 14500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "price_krw": 85000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 12년",
+     "price_krw": 270000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "price_krw": 17500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "price_krw": 100000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 15년",
+     "price_krw": 330000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "price_krw": 28500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "price_krw": 160000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌피딕 18년",
+     "price_krw": 550000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "price_krw": 13500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "price_krw": 75000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 12년 오리지널",
+     "price_krw": 250000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "price_krw": 17500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "price_krw": 99000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 14년 퀸타루반",
+     "price_krw": 350000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "price_krw": 19500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "price_krw": 115000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 16년 넥타도르",
+     "price_krw": 390000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "price_krw": 42000,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "price_krw": 245000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "글렌모렌지 시그넷",
+     "price_krw": 850000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    }
+   ]
+  },
+  {
+   "photo_id": "022_웹견본_02",
+   "bar": "웹견본",
+   "items": [
+    {
+     "raw_name": "발베니 12년",
+     "price_krw": 16500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "발베니 12년",
+     "price_krw": 95000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "발베니 12년",
+     "price_krw": 300000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "price_krw": 23500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "price_krw": 135000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "발베니 14년 캐리비안오크",
+     "price_krw": 450000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "price_krw": 16500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "price_krw": 95000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 12년 더블캐스크",
+     "price_krw": 300000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "price_krw": 56000,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "price_krw": 335000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 18년 셰리오크",
+     "price_krw": 1150000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 클래식컷 CS 2022",
+     "price_krw": 56000,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 클래식컷 CS 2022",
+     "price_krw": 335000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+     "price_krw": 53000,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "맥캘란 하모니 인텐시브 아라비카",
+     "price_krw": 310000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "price_krw": 13500,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "price_krw": 75000,
+     "pour_ml": 200,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "주라 12년 셰리캐스크",
+     "price_krw": 250000,
+     "pour_ml": null,
+     "unit": "bottle",
+     "note": null
+    },
+    {
+     "raw_name": "주라 21년",
+     "price_krw": 40000,
+     "pour_ml": null,
+     "unit": "glass",
+     "note": null
+    }
+   ]
+  }
+ ]
+}

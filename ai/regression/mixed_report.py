@@ -168,8 +168,14 @@ def report_run_dir(run_dir: Path, fixtures: list[dict], mixed: dict[str, list[di
     }
 
 
+def report_fixtures() -> list[dict]:
+    """The 15 photos of this report. The two alpha photos (I5-P64) joined the regression set later
+    and have no mixed-menu record; they are left out so that the report's rates stay comparable."""
+    return [fx for fx in reg.load_fixtures() if fx["labels"] != reg.SOURCES["alpha"]["labels"]]
+
+
 def build_report(run_dirs: list[str]) -> dict:
-    fixtures = reg.load_fixtures()
+    fixtures = report_fixtures()
     mixed = load_mixed_lines()
     expected = [row for fx in fixtures for row in expected_rows(fx, mixed)]
     return {

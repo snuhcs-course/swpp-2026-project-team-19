@@ -1,4 +1,4 @@
-"""The 15-photo regression check (regression.py) and the checker itself."""
+"""The regression check (regression.py: 15 photos of I1/I2 and 2 alpha photos) and the checker itself."""
 
 import hashlib
 import json
@@ -19,12 +19,12 @@ def test_fixtures_follow_selection_labels_and_gold():
 
 
 def test_fixture_set_covers_the_failure_kinds():
-    assert len(FIXTURES) == 15
-    assert len({fx["bar"] for fx in FIXTURES}) == 5
+    assert len(FIXTURES) == 17
+    assert len({fx["bar"] for fx in FIXTURES}) == 6
     why = {w for fx in FIXTURES for w in fx["why"]}
     assert {"omission", "extra_lines", "wrong_match", "price", "pour_size", "glass_bottle_confusion",
             "non_whisky_page", "non_whisky_lines"} <= why
-    assert sum(len(fx["expected_items"]) for fx in FIXTURES) == 472
+    assert sum(len(fx["expected_items"]) for fx in FIXTURES) == 472 + 50
     assert any(i["pour_ml"] for fx in FIXTURES for i in fx["expected_items"])
     assert {i["unit"] for fx in FIXTURES for i in fx["expected_items"]} == {"glass", "bottle"}
     for fx in FIXTURES:
@@ -81,7 +81,11 @@ def test_matching_is_not_worse_than_baseline(condition):
 def test_deployed_catalog_resolves_every_known_line_without_a_false_merge():
     rows = [r for rows in NOW_MATCHING["deployed"].values() for r in rows]
     counts = reg.matching_counts(rows)
-    assert counts["known_correct"] == counts["known"] > 300
+    # alpha (I5-P64): two known lines are offered as a choice that includes the right product
+    offered = {r["name"] for r in rows if r["kind"] == "known" and r["outcome"] != "correct"}
+    assert offered == {"발베니 14년 캐리비안오크", "주라 12년 셰리캐스크"}
+    assert all(r["outcome"] == "ambiguous_ok" for r in rows if r["name"] in offered)
+    assert counts["known_correct"] == counts["known"] - 2 > 300
     assert counts["false_merge"] == 0
     assert reg.matching_counts([r for rows in NOW_MATCHING["heldout"].values() for r in rows])["false_merge"] == 0
 
@@ -187,7 +191,7 @@ def test_update_rewrites_the_same_files(tmp_path, monkeypatch, capsys):
     try:
         assert reg.main(["--update"]) == 0
         assert json.loads(reg.BASELINE.read_text(encoding="utf-8")) == BASELINE
-        assert len(list((tmp_path / "fixtures").glob("*.json"))) == 15
+        assert len(list((tmp_path / "fixtures").glob("*.json"))) == 17
     finally:
         reg.BASELINE.unlink(missing_ok=True)
 

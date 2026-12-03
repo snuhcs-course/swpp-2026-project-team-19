@@ -17,7 +17,7 @@ V1, V2 = mr.DEFAULT_RUNS
 
 @pytest.fixture(scope="module")
 def fixtures():
-    return reg.load_fixtures()
+    return mr.report_fixtures()
 
 
 @pytest.fixture(scope="module")

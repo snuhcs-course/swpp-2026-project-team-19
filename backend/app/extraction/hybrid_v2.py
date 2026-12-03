@@ -120,8 +120,36 @@ def _as_one(group: list[dict[str, Any]]) -> list[dict[str, Any]]:
         "price": [i for row in group for i in row["source_lines"]["price"]]}}]
 
 
+# What a prompt v2.2 row says about its kind besides `category` (app.extraction.hybrid_v2_2).
+KIND_FIELDS = ("subtype", "base", "base_source", "glass")
+
+
 def _plain(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [{k: v for k, v in row.items() if k not in ("source_lines", "category")} for row in rows]
+    return [{k: v for k, v in row.items() if k not in ("source_lines", "category", *KIND_FIELDS)} for row in rows]
+
+
+# The subtypes prompt v2.2 pairs with each category (its "종류" table).
+SUBTYPES_OF = {
+    "whisky": {"whisky"}, "spirit": {"brandy", "gin", "rum", "vodka", "tequila", "other"}, "beer": {"beer"},
+    "wine": {"wine"}, "sake": {"sake"}, "cocktail": {"cocktail"}, "food": {"food"}, "unknown": {"other"},
+}
+
+
+def _kind_fields(row: dict[str, Any]) -> dict[str, Any]:
+    """`subtype` and `glass` of a prompt v2.2 row; nothing for a v2 or v2.1 row. The cocktail base is
+    left out: it is not shown (2026-12-03 decision) and stays only in `rawOutput`.
+
+    The answer schema checks each field alone, so the model can pair them wrongly ("beer" with the
+    subtype "gin", a glass on a food). `category` decides, as it decides the path of the line: a
+    subtype the prompt does not pair with the category and a glass on a line that is not a cocktail
+    are stored as null instead of failing the whole photo. `rawOutput` keeps what the model said."""
+    if "subtype" not in row:
+        return {}
+    category = row.get("category")
+    return {
+        "subtype": row["subtype"] if row["subtype"] in SUBTYPES_OF.get(category, ()) else None,
+        "glass": row.get("glass") if category == "cocktail" else None,
+    }
 
 
 def other_items(hybrid_items: list[dict[str, Any]], table: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
@@ -148,13 +176,17 @@ def other_items(hybrid_items: list[dict[str, Any]], table: list[dict[str, Any]])
             dropped += 1
             continue
         out.append({"itemOrder": len(out) + 1, "menuOrder": menu_order, "rawText": name,
-                    "category": group[0]["category"], "options": options,
+                    "category": group[0]["category"], **_kind_fields(group[0]), "options": options,
                     "nameLines": source["nameLines"], "priceLines": source["priceLines"], "box": source["box"]})
     return out, dropped
 
 
-def convert_output(text: str, table: list[dict[str, Any]]) -> dict[str, Any]:
+def convert_output(text: str, table: list[dict[str, Any]],
+                   schema: type[BaseModel] | None = None) -> dict[str, Any]:
     """The model's answer -> {"items", "rawOutput", "itemSources", "otherItems", "otherItemsDropped"}.
+
+    `schema` is the answer's model: HybridExtractionV2 (prompts v2 and v2.1) unless given;
+    hybrid_v2_2.ExtractionV22 for prompt v2.2, whose `otherItems` also carry `subtype` and `glass`.
 
     `items` are the flow v2 4.3 items of the whisky lines only. Raises pydantic.ValidationError
     when the answer is not prompt v2 output or a whisky line fails the flow validation.
@@ -164,7 +196,7 @@ def convert_output(text: str, table: list[dict[str, Any]]) -> dict[str, Any]:
     the order the model listed them, so the two lists can be put back into one (the adapter does,
     app.adapters.hybrid_extraction.in_menu_order). A dropped line leaves a gap.
     """
-    hybrid = HybridExtractionV2.model_validate_json(text).model_dump()
+    hybrid = (schema or HybridExtractionV2).model_validate_json(text).model_dump()
     whisky = [(menu_order, group) for menu_order, group in enumerate(line_groups(hybrid["items"]), start=1)
               if group[0]["category"] == WHISKY]
     flow_items = [_flow_item(order, _plain(group)) for order, (_, group) in enumerate(whisky, start=1)]
