@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performImeAction
@@ -56,7 +57,7 @@ class OwnerUxConsistencyComposeTest {
         val entryTags = listOf("welcome-google", "welcome-guest", "welcome-owner")
         entryTags.forEach { compose.onNodeWithTag(it).assertDoesNotExist() }
         compose.onNodeWithTag("first-launch-privacy").assertIsDisplayed()
-        compose.onNodeWithTag("welcome-usage-consent").assertDoesNotExist()
+        compose.onNodeWithTag("welcome-usage-consent").assertIsNotEnabled()
         compose.onNodeWithTag("welcome-age-confirmation").performClick()
         entryTags.forEach { compose.onNodeWithTag(it).assertIsEnabled().performClick() }
         compose.runOnIdle { assertEquals(listOf("google", "guest", "owner"), calls) }
