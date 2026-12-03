@@ -166,6 +166,7 @@ class UxV18ComposeTest {
         rule.onNode(
             hasText("확인") and hasAnyAncestor(hasTestTag("review-steps"))
         ).assertIsDisplayed()
+        rule.onNodeWithText("최종 확인").assertIsDisplayed()
         rule.onNodeWithText("더하기").assertIsDisplayed()
         rule.onNodeWithText("메뉴 검수").assertIsDisplayed()
     }
@@ -259,9 +260,10 @@ class UxV18ComposeTest {
         val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
         review(repo = repo)
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
-        rule.onNodeWithTag("review-publish").performClick()
-        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1 · 1 / ", substring = true)
-        rule.onNodeWithTag("final-check-legend").assertTextContains("자동 매칭", substring = true)
+        rule.onNodeWithTag("review-publish").assertTextContains("확인 완료").performClick()
+        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1")
+        rule.onNodeWithText("메뉴를 누르면 수정할 수 있어요.").assertIsDisplayed()
+        rule.onNodeWithTag("final-check-legend").assertDoesNotExist()
         rule.onNodeWithTag("review-publish-sheet-confirm").assertTextContains("게시하기", substring = true)
 
         rule.onNodeWithTag("final-check-line-gin").performClick()
@@ -282,11 +284,9 @@ class UxV18ComposeTest {
         // The publish step is the final check board (시안 12), not a count-only sheet.
         rule.onNodeWithTag("final-check-title").assertIsDisplayed()
         rule.onNodeWithTag("final-check-page").assertIsDisplayed()
-        // UAT 4.5 adds a factual breakdown to the publication step.
-        // Confirming remains a separate step: these counts do not publish.
-        rule.onNodeWithText("연결 없이 등록할 메뉴", substring = true).assertExists()
+        rule.onNodeWithText("연결 없이 등록할 메뉴", substring = true).assertDoesNotExist()
         rule.onNodeWithText("게시 후 운영자 확인", substring = true).assertDoesNotExist()
-        rule.onNodeWithText("기존 가격 변경", substring = true).assertExists()
+        rule.onNodeWithText("기존 가격 변경", substring = true).assertDoesNotExist()
         rule.onNodeWithText("여러 줄을 합친 위스키", substring = true).assertDoesNotExist()
         rule.onNodeWithTag("review-publish-sheet-confirm").performClick()
         rule.waitForIdle()

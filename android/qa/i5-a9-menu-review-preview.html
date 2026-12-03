@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BottleMap 메뉴 검수 시안</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #141210;
+      --surface: #1d1a17;
+      --line: #3b3229;
+      --text: #f4eee5;
+      --muted: #b8ab9d;
+      --gold: #e3b474;
+      --green: #9ed2aa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--text); font: 15px/1.55 system-ui, sans-serif; }
+    main { max-width: 890px; margin: auto; padding: 28px 16px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 15px; }
+    .intro { margin: 8px 0 20px; color: var(--muted); }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 16px; align-items: start; }
+    .version { color: var(--gold); margin-bottom: 6px; font-weight: 700; }
+    .phone { min-height: 620px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+    .steps { padding: 0; margin: 5px 0 20px; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .steps li { padding-top: 5px; border-top: 2px solid var(--line); color: var(--muted); font-size: 11px; }
+    .steps .active { color: var(--gold); border-color: var(--gold); }
+    .counts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 18px; padding: 8px 0; border-block: 1px solid var(--line); text-align: center; font-size: 12px; color: var(--muted); }
+    .counts b { display: block; color: var(--text); font-size: 18px; }
+    .card, .group, .board { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .card p, .group p, .hint, .board p { color: var(--muted); font-size: 13px; }
+    .card[data-status="pending"] { background: #29221a; border-color: #685239; }
+    .card[data-status="pending"] .tag { color: var(--gold); }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+    .card.resolved { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; background: #211f1c; color: #d2c8bb; }
+    .card.resolved[data-status="excluded"] { background: var(--background); border-style: dashed; }
+    .card.resolved[data-status="excluded"] .tag { color: var(--muted); }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .primary { width: 100%; background: var(--gold); color: #251b10; font-weight: 750; }
+    button { border: 1px solid var(--line); border-radius: 8px; background: var(--background); color: var(--text); min-height: 40px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    button:disabled { background: var(--line); color: var(--muted); cursor: default; }
+    button:focus-visible, summary:focus-visible, .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .footer { margin-top: 20px; }
+    .footer .primary { margin-top: 8px; }
+    .board-row { width: 100%; margin-top: 8px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .tag { color: var(--green); font-size: 11px; }
+    .auto { color: var(--gold); }
+    .done { margin-top: 8px; color: var(--green); }
+    .back { margin-bottom: 8px; }
+    summary { cursor: pointer; }
+    dialog { max-width: min(350px, 92vw); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); }
+    dialog::backdrop { background: #000a; }
+    #notice { min-height: 1.55em; margin-top: 8px; color: var(--gold); font-size: 13px; }
+    .qa { margin-top: 24px; }
+    .qa label { display: block; margin-block: 8px; }
+    .qa pre { overflow-x: auto; }
+    .qa textarea { width: 100%; min-height: 8em; margin-top: 8px; }
+    @media (max-width: 640px) { .comparison { grid-template-columns: 1fr; } .proposal { order: -1; } .phone { min-height: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>메뉴 검수 시안</h1>
+  <p class="intro">제안 화면에서 ‘그 외 메뉴로 등록’과 ‘제외하기’를 눌러 보세요. 결정한 카드는 같은 자리에 남고, ‘다시 확인’으로 되돌릴 수 있어요.</p>
+  <div class="comparison">
+    <section aria-label="현재 검수 화면">
+      <p class="version">현재 화면</p>
+      <div class="phone">
+        <ol class="steps" style="grid-template-columns: repeat(4, 1fr)">
+          <li class="active">사진 올리기</li><li class="active">읽기</li><li class="active">확인</li><li>더하기</li>
+        </ol>
+        <h2>메뉴 검수</h2>
+        <div class="counts"><span><b>2</b>게시 가능</span><span><b>2</b>확인 필요</span><span><b>0</b>게시 제외</span></div>
+        <h3>확인이 필요해요 · 2</h3>
+        <div class="card"><h3>하이볼</h3><p>메뉴 분류를 확인해 주세요.</p></div>
+        <div class="card"><h3>테이스팅 세트</h3><p>메뉴 분류를 확인해 주세요.</p></div>
+        <div class="group"><h3>바로 등록할 수 있어요</h3><p>자동 매칭된 위스키는 최종 확인에서 볼 수 있어요.</p></div>
+        <div class="group"><h3>그 외 메뉴도 등록돼요</h3><p>탄산수</p></div>
+        <div class="group"><h3>게시에서 제외했어요 · 0</h3></div>
+        <div class="footer"><h3>게시하기</h3><button type="button" class="primary" disabled>검수 0/2 완료</button></div>
+      </div>
+    </section>
+    <section class="proposal" aria-label="제안 화면">
+      <p class="version">제안 화면</p>
+      <div class="phone">
+        <div id="screen"></div>
+        <p role="status" id="notice"></p>
+      </div>
+    </section>
+  </div>
+  <details class="qa">
+    <summary>Galaxy S23 실기기 검증</summary>
+    <pre>git fetch origin
+git switch feature/i5-a9-android-menu-flow
+git pull --ff-only
+.\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"</pre>
+    <div id="checks">
+      <label><input type="checkbox"> 위스키 검색 결과에서 매장 상세의 선반을 열면 해당 병에 ‘찾은 메뉴’ 배지만 보이고, 병을 누르면 가격이 열린다.</label>
+      <label><input type="checkbox"> 사진 선택, 읽기, 검수, 최종 확인, 게시 결과에서 다섯 단계가 보이고 진행 위치가 맞다.</label>
+      <label><input type="checkbox"> 검수의 ‘확인 완료’를 누르면 최종 확인이 열리고, 최종 확인의 게시 버튼에서만 실제로 게시된다.</label>
+      <label><input type="checkbox"> 사진 두 장으로 테스트하면 최종 확인에서 ‘메뉴판 사진 1’, ‘메뉴판 사진 2’가 보이고, 하단에는 게시 버튼이 보인다.</label>
+      <label><input type="checkbox"> 최종 확인에서 자동 매칭된 메뉴와 수정한 메뉴에 각각 ‘자동 매칭’, ‘수정 완료’가 보이고, 메뉴를 누르면 검수 카드가 열린다.</label>
+    </div>
+    <button type="button" id="copy-checks">결과 복사</button>
+    <textarea id="check-result" aria-label="실기기 검증 결과" hidden readonly></textarea>
+  </details>
+</main>
+<dialog id="exclude-dialog">
+  <form method="dialog">
+    <h2>이번 게시에서 제외할까요?</h2>
+    <p class="hint">기존에 등록된 메뉴는 삭제하지 않아요.</p>
+    <div class="actions">
+      <button value="cancel" autofocus>취소</button>
+      <button value="exclude">제외</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  const original = [
+    { id: 'highball', name: '하이볼', price: '12,000원', photo: 1 },
+    { id: 'tasting', name: '테이스팅 세트', price: '25,000원', photo: 2 }
+  ];
+  const items = original.map(item => ({ ...item, status: 'pending' }));
+  const screen = document.querySelector('#screen');
+  const notice = document.querySelector('#notice');
+  const dialog = document.querySelector('#exclude-dialog');
+  let view = 'review';
+  let photo = 1;
+  let target;
+  let editing;
+
+  function steps(active) {
+    return '<ol class="steps" aria-label="진행 단계">' +
+      ['사진 올리기', '읽기', '확인', '최종 확인', '더하기'].map((label, index) =>
+        '<li class="' + (index <= active ? 'active' : '') + '"' +
+        (index === active ? ' aria-current="step"' : '') + '>' + label + '</li>').join('') + '</ol>';
+  }
+
+  function pendingCard(item) {
+    return '<article class="card" data-card="' + item.id + '" data-status="pending" tabindex="-1">' +
+      '<div class="card-head"><h3>' + item.name + '</h3><span class="tag">확인 필요</span></div><p>' + item.price + '</p>' +
+      '<div class="actions">' +
+      '<button data-action="other" data-id="' + item.id + '">그 외 메뉴로 등록</button>' +
+      '<button data-action="exclude" data-id="' + item.id + '">제외하기</button></div></article>';
+  }
+
+  function reviewCard(item) {
+    if (item.status === 'pending') return pendingCard(item);
+    const label = item.status === 'other' ? '그 외 메뉴 · 게시 예정' : '게시 제외';
+    return '<article class="card resolved" data-card="' + item.id + '" data-status="' + item.status + '" tabindex="-1">' +
+      '<div><h3>' + item.name + '</h3><span class="tag">' + label + '</span></div>' +
+      '<button data-action="restore" data-id="' + item.id + '" aria-label="' + item.name + ' 다시 확인">다시 확인</button></article>';
+  }
+
+  function renderReview() {
+    const pending = items.filter(item => item.status === 'pending');
+    const other = items.filter(item => item.status === 'other');
+    const excluded = items.filter(item => item.status === 'excluded');
+    screen.innerHTML = steps(2) + '<h2 tabindex="-1">메뉴 검수</h2>' +
+      '<div class="counts"><span><b>' + (2 + other.length) + '</b>게시 가능</span><span><b>' +
+      pending.length + '</b>확인 필요</span><span><b>' + excluded.length + '</b>게시 제외</span></div>' +
+      '<h3>확인 대상 메뉴</h3>' + items.map(reviewCard).join('') +
+      (pending.length ? '' : '<p class="done">모두 확인했어요.</p>') +
+      '<div class="footer"><button class="primary" data-action="final"' + (pending.length ? ' disabled' : '') + '>' +
+      (pending.length ? '검수 ' + (items.length - pending.length) + '/' + items.length + ' 완료' : '확인 완료') + '</button></div>';
+  }
+
+  function renderFinal() {
+    const other = items.filter(item => item.status === 'other' && item.photo === photo);
+    screen.innerHTML = '<button class="back" data-action="back">← 메뉴 검수</button>' + steps(3) +
+      '<h2 tabindex="-1">최종 확인</h2><p class="hint">메뉴를 누르면 수정할 수 있어요.</p>' +
+      '<div class="actions" aria-label="메뉴판 사진">' +
+      [1, 2].map(number => '<button data-action="photo" data-id="' + number + '" aria-pressed="' +
+        (number === photo) + '">사진 ' + number + '</button>').join('') + '</div>' +
+      '<div class="board"><h3>메뉴판 사진 ' + photo + '</h3>' +
+      (photo === 1 ? '<p>위스키</p><div class="board-row">글렌리벳 12년 <span class="tag auto">자동 매칭</span></div>' :
+        '<p>그 외 메뉴</p><div class="board-row">탄산수</div>') +
+      (photo === 1 && other.length ? '<p>그 외 메뉴</p>' : '') +
+      other.map(item => '<button class="board-row" data-action="edit" data-id="' + item.id + '">' +
+        item.name + '<span class="tag">수정 완료</span></button>').join('') + '</div>' +
+      '<div class="footer"><button class="primary" data-action="publish">메뉴 ' +
+      (2 + items.filter(item => item.status === 'other').length) + '개 게시하기</button></div>';
+  }
+
+  function render() {
+    if (view === 'review') renderReview();
+    if (view === 'final') renderFinal();
+    if (view === 'edit') {
+      screen.innerHTML = steps(2) + '<h2 tabindex="-1">메뉴 수정</h2>' + pendingCard(editing) +
+        '<div class="actions"><button data-action="final">최종 확인으로 돌아가기</button></div>';
+    }
+    if (view === 'done') {
+      screen.innerHTML = steps(4) + '<h2 tabindex="-1">게시 미리보기 완료</h2>' +
+        '<p class="hint">매장 데이터는 저장되지 않습니다.</p>' +
+        '<div class="actions"><button data-action="reset">다시 해보기</button></div>';
+    }
+  }
+
+  function update(message, itemId) {
+    render();
+    const focus = itemId && screen.querySelector('[data-card="' + itemId + '"]');
+    (focus || screen.querySelector('h2')).focus();
+    notice.textContent = message;
+  }
+
+  dialog.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    dialog.close();
+    if (event.submitter.value !== 'exclude') return;
+    target.status = 'excluded';
+    view = view === 'edit' ? 'final' : 'review';
+    update(target.name + '을(를) 이번 게시에서 제외했어요.', target.id);
+  });
+
+  screen.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const { action, id } = button.dataset;
+    const item = items.find(candidate => candidate.id === id);
+    if (action === 'exclude') {
+      target = item;
+      dialog.showModal();
+      return;
+    }
+    if (action === 'other') {
+      item.status = 'other';
+      view = view === 'edit' ? 'final' : 'review';
+      update(item.name + '을(를) 그 외 메뉴로 분류했어요.', item.id);
+      return;
+    }
+    if (action === 'restore') {
+      item.status = 'pending';
+      view = 'review';
+      update(item.name + '을(를) 다시 확인해 주세요.', item.id);
+      return;
+    }
+    if (action === 'edit') { editing = item; view = 'edit'; }
+    if (action === 'final') view = 'final';
+    if (action === 'photo') photo = Number(id);
+    if (action === 'back') view = 'review';
+    if (action === 'publish') view = 'done';
+    if (action === 'reset') {
+      items.forEach(item => { item.status = 'pending'; });
+      photo = 1;
+      view = 'review';
+    }
+    update('');
+  });
+
+  document.querySelector('#copy-checks').addEventListener('click', async () => {
+    const result = document.querySelector('#check-result');
+    const checks = [...document.querySelectorAll('#checks label')];
+    result.value = ['I5-A9 Galaxy S23 검증', ...checks.map(label =>
+      '[' + (label.querySelector('input').checked ? 'x' : ' ') + '] ' + label.textContent.trim()
+    ), '', '메모:'].join('\n');
+    result.hidden = false;
+    result.select();
+    try {
+      await navigator.clipboard.writeText(result.value);
+    } catch {
+      document.execCommand('copy');
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>

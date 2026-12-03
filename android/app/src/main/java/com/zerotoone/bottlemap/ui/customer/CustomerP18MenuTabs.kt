@@ -247,8 +247,6 @@ private fun P18ShelfPage(shelf:P18Shelf,highlightProductId:String?,onOpen:(BarMe
                         }
                         .testTag(if(found)"customer-shelf-found-bottle" else "customer-shelf-bottle"),
                         contentAlignment=Alignment.BottomCenter) {
-                        if(found) Box(Modifier.matchParentSize().padding(horizontal=4.dp)
-                            .border(1.5.dp,P18Gold,RoundedCornerShape(8.dp)))
                         P18BottleArt(item,Modifier.size(width=40.dp,height=64.dp),shelf.key)
                         // The same gold "찾은 메뉴" mark as the list row (P18OwnerParityMenuRow).
                         if(found) Box(Modifier.align(Alignment.TopCenter)

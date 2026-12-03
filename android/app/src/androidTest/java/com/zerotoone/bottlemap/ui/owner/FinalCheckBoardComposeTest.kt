@@ -46,7 +46,7 @@ class FinalCheckBoardComposeTest {
         val (repository, _) = open()
 
         compose.onNodeWithTag("final-check-title").assertIsDisplayed()
-        compose.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1 · 1 / ", substring = true)
+        compose.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1")
         compose.onNodeWithTag("final-check-board-1").assertIsDisplayed()
         assertNull(repository.published)
 

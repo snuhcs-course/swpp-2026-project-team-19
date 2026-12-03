@@ -152,7 +152,7 @@ object FinalCheckRules {
     }
 
     /**
-     * "내가 고침" for a line the owner changed ([edited]); "자동 매칭" for a whisky that still has
+     * "수정 완료" for a line the owner changed ([edited]); "자동 매칭" for a whisky that still has
      * the product the system linked, with nothing changed. Other lines carry no mark.
      */
     fun mark(x: ReviewItem): FinalCheckMark? = when {
@@ -269,26 +269,23 @@ internal fun FinalCheckLayer(
     onPublish: () -> Unit,
 ) {
     val pages = FinalCheckRules.pages(state)
-    val preview = PhotoReviewRules.publicationPreview(state)
     val pager = rememberPagerState { pages.size }
     Column(Modifier.fillMaxSize().background(UxColor.bg)
         // Taps must not reach the review list under the layer.
         .pointerInput(Unit) { detectTapGestures { } }.testTag("review-publish-sheet")) {
         Box(Modifier.testTag("review-publish-sheet-cancel")) { V4Toolbar(null, onBack = { if (!publishing) onBack() }) }
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-            MenuPhotoSteps(step = 3, labels = listOf("사진 올리기", "읽기", "확인", "최종 확인", "더하기"))
+            MenuPhotoSteps(step = 3)
         }
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
             Text("최종 확인", style = uxText(21f, 700, serif = true), modifier = Modifier.testTag("final-check-title"))
-            Text("이 이름과 정가로 메뉴판에 올라가요. 틀린 줄을 누르면 그 메뉴로 돌아가 고칠 수 있어요.",
+            Text("메뉴를 누르면 수정할 수 있어요.",
                 style = uxText(13f, 400, UxColor.sub, lineHeight = 1.65f),
                 modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
             if (pages.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 val current = pages[pager.currentPage.coerceIn(0, pages.lastIndex)]
-                // The photo's own number, then the place among the boards: a photo with no menu
-                // to publish has no board, so the two can differ.
-                Text("메뉴판 사진 ${current.photoIndex} · ${pager.currentPage + 1} / ${pages.size}", style = uxText(12f, 700),
+                Text("메뉴판 사진 ${current.photoIndex}", style = uxText(12f, 700),
                     modifier = Modifier.testTag("final-check-page"))
                 if (pages.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
                     pages.indices.forEach { index ->
@@ -304,22 +301,7 @@ internal fun FinalCheckLayer(
             pageSpacing = 10.dp, verticalAlignment = Alignment.Top) { index ->
             FinalCheckBoard(pages[index], enabled = !publishing, onEdit = onEdit)
         }
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("자동 매칭 ${FinalCheckRules.markCount(pages, FinalCheckMark.AUTO)} · " +
-                "내가 고친 것 ${FinalCheckRules.markCount(pages, FinalCheckMark.EDITED)}" +
-                (if (pages.size > 1) " · 옆으로 넘겨 다음 장" else ""),
-                style = uxText(11f, 400, UxColor.sub), modifier = Modifier.testTag("final-check-legend"))
-            // API spec 8.11: the board cannot know the product of these lines, so it says so.
-            FinalCheckRules.rematchCount(pages).takeIf { it > 0 }?.let { count ->
-                Text("이름을 고친 위스키 ${count}개는 게시할 때 고친 이름으로 제품을 다시 찾아요. " +
-                    "같은 제품의 다른 줄과 한 메뉴로 합쳐질 수 있어요.",
-                    style = uxText(11f, 400, UxColor.sub), modifier = Modifier.testTag("final-check-rematch-note"))
-            }
-            // UAT 4.5-12: the factual breakdown the publish sheet showed stays on this step.
-            Text("기존 가격 변경 ${preview.changedExistingPrices}건 · " +
-                "연결 없이 등록할 메뉴 ${preview.publishWithoutProduct}건",
-                style = uxText(11f, 400, UxColor.sub))
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp)) {
             UxMainButton(if (publishing) "게시 중..." else "메뉴 ${FinalCheckRules.menuCount(pages)}개 게시하기",
                 onPublish, Modifier.testTag("review-publish-sheet-confirm"), enabled = canPublish && !publishing)
         }
@@ -416,7 +398,7 @@ private fun BoardRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         val color = if (mark == FinalCheckMark.AUTO) BottleMapColors.primary else BottleMapColors.success
                         Box(Modifier.size(5.dp).background(color, CircleShape))
-                        Text(if (mark == FinalCheckMark.AUTO) "자동 매칭" else "내가 고침", style = uxText(10f, 400, color))
+                        Text(if (mark == FinalCheckMark.AUTO) "자동 매칭" else "수정 완료", style = uxText(10f, 400, color))
                     }
                 }
             }

@@ -423,7 +423,7 @@ private fun AllDoneRow(onJump: () -> Unit) {
         }
         Row(Modifier.heightIn(min = 48.dp).quietClick(onClick = onJump).padding(vertical = 4.dp).testTag("review-jump-publish"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("게시하기로 이동", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold), maxLines = 1)
+            Text("확인 완료로 이동", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold), maxLines = 1)
             BmLineIcon(BmLineIconId.DOWN, 16.dp, UxColor.gold)
         }
     }
@@ -444,7 +444,7 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
             .padding(top = 18.dp)
             .testTag("review-publish-end"),
     ) {
-        Text("게시하기", style = uxText(BottleMapTextSize.legacySectionLabel15.value, 700), modifier = Modifier.padding(bottom = 9.dp))
+        Text("검수 결과", style = uxText(BottleMapTextSize.legacySectionLabel15.value, 700), modifier = Modifier.padding(bottom = 9.dp))
         Text("위스키 ${stats.ready.size} · 그 외 메뉴 ${stats.other.size} · 제외 ${stats.excluded.size}",
             style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
         // CSS margins collapse: micro 9 / publish 18 -> 18; publish 14 / blocker 6 or 9 -> 14.
@@ -454,14 +454,14 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
                 .background(if (canSubmit) UxColor.gold else ReviewColor.publishBg, shape)
                 .border(1.dp, if (canSubmit) UxColor.gold else ReviewColor.publishBorder, shape)
                 .quietClick(enabled = canSubmit, onClick = vm::requestPublish)
-                .semantics { contentDescription = if (canSubmit) "게시하기" else "검수 ${stats.done}/${stats.total} 완료" }
+                .semantics { contentDescription = if (canSubmit) "확인 완료" else "검수 ${stats.done}/${stats.total} 완료" }
                 .testTag("review-publish"),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.align(Alignment.CenterStart).fillMaxHeight()
                 .width(maxWidth * (stats.percent / 100f))
                 .background(if (canSubmit) UxColor.gold else ReviewColor.publishProgress))
-            Text(if (canSubmit) "게시하기" else if (savingPour) "용량 저장 중" else "검수 ${stats.done}/${stats.total} 완료",
+            Text(if (canSubmit) "확인 완료" else if (savingPour) "용량 저장 중" else "검수 ${stats.done}/${stats.total} 완료",
                 style = uxText(BottleMapTextSize.legacyButton15.value, 750, if (canSubmit) UxColor.goldOn else UxColor.text))
         }
         when {
@@ -644,7 +644,7 @@ private fun PublicationResultScreen(
         else -> BottleMapColors.legacyReviewResultErrorBorder
     }
     Column(Modifier.fillMaxSize().testTag("review-publish-result")) {
-        ReviewAppBar(if (busy) ({}) else onBack, step = 3)
+        ReviewAppBar(if (busy) ({}) else onBack, step = 4)
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween,
