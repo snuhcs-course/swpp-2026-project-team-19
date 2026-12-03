@@ -45,11 +45,15 @@ def _one_of(column: str, values: tuple[str, ...]) -> str:
 
 
 def menu_type_checks(table: str, prefix: str = "") -> tuple[CheckConstraint, ...]:
-    """The value checks of the three menu type columns, named `ck_<table>_<column>`; a spirit has a
-    subtype and nothing else has one, and a glass needs a cocktail."""
+    """The value checks of the three menu type columns, named `ck_<table>_<column>`; only a non-whisky
+    item has a category, a spirit has a subtype and nothing else has one, and a glass needs a cocktail."""
     category, subtype, glass = f"{prefix}menu_category", f"{prefix}menu_subtype", f"{prefix}glass"
     return (
-        CheckConstraint(_one_of(category, STORED_MENU_CATEGORIES), name=f"ck_{table}_{category}"),
+        CheckConstraint(
+            f"({_one_of(category, STORED_MENU_CATEGORIES)})"
+            f" AND ({category} IS NULL OR {prefix}kind IS NOT DISTINCT FROM 'other')",
+            name=f"ck_{table}_{category}",
+        ),
         CheckConstraint(
             f"({_one_of(subtype, MENU_SUBTYPES)}) AND (({category} IS NOT DISTINCT FROM 'spirit') = ({subtype} IS NOT NULL))",
             name=f"ck_{table}_{subtype}",

@@ -42,7 +42,11 @@ def upgrade() -> None:
         category, subtype, glass = f"{prefix}menu_category", f"{prefix}menu_subtype", f"{prefix}glass"
         for column in (category, subtype, glass):
             op.add_column(table, sa.Column(column, sa.String(length=16), nullable=True))
-        op.create_check_constraint(f"ck_{table}_{category}", table, _one_of(category, CATEGORIES))
+        op.create_check_constraint(
+            f"ck_{table}_{category}",
+            table,
+            f"({_one_of(category, CATEGORIES)}) AND ({category} IS NULL OR {prefix}kind IS NOT DISTINCT FROM 'other')",
+        )
         op.create_check_constraint(
             f"ck_{table}_{subtype}",
             table,

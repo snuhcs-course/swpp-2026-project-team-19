@@ -23,6 +23,9 @@ const option = (id: string, label: string | null, pourMl: number | null, priceKr
   sortOrder: 1,
 });
 const item = (overrides: Partial<MenuItem>): MenuItem => ({
+  menuCategory: "whisky",
+  menuSubtype: null,
+  glass: null,
   menuBoardEntryId: `entry-${overrides.barMenuItemId ?? "x"}`,
   barMenuItemId: "x",
   productId: null,

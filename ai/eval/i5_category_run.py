@@ -5,6 +5,7 @@
     python ai/eval/i5_category_run.py extract --prompt v2.2 --model google/gemini-3.8-flash --runs 1
     python ai/eval/i5_category_run.py classify --from-prompt v2.1 --from-model google/gemini-3.8-flash
     python ai/eval/i5_category_run.py spend
+    python ai/eval/i5_category_run.py records --prompt v2.2 --model google/gemini-3.8-flash --to <dir>
 
 Photo sets: `e1` is the 52 labeled photos (i5_category_labels.e1_photos), `alpha` its 2 alpha
 photos, `e2` the new non-whisky set (eval/labels_e2_v1_DRAFT.json lists file and SHA-256; the
@@ -21,8 +22,12 @@ or outside the schema is asked for once more; a wrong value is never retried. Re
 `classify` is experiment B2: the lines of a recorded v2.1 answer and the OCR text (no photo) go to
 flash-lite, which returns category, subtype, base and glass per line. One call per photo.
 
+`records` writes the regression check's replay records of the alpha photos from kept `extract`
+records (ai/regression/regression.py SOURCES["alpha"]). No call.
+
 Spending guard: OpenRouter's own usage of the key is read before every call. A call is made only
-while (usage now - USAGE_AT_START) + the most the call can cost stays within SPEND_LIMIT_USD;
+while (usage now - USAGE_AT_START) + the most the call can cost (every request it can send, also
+the ones sent again after a failure) stays within SPEND_LIMIT_USD;
 the recorded costs under <out> are checked the same way, and so is the worst cost of the calls
 other workers have in flight (i5_spend_guard). CLOVA calls are counted in
 <out>/clova_calls.jsonl and stop at CLOVA_CALL_LIMIT.
@@ -67,6 +72,10 @@ CLOVA_CALL_LIMIT = 15
 REASONING = "medium"
 MAX_TOKENS = 48000
 INPUT_TOKENS_BOUND = 30000
+# `call` asks for an answer at most twice, and each ask sends the request up to three times when
+# the connection fails. worst_case counts all six.
+ASKS = 2
+SENDS_PER_ASK = 3
 # model -> list price per 1M tokens (input, output), read from the models API on 2026-12-02
 MODELS = {
     "google/gemini-3.8-flash": (0.825, 4.125),
@@ -233,8 +242,10 @@ def recorded_cost(out: Path) -> float:
 
 
 def worst_case(model: str, max_tokens: int = MAX_TOKENS) -> float:
+    """The most `call` can cost: every request it can send, each billed in full. A request that
+    timed out can still be billed, and it leaves no cost in the record."""
     price_in, price_out = MODELS[model]
-    return 2 * (INPUT_TOKENS_BOUND * price_in + max_tokens * price_out) / 1e6
+    return ASKS * SENDS_PER_ASK * (INPUT_TOKENS_BOUND * price_in + max_tokens * price_out) / 1e6
 
 
 _guards: dict[tuple[str, str], SpendGuard] = {}
@@ -272,9 +283,9 @@ def cmd_spend(args) -> int:
 def call(key: str, model: str, body: dict, schema: type[BaseModel], max_tokens: int) -> dict:
     """One answer in the schema, asked for at most twice. The cost is every attempt's."""
     settings = openrouter.OpenRouterSettings(api_key=key, model=model, reasoning_effort=REASONING,
-                                             max_tokens=max_tokens, max_attempts=3)
+                                             max_tokens=max_tokens, max_attempts=SENDS_PER_ASK)
     record = {"attempts": 0, "cost_usd": 0.0, "failures": [], "parsed": None}
-    for attempt in (1, 2):
+    for attempt in range(1, ASKS + 1):
         try:
             result = openrouter.call_with_retries(settings, body)
         except ModelCallError as error:
@@ -460,6 +471,30 @@ def cmd_classify(args) -> int:
     return run_jobs(jobs, worker, args.workers)
 
 
+def cmd_records(args) -> int:
+    """Kept extraction records -> replay records for ai/regression (regression.py reads `raw_text`,
+    `prompt_version` and `ocr_lines`). No call: the OCR lines are read again from the CLOVA cache."""
+    from app.extraction import routed
+    root = data_dir()
+    source = args.out / "extract" / args.prompt / args.model.replace("/", "__")
+    args.to.mkdir(parents=True, exist_ok=True)
+    for photo in photos(args.photos):
+        sent = inputs(photo, root)
+        for path in sorted(source.glob(f"{photo['stem']}_r*.json")):
+            kept = json.loads(path.read_text(encoding="utf-8"))
+            if kept["image_sha256"] != sent["image_sha256"] or kept["ocr_lines_sent"] != len(sent["table"]):
+                raise SystemExit(f"{path.name}: the record was not made from this photo and OCR cache")
+            record = {"condition": "hybrid", "photo_id": kept["photo_id"], "source_image": photo["file"],
+                      "run": kept["run"], "model": kept["model"], "reasoning": kept["reasoning"],
+                      "prompt_version": routed.PROMPTS[args.prompt][0], "prompt_sha256": kept["prompt_sha256"],
+                      "prepared_sha256": kept["image_sha256"], "started_at": kept["started_at"],
+                      "from_record": path.resolve().relative_to(REPO_ROOT).as_posix(),
+                      "raw_text": kept["raw_text"], "ocr_lines": sent["table"]}
+            (args.to / path.name).write_bytes(json.dumps(record, ensure_ascii=False, indent=1).encode("utf-8"))
+            print(f"{path.name}: written to {args.to.as_posix()}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
@@ -486,6 +521,12 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_classify)
     p = sub.add_parser("spend")
     p.set_defaults(fn=cmd_spend)
+    p = sub.add_parser("records")
+    p.add_argument("--prompt", choices=("v2.1", "v2.2"), required=True)  # the prompts the server has
+    p.add_argument("--model", choices=sorted(MODELS), required=True)
+    p.add_argument("--photos", choices=("alpha",), default="alpha")
+    p.add_argument("--to", type=Path, required=True)
+    p.set_defaults(fn=cmd_records)
     args = ap.parse_args(argv)
     return args.fn(args)
 

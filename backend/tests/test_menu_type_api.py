@@ -280,6 +280,7 @@ def test_an_unlinked_whisky_marked_as_other_is_unknown_until_someone_says(client
     "menu_category = 'beer', menu_subtype = 'gin'",  # and nothing else has one
     "menu_category = NULL, menu_subtype = 'gin'",
     "menu_category = 'food', glass = 'rock'",
+    "kind = 'whisky'",  # only a non-whisky item has a category
 ])
 def test_the_database_refuses_a_menu_type_that_does_not_agree(client, db_session, bar, operator, change):  # noqa: F811
     added = add(client, bar.id, unlinked("other", "헨드릭스", menuCategory="spirit", menuSubtype="gin"), operator)

@@ -1,0 +1,446 @@
+{
+ "condition": "hybrid",
+ "photo_id": "022_웹견본_02",
+ "source_image": "022_websample_02.jpg",
+ "run": 1,
+ "model": "google/gemini-3.8-flash",
+ "reasoning": "medium",
+ "prompt_version": "hybrid-v2.2",
+ "prompt_sha256": "45b4d4a9a97986687ee3b51fd9ba78c1fe7aa22f7ae695c9319aacc64d82ef4b",
+ "prepared_sha256": "f14f995a0f33384315e533542fdbb0d153be1ba3fc4ac85252d97530a98e5eb5",
+ "started_at": "2026-12-02T10:01:05.902683+00:00",
+ "from_record": "ai/runs/2026-12-02_i5_category_experiments/extract/v2.2/google__gemini-3.8-flash/022_websample_02_r1.json",
+ "raw_text": "{\"items\": [{\"raw_name\": \"발베니 12년\", \"price_krw\": 16500, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L003\"], \"price\": [\"L006\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"발베니 12년\", \"price_krw\": 95000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L003\"], \"price\": [\"L009\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"발베니 12년\", \"price_krw\": 300000, \"pour_ml\": null, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L003\"], \"price\": [\"L010\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"발베니 14년 캐리비안오크\", \"price_krw\": 23500, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L012\"], \"price\": [\"L014\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"발베니 14년 캐리비안오크\", \"price_krw\": 135000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L012\"], \"price\": [\"L015\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"발베니 14년 캐리비안오크\", \"price_krw\": 450000, \"pour_ml\": null, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L012\"], \"price\": [\"L016\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 12년 더블캐스크\", \"price_krw\": 16500, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L017\"], \"price\": [\"L019\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 12년 더블캐스크\", \"price_krw\": 95000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L017\"], \"price\": [\"L020\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 12년 더블캐스크\", \"price_krw\": 300000, \"pour_ml\": null, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L017\"], \"price\": [\"L021\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 18년 셰리오크\", \"price_krw\": 56000, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L022\"], \"price\": [\"L024\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 18년 셰리오크\", \"price_krw\": 335000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L022\"], \"price\": [\"L025\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 18년 셰리오크\", \"price_krw\": 1150000, \"pour_ml\": null, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L022\"], \"price\": [\"L026\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 클래식컷 CS 2022\", \"price_krw\": 56000, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L027\"], \"price\": [\"L029\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 클래식컷 CS 2022\", \"price_krw\": 335000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L027\"], \"price\": [\"L030\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 하모니 인텐시브 아라비카\", \"price_krw\": 53000, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L031\", \"L032\"], \"price\": [\"L034\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"맥캘란 하모니 인텐시브 아라비카\", \"price_krw\": 310000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L031\", \"L032\"], \"price\": [\"L035\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"주라 12년 셰리캐스크\", \"price_krw\": 13500, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L036\"], \"price\": [\"L038\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"주라 12년 셰리캐스크\", \"price_krw\": 75000, \"pour_ml\": 200, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L036\"], \"price\": [\"L039\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"주라 12년 셰리캐스크\", \"price_krw\": 250000, \"pour_ml\": null, \"unit\": \"bottle\", \"source_lines\": {\"name\": [\"L036\"], \"price\": [\"L040\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}, {\"raw_name\": \"주라 21년\", \"price_krw\": 40000, \"pour_ml\": null, \"unit\": \"glass\", \"source_lines\": {\"name\": [\"L041\"], \"price\": [\"L043\"]}, \"category\": \"whisky\", \"subtype\": \"whisky\", \"base\": null, \"base_source\": null, \"glass\": null}]}",
+ "ocr_lines": [
+  {
+   "id": "L001",
+   "box": [
+    76,
+    0,
+    448,
+    28
+   ],
+   "text": "Single Malt Whisky"
+  },
+  {
+   "id": "L002",
+   "box": [
+    471,
+    2,
+    939,
+    24
+   ],
+   "text": "-바틀 구매시 사이드 메뉴중 두가지 서비스-"
+  },
+  {
+   "id": "L003",
+   "box": [
+    79,
+    114,
+    218,
+    137
+   ],
+   "text": "발베니 12년"
+  },
+  {
+   "id": "L004",
+   "box": [
+    496,
+    65,
+    543,
+    80
+   ],
+   "text": "ABV"
+  },
+  {
+   "id": "L005",
+   "box": [
+    488,
+    116,
+    553,
+    131
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L006",
+   "box": [
+    614,
+    116,
+    659,
+    131
+   ],
+   "text": "16.5"
+  },
+  {
+   "id": "L007",
+   "box": [
+    609,
+    65,
+    667,
+    80
+   ],
+   "text": "Glass"
+  },
+  {
+   "id": "L008",
+   "box": [
+    736,
+    65,
+    803,
+    80
+   ],
+   "text": "200ml"
+  },
+  {
+   "id": "L009",
+   "box": [
+    744,
+    116,
+    791,
+    131
+   ],
+   "text": "95.0"
+  },
+  {
+   "id": "L010",
+   "box": [
+    877,
+    116,
+    927,
+    131
+   ],
+   "text": "300-"
+  },
+  {
+   "id": "L011",
+   "box": [
+    871,
+    65,
+    933,
+    80
+   ],
+   "text": "Bottle"
+  },
+  {
+   "id": "L012",
+   "box": [
+    78,
+    200,
+    390,
+    223
+   ],
+   "text": "발베니 14년 캐리비안오크"
+  },
+  {
+   "id": "L013",
+   "box": [
+    488,
+    202,
+    553,
+    218
+   ],
+   "text": "43.0%"
+  },
+  {
+   "id": "L014",
+   "box": [
+    612,
+    202,
+    659,
+    218
+   ],
+   "text": "23.5"
+  },
+  {
+   "id": "L015",
+   "box": [
+    741,
+    202,
+    797,
+    218
+   ],
+   "text": "135.0"
+  },
+  {
+   "id": "L016",
+   "box": [
+    877,
+    202,
+    924,
+    217
+   ],
+   "text": "450-"
+  },
+  {
+   "id": "L017",
+   "box": [
+    79,
+    292,
+    362,
+    315
+   ],
+   "text": "맥캘란 12년 더블캐스크"
+  },
+  {
+   "id": "L018",
+   "box": [
+    486,
+    292,
+    553,
+    309
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L019",
+   "box": [
+    614,
+    294,
+    659,
+    309
+   ],
+   "text": "16.5"
+  },
+  {
+   "id": "L020",
+   "box": [
+    744,
+    294,
+    791,
+    309
+   ],
+   "text": "95.0"
+  },
+  {
+   "id": "L021",
+   "box": [
+    877,
+    294,
+    927,
+    309
+   ],
+   "text": "300-"
+  },
+  {
+   "id": "L022",
+   "box": [
+    79,
+    378,
+    337,
+    401
+   ],
+   "text": "맥캘란 18년 셰리오크"
+  },
+  {
+   "id": "L023",
+   "box": [
+    486,
+    378,
+    553,
+    396
+   ],
+   "text": "43.0%"
+  },
+  {
+   "id": "L024",
+   "box": [
+    614,
+    378,
+    661,
+    396
+   ],
+   "text": "56.0"
+  },
+  {
+   "id": "L025",
+   "box": [
+    739,
+    378,
+    798,
+    396
+   ],
+   "text": "335.0"
+  },
+  {
+   "id": "L026",
+   "box": [
+    872,
+    380,
+    930,
+    396
+   ],
+   "text": "1150-"
+  },
+  {
+   "id": "L027",
+   "box": [
+    79,
+    463,
+    381,
+    487
+   ],
+   "text": "맥캘란 클래식컷 CS 2022"
+  },
+  {
+   "id": "L028",
+   "box": [
+    488,
+    466,
+    551,
+    482
+   ],
+   "text": "52.5%"
+  },
+  {
+   "id": "L029",
+   "box": [
+    612,
+    466,
+    661,
+    482
+   ],
+   "text": "56.0"
+  },
+  {
+   "id": "L030",
+   "box": [
+    739,
+    466,
+    798,
+    482
+   ],
+   "text": "335.0"
+  },
+  {
+   "id": "L031",
+   "box": [
+    79,
+    542,
+    248,
+    566
+   ],
+   "text": "맥캘란 하모니"
+  },
+  {
+   "id": "L032",
+   "box": [
+    79,
+    568,
+    306,
+    591
+   ],
+   "text": "인텐시브 아라비카"
+  },
+  {
+   "id": "L033",
+   "box": [
+    484,
+    543,
+    552,
+    562
+   ],
+   "text": "44.0%"
+  },
+  {
+   "id": "L034",
+   "box": [
+    614,
+    545,
+    661,
+    562
+   ],
+   "text": "53.0"
+  },
+  {
+   "id": "L035",
+   "box": [
+    741,
+    544,
+    797,
+    562
+   ],
+   "text": "310.0"
+  },
+  {
+   "id": "L036",
+   "box": [
+    78,
+    642,
+    334,
+    663
+   ],
+   "text": "주라 12년 셰리캐스크"
+  },
+  {
+   "id": "L037",
+   "box": [
+    488,
+    642,
+    553,
+    660
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L038",
+   "box": [
+    616,
+    642,
+    659,
+    660
+   ],
+   "text": "13.5"
+  },
+  {
+   "id": "L039",
+   "box": [
+    746,
+    642,
+    793,
+    660
+   ],
+   "text": "75.0"
+  },
+  {
+   "id": "L040",
+   "box": [
+    877,
+    642,
+    924,
+    658
+   ],
+   "text": "250-"
+  },
+  {
+   "id": "L041",
+   "box": [
+    78,
+    742,
+    192,
+    765
+   ],
+   "text": "주라 21년"
+  },
+  {
+   "id": "L042",
+   "box": [
+    488,
+    743,
+    551,
+    760
+   ],
+   "text": "47.2%"
+  },
+  {
+   "id": "L043",
+   "box": [
+    612,
+    743,
+    661,
+    760
+   ],
+   "text": "40.0"
+  }
+ ]
+}
