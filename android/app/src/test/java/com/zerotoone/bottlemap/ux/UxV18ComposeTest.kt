@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.ux
 
+import org.junit.Assert.assertNull
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -193,14 +195,34 @@ class UxV18ComposeTest {
         rule.onNodeWithText("매장 기본 잔 용량을 입력해주세요.").assertIsDisplayed()
     }
 
+    @Test fun finalCheckShowsTheMenuBoardAndALineGoesBackToItsCard() {
+        val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
+        review(repo = repo)
+        rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
+        rule.onNodeWithTag("review-publish").performClick()
+        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 1번째 장", substring = true)
+        rule.onNodeWithTag("final-check-legend").assertTextContains("자동 매칭", substring = true)
+        rule.onNodeWithTag("review-publish-sheet-confirm").assertTextContains("게시하기", substring = true)
+
+        rule.onNodeWithTag("final-check-line-gin").performClick()
+        rule.waitForIdle()
+
+        // Nothing was published; the board is closed and the review list is back.
+        rule.onNodeWithTag("review-publish-sheet").assertDoesNotExist()
+        rule.onNodeWithTag("review-publish-result").assertDoesNotExist()
+        assertNull(repo.published)
+    }
+
     @Test fun publishConfirmShowsResultBeforeMenuManagement() {
         val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
         var left = false
         review(repo = repo, onLeave = { left = true })
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
         rule.onNodeWithTag("review-publish").performClick()
-        rule.onNodeWithText("이대로 게시할까요?").assertIsDisplayed()
-        // UAT 4.5 adds a factual breakdown to the existing publication sheet.
+        // The publish step is the final check board (시안 12), not a count-only sheet.
+        rule.onNodeWithTag("final-check-title").assertIsDisplayed()
+        rule.onNodeWithTag("final-check-page").assertIsDisplayed()
+        // UAT 4.5 adds a factual breakdown to the publication step.
         // Confirming remains a separate step: these counts do not publish.
         rule.onNodeWithText("연결 없이 등록할 메뉴", substring = true).assertExists()
         rule.onNodeWithText("게시 후 운영자 확인", substring = true).assertDoesNotExist()

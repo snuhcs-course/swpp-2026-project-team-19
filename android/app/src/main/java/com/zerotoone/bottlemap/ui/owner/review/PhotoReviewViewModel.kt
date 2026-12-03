@@ -739,6 +739,22 @@ class PhotoReviewViewModel(
         }
     }
 
+    /**
+     * 최종 확인 (시안 12): the owner tapped a menu on the board. Close the board and show that
+     * menu's card opened, with its group unfolded, so the name or the price can be corrected.
+     */
+    fun editFromFinalCheck(id: String) {
+        if (_publishing.value) return
+        val s = review ?: return
+        val x = item(id) ?: return
+        val group = PhotoReviewRules.displayGroup(s, x)
+        set(s.copy(
+            modal = null,
+            show = s.show.with(group, true),
+            items = s.items.map { if (it.id == id) it.copy(expanded = true) else it },
+        ))
+    }
+
     fun dismissModal() {
         if (_publishing.value) return
         val s = review ?: return

@@ -377,6 +377,20 @@ class PhotoReviewViewModelTest {
         assertNull(vm.state.modal)
     }
 
+    @Test fun editingFromTheFinalCheckClosesItAndOpensThatCard() = runTest(dispatcher) {
+        val vm = vm(MockPhotoReviewScenario.READY)
+        val id = PhotoReviewRules.stats(vm.state).ready.first().id
+        vm.toggleGroup(vm.group(id))
+        vm.requestPublish()
+        assertEquals(ReviewModalType.PUBLISH, vm.state.modal?.type)
+
+        vm.editFromFinalCheck(id)
+
+        assertNull(vm.state.modal)
+        assertTrue(vm.item(id).expanded)
+        assertTrue(vm.state.show[vm.group(id)])
+    }
+
     @Test fun publishOnlyWhenReadyAndShowsSuccessBeforeLeaving() = runTest(dispatcher) {
         val blocked = vm()
         blocked.requestPublish()
