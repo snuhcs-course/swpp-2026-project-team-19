@@ -78,6 +78,7 @@ class OwnerManualMenuComposeTest {
             }
         }
         val row = compose.onNodeWithTag("manual-menu-row-bar-10")
+        compose.onNodeWithText("라가불린 10년").assertIsDisplayed()
         val before = row.fetchSemanticsNode().boundsInRoot.height
         row.performClick()
         val after = compose.onNodeWithTag("manual-menu-row-bar-10")
@@ -226,7 +227,7 @@ class OwnerManualMenuComposeTest {
         }
         compose.onNodeWithText("할인").assertExists()
         compose.onNodeWithText("5,000원").assertExists()
-        compose.onNodeWithText("16년").assertExists()
+        compose.onNodeWithText("라가불린 16년").assertExists()
         compose.onNodeWithText("판매 중").assertDoesNotExist()
         compose.onNodeWithText("품절").assertExists()
     }
@@ -660,29 +661,33 @@ class OwnerManualMenuComposeTest {
     @Test fun addingConfirmedLongCatalogNamePreservesCanonicalProductId() {
         val r = LocalOwnerMockRepository(
             InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
-        val longName = "한정판 위스키 27년" + " 스페셜 에디션".repeat(12)
-        require(longName.length in 81..200)
-        r.saveBrand(MockBrand("long-confirmed-brand", "한정판 브랜드"))
+        val menuName = "라가불린 16년"
+        val catalogName = "Lagavulin 16 Year Old Single Malt Scotch Whisky, Limited Edition Distillery Release"
+        require(catalogName.length in 81..200)
+        r.saveBrand(MockBrand("long-confirmed-brand", "라가불린"))
         r.saveCatalogProduct(MockCatalogProduct(
-            "long-confirmed-product", "long-confirmed-brand", longName,
-            category = "whisky"))
+            "long-confirmed-product", "long-confirmed-brand", catalogName,
+            category = "whisky", matchedAlias = menuName))
         val vm = OwnerMockViewModel(r)
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-add").performClick()
-        compose.onNodeWithTag("manual-menu-name").performTextInput("한정판 위스키 27년")
+        compose.onNodeWithTag("manual-menu-name").performTextInput(menuName)
+        compose.onNodeWithText("“$catalogName”이 맞나요?").assertExists()
         compose.onNodeWithText("맞아요").performClick()
-        compose.onNodeWithTag("manual-menu-name").assertTextEquals(longName)
+        compose.onNodeWithTag("manual-menu-name").assertTextEquals(menuName)
         compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("29000")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
+        compose.onNodeWithText(menuName).assertIsDisplayed()
         compose.runOnIdle {
             val snapshot = (vm.state.value as MockOwnerLoadState.Ready).snapshot
             assertEquals(1, snapshot.menuItems.size)
             assertEquals("long-confirmed-product", snapshot.menuItems.single().productId)
+            assertEquals(menuName, snapshot.menuItems.single().displayNameOverride)
             assertEquals(1, snapshot.products.size)
-            assertEquals(longName, snapshot.products.single().displayName)
+            assertEquals(catalogName, snapshot.products.single().displayName)
         }
     }
 

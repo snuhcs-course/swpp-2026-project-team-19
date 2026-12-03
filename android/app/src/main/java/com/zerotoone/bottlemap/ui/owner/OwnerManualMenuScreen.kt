@@ -251,7 +251,6 @@ internal fun OwnerManualMenuScreen(
                 .onFailure { it.actionErrorMessage() }
         }
     }
-    var brandName by rememberSaveable(bar?.barId) { mutableStateOf("") }
     var confirmedBrandId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     var rejectedBrandId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     LaunchedEffect(screen,itemName,editId,linkedId,category) {
@@ -295,7 +294,6 @@ internal fun OwnerManualMenuScreen(
         linkedId = p?.productId?.takeIf { p.catalogMatched }
         rejectedId = null
         itemName = item?.displayNameOverride ?: p?.displayName.orEmpty()
-        brandName = brands.firstOrNull { it.brandId == p?.brandId }?.name.orEmpty()
         confirmedBrandId = if(item!=null) p?.brandId else null
         rejectedBrandId = null
         category = p?.let(::manualEditorCategory) ?: "위스키"
@@ -757,8 +755,8 @@ internal fun OwnerManualMenuScreen(
                                                 color = V4Color.primary, fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold)
                                         } else Spacer(Modifier.height(8.dp))
-                                        entry.value.forEachIndexed { index, (item, product, brandLabel) ->
-                                            OwnerManualMenuRow(item, requireNotNull(product), brandLabel,
+                                        entry.value.forEachIndexed { index, (item, product) ->
+                                            OwnerManualMenuRow(item, requireNotNull(product),
                                                 nowEpochMs, selectedId == item.barMenuItemId,
                                                 onSelect = { selectedId = if (selectedId == item.barMenuItemId)
                                                     null else item.barMenuItemId },
@@ -846,11 +844,6 @@ internal fun OwnerManualMenuScreen(
                                 ManualButton("맞아요", {
                                     linkedId = suggested.productId
                                     confirmedBrandId = suggested.brandId
-                                    itemName = suggested.displayName
-                                    brandName = brands.firstOrNull {
-                                        it.brandId == suggested.brandId }?.name.orEmpty()
-                                    if (category == "기타 주류")
-                                        alcoholKind = manualEditorAlcoholKind(suggested)
                                 }, modifier = Modifier.weight(1f))
                                 ManualButton("아니에요", { rejectedId = suggested.productId },
                                     modifier = Modifier.weight(1f), secondary = true)
@@ -1203,12 +1196,12 @@ private fun ManualButton(
 
 @Composable
 private fun OwnerManualMenuRow(
-    item: MockBarMenuItem, product: MockCatalogProduct, brand: String,
+    item: MockBarMenuItem, product: MockCatalogProduct,
     nowEpochMs: Long, selected: Boolean,
     onSelect: () -> Unit, onEdit: () -> Unit, onStock: () -> Unit
 ) {
     OwnerMenuFlatRow(
-        item = item, product = product, brandName = brand,
+        item = item, product = product,
         nowEpochMs = nowEpochMs, showStatus = true,
         selected = selected, onSelect = onSelect, onEdit = onEdit, onStock = onStock
     )
