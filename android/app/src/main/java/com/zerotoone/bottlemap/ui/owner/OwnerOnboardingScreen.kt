@@ -115,7 +115,8 @@ fun OwnerOnboardingScreen(
         is MockOwnerLoadState.Empty -> s.snapshot
         else -> null
     }
-    val draft=snapshot?.registrationDraft ?: MockRegistrationDraft()
+    var submittingDraft by remember { mutableStateOf<MockRegistrationDraft?>(null) }
+    val draft=submittingDraft ?: snapshot?.registrationDraft ?: MockRegistrationDraft()
     val bars=snapshot?.bars.orEmpty()
     val candidates=snapshot?.existingBarCandidates.orEmpty()
     val ctx=LocalContext.current
@@ -140,6 +141,8 @@ fun OwnerOnboardingScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var submittedNewBar by rememberSaveable { mutableStateOf(false) }
+    var coverUploadDeferred by rememberSaveable { mutableStateOf(false) }
+    val reviewScrollState = rememberScrollState()
 
     fun historyFor(page: String, kind: MockApplicationKind): List<String> =
         registrationHistoryFor(page,kind).filterNot {
@@ -181,6 +184,7 @@ fun OwnerOnboardingScreen(
         error=null
     }
     fun back() {
+        if (screen == RegPage.REVIEW && busy) return
         val stack=if(history.isEmpty() && registrationCheckpointable(screen.name))
             historyFor(screen.name,draft.kind) else history
         if(stack.isEmpty()) {
@@ -289,6 +293,9 @@ fun OwnerOnboardingScreen(
     }
 
     LaunchedEffect(screen) {
+        if (screen in listOf(RegPage.HOME, RegPage.INTRO, RegPage.METHOD, RegPage.DONE)) {
+            reviewScrollState.scrollTo(0)
+        }
         if(screen==RegPage.READING){
             val current=latestDraft() ?: draft
             val uri=current.certificatePhoto?.uri
@@ -395,10 +402,10 @@ fun OwnerOnboardingScreen(
     val displayedVerification = if(verificationCurrent) verify else VerifyFixture.UNAVAILABLE
     // A stale matched result must never become another result screen when
     // going Back or restoring saved navigation state.
-    LaunchedEffect(screen, verificationCurrent) {
+    LaunchedEffect(screen, verificationCurrent, busy) {
         if(viewModel.usesProductionOwnerApi() &&
             screen in listOf(RegPage.VERIFIED, RegPage.REVIEW) &&
-            !verificationCurrent) {
+            !verificationCurrent && !busy) {
             // No unverified edits may reach submission, even after process
             // recreation or navigating backward through prior result pages.
             screen = RegPage.BIZCHECK
@@ -423,7 +430,7 @@ fun OwnerOnboardingScreen(
             VerifyFixture.LIMITED->"돌아가기"
             VerifyFixture.MATCHED->"다음"
         }
-        RegPage.REVIEW->"신청하기"
+        RegPage.REVIEW->if(busy) "신청 중…" else "신청하기"
         RegPage.DONE->"확인"
         else->null
     }
@@ -532,10 +539,13 @@ fun OwnerOnboardingScreen(
             RegPage.REVIEW->{
                 if(!busy){
                     busy=true
+                    error=null
+                    val submittedDraft = latestDraft() ?: draft
+                    submittingDraft = submittedDraft
                     submitScope.launch {
                         try {
-                            viewModel.submitRegistrationDraftLive()
-                            submittedNewBar=draft.kind==MockApplicationKind.NEW_BAR
+                            coverUploadDeferred=viewModel.submitRegistrationDraftLive()
+                            submittedNewBar=submittedDraft.kind==MockApplicationKind.NEW_BAR
                             history=emptyList()
                             screen=RegPage.DONE
                             error=null
@@ -580,7 +590,10 @@ fun OwnerOnboardingScreen(
                                     error="오늘 사업자 정보 확인 횟수를 모두 사용했어요. 내일 다시 신청해 주세요."
                                 else -> error=e.actionErrorMessage("신청을 접수하지 못했어요.")
                             }
-                        } finally { busy=false }
+                        } finally {
+                            submittingDraft=null
+                            busy=false
+                        }
                     }
                 }
             }
@@ -741,14 +754,20 @@ fun OwnerOnboardingScreen(
         if(stage!=0) RegistrationProgress(stage)
         val centered=screen in listOf(RegPage.READING,RegPage.VERIFYING,
             RegPage.VERIFIED,RegPage.DONE)
+        val submitting=screen==RegPage.REVIEW && busy
+        val scrollModifier = when {
+            centered -> Modifier
+            screen==RegPage.REVIEW -> Modifier.verticalScroll(reviewScrollState)
+            else -> Modifier.verticalScroll(rememberScrollState())
+        }
         Column(Modifier.fillMaxWidth().weight(1f)
-            .then(if(centered)Modifier else Modifier.verticalScroll(rememberScrollState()))
+            .then(scrollModifier)
             .padding(horizontal=20.dp,vertical=if(centered)0.dp else 12.dp),
             horizontalAlignment=if(centered)Alignment.CenterHorizontally else Alignment.Start,
             verticalArrangement=if(centered)Arrangement.Center else Arrangement.spacedBy(16.dp)) {
             if(bars.isNotEmpty() && screen!=RegPage.HOME && screen!=RegPage.DONE &&
                 screen!=RegPage.VIEW_APPLICATION) {
-                TextButton(onClick=::showDashboard) { Text("내 매장 목록으로 돌아가기") }
+                TextButton(onClick=::showDashboard,enabled=!submitting) { Text("내 매장 목록으로 돌아가기") }
             }
             when(val s=state){
                 MockOwnerLoadState.NetworkUnavailable -> Unit // Navigation aborts this failed entry.
@@ -1111,7 +1130,7 @@ fun OwnerOnboardingScreen(
                                 contact=formatOwnerPhone(draft.contactPhone)
                             ),
                             readOnly=false,onEdit={ key ->
-                                edit(when(key) {
+                                if(!submitting) edit(when(key) {
                                     "barname"->RegPage.BARNAME
                                     "barphoto"->RegPage.BARPHOTO
                                     "address"->RegPage.ADDRESS
@@ -1124,8 +1143,12 @@ fun OwnerOnboardingScreen(
                     }
                     RegPage.DONE -> {
                         RegistrationCenterContent("신청을 마쳤어요",
-                            "운영팀이 실제 매장인지 확인한 뒤 승인해요.\n진행 상황은 마이페이지의 내 매장 관리에서 볼 수 있어요.")
-                        if(viewModel.usesProductionOwnerApi() && submittedNewBar) {
+                            if(submittedNewBar) {
+                                "운영팀이 검토한 후 등록돼요.\n마이페이지 › 내 매장 관리에서 진행 내역을 확인할 수 있어요."
+                            } else {
+                                "운영팀이 실제 매장인지 확인한 뒤 승인해요.\n진행 상황은 마이페이지의 내 매장 관리에서 볼 수 있어요."
+                            })
+                        if(coverUploadDeferred) {
                             RegistrationHint(
                                 "대표 사진은 승인 후 자동 등록돼요. 승인될 때까지 앱 데이터와 사진을 삭제하지 마세요.")
                         }
@@ -1152,7 +1175,10 @@ fun OwnerOnboardingScreen(
                                     menuPhotoCount=application.registrationPhotos.count {
                                         it.kind==MockPhotoKind.MENU_CAPTURE
                                     },
-                                    contact=formatOwnerPhone(application.contactPhone.orEmpty())
+                                    contact=formatOwnerPhone(application.contactPhone.orEmpty()),
+                                    contactFallbackPublic=application.kind==MockApplicationKind.NEW_BAR &&
+                                        application.storePhone.isNullOrBlank() &&
+                                        !application.contactPhone.isNullOrBlank() && application.contactPhonePublic,
                                 ),
                                 readOnly=true,onEdit={}
                             )

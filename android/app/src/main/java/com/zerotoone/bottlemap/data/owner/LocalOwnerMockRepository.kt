@@ -247,7 +247,9 @@ class LocalOwnerMockRepository(private val store: MockOwnerStateStore) : OwnerMo
             businessNumberDigits = draft.businessNumberDigits.filter(Char::isDigit).ifBlank { null },
             openingDateIso = draft.openingDateIso.ifBlank { null },
             contactPhone = draft.contactPhone.ifBlank { null },
-            storePhone = draft.storePhone.ifBlank { null },
+            contactPhonePublic = draft.contactPhonePublic,
+            storePhone = if (existingBar == null) draft.proposedBusinessPhone
+                else draft.storePhone.ifBlank { null },
             phonePublic = draft.phonePublic == true,
             registrationPhotos = listOfNotNull(draft.certificatePhoto) + draft.applicantGallery + draft.initialMenuPhotos,
         )

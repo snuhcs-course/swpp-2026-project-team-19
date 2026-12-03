@@ -17,6 +17,34 @@ class BarMenuDtoContractTest {
         .adapter(BarMenuResponseDto::class.java)
 
     @Test
+    fun phoneSourceUsesKnownValuesAndKeepsOlderResponsesReadable() {
+        fun detail(phoneJson: String, sourceJson: String?): BarDetailUiModel {
+            val sourceField = sourceJson?.let { ",\"phoneSource\":$it" }.orEmpty()
+            val response = requireNotNull(adapter.fromJson("""
+                {"barId":"bar","name":"바","address":"서울","latitude":37.4,"longitude":126.9,
+                 "phone":$phoneJson$sourceField,"menuBoardId":null,"publishedAt":null,"items":[]}
+            """.trimIndent()))
+            return (response.toBarDetailUiState() as BarDetailUiState.Empty).bar
+        }
+        val business = detail("\"02-123-4567\"", "\"bar\"")
+        assertEquals(BarPhoneSource.BAR, business.phoneSource)
+        assertEquals("02-123-4567", business.phone)
+
+        val owner = detail("\"010-0000-1234\"", "\"owner_contact\"")
+        assertEquals(BarPhoneSource.OWNER_CONTACT, owner.phoneSource)
+        assertEquals("010-0000-1234", owner.phone)
+
+        val missing = detail("null", "null")
+        assertNull(missing.phone)
+        assertNull(missing.phoneSource)
+        for (source in listOf(null, "null", "\"future\"")) {
+            val unknown = detail("\"02-123-4567\"", source)
+            assertEquals("02-123-4567", unknown.phone)
+            assertNull(unknown.phoneSource)
+        }
+    }
+
+    @Test
     fun decodesPublishedMenuWithNullablePourAndLabels() {
         val json = """
             {
