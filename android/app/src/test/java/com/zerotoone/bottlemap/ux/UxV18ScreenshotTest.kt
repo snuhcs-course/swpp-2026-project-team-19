@@ -248,11 +248,11 @@ class UxV18ScreenshotTest {
             .apply { isAccessible = true }.get(explore) as T
         field<MutableSet<String>>("requestedTagIds") += UxBaseline.mapBars.map { it.barId }
         field<MutableStateFlow<Map<String, List<String>>>>("tagData").value = UxBaseline.mapTags
+        // Built outside the composable (lint ViewModelConstructorInComposable).
+        val exploreSearch = MapPlaceSearchViewModel(EmptyMapPlaceSearchSource)
         captureBase("map-explore-list", 844, steps = listOf(click("목록"))) {
             CustomerP18Explore(onBack = {}, onOpenBar = {}, viewModel = explore,
-                searchViewModel = MapPlaceSearchViewModel(object : MapPlaceSearchSource {
-                    override suspend fun search(query: String): List<MapPlace> = emptyList()
-                }))
+                searchViewModel = exploreSearch)
         }
     }
 
@@ -262,14 +262,13 @@ class UxV18ScreenshotTest {
             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         val vm = NearbyBarsViewModel(BaselineLocationSource(), BaselineNearbyBarsSource(),
             SavedStateHandle(), BaselineMapBarsSource())
+        val nearbySearch = MapPlaceSearchViewModel(EmptyMapPlaceSearchSource)
         captureBase("nearby-list", 844, steps = listOf(
             { _ -> vm.onViewportChanged(MapViewport(UxBaseline.gwanakBounds)) },
             click("목록보기"),
         )) {
             NearbyBarsScreen(onBack = {}, onOpenBarDetail = {}, viewModel = vm,
-                placeSearchViewModel = MapPlaceSearchViewModel(object : MapPlaceSearchSource {
-                    override suspend fun search(query: String): List<MapPlace> = emptyList()
-                }))
+                placeSearchViewModel = nearbySearch)
         }
     }
 
@@ -325,4 +324,8 @@ class UxV18ScreenshotTest {
         review("photo-modal-merged", MockPhotoReviewScenario.MERGED_LINES, 744) { it.openSourcePhoto("glen12", 0) }
         review("viewport-basic", MockPhotoReviewScenario.BASIC, 744)
     }
+}
+
+private object EmptyMapPlaceSearchSource : MapPlaceSearchSource {
+    override suspend fun search(query: String): List<MapPlace> = emptyList()
 }
