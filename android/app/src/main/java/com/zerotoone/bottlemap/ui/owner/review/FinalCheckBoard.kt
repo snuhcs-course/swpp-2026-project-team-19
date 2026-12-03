@@ -101,10 +101,11 @@ object FinalCheckRules {
      * What a non-whisky option is called once published, as the customer screens write a serving
      * (`servingDisplayLabel`): Bottle, else its size, else its own label, else nothing. A size
      * wins over a label because a sized serving is published without one (ownerFinalReviewOptions).
+     * That includes a "잔" the review filled with the bar's default pour: it is published with that size.
      */
     fun optionName(option: ReviewOption): String = when {
         option.bottle -> BOTTLE
-        validVolume(option.volume) && !option.volumeFromDefault -> numberText(option.volume) + "ml"
+        validVolume(option.volume) -> numberText(option.volume) + "ml"
         else -> option.label?.trim().orEmpty()
     }
 

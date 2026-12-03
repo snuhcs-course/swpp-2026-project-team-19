@@ -5999,7 +5999,7 @@ HTTP/1.1 200 OK
 - 추출 항목에는 `selected_product_id = null`로 저장한다. `finalLineType`이 `product`이므로 `confirm_non_product`와 구분된다. `selectedMatchMethod`와 `matchConfidence`도 `null`이다.
 - 검수자가 보낸 `kind`가 그 줄의 `extractedKind`와 다르면 추출 항목의 `corrected_kind`에 저장하고, 같으면 `null`로 둔다(`correctedLineType`과 같은 규칙). AI의 위스키와 비위스키 분류가 맞았는지 나중에 평가하기 위해서다. 메뉴 항목의 `kind`는 다음 검수나 운영자 처리로 바뀔 수 있으므로 이 평가에 쓸 수 없다. 상품에 연결해 게시한 줄(`select_existing_product`, `create_product`)의 최종 종류는 `whisky`로 본다.
 - `kind = other`로 게시하는 항목의 분류(2.3)는 검수자가 보낸 `menuCategory`, `menuSubtype`, `glass`다. `menuCategory`가 없거나 `null`이면 그 줄의 AI 분류를 쓴다. 이 필드를 모르는 클라이언트가 게시해도 AI 분류가 메뉴에 반영되게 하기 위해서다. `menuCategory = unknown`을 보내면 분류 없이 게시한다. `kind = whisky`로 게시하면 분류를 저장하지 않는다.
-- 이름 키가 같은 미연결 항목을 갱신할 때, 이번 줄의 분류가 `unknown`이면 항목에 이미 있는 분류를 그대로 둔다. AI가 분류하지 못한 사진을 다시 올려도 이미 정한 분류가 지워지지 않게 하기 위해서다. 분류만 다른 줄은 메뉴 변경(`proposedChanges`)으로 보지 않으며, 게시하면 항목의 분류만 바뀐다.
+- 이름 키가 같은 미연결 항목을 갱신할 때, 이번 줄의 분류가 `unknown`이면(AI가 분류하지 못했거나 검수자가 `unknown`을 보낸 경우 모두) 항목에 이미 있는 분류를 그대로 둔다. 이미 있는 분류를 지우려면 항목 수정(3.14.4)에서 `menuCategory = unknown`을 보낸다. AI가 분류하지 못한 사진을 다시 올려도 이미 정한 분류가 지워지지 않게 하기 위해서다. 분류만 다른 줄은 메뉴 변경(`proposedChanges`)으로 보지 않으며, 게시하면 항목의 분류만 바뀐다.
 - 검수자가 고친 분류는 추출 항목에 따로 저장하지 않는다(`corrected_kind`와 달리). AI 분류의 평가는 `ai/`의 정답 데이터로 한다.
 - 반영 응답의 `result`는 다른 항목과 같이 센다. `createdProducts`에는 세지 않는다.
 
