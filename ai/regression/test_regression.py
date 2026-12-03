@@ -10,9 +10,6 @@ FIXTURES = reg.load_fixtures()
 BASELINE = json.loads(reg.BASELINE.read_text(encoding="utf-8"))
 NOW_EXTRACTION = reg.replay(FIXTURES)
 NOW_MATCHING = reg.match_lines(FIXTURES)
-# I5-P64: the alpha photos have no recorded extraction run yet (SOURCES["alpha"]["runs"] is empty),
-# so only their matching is checked. Empty this set when the records are added and --update is run.
-NO_RECORD_YET = {"022_웹견본_01", "022_웹견본_02"}
 
 
 # ---- the fixtures ---------------------------------------------------------------------------
@@ -43,7 +40,7 @@ def test_no_fixture_comes_from_the_frozen_i3_set_or_an_inactive_bar():
 # ---- extraction replay ----------------------------------------------------------------------
 
 def test_every_fixture_has_a_recorded_answer():
-    assert {r["photo_id"] for r in NOW_EXTRACTION.values()} == {fx["photo_id"] for fx in FIXTURES} - NO_RECORD_YET
+    assert {r["photo_id"] for r in NOW_EXTRACTION.values()} == {fx["photo_id"] for fx in FIXTURES}
     assert sorted(NOW_EXTRACTION) == sorted(BASELINE["extraction"])
 
 

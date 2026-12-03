@@ -40,6 +40,9 @@ export function line(overrides: Partial<ReviewLine> = {}): ReviewLine {
     sourceBox: [10, 20, 900, 60],
     extractedLineType: "product",
     extractedKind: "whisky",
+    extractedMenuCategory: "whisky",
+    extractedMenuSubtype: null,
+    extractedGlass: null,
     correctedLineType: null,
     effectiveLineType: "product",
     initialResolutionStatus: "exact_match",
@@ -63,7 +66,7 @@ export const unmatchedLine = (overrides: Partial<ReviewLine> = {}): ReviewLine =
 
 /** A non-whisky line (extractedKind other, 5.4). */
 export const otherLine = (overrides: Partial<ReviewLine> = {}): ReviewLine =>
-  line({ extractedKind: "other", initialResolutionStatus: null, proposedProductId: null, candidates: [], newProductDraft: null, ...overrides });
+  line({ extractedKind: "other", extractedMenuCategory: "unknown", initialResolutionStatus: null, proposedProductId: null, candidates: [], newProductDraft: null, ...overrides });
 
 export function review(lines: ReviewLine[], overrides: Partial<ImportReview> = {}): ImportReview {
   return {
@@ -89,6 +92,9 @@ export const savedOption = (id: string, label: string | null, pourMl: number | n
 });
 
 export const menuItem = (overrides: Partial<MenuItem>): MenuItem => ({
+  menuCategory: "whisky",
+  menuSubtype: null,
+  glass: null,
   menuBoardEntryId: `entry-${overrides.barMenuItemId ?? "x"}`,
   barMenuItemId: "x",
   productId: null,
