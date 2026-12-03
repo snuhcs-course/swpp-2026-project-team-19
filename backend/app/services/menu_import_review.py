@@ -44,6 +44,7 @@ from app.schemas.menu_import import (
     ReviewOption,
 )
 from app.services.menu_review_draft import review_draft_of
+from app.services.menu_type import extracted, response_fields
 from app.services.menu_review_validation import change_lines
 
 POLL_AFTER_MS = 3000
@@ -150,6 +151,7 @@ def extracted_kind(item: ExtractedItem) -> MenuItemKind | None:
 
 def _review_item(item: ExtractedItem, products: dict[UUID, Product], boxes: dict[int, list[int]]) -> ReviewItem:
     effective = item.corrected_line_type or item.extracted_line_type
+    line_type = response_fields(extracted_kind(item), extracted(item))
     return ReviewItem(
         extractedItemId=item.id,
         itemOrder=item.item_order,
@@ -157,6 +159,9 @@ def _review_item(item: ExtractedItem, products: dict[UUID, Product], boxes: dict
         sourceBox=boxes.get(item.item_order),
         extractedLineType=item.extracted_line_type,
         extractedKind=extracted_kind(item),
+        extractedMenuCategory=line_type["menuCategory"],
+        extractedMenuSubtype=line_type["menuSubtype"],
+        extractedGlass=line_type["glass"],
         correctedLineType=item.corrected_line_type,
         effectiveLineType=effective,
         initialResolutionStatus=item.initial_resolution_status,

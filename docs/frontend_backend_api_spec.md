@@ -219,6 +219,60 @@ other
 
 메뉴 항목의 종류다. `whisky`는 위스키 메뉴로, 상품에 연결되어 있거나 운영자의 연결을 기다린다. `other`는 진토닉, 콜라 같은 위스키가 아닌 메뉴로, 상품에 연결하지 않는다. 상품에 연결된 항목은 항상 `whisky`다. AI가 메뉴판 줄마다 1차로 판단한 종류(5.4의 `extractedKind`)도 같은 값을 쓴다.
 
+`MenuCategory`
+
+```text
+whisky
+spirit
+beer
+wine
+sake
+cocktail
+food
+unknown
+```
+
+메뉴 항목을 고객 화면의 탭과 선반으로 나누는 분류다. `kind`(위스키인지 아닌지)를 바꾸지 않고 `kind = other`인 항목을 더 나눈다. 상품 분류인 `category`(3.9)와는 다른 값이다.
+
+| `kind` | `menuCategory` | 뜻 |
+|---|---|---|
+| `whisky` | `whisky` | 위스키. 항상 이 값이며 따로 저장하지 않는다 |
+| `other` | `spirit` | 위스키가 아닌 증류주. `menuSubtype`으로 더 나눈다 |
+| `other` | `beer`, `wine`, `sake` | 맥주, 와인, 사케 |
+| `other` | `cocktail` | 칵테일과 하이볼. `glass`가 있을 수 있다 |
+| `other` | `food` | 안주와 음식. 레몬·라임 슬라이스 같은 추가 재료도 여기다 |
+| `other` | `unknown` | 아직 분류하지 않았거나 위 어디에도 넣기 어려운 메뉴(무알코올 음료 등) |
+
+`MenuSubtype`
+
+```text
+brandy
+gin
+rum
+vodka
+tequila
+other
+```
+
+`menuCategory = spirit`인 항목의 세부 종류다. `spirit`이면 항상 값이 있고(모르면 `other`), 다른 분류에서는 `null`이다.
+
+`Glass`
+
+```text
+rock
+highball
+martini
+coupe
+margarita
+mule
+wine
+tiki
+```
+
+`menuCategory = cocktail`인 항목의 잔 모양이다. 프론트엔드가 잔 아이콘을 고르는 데 쓴다. 모르면 `null`이고, 다른 분류에서는 항상 `null`이다. 칵테일의 기주는 API로 주지 않는다.
+
+세 값은 서버가 서로 맞게 정리해 저장한다. 요청에 `spirit`이 아닌 분류와 `menuSubtype`을, `cocktail`이 아닌 분류와 `glass`를 함께 보내면 오류 없이 그 값을 버린다. `menuCategory = spirit`인데 `menuSubtype`이 없으면 `other`로 저장한다. 위 목록에 없는 값은 `422`(`LITERAL_ERROR`)다. 요청의 `menuCategory`에는 `whisky`를 보낼 수 없다(위스키는 `kind`로 정한다). AI가 메뉴판 줄마다 1차로 판단한 값(5.4의 `extractedMenuCategory`, `extractedMenuSubtype`, `extractedGlass`)도 같은 값을 쓴다.
+
 `ChangeType`
 
 ```text
@@ -927,6 +981,9 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
       "brandName": "Glenfiddich",
       "category": "whisky",
       "kind": "whisky",
+      "menuCategory": "whisky",
+      "menuSubtype": null,
+      "glass": null,
       "displayName": "글렌피딕 12년",
       "sortOrder": 1,
       "soldOut": false,
@@ -962,6 +1019,9 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
       "brandName": "Deanston",
       "category": "whisky",
       "kind": "whisky",
+      "menuCategory": "whisky",
+      "menuSubtype": null,
+      "glass": null,
       "displayName": "Deanston 12",
       "sortOrder": 2,
       "soldOut": false,
@@ -985,6 +1045,9 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
       "brandName": null,
       "category": null,
       "kind": "whisky",
+      "menuCategory": "whisky",
+      "menuSubtype": null,
+      "glass": null,
       "displayName": "글렌알라키 10년 CS 배치 11",
       "sortOrder": 3,
       "soldOut": false,
@@ -1008,6 +1071,9 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
       "brandName": null,
       "category": null,
       "kind": "other",
+      "menuCategory": "cocktail",
+      "menuSubtype": null,
+      "glass": "highball",
       "displayName": "진토닉",
       "sortOrder": 4,
       "soldOut": false,
@@ -1050,6 +1116,9 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
 | `items[].brandId`, `items[].brandName` | UUID 문자열, 문자열 | 예 | 상품의 브랜드와 대표 브랜드명. 연결되지 않은 항목이면 `null` |
 | `items[].category` | 문자열 | 예 | 상품 분류. 예: `whisky`. 프론트엔드는 이 값과 브랜드로 메뉴를 묶어 보여 줄 수 있다. 연결되지 않은 항목이면 `null` |
 | `items[].kind` | `MenuItemKind` | 아니오 | 메뉴 항목의 종류(2.3). `whisky` 또는 `other` |
+| `items[].menuCategory` | `MenuCategory` | 아니오 | 메뉴 분류(2.3). `kind = whisky`이면 `whisky`, `kind = other`이면 나머지 일곱 값 중 하나이며 분류한 적이 없으면 `unknown` |
+| `items[].menuSubtype` | `MenuSubtype` | 예 | `menuCategory = spirit`일 때만 값이 있다(2.3) |
+| `items[].glass` | `Glass` | 예 | `menuCategory = cocktail`일 때만 값이 있을 수 있다(2.3). 모르면 `null` |
 | `items[].displayName` | 문자열 | 아니오 | 업장 메뉴판에 적힌 표기(`menu_board_entries.display_name`). 정규 상품명이 아니다. 연결되지 않은 항목은 이 이름으로만 보여 준다 |
 | `items[].sortOrder` | 정수 | 아니오 | 메뉴판 표시 순서 |
 | `items[].soldOut` | 불리언 | 아니오 | 품절이면 `true`(3.14.8). 품절 항목은 operator와 해당 업장의 업주에게 제자리에 오고, 비로그인 사용자와 customer에게는 `includeSoldOut = true`일 때만 제자리에 온다. `includeSoldOut`을 보내지 않거나 `false`이면 비로그인 사용자와 customer에게는 품절 항목이 빠지므로 항상 `false`다 |
@@ -1080,6 +1149,8 @@ GET /api/bars/{barId}/menu?includeSoldOut=true
 | 상품에 연결된 위스키 | 값 있음 | `whisky` | 나온다 |
 | 연결을 기다리는 위스키 | `null` | `whisky` | 나오지 않는다. 운영자가 상품에 연결하면 그때부터 나온다 |
 | 위스키가 아닌 메뉴 | `null` | `other` | 나오지 않는다. 상품에 연결하지 않는다 |
+
+위스키가 아닌 메뉴는 `menuCategory`, `menuSubtype`, `glass`(2.3)로 더 나뉜다. 프론트엔드는 `menuCategory`로 탭을 나누고(예: `whisky` / `spirit`·`beer`·`wine`·`sake`·`unknown` / `cocktail` / `food`), `menuSubtype`으로 증류주 선반을, `glass`로 칵테일의 잔 아이콘을 고른다. 이 세 필드가 생기기 전에 게시된 `kind = other` 항목은 다시 분류할 때까지 `unknown`이다. 이 필드를 읽지 않는 이전 빌드는 `kind`만으로 지금처럼 동작한다.
 
 연결을 기다리는 위스키는 카탈로그에서 매칭되지 않은 줄을 업주가 상품 없이 게시한 항목이다(8.10, 3.14.3). 운영자가 확인한 뒤 기존 상품에 연결하거나 카탈로그에 새로 등록해 연결한다(3.18). 연결된 뒤에도 `displayName`, 메뉴판의 위치, 옵션은 그대로다. `barMenuItemId`는 보통 그대로지만, 이 업장이 예전에 판매했던 상품이거나 이미 메뉴판에 있는 상품에 연결하면 그 상품의 항목으로 줄이 옮겨 가 바뀐다(3.14.1의 연결 바꾸기). 프론트엔드는 `productId`가 `null`인 항목을 연결 여부로 구분해 보여 주지 않아도 된다. 고객에게는 셋 모두 메뉴판의 한 줄이다.
 
@@ -2862,6 +2933,8 @@ Content-Type: application/json
 {
   "menuVersion": 4,
   "kind": "other",
+  "menuCategory": "cocktail",
+  "glass": "highball",
   "displayName": "진토닉",
   "options": [
     { "optionLabel": null, "pourMl": null, "priceKrw": 12000 }
@@ -2877,6 +2950,9 @@ Content-Type: application/json
 | `newProduct.product` | 객체 | `newProduct`를 보내면 예 | 8.1 `create_product`의 `product`와 같다. `category`는 `whisky`만 받는다 |
 | `newProduct.aliases` | 배열 | 아니오 | 8.1 `create_product`의 `aliases`와 같다. 기본 `[]` |
 | `kind` | `MenuItemKind` | `productId`, `newProduct`, `kind` 중 하나 | 상품 없이 추가할 항목의 종류(2.3). `whisky`이면 운영자의 연결을 기다리는 위스키, `other`이면 위스키가 아닌 메뉴다 |
+| `menuCategory` | `MenuCategory`(`whisky` 제외) | 아니오 | `kind = other`로 추가할 항목의 분류(2.3). 없거나 `null`이면 `unknown`으로 둔다. `kind = whisky`이거나 상품을 보낼 때는 쓰지 않는다(보내도 저장하지 않는다) |
+| `menuSubtype` | `MenuSubtype` | 아니오 | `menuCategory = spirit`일 때의 세부 종류. 없으면 `other` |
+| `glass` | `Glass` | 아니오 | `menuCategory = cocktail`일 때의 잔 모양 |
 | `displayName` | 문자열 | `kind`를 보내면 예, 아니면 아니오 | 메뉴판에 보일 이름. 앞뒤 공백을 지운 뒤 1~200자. 상품을 보낼 때 없거나 `null`이면 상품의 `displayName` |
 | `options` | 배열 | 예 | 3.14.2 |
 
@@ -2917,9 +2993,11 @@ Content-Type: application/json
 | `menuVersion` | 정수 | 예 | 3.14.1 |
 | `displayName` | 문자열 | 예 | 앞뒤 공백을 지운 뒤 1~200자 |
 | `options` | 배열 | 예 | 3.14.2. 기존 옵션 전체를 이 배열로 바꾼다 |
+| `menuCategory` | `MenuCategory`(`whisky` 제외) | 아니오 | `kind = other`인 항목의 분류를 바꾼다(2.3). 없거나 `null`이면 분류를 그대로 둔다. `unknown`을 보내면 분류를 지운다. `kind = whisky`인 항목에서는 쓰지 않는다(보내도 바뀌지 않는다) |
+| `menuSubtype`, `glass` | `MenuSubtype`, `Glass` | 아니오 | `menuCategory`를 보낼 때 함께 보낸다. `menuCategory` 없이 보내면 쓰지 않는다 |
 
 - `barMenuItemId`가 이 업장의 현재 메뉴판에 없거나 UUID 형식이 아니면 `404 MENU_ITEM_NOT_FOUND`(`details.barMenuItemId`)다.
-- 요청으로 연결할 상품을 정할 수는 없다. 다른 상품으로 바꾸려면 삭제한 뒤 추가한다. 이름을 고쳐 다시 매칭한 결과로만 연결이 바뀐다(아래). 항목의 종류(`kind`)도 바꿀 수 없다. 종류를 잘못 골랐으면 삭제한 뒤 다시 추가한다.
+- 요청으로 연결할 상품을 정할 수는 없다. 다른 상품으로 바꾸려면 삭제한 뒤 추가한다. 이름을 고쳐 다시 매칭한 결과로만 연결이 바뀐다(아래). 항목의 종류(`kind`)도 바꿀 수 없다. 종류를 잘못 골랐으면 삭제한 뒤 다시 추가한다. `kind = other`인 항목의 분류(`menuCategory`, `menuSubtype`, `glass`)는 이 요청으로 바꿀 수 있다. 분류를 바꿀 때는 세 값을 모두 새로 정하므로, 그대로 둘 `menuSubtype`이나 `glass`도 함께 보낸다.
 - **이름을 고치면 다시 매칭한다.** `kind = whisky`인 항목의 `displayName`을 정규화한 값이 지금 이름을 정규화한 값과 다르면, 검수의 다시 매칭(8.11)과 같은 규칙으로 새 이름을 다시 매칭한다. 결과가 지금 상품과 같으면 그대로이고, 다른 상품 하나로 확정되면 그 상품으로 연결을 바꾸고, 확정되지 않으면 연결을 푼다(3.14.1의 연결 바꾸기). 연결이 바뀌거나 풀리면 운영자 확인(3.18, 사유 `relinked_by_name` 또는 `unlinked_by_name`)에 올린다. 연결이 풀린 항목은 운영자가 연결할 때까지 고객 검색에 나오지 않는다. 상품 없는 위스키 항목이 확정되면 그 상품에 연결하고 `relinked_by_name`을 더한다. `kind = other`는 다시 매칭하지 않는다.
 - 상품에 연결되지 않은 항목(이름을 고쳐 연결이 풀린 항목 포함)은 `displayName`을 바꾸면 이름 키(3.14.1)도 바뀐다. 바뀐 이름 키가 현재 메뉴판의 다른 미연결 항목과 같으면 `409 MENU_ITEM_EXISTS`(`details.barMenuItemId`에 그 항목)이고, 정규화한 값이 빈 값이면 `422 NOT_NORMALIZABLE`이다. `barMenuItemId`와 품절 상태는 그대로다.
 - 메뉴판에서의 위치는 그대로다.
@@ -3885,7 +3963,7 @@ Content-Type: application/json
   - `create_and_link`의 중복 검사는 검수의 신규 생성(8.5, 8.6)과 같다. 같은 브랜드나 상품이 있으면 아무것도 만들지 않고 `409 DUPLICATE_BRAND_FOUND` 또는 `409 DUPLICATE_PRODUCT_FOUND`다. `details`는 9.5와 같되 `extractedItemId`와 `reviewUrl`이 없다. 만든 상품과 브랜드에는 요청한 operator를 기록한다.
 - **`keep`**: 메뉴는 바꾸지 않는다.
 - **가격 충돌(`price_conflict`)을 바로잡기**: 처리 방식은 옵션을 받지 않는다. 버린 가격(`discardedOptions`)이 맞으면, 운영자가 먼저 직접 수정(3.14.4, operator도 호출할 수 있다)으로 항목의 옵션을 고친 뒤 이 확인을 처리한다. 상품에 연결된 항목은 `keep`, 상품 없는 위스키 항목은 연결(`link_existing`, `create_and_link`)로 닫는다. 직접 수정은 옵션을 1~3개만 받으므로(3.14.2), 합쳐서 옵션이 4개 이상인 항목은 그때 3개 이하로 정리한다. 이름은 그대로 보내야 다시 매칭(3.14.4)이 일어나지 않는다.
-- **`mark_as_other`**: 항목의 `kind`를 `other`로 바꾼다. 상품 검색에는 계속 나오지 않는다.
+- **`mark_as_other`**: 항목의 `kind`를 `other`로 바꾼다. 상품 검색에는 계속 나오지 않는다. 분류(`menuCategory`)는 `unknown`이며, 업주나 운영자가 항목 수정(3.14.4)으로 정할 수 있다.
 - 메뉴판의 항목이 바뀌는 처리(연결, `mark_as_other`)는 메뉴판 버전(`menuVersion`)을 1 올린다. 업주가 열어 둔 직접 편집이 바뀐 항목을 보고 다시 판단하게 하기 위해서다. 고객에게 보이는 이름과 가격은 바뀌지 않으므로 `publishedAt`은 바꾸지 않는다. `publishedAt`(고객 검색의 `menuUpdatedAt`)은 판매 정보, 즉 메뉴판의 상품과 가격을 언제 갱신했는지를 나타내고, 연결된 항목의 가격 정보는 실제로 그 시각의 것이기 때문이다. 연결 때 갱신하면 가격은 그대로인데 메뉴가 새로 갱신된 것처럼 보이고, 업주 화면의 "최근 갱신"(3.14.9)도 바뀐다. 그래서 새로 검색에 나오는 항목도 위치 없는 검색에서는 그 메뉴판의 `publishedAt`으로 정렬된다(3.10.2). `keep`과 별칭만 더하는 처리는 버전을 올리지 않는다.
 - 처리가 끝나면 확인은 `resolved`가 되고, 처리 방식, 결과 상품, 처리한 사용자와 시각을 기록한다. 요청 하나는 하나의 트랜잭션이며 실패하면 아무것도 바뀌지 않는다.
 - 검사 순서: 인증(`401`) → operator(`403`) → 요청 형식(`422`) → 확인(`404 MENU_ITEM_CHECK_NOT_FOUND`) → 업장 행 잠금 → 업장 상태(`404 BAR_NOT_FOUND`) → 미완료 작업(`409 ACTIVE_IMPORT_EXISTS`) → 확인 상태(`409 INVALID_CHECK_STATE`) → 처리 방식과 항목(`422 RESOLUTION_NOT_ALLOWED`) → 상품과 브랜드(`422 PRODUCT_NOT_FOUND`, `PRODUCT_INACTIVE`, `BRAND_NOT_FOUND`, `409 DUPLICATE_*`).
@@ -4647,6 +4725,9 @@ HTTP 요청 자체는 성공했지만 비동기 작업이 최종 실패한 경�
           "sourceBox": [62, 418, 931, 447],
           "extractedLineType": "product",
           "extractedKind": "whisky",
+          "extractedMenuCategory": "whisky",
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": "exact_match",
@@ -4763,6 +4844,7 @@ HTTP 요청 자체는 성공했지만 비동기 작업이 최종 실패한 경�
 - `imageUrl`은 짧은 만료 시간을 가진 서명 URL이다. `imageUrlExpiresAt`이 만료 시각이며, 만료되지 않는 URL(로컬 저장소)이면 `null`이다. 만료되었거나 이미지 로딩이 `403`으로 실패하면 프론트엔드는 같은 `GET /api/menu-imports/{menuImportId}`를 다시 호출해 새 URL을 받는다. 다시 호출해도 `reviewVersion`이 같으면 검수 데이터는 바뀌지 않으므로 사용자가 입력 중인 결정을 유지한다.
 - `extractedLineType`은 AI의 최초 분류이며 검수 후에도 변경되지 않는다.
 - `extractedKind`는 AI가 판단한 메뉴 종류(2.3의 `MenuItemKind`)다. `extractedLineType = product`인 줄은 `whisky` 또는 `other`이고, 비상품 줄은 `null`이다. AI가 종류를 돌려주지 않으면 `whisky`로 본다. 검수 후에도 변경되지 않는다.
+- `extractedMenuCategory`, `extractedMenuSubtype`, `extractedGlass`는 AI가 판단한 메뉴 분류(2.3)다. `extractedKind = whisky`인 줄은 `whisky`, `null`, `null`이고, `extractedKind = other`인 줄은 AI가 답한 분류이며 답하지 않았거나 2.3에 없는 값이면 `unknown`이다. 비상품 줄은 셋 다 `null`이다. 검수 후에도 변경되지 않는다. 프론트엔드는 `publish_without_product`(8.10)의 분류 기본값으로 쓴다.
 - `extractedKind = other`인 줄(진토닉, 콜라, 안주 등)은 상품 매칭을 하지 않는다. `initialResolutionStatus`, `proposedProductId`, `newProductDraft`는 `null`이고 `candidates`는 `[]`다. 프론트엔드는 이 줄을 "그 외 메뉴"로 묶어 보여 주고, 기본 결정을 `publish_without_product`(`kind = other`, 8.10)로 둔다. 업주가 위스키로 다시 분류하면 상품 검색(7)으로 고르거나 `kind = whisky`로 상품 없이 게시한다. 이때 서버가 그 이름으로 매칭한다(8.11).
 - `correctedLineType`은 운영자가 최초 분류를 바꾼 경우에만 값이 있고, 그대로 승인한 경우 `null`이다.
 - `effectiveLineType`은 `correctedLineType ?? extractedLineType`으로 계산한 현재 검수 기준 역할이다.
@@ -4876,6 +4958,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "section_header",
           "extractedKind": null,
+          "extractedMenuCategory": null,
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "section_header",
           "initialResolutionStatus": null,
@@ -4897,6 +4982,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "product",
           "extractedKind": "whisky",
+          "extractedMenuCategory": "whisky",
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": "exact_match",
@@ -4948,6 +5036,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "product",
           "extractedKind": "whisky",
+          "extractedMenuCategory": "whisky",
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": "ambiguous",
@@ -4992,6 +5083,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "product",
           "extractedKind": "whisky",
+          "extractedMenuCategory": "whisky",
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": "unmatched",
@@ -5029,6 +5123,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "product",
           "extractedKind": "whisky",
+          "extractedMenuCategory": "whisky",
+          "extractedMenuSubtype": null,
+          "extractedGlass": null,
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": "exact_match",
@@ -5073,6 +5170,9 @@ operator와 작업 대상 업장의 현재 업주가 호출할 수 있다. 요�
           "sourceBox": null,
           "extractedLineType": "product",
           "extractedKind": "other",
+          "extractedMenuCategory": "cocktail",
+          "extractedMenuSubtype": null,
+          "extractedGlass": "highball",
           "correctedLineType": null,
           "effectiveLineType": "product",
           "initialResolutionStatus": null,
@@ -5468,6 +5568,9 @@ Content-Type: application/json
 | 필드 | 필수 | 규칙 |
 |---|---|---|
 | `kind` | 예 | `MenuItemKind`(2.3). `whisky`이면 운영자의 연결을 기다리는 위스키, `other`이면 위스키가 아닌 메뉴다 |
+| `menuCategory` | 아니오 | `MenuCategory`(2.3) 중 `whisky`를 뺀 값. `kind = other`일 때의 분류다. 없거나 `null`이면 그 줄의 AI 분류(5.4의 `extractedMenuCategory`, `extractedMenuSubtype`, `extractedGlass`)로 게시한다(8.10) |
+| `menuSubtype` | 아니오 | `MenuSubtype`(2.3). `menuCategory = spirit`일 때만 쓴다 |
+| `glass` | 아니오 | `Glass`(2.3). `menuCategory = cocktail`일 때만 쓴다 |
 
 `changeDecisions[]`는 `changeId`(필수)와 `decision`(`apply` 또는 `ignore`, 필수)이다. `reviewVersion`은 1 이상 정수다. 추출 항목에 연결된 변경(`extractedItemIds`가 빈 배열이 아닌 변경)은 그 줄 중 하나라도 메뉴 항목으로 게시할 때(`select_existing_product`, `create_product`, `publish_without_product`)만 `apply`할 수 있다(8.7).
 
@@ -5895,6 +5998,9 @@ HTTP/1.1 200 OK
 - `kind = whisky`인 항목은 메뉴판에 바로 보이지만, 운영자가 상품에 연결하기 전까지 고객 검색과 인기 위스키에 나오지 않는다(3.9, 3.10.2). 반영과 같은 트랜잭션에서 운영자 확인(3.18, 사유 `unlinked`)을 만든다. `kind = other`인 항목은 상품에 연결하지 않으며 메뉴판에만 보인다.
 - 추출 항목에는 `selected_product_id = null`로 저장한다. `finalLineType`이 `product`이므로 `confirm_non_product`와 구분된다. `selectedMatchMethod`와 `matchConfidence`도 `null`이다.
 - 검수자가 보낸 `kind`가 그 줄의 `extractedKind`와 다르면 추출 항목의 `corrected_kind`에 저장하고, 같으면 `null`로 둔다(`correctedLineType`과 같은 규칙). AI의 위스키와 비위스키 분류가 맞았는지 나중에 평가하기 위해서다. 메뉴 항목의 `kind`는 다음 검수나 운영자 처리로 바뀔 수 있으므로 이 평가에 쓸 수 없다. 상품에 연결해 게시한 줄(`select_existing_product`, `create_product`)의 최종 종류는 `whisky`로 본다.
+- `kind = other`로 게시하는 항목의 분류(2.3)는 검수자가 보낸 `menuCategory`, `menuSubtype`, `glass`다. `menuCategory`가 없거나 `null`이면 그 줄의 AI 분류를 쓴다. 이 필드를 모르는 클라이언트가 게시해도 AI 분류가 메뉴에 반영되게 하기 위해서다. `menuCategory = unknown`을 보내면 분류 없이 게시한다. `kind = whisky`로 게시하면 분류를 저장하지 않는다.
+- 이름 키가 같은 미연결 항목을 갱신할 때, 이번 줄의 분류가 `unknown`이면 항목에 이미 있는 분류를 그대로 둔다. AI가 분류하지 못한 사진을 다시 올려도 이미 정한 분류가 지워지지 않게 하기 위해서다. 분류만 다른 줄은 메뉴 변경(`proposedChanges`)으로 보지 않으며, 게시하면 항목의 분류만 바뀐다.
+- 검수자가 고친 분류는 추출 항목에 따로 저장하지 않는다(`corrected_kind`와 달리). AI 분류의 평가는 `ai/`의 정답 데이터로 한다.
 - 반영 응답의 `result`는 다른 항목과 같이 센다. `createdProducts`에는 세지 않는다.
 
 AI가 위스키가 아닌 메뉴로 분류한 줄(5.4의 `extractedKind = other`)은 보통 `kind = other`로 이 결정을 보낸다. 반대로 AI가 위스키로 분류한 줄도 업주가 위스키가 아닌 메뉴로 바꿔 `kind = other`로 보낼 수 있다.
@@ -5946,6 +6052,7 @@ AI가 위스키가 아닌 메뉴로 분류한 줄(5.4의 `extractedKind = other`
 
 - 항목의 메뉴판 이름과 위치는 메뉴 순서(사진 순서, 그 안의 줄 순서)에서 첫 줄의 것이다.
 - 상품 없이 게시하는 줄끼리 `kind`가 다르면, 하나라도 `whisky`인 묶음은 `whisky`로 게시한다. 모두 `other`일 때만 `other`다. 사진 순서에 따라 고객 검색 대상이 달라지지 않게 하고, 잘못 묶였어도 운영자 확인(`unlinked`)에서 운영자가 `mark_as_other`(3.18.3)로 바로잡을 수 있게 하기 위해서다. 프론트엔드는 서버의 이름 키 묶음을 미리 알 수 없으므로 이 경우를 오류로 거부하지 않는다.
+- `other`로 게시하는 묶음의 분류(`menuCategory`, `menuSubtype`, `glass`)는 메뉴 순서에서 분류가 `unknown`이 아닌 첫 줄의 것이다.
 - 옵션은 첫 줄의 옵션, 그다음 줄의 옵션 순서로 이어 붙인다.
 - 표기(`optionLabel`)와 용량(`pourMl`)이 같고 가격도 같은 옵션은 하나만 남긴다(같은 메뉴판을 두 번 찍은 경우).
 - 합친 옵션은 3개를 넘을 수 있다. 검수 반영에는 옵션 개수 제한이 없다(3.14.2).

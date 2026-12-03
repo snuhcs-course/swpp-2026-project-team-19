@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -26,6 +27,20 @@ class MenuOptionResponse(BaseModel):
     sortOrder: int = Field(description="Options are returned in this order")
 
 
+# What a menu item is, for the menu tabs (spec 2.3). `whisky` exactly when `kind` is whisky.
+MenuCategory = Literal["whisky", "spirit", "beer", "wine", "sake", "cocktail", "food", "unknown"]
+# The categories a request may give a non-whisky item.
+OtherMenuCategory = Literal["spirit", "beer", "wine", "sake", "cocktail", "food", "unknown"]
+MenuSubtype = Literal["brandy", "gin", "rum", "vodka", "tequila", "other"]
+Glass = Literal["rock", "highball", "martini", "coupe", "margarita", "mule", "wine", "tiki"]
+
+MENU_CATEGORY_INPUT = (
+    "What a non-whisky item is (spec 2.3). Used only with `kind = other`; null leaves it to the server"
+)
+MENU_SUBTYPE_INPUT = "The spirit's subtype; kept only with `menuCategory = spirit`, where null means `other`"
+GLASS_INPUT = "The cocktail's glass, for its icon; kept only with `menuCategory = cocktail`"
+
+
 class MenuItemResponse(BaseModel):
     menuBoardEntryId: UUID
     barMenuItemId: UUID = Field(description="Stable id of the item; manual edits address items by it")
@@ -39,6 +54,17 @@ class MenuItemResponse(BaseModel):
     category: str | None = Field(description='Product category, e.g. "whisky"; null when unlinked')
     kind: MenuItemKind = Field(
         description="whisky, or other for a non-whisky menu (spec 2.3). An item with a product is always whisky"
+    )
+    menuCategory: MenuCategory = Field(
+        description="What the item is, for the menu tabs (spec 2.3): `whisky` exactly when `kind` is whisky; "
+        "a non-whisky item is spirit, beer, wine, sake, cocktail or food, or `unknown` when nobody said"
+    )
+    menuSubtype: MenuSubtype | None = Field(
+        description="brandy, gin, rum, vodka, tequila or other; set exactly when `menuCategory` is spirit"
+    )
+    glass: Glass | None = Field(
+        description="The glass a cocktail is served in, for its icon; null when not known and for anything "
+        "but a cocktail"
     )
     displayName: str = Field(description="Name as written on the bar's menu, not the canonical product name")
     sortOrder: int = Field(description="Items are returned in this order")

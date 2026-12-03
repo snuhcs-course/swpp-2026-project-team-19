@@ -89,7 +89,7 @@ def in_menu_order(items: list[dict[str, Any]], meta: dict[str, Any]) -> tuple[li
     Prompt v2 gives the whisky lines as `items` and the other lines in the meta as `otherItems`,
     each numbered from 1, with `menuOrder` saying where a line stands among all of them
     (hybrid_v2.convert_output). This puts them back together: a non-whisky line becomes a product
-    line of kind `other` with its name and price options, the lines are numbered again in menu
+    line of kind `other` with its name, price options and menu type, the lines are numbered again in menu
     order, and `itemSources` is rewritten to the new numbers and gains the other lines' boxes, so
     the review screen shows every line where it is on the photo.
 
@@ -106,6 +106,9 @@ def in_menu_order(items: list[dict[str, Any]], meta: dict[str, Any]) -> tuple[li
         "rawText": other["rawText"], "lineType": "product", "productName": other["rawText"], "brandText": None,
         "ageYears": None, "editionName": None, "abv": None, "options": other["options"], "confidence": None,
         "kind": "other",
+        # What the prompt said the line is (v2.2: eight categories, subtype, glass; v2 and v2.1: cocktail,
+        # food or other, no subtype or glass). Stored with the line as its menu type (API spec 5.4).
+        "menuCategory": other.get("category"), "menuSubtype": other.get("subtype"), "glass": other.get("glass"),
     }, other) for other in others]
     # sorted() is stable: lines without menuOrder keep the order given, after the others
     lines.sort(key=lambda line: (line[1] or {}).get("menuOrder") or float("inf"))

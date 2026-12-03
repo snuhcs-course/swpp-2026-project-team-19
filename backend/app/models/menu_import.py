@@ -30,7 +30,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
 from app.db.base import Base
-from app.models.menu import MenuItemKind, menu_item_kind_enum
+from app.models.menu import MenuItemKind, menu_item_kind_enum, menu_type_checks
 
 
 class ImportStatus(str, Enum):
@@ -227,6 +227,7 @@ class ExtractedItem(Base):
         ),
         Index("ix_extracted_items_extraction_run_id_extracted_line_type", "extraction_run_id", "extracted_line_type"),
         Index("ix_extracted_items_review_status_extraction_confidence", "review_status", "extraction_confidence"),
+        *menu_type_checks("extracted_items", "extracted_"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -247,6 +248,12 @@ class ExtractedItem(Base):
     # The AI's first menu kind for product lines (whisky or other; whisky when the AI gives none), null for
     # non-product lines. Only whisky lines are matched. Never changed by review.
     extracted_kind: Mapped[MenuItemKind | None] = mapped_column(menu_item_kind_enum(), nullable=True)
+    # What the AI said a non-whisky product line is (API spec 2.3, 5.4): its category, the subtype of a
+    # spirit and the glass of a cocktail, as on bar_menu_items. Null when the AI gave none (read as
+    # `unknown`) and for whisky and non-product lines. Never changed by review.
+    extracted_menu_category: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    extracted_menu_subtype: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    extracted_glass: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # The kind the reviewer published when it differs from extracted_kind, like corrected_line_type; a line
     # published with a product counts as whisky (API spec 8.10).
     corrected_kind: Mapped[MenuItemKind | None] = mapped_column(menu_item_kind_enum(), nullable=True)

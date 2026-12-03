@@ -13,6 +13,7 @@ from app.models import (
     MenuItemKind,
     ResolutionStatus,
 )
+from app.schemas.menu import Glass, MenuCategory, MenuSubtype
 from app.schemas.review_draft import ReviewDraft
 from app.schemas.common import UtcDateTime
 
@@ -108,6 +109,15 @@ class ReviewItem(BaseModel):
         description="The AI's menu kind for product lines (spec 2.3): whisky, or other for a non-whisky menu, "
         "which is not matched. Null for non-product lines. Never changed by review"
     )
+    extractedMenuCategory: MenuCategory | None = Field(
+        description="What the AI said the line is (spec 2.3): `whisky` exactly when `extractedKind` is whisky; "
+        "a non-whisky line is spirit, beer, wine, sake, cocktail or food, or `unknown` when the AI gave none. "
+        "Null for non-product lines. Never changed by review"
+    )
+    extractedMenuSubtype: MenuSubtype | None = Field(
+        description="Set exactly when `extractedMenuCategory` is spirit"
+    )
+    extractedGlass: Glass | None = Field(description="The AI's glass of a cocktail line; null when not known")
     correctedLineType: LineType | None = Field(description="Set only when review changed the classification")
     effectiveLineType: LineType = Field(description="correctedLineType ?? extractedLineType; use for display")
     initialResolutionStatus: ResolutionStatus | None = Field(
