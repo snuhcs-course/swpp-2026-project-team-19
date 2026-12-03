@@ -136,3 +136,11 @@ private val menuUpdatedFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd").wit
 /** "메뉴 갱신 2026.11.28" in Seoul time; null for a time the app cannot read. */
 internal fun p18MenuUpdatedText(publishedAt: String): String? =
     runCatching { "메뉴 갱신 " + menuUpdatedFormatter.format(Instant.parse(publishedAt)) }.getOrNull()
+
+/** Whether the option's period discount is on at `now`: from its start up to, not at, its end. */
+internal fun p18DiscountActive(option: BarMenuOptionUiModel, now: Instant): Boolean {
+    val discount = option.discount ?: return false
+    if (option.priceKrw == null) return false
+    return runCatching { now >= Instant.parse(discount.startsAt) && now < Instant.parse(discount.endsAt) }
+        .getOrDefault(false)
+}

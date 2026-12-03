@@ -1,5 +1,9 @@
 package com.zerotoone.bottlemap.ui.customer
 
+import com.zerotoone.bottlemap.network.BarMenuDiscountDto
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -87,6 +91,32 @@ class BarDetailMenuTabsComposeTest {
         show(bar = sampleBar().let { it.copy(items = it.items.filter { item -> item.menuCategory != "food" }) })
         compose.onNodeWithTag("customer-menu-type-FOOD").performClick()
         compose.onNodeWithTag("customer-menu-tab-empty").assertIsDisplayed()
+    }
+
+    @Test fun aDiscountedPriceOnTheBoardsCarriesTheDiscountMark() {
+        val discount = BarMenuDiscountDto(9000, "2000-01-01T00:00:00Z", "2999-01-01T00:00:00Z")
+        val bar = sampleBar().let { bar ->
+            bar.copy(items = bar.items.map { item ->
+                if (item.menuDisplayName !in setOf("하이볼", "하몽 멜론", "감자튀김")) item
+                else item.copy(options = item.options.take(1).map { it.copy(discount = discount) } + item.options.drop(1))
+            })
+        }
+        show(bar = bar)
+        compose.onNodeWithTag("customer-menu-type-COCKTAIL").performClick()
+        compose.onAllNodesWithTag("customer-board-discount", useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithText("9,000원").assertIsDisplayed()
+        compose.onNodeWithTag("customer-menu-type-FOOD").performClick()
+        // One on the single-price line, one on the first option of a menu with two.
+        compose.onAllNodesWithTag("customer-board-discount", useUnmergedTree = true).assertCountEquals(2)
+    }
+
+    @Test fun everyControlOfTheMenuTabTakesTapsOnAtLeast48dp() {
+        show()
+        val tags = listOf("customer-detail-tab-menu", "customer-detail-tab-info", "customer-menu-mode-list",
+            "customer-menu-mode-shelf") + P18MenuTab.entries.map { "customer-menu-type-${it.name}" }
+        tags.forEach { tag ->
+            compose.onNodeWithTag(tag).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        }
     }
 
     @Test fun storeInformationIsItsOwnTab() {

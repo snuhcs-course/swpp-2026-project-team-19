@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -88,7 +89,7 @@ internal fun P18DetailTabs(menuCount:Int,infoSelected:Boolean,onSelect:(Boolean)
         Row(Modifier.fillMaxWidth()) {
             listOf("메뉴 $menuCount" to false,"매장 정보" to true).forEach { (title,info) ->
                 val selected=info==infoSelected
-                Column(Modifier.weight(1f).heightIn(min=44.dp)
+                Column(Modifier.weight(1f).heightIn(min=48.dp)
                     .clickable { onSelect(info) }
                     .semantics { role=Role.Tab; this.selected=selected }
                     .testTag(if(info)"customer-detail-tab-info" else "customer-detail-tab-menu"),
@@ -115,18 +116,22 @@ internal fun P18MenuTypeChips(
         horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         P18MenuTab.entries.forEach { tab ->
             val on=tab==selected
-            Box(Modifier.heightIn(min=36.dp)
+            // The pill is 36dp high; the node that takes the tap is 48dp (DESIGN.md 4).
+            Box(Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
                 .clip(RoundedCornerShape(50))
-                .background(if(on)P18Gold else Color.Transparent)
-                .border(1.dp,if(on)P18Gold else P18Line,RoundedCornerShape(50))
                 .clickable { onSelect(tab) }
                 .semantics { role=Role.Tab; this.selected=on }
-                .padding(horizontal=12.dp)
                 .testTag("customer-menu-type-${tab.name}"),
                 contentAlignment=Alignment.Center) {
-                Text("${tab.title} ${counts[tab] ?: 0}",fontSize=12.sp,maxLines=1,
-                    fontWeight=if(on)FontWeight.Bold else FontWeight.Normal,
-                    color=if(on)BottleMapPalette.onPrimary else P18Text)
+                Box(Modifier.heightIn(min=36.dp)
+                    .background(if(on)P18Gold else Color.Transparent,RoundedCornerShape(50))
+                    .border(1.dp,if(on)P18Gold else P18Line,RoundedCornerShape(50))
+                    .padding(horizontal=12.dp),
+                    contentAlignment=Alignment.Center) {
+                    Text("${tab.title} ${counts[tab] ?: 0}",fontSize=12.sp,maxLines=1,
+                        fontWeight=if(on)FontWeight.Bold else FontWeight.Normal,
+                        color=if(on)BottleMapPalette.onPrimary else P18Text)
+                }
             }
         }
     }
@@ -135,19 +140,25 @@ internal fun P18MenuTypeChips(
 /** List | back bar, for the two bottle tabs. */
 @Composable
 internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
-    Row(Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp,P18Line,RoundedCornerShape(8.dp))) {
+    // Each half is drawn 40 x 36dp inside a 48 x 48dp node that takes the tap (DESIGN.md 4).
+    Row {
         listOf(false,true).forEach { shelf ->
             val on=shelf==shelfMode
             val tint=if(on)BottleMapPalette.onPrimary else P18Text
-            Box(Modifier.size(width=40.dp,height=36.dp)
-                .background(if(on)P18Gold else Color.Transparent)
+            val corner=if(shelf)RoundedCornerShape(topEnd=8.dp,bottomEnd=8.dp)
+                else RoundedCornerShape(topStart=8.dp,bottomStart=8.dp)
+            Box(Modifier.size(48.dp)
                 .clickable { onSelect(shelf) }
                 .semantics {
                     contentDescription=if(shelf)"선반으로 보기" else "목록으로 보기"
                     role=Role.RadioButton; selected=on
                 }
                 .testTag(if(shelf)"customer-menu-mode-shelf" else "customer-menu-mode-list"),
-                contentAlignment=Alignment.Center) {
+                contentAlignment=if(shelf)Alignment.CenterStart else Alignment.CenterEnd) {
+                Box(Modifier.size(width=40.dp,height=36.dp)
+                    .background(if(on)P18Gold else Color.Transparent,corner)
+                    .border(1.dp,if(on)P18Gold else P18Line,corner),
+                    contentAlignment=Alignment.Center) {
                 Canvas(Modifier.size(16.dp)) {
                     val u=size.width/16f
                     val w=1.6f*u
@@ -161,6 +172,7 @@ internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
                     } else listOf(4f,8f,12f).forEach { y ->
                         drawLine(tint,Offset(2*u,y*u),Offset(14*u,y*u),w,StrokeCap.Round)
                     }
+                }
                 }
             }
         }
@@ -359,6 +371,21 @@ internal fun P18MenuList(
 
 // ---- cocktails ----
 
+/**
+ * The mark of a price that is a period discount right now (API spec 3.9: the discounted price is
+ * shown with a sign that it is one), as on the menu list rows.
+ */
+@Composable
+private fun P18BoardDiscountBadge(option:BarMenuOptionUiModel,now:ZonedDateTime) {
+    if(!p18DiscountActive(option,now.toInstant())) return
+    Box(Modifier.background(BottleMapPalette.primaryContainer,RoundedCornerShape(3.dp))
+        .border(1.dp,P18Gold,RoundedCornerShape(3.dp))
+        .padding(horizontal=3.dp,vertical=2.dp)
+        .testTag("customer-board-discount")) {
+        Text("할인",color=BottleMapPalette.onPrimaryContainer,fontSize=9.sp,lineHeight=10.sp,maxLines=1)
+    }
+}
+
 private fun boardPrice(option:BarMenuOptionUiModel,now:ZonedDateTime):String =
     option.priceKrw?.let {
         NumberFormat.getIntegerInstance(Locale.KOREA)
@@ -401,9 +428,13 @@ private fun P18CocktailBlock(item:BarMenuItemUiModel,now:ZonedDateTime,modifier:
             Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.End) {
                 item.options.forEach { option ->
                     val label=p18BoardOptionLabel(option)
-                    Text((if(label.isEmpty())"" else "$label  ")+boardPrice(option,now)+"원",
-                        color=text,fontSize=12.sp,lineHeight=16.sp,
-                        fontWeight=FontWeight.Medium,maxLines=1)
+                    Row(verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        P18BoardDiscountBadge(option,now)
+                        Text((if(label.isEmpty())"" else "$label  ")+boardPrice(option,now)+"원",
+                            color=text,fontSize=12.sp,lineHeight=16.sp,
+                            fontWeight=FontWeight.Medium,maxLines=1)
+                    }
                 }
                 if(item.options.isEmpty()) Text("가격 없음",color=P18Muted,fontSize=12.sp)
             }
@@ -538,9 +569,7 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
                             fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Bold)
                         if(item.soldOut) P18SoldOutBadge()
                     }
-                    if(single) Text(boardPrice(item.options.single(),now),color=text,
-                        fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,
-                        modifier=Modifier.background(P18Surface).padding(start=6.dp))
+                    if(single) P18BoardPrice(item.options.single(),now,text)
                 }
                 if(!single) item.options.forEach { option ->
                     Box(Modifier.padding(start=12.dp)) {
@@ -549,9 +578,7 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
                                 maxLines=1,overflow=TextOverflow.Ellipsis,
                                 modifier=Modifier.weight(1f,fill=false).background(P18Surface)
                                     .padding(end=6.dp))
-                            Text(boardPrice(option,now),color=text,fontSize=13.sp,
-                                fontWeight=FontWeight.Bold,maxLines=1,
-                                modifier=Modifier.background(P18Surface).padding(start=6.dp))
+                            P18BoardPrice(option,now,text)
                         }
                     }
                 }
@@ -559,6 +586,17 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
                     modifier=Modifier.padding(start=12.dp))
             }
         }
+    }
+}
+
+/** The price at the right end of a board line, with the discount mark before it when one is on. */
+@Composable
+private fun P18BoardPrice(option:BarMenuOptionUiModel,now:ZonedDateTime,color:Color) {
+    Row(Modifier.background(P18Surface).padding(start=6.dp),
+        verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        P18BoardDiscountBadge(option,now)
+        Text(boardPrice(option,now),color=color,fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1)
     }
 }
 
