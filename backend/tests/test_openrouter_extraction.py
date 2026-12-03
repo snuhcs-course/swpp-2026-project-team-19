@@ -939,6 +939,23 @@ def test_the_v2_2_adapter_stores_every_category_but_whisky_as_kind_other(extract
     assert [o["category"] for o in result.raw_output["otherItems"]] == ["cocktail", "food", "wine"]
 
 
+def test_a_v2_2_subtype_or_glass_that_does_not_fit_the_category_is_stored_as_null(extractor):
+    # The schema checks each field alone. The category decides; the photo is not failed for it.
+    rows = json.loads(json.dumps(V2_2_OUTPUT))["items"]
+    rows[2].update(category="beer", subtype="gin", glass="highball")  # the highball line
+    rows[3].update(category="spirit", subtype="gin", glass="rock")  # the food line
+    rows[4].update(category="cocktail", subtype="wine", glass="wine")  # the wine line, glass row
+    rows[5].update(category="cocktail", subtype="wine", glass="wine")  # and its bottle row
+    extractor.route = replace(ROUTE, prompt="v2.2")
+    extractor.http.answers = [ok(json.dumps({"items": rows}))]
+
+    result = extractor.extract(jpeg(), "image/jpeg", None)
+
+    assert [(o["category"], o["subtype"], o["glass"]) for o in result.raw_output["otherItems"]] == [
+        ("beer", None, None), ("spirit", "gin", None), ("cocktail", None, "wine")]
+    assert result.raw_output["rawOutput"]["items"][2]["subtype"] == "gin"  # what the model said is kept
+
+
 def test_the_adapter_keeps_one_breaker_for_all_photos(extractor):
     extractor.http.answers = [failed(402)]
 
