@@ -8,6 +8,12 @@ import org.junit.Test
 
 /** 최종 확인 (시안 12): what the menu board shows of the reviewed state. */
 class FinalCheckRulesTest {
+    @Test fun aGlassFilledWithTheDefaultPourIsNamedByTheSizeItIsPublishedWith() {
+        assertEquals("30ml", FinalCheckRules.optionName(
+            ReviewOption(30.0, 9000.0, label = "잔", volumeFromDefault = true)))
+        assertEquals("잔", FinalCheckRules.optionName(ReviewOption(Double.NaN, 9000.0, label = "잔")))
+    }
+
     /** A line as the server review loads it: every product line is `required` (LivePhotoReviewMapping). */
     private fun whisky(id: String, photo: Int = 1, line: Int = 1, price: Double = 12000.0, linked: Boolean = true,
         options: List<ReviewOption> = emptyList()) = ReviewItem(
