@@ -26,6 +26,7 @@ import com.zerotoone.bottlemap.ui.common.BmLineIconId
 import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** The two bottom tabs of UX v18. Each tab is a nested graph with its own back stack. */
 enum class MainTab(val graphRoute: String, val label: String, val icon: BmLineIconId) {
@@ -97,7 +98,7 @@ internal fun BottomTabs(selected: MainTab, onSelect: (MainTab) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
                 BmLineIcon(tab.icon, 21.dp, color)
-                Text(tab.label, style = uxText(11f, 400, color))
+                Text(tab.label, style = uxText(BottleMapTextSize.caption.value, 400, color))
             }
         }
     }

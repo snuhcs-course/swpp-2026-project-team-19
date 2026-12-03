@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -240,6 +242,9 @@ fun OwnerTimeWheel(
                                 }
                                 next?.let { (h, m) -> onTimeChange(h, m) }
                             }
+                            // Each value is a 48dp row to tap, with its text centred vertically.
+                            .heightIn(min = BottleMapSizes.minTouchTarget)
+                            .wrapContentHeight(Alignment.CenterVertically)
                             .padding(BottleMapSpacing.xs),
                     )
                 }

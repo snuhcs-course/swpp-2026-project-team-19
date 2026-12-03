@@ -63,6 +63,7 @@ import com.zerotoone.bottlemap.ui.owner.MenuPhotoProcessingIllustration
 import com.zerotoone.bottlemap.ui.owner.MenuPhotoSteps
 import com.zerotoone.bottlemap.ui.owner.V4Toolbar
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -360,10 +361,10 @@ private fun DefaultPourPanel(s: PhotoReviewState, vm: PhotoReviewViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             ReviewField(s.draftDefaultPourText, vm::typeDefaultPour,
                 Modifier.width(85.dp).testTag("review-default-pour-input"), placeholder = "예: 30", fontSize = BottleMapTextSize.legacyInput14.value,
-                minHeight = 44.dp, radius = 9.dp, paddingStart = 10.dp, paddingEnd = 10.dp,
+                radius = 9.dp, paddingStart = 10.dp, paddingEnd = 10.dp,
                 keyboardType = KeyboardType.Number, onImeAction = { vm.saveDefaultPour(s.draftDefaultPourText) })
             Text("ml", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.sub))
-            Box(Modifier.heightIn(min = 44.dp).background(UxColor.gold, RoundedCornerShape(9.dp))
+            Box(Modifier.heightIn(min = BottleMapSizes.minTouchTarget).background(UxColor.gold, RoundedCornerShape(9.dp))
                 .quietClick(enabled = !saving) { vm.saveDefaultPour(s.draftDefaultPourText) }
                 .padding(horizontal = 14.dp, vertical = 8.dp).testTag("review-default-pour-save"),
                 contentAlignment = Alignment.Center) {
@@ -533,7 +534,7 @@ private fun SourcePhotoModal(s: PhotoReviewState, modal: ReviewModal, vm: PhotoR
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(if (hasBox) "${photo}번째 장 ${line}번째 줄" else "${photo}번째 장", style = uxText(BottleMapTextSize.legacyTopBarTitle16.value, 760),
                     modifier = Modifier.weight(1f))
-                Box(Modifier.size(44.dp).quietClick(onClick = vm::dismissModal)
+                Box(Modifier.size(BottleMapSizes.minTouchTarget).quietClick(onClick = vm::dismissModal)
                     .semantics { contentDescription = "닫기" }.testTag("review-photo-close"),
                     contentAlignment = Alignment.Center) {
                     BmLineIcon(BmLineIconId.CLOSE, 22.dp, UxColor.text)
