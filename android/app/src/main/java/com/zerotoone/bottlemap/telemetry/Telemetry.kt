@@ -18,7 +18,7 @@ object AppTelemetry {
 
 /** Only enum/Boolean/bucket values can cross the collection boundary. */
 sealed interface TelemetryEvent {
-    data class SearchCompleted(val kind: SearchKind, val hasResults: Boolean) : TelemetryEvent
+    data class SearchCompleted(val kind: SearchKind, val result: SearchResult, val startsEpisode: Boolean) : TelemetryEvent
     data class BarDetailOpened(val source: DetailSource, val secondsSinceSearch: SearchTime? = null) : TelemetryEvent
     data class MenuImportStarted(val source: ImportSource, val photos: PhotoCount) : TelemetryEvent
     data class MenuImportFailed(val stage: ImportStage, val errorCode: ErrorCode) : TelemetryEvent
@@ -35,6 +35,23 @@ sealed interface TelemetryEvent {
 }
 
 enum class SearchKind { PRODUCT, BRAND, BAR_NAME }
+
+/** Beta plan 4.2: why a product or brand search did or did not find a bar. */
+enum class SearchResult { FOUND, SOLD_OUT_ONLY, NO_BAR, NO_PRODUCT;
+    companion object {
+        /**
+         * Spec 3.10: `resultCount` counts only bars selling the product, and sold-out rows come only
+         * with `includeSoldOut = true`. A brand is found when any of its products has a selling bar.
+         * No matched product (`matchType = none`) means the whisky is not in the catalogue.
+         */
+        fun of(response: com.zerotoone.bottlemap.network.SearchBarsResponseDto) = when {
+            response.matchedProducts.any { it.resultCount > 0 } || response.items.any { !it.soldOut } -> FOUND
+            response.items.any { it.soldOut } -> SOLD_OUT_ONLY
+            response.matchedProducts.isEmpty() -> NO_PRODUCT
+            else -> NO_BAR
+        }
+    }
+}
 enum class DetailSource { SEARCH, NEARBY, MAP, POPULAR }
 enum class ImportSource { CAMERA, GALLERY, PDF }
 enum class ImportStage { UPLOAD, EXTRACTION }
@@ -146,19 +163,50 @@ enum class ScreenRoute(val template: String) {
     }
 }
 
-/** Ephemeral timings only; no query, ID or coordinates, never persisted across process death. */
+/**
+ * Beta plan 4.2 search episode. A product or brand search opens an episode when none is open; later
+ * searches join it. The first bar page opened from a search gets the time since the episode's first
+ * search and ends the episode; bar pages opened from popular, map or nearby leave it open. 30 minutes
+ * in the background also ends it. Ephemeral timings only; no query, ID or coordinates, never
+ * persisted across process death.
+ */
 class DiscoveryJourney(private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     private var source = DetailSource.SEARCH
-    private var searchedAt: Long? = null
-    fun searched(popular: Boolean = false, startedAt: Long = clock()) {
-        source = if (popular) DetailSource.POPULAR else DetailSource.SEARCH
-        searchedAt = if (popular) null else startedAt
+    private var episodeStartedAt: Long? = null
+    private var backgroundedAt: Pair<Long, Long>? = null
+
+    /** A completed product or brand search. Returns whether it starts a search episode. */
+    fun searched(startedAt: Long = clock()): Boolean {
+        source = DetailSource.SEARCH
+        if (episodeStartedAt != null) return false
+        episodeStartedAt = startedAt
+        return true
     }
+    fun openingSearchResult() { source = DetailSource.SEARCH }
+    fun openingPopular() { source = DetailSource.POPULAR }
     fun fromMap(nearby: Boolean = false) {
         source = if (nearby) DetailSource.NEARBY else DetailSource.MAP
-        searchedAt = null
     }
-    fun detailOpened() = TelemetryEvent.BarDetailOpened(source,
-        if (source == DetailSource.SEARCH) searchedAt?.let { SearchTime.fromMillis((clock() - it).coerceAtLeast(0)) } else null)
+    fun detailOpened(): TelemetryEvent.BarDetailOpened {
+        val startedAt = episodeStartedAt.takeIf { source == DetailSource.SEARCH }
+        if (startedAt != null) episodeStartedAt = null
+        return TelemetryEvent.BarDetailOpened(source,
+            startedAt?.let { SearchTime.fromMillis((clock() - it).coerceAtLeast(0)) })
+    }
+
+    /**
+     * [realtime] must include deep sleep (SystemClock.elapsedRealtime), because [clock] may stop
+     * while the phone sleeps. Time asleep in a short background is added to the open episode.
+     */
+    fun backgrounded(realtime: Long) { backgroundedAt = realtime to clock() }
+    fun foregrounded(realtime: Long) {
+        val (realAt, clockAt) = backgroundedAt ?: return
+        backgroundedAt = null
+        val away = realtime - realAt
+        val started = episodeStartedAt ?: return
+        episodeStartedAt = if (away >= EPISODE_BACKGROUND_LIMIT_MS) null
+            else started - (away - (clock() - clockAt)).coerceAtLeast(0)
+    }
+    companion object { const val EPISODE_BACKGROUND_LIMIT_MS = 30 * 60_000L }
 }
 object AppDiscoveryJourney { val current = DiscoveryJourney() }

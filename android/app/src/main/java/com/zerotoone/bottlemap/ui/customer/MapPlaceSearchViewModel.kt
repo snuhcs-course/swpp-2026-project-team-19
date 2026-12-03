@@ -65,7 +65,9 @@ class MapPlaceSearchViewModel(
                 val places = sanitizePlaces(source.search(query))
                 if (version == generation) {
                     _state.value = MapPlaceSearchState.Results(places)
-                    telemetry.log(TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME, places.any { it.barId != null }))
+                    telemetry.log(TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,
+                        if (places.any { it.barId != null }) SearchResult.FOUND else SearchResult.NO_BAR,
+                        startsEpisode = false))
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled

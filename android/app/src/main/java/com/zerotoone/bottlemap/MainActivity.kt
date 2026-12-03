@@ -29,12 +29,14 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapLightColors
 import com.zerotoone.bottlemap.ui.theme.LocalBottleMapColors
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.zerotoone.bottlemap.telemetry.AppDiscoveryJourney
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -66,6 +68,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // The app has one Activity, so its start and stop mark the app's foreground and background
+    // for the search episode's 30-minute limit (beta plan 4.2).
+    override fun onStart() {
+        super.onStart()
+        AppDiscoveryJourney.current.foregrounded(SystemClock.elapsedRealtime())
+    }
+
+    override fun onStop() {
+        AppDiscoveryJourney.current.backgrounded(SystemClock.elapsedRealtime())
+        super.onStop()
     }
 }
 

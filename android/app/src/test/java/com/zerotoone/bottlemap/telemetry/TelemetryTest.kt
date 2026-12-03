@@ -47,9 +47,61 @@ class TelemetryTest {
         val journey = DiscoveryJourney { now }
         journey.searched(); now += 60_000
         assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.SEARCH, SearchTime.FROM_60_TO_180), journey.detailOpened())
+        journey.searched()
         journey.fromMap(); assertNull(journey.detailOpened().secondsSinceSearch)
-        journey.searched(popular=true); assertNull(journey.detailOpened().secondsSinceSearch)
+        journey.openingPopular(); assertNull(journey.detailOpened().secondsSinceSearch)
         assertNull(DiscoveryJourney { now }.detailOpened().secondsSinceSearch)
+    }
+    @Test fun searchEpisodeKeepsItsFirstSearchTimeAndEndsAtTheFirstBarFromASearch() {
+        var now = 0L
+        val journey = DiscoveryJourney { now }
+        assertTrue(journey.searched(startedAt = 0))
+        now = 50_000; assertFalse(journey.searched(startedAt = 50_000))
+        // Bars from the map, nearby or popular leave the episode open.
+        journey.fromMap(nearby = true); assertNull(journey.detailOpened().secondsSinceSearch)
+        journey.openingPopular(); assertNull(journey.detailOpened().secondsSinceSearch)
+        now = 70_000; journey.openingSearchResult()
+        assertEquals(SearchTime.FROM_60_TO_180, journey.detailOpened().secondsSinceSearch)
+        // Comparing more bars from the same results is not timed again.
+        journey.openingSearchResult()
+        assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.SEARCH, null), journey.detailOpened())
+        assertTrue(journey.searched(startedAt = 80_000))
+        now = 85_000; assertEquals(SearchTime.UNDER_30, journey.detailOpened().secondsSinceSearch)
+    }
+    @Test fun thirtyMinutesInTheBackgroundEndTheEpisodeAndSleepCountsTowardItsTime() {
+        var now = 0L
+        val journey = DiscoveryJourney { now }
+        journey.foregrounded(realtime = 5)
+        journey.searched(startedAt = 0)
+        journey.backgrounded(realtime = 1_000_000)
+        now = 10_000; journey.foregrounded(realtime = 1_000_000 + DiscoveryJourney.EPISODE_BACKGROUND_LIMIT_MS)
+        assertNull(journey.detailOpened().secondsSinceSearch)
+        assertTrue(journey.searched(startedAt = 10_000))
+
+        // 29 minutes away, of which the monotonic clock saw only 10 s because the phone slept.
+        journey.backgrounded(realtime = 0)
+        now = 20_000; journey.foregrounded(realtime = 29 * 60_000L)
+        assertFalse(journey.searched(startedAt = 20_000))
+        assertEquals(SearchTime.FROM_180, journey.detailOpened().secondsSinceSearch)
+
+        // A short background with no sleep does not change the time.
+        assertTrue(journey.searched(startedAt = 20_000))
+        journey.backgrounded(realtime = 0); now = 30_000; journey.foregrounded(realtime = 10_000)
+        assertEquals(SearchTime.UNDER_30, journey.detailOpened().secondsSinceSearch)
+    }
+    @Test fun searchResultSeparatesSoldOutOnlyNoBarAndUnknownProducts() {
+        fun product(count: Int) = com.zerotoone.bottlemap.network.MatchedProductDto("p", "name", "brand", resultCount = count)
+        fun row(soldOut: Boolean) = com.zerotoone.bottlemap.network.SearchResultDto("bar", "bar", "address", 37.5, 127.0,
+            productId = "p", productDisplayName = "name", menuDisplayName = "name", menuUpdatedAt = "2026-12-01T00:00:00Z", soldOut = soldOut)
+        fun response(type: String, products: List<com.zerotoone.bottlemap.network.MatchedProductDto>,
+                     rows: List<com.zerotoone.bottlemap.network.SearchResultDto> = emptyList()) =
+            com.zerotoone.bottlemap.network.SearchBarsResponseDto("q", type, products, rows, truncated = false)
+        assertEquals(SearchResult.FOUND, SearchResult.of(response("alias_exact", listOf(product(1)), listOf(row(false), row(true)))))
+        // A brand is found when any product has a selling bar, even if the rows were cut by the limit.
+        assertEquals(SearchResult.FOUND, SearchResult.of(response("brand", listOf(product(0), product(2)))))
+        assertEquals(SearchResult.SOLD_OUT_ONLY, SearchResult.of(response("brand", listOf(product(0), product(0)), listOf(row(true)))))
+        assertEquals(SearchResult.NO_BAR, SearchResult.of(response("partial", listOf(product(0)))))
+        assertEquals(SearchResult.NO_PRODUCT, SearchResult.of(response("none", emptyList())))
     }
     @Test fun reviewTimeAndCountBucketsHonorBoundaries() {
         assertEquals(listOf(ReviewTime.UNDER_3, ReviewTime.FROM_3_TO_10, ReviewTime.FROM_10_TO_30, ReviewTime.FROM_30),
@@ -60,8 +112,8 @@ class TelemetryTest {
             listOf(0,1,5,6).map(CheckCount::from))
     }
     @Test fun payloadHasOnlyDocumentedKeysAndNoDurationsForNonSearchDetails() {
-        assertEquals(mapOf("kind" to "brand", "has_results" to "true"),
-            TelemetryEvent.SearchCompleted(SearchKind.BRAND, true).payload().parameters)
+        assertEquals(mapOf("kind" to "brand", "result" to "sold_out_only", "starts_episode" to "true"),
+            TelemetryEvent.SearchCompleted(SearchKind.BRAND, SearchResult.SOLD_OUT_ONLY, true).payload().parameters)
         assertEquals(mapOf("source" to "map"),
             TelemetryEvent.BarDetailOpened(DetailSource.MAP, SearchTime.UNDER_30).payload().parameters)
         assertEquals(mapOf("needed_check" to "1-5", "minutes" to "3-10"),

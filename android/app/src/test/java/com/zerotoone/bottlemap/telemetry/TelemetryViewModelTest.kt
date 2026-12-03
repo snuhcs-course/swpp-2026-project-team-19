@@ -30,13 +30,13 @@ class TelemetryViewModelTest {
                 SearchBarsResponseDto(query, if(productId == null) "brand" else "product",
                     matchedProducts=listOf(MatchedProductDto("product","name","brand",resultCount=1)), truncated=false)
         }
-        val vm = P18SearchViewModel(source, fake)
+        val vm = P18SearchViewModel(source, fake, DiscoveryJourney())
         vm.load("private query",null,"input"); advanceUntilIdle()
         vm.load("private query",null,"input"); advanceUntilIdle()
         vm.load(null,"product","input"); advanceUntilIdle()
         vm.setLocation(NearbyCoordinate(37.5,127.0))
         vm.load(null,"product","input",force=true); advanceUntilIdle()
-        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.BRAND,true)),fake.events)
+        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.BRAND,SearchResult.FOUND,true)),fake.events)
     }
     @Test fun emptySearchHasFalseResultsButErrorAndCancelledResponsesAreNotCompleted() = runTest(dispatcher) {
         val fake = FakeTelemetry()
@@ -49,12 +49,34 @@ class TelemetryViewModelTest {
                 return SearchBarsResponseDto(query,"none",truncated=false)
             }
         }
-        val vm = P18SearchViewModel(source,fake)
+        val vm = P18SearchViewModel(source,fake,DiscoveryJourney())
         vm.load("old",null,"input"); runCurrent()
         vm.load("new",null,"input"); runCurrent()
         pending.complete(SearchBarsResponseDto("old","none",truncated=false)); advanceUntilIdle()
         vm.load("failure",null,"input"); advanceUntilIdle()
-        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.PRODUCT,false)),fake.events)
+        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.PRODUCT,SearchResult.NO_PRODUCT,true)),fake.events)
+    }
+    @Test fun mainSearchMatchingOnlyABarNameIsAFoundBarNameSearchOutsideTheEpisode() = runTest(dispatcher) {
+        val fake = FakeTelemetry()
+        val journey = DiscoveryJourney()
+        val source = object: CustomerDiscoverySource {
+            override suspend fun popularProducts(limit:Int):PopularProductsResponseDto = error("unused")
+            override suspend fun searchProduct(query:String?,productId:String?,source:String) = when(query) {
+                "known" -> SearchBarsResponseDto(query,"alias_exact",
+                    matchedProducts=listOf(MatchedProductDto("product","name","brand",resultCount=0)),truncated=false)
+                else -> SearchBarsResponseDto(query,"none",truncated=false)
+            }
+            override suspend fun searchBarNames(query:String) =
+                BarNamesResponseDto(if(query=="bar") listOf(BarNameItemDto("bar-id","bar","address",37.5,127.0,hasOwner=false)) else emptyList(),truncated=false)
+        }
+        P18SearchViewModel(source,fake,journey).load("bar",null,"input"); advanceUntilIdle()
+        P18SearchViewModel(source,fake,journey).load("known",null,"input"); advanceUntilIdle()
+        P18SearchViewModel(source,fake,journey).load("unknown",null,"input"); advanceUntilIdle()
+        P18SearchViewModel(source,fake,journey).load("popular",null,"popular"); advanceUntilIdle()
+        assertEquals(listOf(
+            TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,SearchResult.FOUND,false),
+            TelemetryEvent.SearchCompleted(SearchKind.PRODUCT,SearchResult.NO_BAR,true),
+            TelemetryEvent.SearchCompleted(SearchKind.PRODUCT,SearchResult.NO_PRODUCT,false)),fake.events)
     }
     @Test fun barNameSearchDoesNotCountGenericGeocoderMatchesAsBars() = runTest(dispatcher) {
         val fake=FakeTelemetry()
@@ -65,8 +87,8 @@ class TelemetryViewModelTest {
         val vm=MapPlaceSearchViewModel(source,fake)
         vm.search("generic");advanceUntilIdle()
         vm.search("registered");advanceUntilIdle()
-        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,false),
-            TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,true)),fake.events)
+        assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,SearchResult.NO_BAR,false),
+            TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,SearchResult.FOUND,false)),fake.events)
     }
     @Test fun locationlessCarouselUsesMapAndLocatedCarouselUsesNearby() {
         val journey = DiscoveryJourney()
