@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.zerotoone.bottlemap.data.owner.*
 import com.zerotoone.bottlemap.ui.common.*
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapSpacing
 import java.time.Instant
 import java.time.ZoneOffset
@@ -131,7 +132,7 @@ private fun OwnerQuickCard(
 @Composable
 private fun OwnerManagerFooter(label: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 36.dp).ownerQuietClick(onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget).ownerQuietClick(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
@@ -272,8 +273,9 @@ fun OwnerManagementHomeScreen(
                                                 )
                                                 if (exception != null) {
                                                     Box(
+                                                        // 48dp touch area; the glyph stays where the old 36dp box drew it.
                                                         Modifier.align(Alignment.CenterEnd)
-                                                            .offset(x = 8.dp).size(36.dp)
+                                                            .offset(x = 14.dp).size(BottleMapSizes.minTouchTarget)
                                                             .ownerQuietClick(enabled = !changingException) {
                                                                 changingException=true
                                                                 ownerScope.launch {
@@ -328,7 +330,7 @@ fun OwnerManagementHomeScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(
                                 Modifier.fillMaxWidth().ownerQuietClick(onClick = onMenu)
-                                    .defaultMinSize(minHeight = 40.dp),
+                                    .defaultMinSize(minHeight = BottleMapSizes.minTouchTarget),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
@@ -356,7 +358,7 @@ fun OwnerManagementHomeScreen(
                                 // A short visual pill inside an independently sized hit area
                                 // prevents the border from appearing to touch the gauge.
                                 Box(
-                                    Modifier.heightIn(min = 42.dp)
+                                    Modifier.heightIn(min = BottleMapSizes.minTouchTarget)
                                         .ownerQuietClick(enabled = hasPublishedMenu && !confirmingMenu) {
                                             confirmingMenu=true
                                             ownerScope.launch {
@@ -523,15 +525,16 @@ fun OwnerOperatingQuickScreen(
                         fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp))
                     listOf("open" to "영업 시작", "close" to "영업 종료").forEach { (target, label) ->
                         Row(
-                            Modifier.fillMaxWidth().height(64.dp),
+                            Modifier.fillMaxWidth().heightIn(min = 64.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(label, style = MaterialTheme.typography.bodyMedium)
+                            // 48dp touch area around the unchanged time field frame.
+                            Box(Modifier.heightIn(min = BottleMapSizes.minTouchTarget).ownerQuietClick {
+                                openWheel = if (openWheel == target) "" else target
+                            }, contentAlignment = Alignment.Center) {
                             Surface(
-                                modifier = Modifier.ownerQuietClick {
-                                    openWheel = if (openWheel == target) "" else target
-                                },
                                 shape = RoundedCornerShape(9.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -547,6 +550,7 @@ fun OwnerOperatingQuickScreen(
                                     )
                                     OwnerClockIcon()
                                 }
+                            }
                             }
                         }
                         if (openWheel == target) {

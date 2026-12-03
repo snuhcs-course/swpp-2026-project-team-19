@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -97,7 +97,7 @@ internal fun RegistrationPhoneInput(
         },
         singleLine=true,
         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Phone),
-        modifier=Modifier.fillMaxWidth().height(56.dp).testTag(tag)
+        modifier=Modifier.fillMaxWidth().heightIn(min=56.dp).testTag(tag)
             .background(RegistrationV4.surface,RoundedCornerShape(12.dp))
             .border(1.dp,if(focused)RegistrationV4.primary else RegistrationV4.border,
                 RoundedCornerShape(12.dp))
@@ -105,7 +105,7 @@ internal fun RegistrationPhoneInput(
             .padding(horizontal=16.dp),
         textStyle=TextStyle(color=RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp),
         decorationBox={inner ->
-            Box(Modifier.fillMaxWidth().height(56.dp),contentAlignment=Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().heightIn(min=56.dp),contentAlignment=Alignment.CenterStart) {
                 if(field.text.isEmpty()) androidx.compose.material3.Text(
                     placeholder,color=RegistrationV4.muted,fontSize=BottleMapTextSize.body,lineHeight=24.sp)
                 inner()

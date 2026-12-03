@@ -253,7 +253,7 @@ internal fun RegistrationIntro() {
         .background(RegistrationV4.surface,RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("미리 준비해 주세요",fontSize=BottleMapTextSize.legacyCardTitle14,fontWeight=FontWeight.SemiBold,
-            color=RegistrationV4.text,lineHeight=21.sp)
+            color=RegistrationV4.text,lineHeight=24.sp)
         listOf("document" to "사업자등록증","picture" to "가게 사진 1장",
             "menu" to "메뉴판 사진").forEach { (kind,text)->
             Row(verticalAlignment=Alignment.CenterVertically,
@@ -326,7 +326,7 @@ internal fun RegistrationInput(
                     .padding(horizontal=16.dp),
                 textStyle=TextStyle(color=RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp),
                 decorationBox={inner->
-                    Box(Modifier.fillMaxWidth().height(56.dp),contentAlignment=Alignment.CenterStart) {
+                    Box(Modifier.fillMaxWidth().heightIn(min=56.dp),contentAlignment=Alignment.CenterStart) {
                         if(value.isEmpty())Text(placeholder,color=RegistrationV4.muted,
                             fontSize=BottleMapTextSize.body,lineHeight=24.sp)
                         inner()

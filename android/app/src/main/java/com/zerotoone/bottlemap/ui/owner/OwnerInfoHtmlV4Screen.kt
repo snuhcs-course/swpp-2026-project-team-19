@@ -72,6 +72,7 @@ import com.zerotoone.bottlemap.ui.common.OwnerActionButton
 import com.zerotoone.bottlemap.ui.common.OwnerHeader
 import com.zerotoone.bottlemap.ui.common.OwnerLoading
 import com.zerotoone.bottlemap.ui.common.OwnerTextInput
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapSpacing
 
 /** Baseline suggestions transcribed from the final ACTION_FIRST_v4 HTML, not a server vocabulary. */
@@ -406,7 +407,7 @@ fun OwnerInfoHtmlV4Screen(
                             } finally { saving=false }
                         }
                     }
-                }, modifier = Modifier.fillMaxWidth().height(56.dp)
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     .testTag("owner-info-save"), enabled = validation == null && hasEdits && !saving,
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(

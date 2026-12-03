@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -118,7 +119,7 @@ internal fun OwnerQuickTimeWheel(
                 style = MaterialTheme.typography.labelMedium)
             OutlinedButton(
                 onClick = { onConfirm(draftHour, draftMinute) },
-                modifier = Modifier.fillMaxWidth().height(40.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.secondaryButtonMinHeight),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(8.dp)
             ) { Text("시간 선택 완료", fontWeight = FontWeight.Bold) }
@@ -168,13 +169,13 @@ internal fun OwnerVacationCalendar(
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(
                     onClick = { visibleMonth = month.minusMonths(1).atDay(1).toEpochDay() },
-                    modifier = Modifier.size(36.dp), contentPadding = PaddingValues(0.dp)
+                    modifier = Modifier.size(BottleMapSizes.minTouchTarget), contentPadding = PaddingValues(0.dp)
                 ) { Text("‹", style = MaterialTheme.typography.headlineSmall) }
                 Text("%d년 %d월".format(month.year, month.monthValue),
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 TextButton(
                     onClick = { visibleMonth = month.plusMonths(1).atDay(1).toEpochDay() },
-                    modifier = Modifier.size(36.dp), contentPadding = PaddingValues(0.dp)
+                    modifier = Modifier.size(BottleMapSizes.minTouchTarget), contentPadding = PaddingValues(0.dp)
                 ) { Text("›", style = MaterialTheme.typography.headlineSmall) }
             }
             Row(Modifier.fillMaxWidth()) {
@@ -189,7 +190,8 @@ internal fun OwnerVacationCalendar(
                 Row(Modifier.fillMaxWidth()) {
                     repeat(7) { weekday ->
                         val number = week * 7 + weekday - firstColumn + 1
-                        Box(Modifier.weight(1f).height(40.dp), contentAlignment = Alignment.Center) {
+                        // 48dp tall; the width is the 1/7 column (about 44dp on a 360dp phone).
+                        Box(Modifier.weight(1f).height(BottleMapSizes.minTouchTarget), contentAlignment = Alignment.Center) {
                             if (number in 1..month.lengthOfMonth()) {
                                 val epoch = month.atDay(number).toEpochDay()
                                 val selected = epoch == startDay || epoch == endDay
@@ -233,7 +235,8 @@ internal fun OwnerVacationCalendar(
                     Triple("end", "종료", endDay)
                 ).forEach { (target, label, date) ->
                     Surface(
-                        modifier = Modifier.weight(1f).ownerQuietClick { onSelectTarget(target) },
+                        modifier = Modifier.weight(1f).heightIn(min = BottleMapSizes.minTouchTarget)
+                            .ownerQuietClick { onSelectTarget(target) },
                         shape = RoundedCornerShape(8.dp),
                         color = if (selectedTarget == target)
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
@@ -242,6 +245,7 @@ internal fun OwnerVacationCalendar(
                             BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                         else null
                     ) {
+                        Box(contentAlignment = Alignment.Center) {
                         Text(
                             label + " " + (if (date == Long.MIN_VALUE) "선택"
                                 else LocalDate.ofEpochDay(date)
@@ -251,6 +255,7 @@ internal fun OwnerVacationCalendar(
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1
                         )
+                        }
                     }
                 }
             }
