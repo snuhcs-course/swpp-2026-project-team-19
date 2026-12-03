@@ -46,6 +46,8 @@ internal object ServerReviewDraftCodec {
         },
         existingPriceByProductId = emptyMap(),
         existingServingPricesByProductId = emptyMap(),
+        // Bar-wide and the same on every card: in a draft it would grow as menu items x lines.
+        existingMenuNameByProductId = emptyMap(),
         options = item.options.map(::safeOption),
         preMergeOptions = item.preMergeOptions.map(::safeOption),
         volumeChoices = item.volumeChoices.map(::safeOption),

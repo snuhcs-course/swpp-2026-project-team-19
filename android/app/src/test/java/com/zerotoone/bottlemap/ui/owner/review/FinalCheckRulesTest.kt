@@ -179,6 +179,33 @@ class FinalCheckRulesTest {
         assertTrue(pages[1].others.isEmpty())
     }
 
+    @Test fun aWhiskyTheServerMatchesAgainStandsAloneAndIsCounted() {
+        // API spec 8.11: a corrected name is matched again while publishing, so the line is not
+        // joined with a line that has the same name key now; its product is not known yet.
+        fun house(id: String, line: Int, read: String) = whisky(id, line = line, linked = false, price = 9000.0)
+            .copy(name = "하우스 블렌드", recognizedName = read)
+        val kept = house("a", 1, "하우스 블렌드")
+        // Only spacing or signs differ: the server does not match it again.
+        val spaced = house("b", 2, "하우스  블렌드!")
+        val renamed = house("c", 3, "하우스 블랜디드")
+        val madeWhisky = whisky("d", line = 4, linked = false)
+            .copy(classificationSnapshot = PhotoReviewRules.reclassify(other("x"), 30.0).classificationSnapshot)
+        val pages = pages(kept, spaced, renamed, madeWhisky)
+
+        assertEquals(listOf(listOf("a", "b"), listOf("c"), listOf("d")), pages.single().whisky.map { it.itemIds })
+        assertEquals(listOf(false, true, true), pages.single().whisky.map { it.rematched })
+        assertEquals(2, FinalCheckRules.rematchCount(pages))
+    }
+
+    @Test fun aServingTheMenuKeepsWithoutASizeKeepsItsLabel() {
+        val kept = ReviewPriceCandidate(servingKey = "label:잔", label = "잔", priceKrw = 15000, existing = true)
+        val line = whisky("a", options = emptyList()).copy(linkedProductId = "p", price = 180000.0, bottle = true,
+            recognizedOffers = listOf(RecognizedOffer(bottle = true, priceKrw = 180000)),
+            existingServingPricesByProductId = mapOf("p" to listOf(kept)))
+
+        assertEquals(listOf("Bottle" to 180000.0, "잔" to 15000.0), pages(line).single().whisky.single().prices)
+    }
+
     @Test fun pricesUseThousandsSeparators() {
         assertEquals("180,000", FinalCheckRules.price(180000.0))
     }

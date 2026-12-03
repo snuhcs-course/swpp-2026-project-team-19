@@ -70,6 +70,8 @@ data class FinalCheckLine(
     val mark: FinalCheckMark?,
     /** Price by column for a whisky; for another menu, (option name or "", price) in order. */
     val prices: List<Pair<String, Double>>,
+    /** The server looks for this whisky's product again when it publishes ([FinalCheckRules.rematched]). */
+    val rematched: Boolean = false,
 )
 
 data class FinalCheckPage(
@@ -109,12 +111,22 @@ object FinalCheckRules {
         x.linkedProductId?.let { x.existingServingPricesByProductId[it].orEmpty() }
             ?: x.priceCandidates.filter { it.existing }
 
-    private fun existingName(candidate: ReviewPriceCandidate, whisky: Boolean): String = when {
+    /** A serving the menu keeps, named as the customer screens write it: also a whisky's "잔" without a size. */
+    private fun existingName(candidate: ReviewPriceCandidate): String = when {
         candidate.bottle -> BOTTLE
         candidate.volumeMl != null -> "${candidate.volumeMl}ml"
-        whisky -> ""
         else -> candidate.label?.trim().orEmpty()
     }
+
+    /**
+     * API spec 8.11: when the owner corrected a whisky's name, or made a non-whisky line a whisky,
+     * the server matches the line again by its name while publishing. The product it ends up with,
+     * and so which lines become one item (8.12), is not known on the device.
+     */
+    fun rematched(x: ReviewItem): Boolean = x.type == ReviewItemType.WHISKY && (
+        x.classificationSnapshot?.type == ReviewItemType.OTHER ||
+            PhotoReviewRules.normalizedUnlinkedMenuName(x.name) !=
+            PhotoReviewRules.normalizedUnlinkedMenuName(x.recognizedName))
 
     private fun offerKey(bottle: Boolean, price: Int, volume: Int?) = Triple(bottle, price, if (bottle) null else volume)
 
@@ -156,8 +168,11 @@ object FinalCheckRules {
     private fun columnOrder(column: String): Double =
         if (column == BOTTLE) Double.MAX_VALUE else column.removeSuffix("ml").toDoubleOrNull() ?: Double.MAX_VALUE
 
-    /** Lines that become one published item (API spec 8.12): the same product, or the same name key. */
-    private fun itemKey(x: ReviewItem): String = x.linkedProductId?.let { "product:$it" }
+    /**
+     * Lines that become one published item (API spec 8.12): the same product, or the same name key.
+     * A line the server matches again ([rematched]) stands alone, because its product can change.
+     */
+    private fun itemKey(x: ReviewItem): String = if (rematched(x)) "line:${x.id}" else x.linkedProductId?.let { "product:$it" }
         ?: PhotoReviewRules.normalizedUnlinkedMenuName(x.name).ifEmpty { null }?.let { "name:$it" }
         ?: "line:${x.id}"
 
@@ -201,7 +216,8 @@ object FinalCheckRules {
                     name = currentName?.takeIf { unchanged } ?: first.name,
                     mark = if (FinalCheckMark.EDITED in marks) FinalCheckMark.EDITED else marks.first(),
                     prices = (options.map { (if (isWhisky) servingColumn(it) else optionName(it)) to it.price } +
-                        kept.map { existingName(it, isWhisky) to it.priceKrw.toDouble() }).distinct(),
+                        kept.map { existingName(it) to it.priceKrw.toDouble() }).distinct(),
+                    rematched = lines.any(::rematched),
                 )
                 if (isWhisky) whisky += line
                 else {
@@ -224,6 +240,8 @@ object FinalCheckRules {
 
     fun markCount(pages: List<FinalCheckPage>, mark: FinalCheckMark): Int =
         pages.sumOf { page -> page.lines.count { it.mark == mark } }
+
+    fun rematchCount(pages: List<FinalCheckPage>): Int = pages.sumOf { page -> page.lines.count { it.rematched } }
 
     fun price(value: Double): String = NumberFormat.getNumberInstance(Locale.KOREA).format(value.toLong())
 }
@@ -286,6 +304,12 @@ internal fun FinalCheckLayer(
                 "내가 고친 것 ${FinalCheckRules.markCount(pages, FinalCheckMark.EDITED)}" +
                 (if (pages.size > 1) " · 옆으로 넘겨 다음 장" else ""),
                 style = uxText(11f, 400, UxColor.sub), modifier = Modifier.testTag("final-check-legend"))
+            // API spec 8.11: the board cannot know the product of these lines, so it says so.
+            FinalCheckRules.rematchCount(pages).takeIf { it > 0 }?.let { count ->
+                Text("이름을 고친 위스키 ${count}개는 게시할 때 고친 이름으로 제품을 다시 찾아요. " +
+                    "같은 제품의 다른 줄과 한 메뉴로 합쳐질 수 있어요.",
+                    style = uxText(11f, 400, UxColor.sub), modifier = Modifier.testTag("final-check-rematch-note"))
+            }
             // UAT 4.5-12: the factual breakdown the publish sheet showed stays on this step.
             Text("기존 가격 변경 ${preview.changedExistingPrices}건 · " +
                 "연결 없이 등록할 메뉴 ${preview.publishWithoutProduct}건",

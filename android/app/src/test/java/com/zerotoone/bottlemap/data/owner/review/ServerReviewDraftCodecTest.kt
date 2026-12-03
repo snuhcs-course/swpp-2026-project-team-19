@@ -94,6 +94,7 @@ class ServerReviewDraftCodecTest {
                 priceCandidates = listOf(saved30, saved60),
                 existingServingPricesByProductId =
                     mapOf("product-1" to listOf(saved30, saved60)),
+                existingMenuNameByProductId = mapOf("product-1" to "메뉴판 이름"),
             ),
         ))
         val encoded = ServerReviewDraftCodec.encode(original)
@@ -102,6 +103,8 @@ class ServerReviewDraftCodecTest {
         )).items.single()
         // The decoder omits the old server-derived map by design.
         assertTrue(recovered.existingServingPricesByProductId.isEmpty())
+        // The bar-wide menu names too: on every card they would outgrow the draft limit.
+        assertTrue(recovered.existingMenuNameByProductId.isEmpty())
         // Rebinding must preserve BOTH previously reviewed serving choices.
         assertEquals(mapOf("ml:30" to 12000, "ml:60" to 22000),
             retainedOwnerServingPriceDecisions(recovered, listOf(saved30, saved60)))
