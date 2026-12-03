@@ -5,7 +5,9 @@ import com.zerotoone.bottlemap.ui.common.ActionErrorNotices
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.BottleMapTypeScale
 import java.io.File
 import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.network.BottleMapApiException
@@ -602,9 +604,9 @@ internal fun OwnerMenuPhotoSelectionScreen(
                                 .background(V4Color.background, RoundedCornerShape(50))
                                 .padding(horizontal = 6.dp, vertical = 3.dp),
                             color = V4Color.text, fontSize = BottleMapTextSize.legacyPhotoOverlay10)
-                        Text("×", Modifier.align(Alignment.TopEnd)
-                            .padding(4.dp).background(V4Color.background,
-                                RoundedCornerShape(50))
+                        // 48dp touch area in the corner; the small "×" disk keeps its place.
+                        Box(Modifier.align(Alignment.TopEnd)
+                            .size(BottleMapSizes.minTouchTarget)
                             .ownerQuietClick(enabled = !busy && active == null) {
                                 entries = entries.filterIndexed { i, _ -> i != index }
                                 // Do not erase a photo held by a prior failed import:
@@ -612,8 +614,12 @@ internal fun OwnerMenuPhotoSelectionScreen(
                                 if (failed?.images?.none { it.imageId == photo.photoId } != false)
                                     store.delete(photo)
                                 error = null
-                            }.padding(horizontal = 7.dp),
-                            color = V4Color.text, fontSize = BottleMapTextSize.legacyGlyph15)
+                            },
+                            contentAlignment = Alignment.TopEnd) {
+                            Text("×", Modifier.padding(4.dp).background(V4Color.background,
+                                    RoundedCornerShape(50)).padding(horizontal = 7.dp),
+                                color = V4Color.text, fontSize = BottleMapTextSize.legacyGlyph15)
+                        }
                     }
                 }
                 if (photos.size < OWNER_MENU_MAX_PHOTOS) {
@@ -868,7 +874,10 @@ internal fun OwnerMenuPhotoJobScreen(
                 }, color = if (job?.status in listOf(MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) V4Color.text else V4Color.sub,
                     fontWeight = if (job?.status in listOf(MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) FontWeight.Bold else FontWeight.Normal,
                     fontSize = if (job?.status in listOf(MockImportStatus.FAILED, MockImportStatus.PROCESSING, MockImportStatus.UPLOADED)) BottleMapTextSize.body else BottleMapTextSize.legacyBody14,
-                    lineHeight = if (job?.status == MockImportStatus.FAILED) 24.sp else 20.sp,
+                    // body (16sp) text needs the body line height; legacyBody14 keeps 20sp.
+                    lineHeight = if (job?.status in listOf(MockImportStatus.FAILED,
+                            MockImportStatus.PROCESSING, MockImportStatus.UPLOADED))
+                        BottleMapTypeScale.bodyLineHeight else BottleMapTypeScale.labelLineHeight,
                     textAlign = TextAlign.Center)
                 error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption) }
             }

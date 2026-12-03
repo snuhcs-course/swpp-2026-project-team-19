@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,6 +42,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
 import com.zerotoone.bottlemap.data.owner.*
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import com.zerotoone.bottlemap.ui.theme.PublishBottleIllustrationColors
 import com.zerotoone.bottlemap.ui.theme.ReviewPaperIllustrationColors
@@ -339,10 +343,14 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
         Text(title,modifier=Modifier.weight(1f),color=V4Color.text,
             fontSize=BottleMapTextSize.sectionTitle,fontWeight=FontWeight.Bold,maxLines=2)
         listOf("위스키가 아니에요","메뉴 전체 제외").forEach { label ->
-            Box(Modifier.height(30.dp).border(1.dp,V4Color.primary,
-                RoundedCornerShape(100)).clickable(onClick=exclude)
-                .padding(horizontal=7.dp),contentAlignment=Alignment.Center) {
-                Text(label,color=V4Color.primary,fontSize=BottleMapTextSize.legacyButton10,maxLines=1)
+            // 48dp touch area around the 30dp pill.
+            Box(Modifier.heightIn(min=BottleMapSizes.minTouchTarget).clickable(onClick=exclude),
+                contentAlignment=Alignment.Center) {
+                Box(Modifier.height(30.dp).border(1.dp,V4Color.primary,
+                    RoundedCornerShape(100)).padding(horizontal=7.dp),
+                    contentAlignment=Alignment.Center) {
+                    Text(label,color=V4Color.primary,fontSize=BottleMapTextSize.legacyButton10,maxLines=1)
+                }
             }
         }
     }
@@ -362,7 +370,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     val v4Primary = V4Color.primary
     // The reference icon has a nearly square silhouette and rounded corners.
     // Its visual bottom shares the extracted-line label's bottom alignment.
-    Box(Modifier.size(31.dp).testTag("stage8-review-home")
+    Box(Modifier.size(BottleMapSizes.minTouchTarget).testTag("stage8-review-home")
         .semantics { contentDescription="나중에 하기 · 메뉴 관리로" }
         .clickable(onClick=onLater),contentAlignment=Alignment.BottomCenter) {
         Canvas(Modifier.size(29.dp)) {
@@ -412,7 +420,8 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
         ?:line.options.firstOrNull()?.pourMl ?: defaultPourMl
     val ordinal=listOf("첫째","둘째","셋째","넷째","다섯째","여섯째","일곱째")
     val photoRow=photo.lines.indexOfFirst { it.extractedItemId==line.extractedItemId }
-    Row(Modifier.fillMaxWidth().height(31.dp),
+    // Tall enough for the 48dp home touch area; the label and icon stay bottom-aligned.
+    Row(Modifier.fillMaxWidth().height(BottleMapSizes.minTouchTarget),
         verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.SpaceBetween) {
         Text("메뉴판 ${photo.imageOrder} · ${ordinal.getOrElse(photoRow){(photoRow+1).toString()+"번째"}} 줄",
             modifier=Modifier.weight(1f).padding(bottom=1.dp)
@@ -436,8 +445,11 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
         verticalAlignment=Alignment.CenterVertically) {
-        Text((if(price!=null&&price>0)"%,d원".format(price) else "가격 확인 필요")+
-            (pour?.let{"  ${it}ml"} ?: ""),
+        // Price first in the body colour, pour amount in the secondary colour.
+        Text(buildAnnotatedString {
+                append(if(price!=null&&price>0)"%,d원".format(price) else "가격 확인 필요")
+                pour?.let { withStyle(SpanStyle(color=V4Color.sub)) { append("  ${it}ml") } }
+            },
             color=V4Color.text,fontSize=BottleMapTextSize.legacyPrice14)
         TextButton(onClick=onPhoto,contentPadding=PaddingValues(0.dp)){
             Text("원본 사진 보기",color=V4Color.sub,fontSize=BottleMapTextSize.label)
@@ -575,7 +587,7 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 horizontalArrangement=Arrangement.spacedBy(9.dp),
                 verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick=back,contentPadding=PaddingValues(0.dp),
-                    modifier=Modifier.width(40.dp)) {
+                    modifier=Modifier.width(BottleMapSizes.minTouchTarget)) {
                     Text("←",color=V4Color.text,fontSize=BottleMapTextSize.legacyGlyph25)
                 }
                 BasicTextField(value=catalogQuery,onValueChange={catalogQuery=it},
@@ -660,18 +672,20 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             placeholder={Text("예: 30")},colors=OutlinedTextFieldDefaults.colors(
                                 focusedTextColor=V4Color.text,unfocusedTextColor=V4Color.text))
                         Text("ml",color=V4Color.text)
-                        Box(Modifier.size(width=52.dp,height=46.dp),
+                        // The whole 52x48dp slot is the touch area, not only the small chip.
+                        Box(Modifier.size(width=52.dp,height=BottleMapSizes.minTouchTarget)
+                            .clickable {
+                                val n=if(pour.isBlank())DEFAULT_OWNER_POUR_ML else pour.toIntOrNull()
+                                if(bar!=null && n!=null && n in 1..999){
+                                    vm.saveBar(bar.copy(defaultPourMl=n));error=null
+                                    focusManager.clearFocus()
+                                    keyboardController?.hide()
+                                } else error="1~999ml로 입력해 주세요."
+                            },
                             contentAlignment=Alignment.Center) {
                             Box(Modifier.size(width=43.dp,height=26.dp)
-                                .border(1.dp,V4Color.line,RoundedCornerShape(7.dp))
-                                .clickable {
-                                    val n=if(pour.isBlank())DEFAULT_OWNER_POUR_ML else pour.toIntOrNull()
-                                    if(bar!=null && n!=null && n in 1..999){
-                                        vm.saveBar(bar.copy(defaultPourMl=n));error=null
-                                        focusManager.clearFocus()
-                                        keyboardController?.hide()
-                                    } else error="1~999ml로 입력해 주세요."
-                                },contentAlignment=Alignment.Center) {
+                                .border(1.dp,V4Color.line,RoundedCornerShape(7.dp)),
+                                contentAlignment=Alignment.Center) {
                                 Text("저장",color=V4Color.primary,fontSize=BottleMapTextSize.label,
                                     fontWeight=FontWeight.Medium)
                             }
@@ -684,12 +698,14 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                 St8Card {
                     Text("자동 인식 신규 메뉴 "+counts.newCandidates+"줄 ›",
                         color=V4Color.text,fontWeight=FontWeight.Bold,
-                        modifier=Modifier.fillMaxWidth().clickable {visit("auto")})
+                        modifier=Modifier.fillMaxWidth().heightIn(min=BottleMapSizes.minTouchTarget)
+                            .clickable {visit("auto")}.wrapContentHeight(Alignment.CenterVertically))
                 }
                 St8Card {
                     Text("이미 등록된 메뉴 "+counts.existing+"줄 ›",
                         color=V4Color.text,fontWeight=FontWeight.Bold,
-                        modifier=Modifier.fillMaxWidth().clickable {visit("existing")})
+                        modifier=Modifier.fillMaxWidth().heightIn(min=BottleMapSizes.minTouchTarget)
+                            .clickable {visit("existing")}.wrapContentHeight(Alignment.CenterVertically))
                 }
             } else if(screen=="auto" || screen=="existing") {
                 Text(if(screen=="auto")"새로 더할 메뉴 "+counts!!.newCandidates+"줄"
@@ -721,7 +737,8 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                             "메뉴판 ${entry.value.first.imageOrder} · 인식한 줄",
                             found,registered?.options?.firstOrNull()?.priceKrw)
                     } else {
-                        Column(Modifier.fillMaxWidth().clickable{
+                        Column(Modifier.fillMaxWidth().heightIn(min=BottleMapSizes.minTouchTarget)
+                            .clickable{
                             visitLine(entry.index)
                         }.padding(vertical=2.dp)) {
                             Row(Modifier.fillMaxWidth(),
@@ -927,12 +944,12 @@ private fun reviewSnap(s: MockOwnerLoadState): MockOwnerSnapshot? = when(s) {
                                     unfocusedTextColor=V4Color.text,
                                     focusedContainerColor=V4Color.background,
                                     unfocusedContainerColor=V4Color.background))
-                            Box(Modifier.size(width=52.dp,height=46.dp),
+                            Box(Modifier.size(width=52.dp,height=BottleMapSizes.minTouchTarget)
+                                .clickable {noAge=!noAge;if(noAge)age=""},
                                 contentAlignment=Alignment.Center) {
                                 Box(Modifier.size(width=43.dp,height=26.dp)
                                     .border(1.dp,if(noAge)V4Color.primary else V4Color.line,
-                                        RoundedCornerShape(7.dp))
-                                    .clickable {noAge=!noAge;if(noAge)age=""},
+                                        RoundedCornerShape(7.dp)),
                                     contentAlignment=Alignment.Center) {
                                     Text("없음",color=V4Color.primary,fontSize=BottleMapTextSize.label)
                                 }

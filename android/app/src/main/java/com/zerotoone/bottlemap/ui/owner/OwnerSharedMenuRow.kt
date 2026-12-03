@@ -19,6 +19,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.owner.MockBarMenuItem
@@ -29,6 +30,7 @@ import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.BottleMapTypeScale
 import com.zerotoone.bottlemap.ui.theme.MenuThumbnailIllustrationColors
 
 /** All three surfaces use the same fixed slots, so adding a discount cannot shift ml or price. */
@@ -38,6 +40,11 @@ internal fun ownerOptionDiscountActive(option: MockMenuOption, atEpochMs: Long):
 // Fixed price area: reserved discount badge slot, 30dp right-aligned volume
 // slot and right-aligned price. Even without an active discount, columns do not shift.
 internal val ownerMenuPriceSlotWidth = 129.dp
+// Option lines and the small status/discount badges are 12sp text now; give them
+// a line height that does not clip (caption role for lines, ~1.3x for badges).
+private val ownerMenuOptionLineHeight = BottleMapTypeScale.captionLineHeight
+private val ownerMenuBadgeLineHeight = 16.sp
+private val ownerMenuDiscountSlotMinWidth = 27.dp
 
 @Composable
 internal fun OwnerMenuFlatRow(
@@ -65,8 +72,9 @@ internal fun OwnerMenuFlatRow(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     // Keep the original compact visual at 1x but provide vertical room for scaled fonts.
+    // This is a minimum, not a fixed height: a two-line full name (#247) may need more.
     val fontScale = density.fontScale.coerceAtLeast(1f)
-    val rowHeight = (maxOf(66f, (item.options.size * 16 + 10).toFloat()) * fontScale).dp
+    val rowMinHeight = (maxOf(66f, (item.options.size * 18 + 10).toFloat()) * fontScale).dp
     val pourWidth = with(density) {
         maxOf(30.dp, (item.options.maxOfOrNull { option ->
             measurer.measure(servingDisplayLabel(option.pourMl, option.label),
@@ -77,14 +85,22 @@ internal fun OwnerMenuFlatRow(
         measurer.measure("%,d원".format(it.displayPrice(nowEpochMs)),
             style = TextStyle(fontSize = BottleMapTextSize.legacyMenuRowOption10), maxLines = 1).size.width
     } ?: 0
-    val priceSlotWidth = with(density) {
-        maxOf(ownerMenuPriceSlotWidth, measuredPricePx.toDp() + 27.dp + pourWidth + 10.dp)
+    // The "할인" badge text is 12sp now; its slot follows the measured text so it never wraps.
+    val discountSlotWidth = with(density) {
+        maxOf(ownerMenuDiscountSlotMinWidth, measurer.measure("할인",
+            style = TextStyle(fontSize = BottleMapTextSize.legacyBadge8), maxLines = 1)
+            .size.width.toDp() + 8.dp)
     }
-    Box(Modifier.fillMaxWidth().height(rowHeight)
+    val priceSlotWidth = with(density) {
+        maxOf(ownerMenuPriceSlotWidth,
+            measuredPricePx.toDp() + discountSlotWidth + pourWidth + 10.dp)
+    }
+    Box(Modifier.fillMaxWidth().heightIn(min = rowMinHeight)
         .background(V4Color.background)
         .then(if (onSelect != null) Modifier.ownerQuietClick(onClick = onSelect) else Modifier)
-        .testTag("manual-menu-row-" + item.barMenuItemId)) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 4.dp),
+        .testTag("manual-menu-row-" + item.barMenuItemId),
+        contentAlignment = Alignment.CenterStart) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(width = 37.dp, height = 49.dp)
@@ -105,14 +121,16 @@ internal fun OwnerMenuFlatRow(
                 val display = item.displayNameOverride ?: product?.displayName ?: "상품 정보 없음"
                 Text(display, modifier = Modifier.weight(1f, fill = false),
                     color = primary, fontSize = BottleMapTextSize.legacyCardTitle12, fontWeight = FontWeight.Bold,
+                    lineHeight = BottleMapTypeScale.cardTitleLineHeight,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (showStatus) {
                     Box(Modifier.border(1.dp, if (soldOut) BottleMapColors.legacySoldOutStatusBorder
                         else V4Color.line, RoundedCornerShape(4.dp))
-                        .padding(all = 4.dp)) {
+                        .padding(horizontal = 4.dp, vertical = 2.dp)) {
                         Text(if (soldOut) "품절" else "판매 중",
-                            color = secondary, fontSize = BottleMapTextSize.legacyBadge9, lineHeight = 9.sp,
-                            maxLines = 1)
+                            color = secondary, fontSize = BottleMapTextSize.legacyBadge9,
+                            lineHeight = ownerMenuBadgeLineHeight,
+                            maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -120,24 +138,28 @@ internal fun OwnerMenuFlatRow(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 item.options.forEach { option ->
-                    OwnerMenuPriceLine(option, nowEpochMs, soldOut, pourWidth)
+                    OwnerMenuPriceLine(option, nowEpochMs, soldOut, pourWidth, discountSlotWidth)
                 }
-                if (item.options.isEmpty()) Text("가격 없음", color = secondary, fontSize = BottleMapTextSize.legacyMenuRowOption10)
+                if (item.options.isEmpty()) Text("가격 없음", color = secondary,
+                    fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = ownerMenuOptionLineHeight)
             }
         }
         if (selected && onEdit != null && onStock != null) {
             // Deliberately wider than the total price column: even the discount badge
             // at its leading edge is covered, without changing the product row height.
-            Row(Modifier.align(Alignment.CenterEnd).width(priceSlotWidth + 6.dp)
-                .fillMaxHeight().background(V4Color.background)
-                .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                OwnerMenuRowAction("수정", BmIconId.REVIEW, onEdit,
-                    Modifier.weight(1f).testTag("manual-menu-row-edit"))
-                OwnerMenuRowAction(if (soldOut) "재개" else "품절",
-                    BmIconId.ERROR, onStock,
-                    Modifier.weight(1f).testTag("manual-menu-row-stock"))
+            // matchParentSize: the row height follows its content (min height above).
+            Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                Row(Modifier.width(priceSlotWidth + 6.dp)
+                    .fillMaxHeight().background(V4Color.background)
+                    .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    OwnerMenuRowAction("수정", BmIconId.REVIEW, onEdit,
+                        Modifier.weight(1f).testTag("manual-menu-row-edit"))
+                    OwnerMenuRowAction(if (soldOut) "재개" else "품절",
+                        BmIconId.ERROR, onStock,
+                        Modifier.weight(1f).testTag("manual-menu-row-stock"))
+                }
             }
         }
     }
@@ -145,31 +167,38 @@ internal fun OwnerMenuFlatRow(
 
 /** Discount badge is in a reserved leading slot: ml and right-edge prices never move. */
 @Composable
-internal fun OwnerMenuPriceLine(option: MockMenuOption, atEpochMs: Long, soldOut: Boolean = false, pourWidth: androidx.compose.ui.unit.Dp = 30.dp) {
+internal fun OwnerMenuPriceLine(
+    option: MockMenuOption, atEpochMs: Long, soldOut: Boolean = false,
+    pourWidth: Dp = 30.dp, discountSlotWidth: Dp = ownerMenuDiscountSlotMinWidth,
+) {
     val active = ownerOptionDiscountActive(option, atEpochMs)
-    val textColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else V4Color.text
-    val priceColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else V4Color.sub
+    // Price in the body colour, pour amount in the secondary colour (DESIGN 6.6).
+    // Sold-out rows keep their grey for both.
+    val pourColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else BottleMapColors.textSecondary
+    val priceColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else BottleMapColors.textPrimary
     Row(Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Box(Modifier.width(27.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.width(discountSlotWidth), contentAlignment = Alignment.CenterEnd) {
             if (active) Box(Modifier.background(
                 if (soldOut) BottleMapColors.legacySoldOutDiscountBg else BottleMapColors.legacyDiscountBadgeBg,
                 RoundedCornerShape(3.dp))
                 .border(1.dp, if (soldOut) BottleMapColors.legacySoldOutDiscountBorder else BottleMapColors.legacyDiscountBadgeBorder,
                     RoundedCornerShape(3.dp))
-                .padding(all = 3.dp)) {
+                .padding(horizontal = 3.dp, vertical = 1.dp)) {
                 Text("할인", color = if (soldOut) BottleMapColors.legacySoldOutDiscountText
-                    else BottleMapColors.onPrimaryContainer, fontSize = BottleMapTextSize.legacyBadge8, lineHeight = 8.sp,
-                    maxLines = 1)
+                    else BottleMapColors.onPrimaryContainer, fontSize = BottleMapTextSize.legacyBadge8,
+                    lineHeight = ownerMenuBadgeLineHeight, maxLines = 1, softWrap = false)
             }
         }
         Text(servingDisplayLabel(option.pourMl, option.label),
-            modifier = Modifier.width(pourWidth), color = textColor,
-            fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = 11.sp, maxLines = 1, textAlign = TextAlign.End)
+            modifier = Modifier.width(pourWidth), color = pourColor,
+            fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = ownerMenuOptionLineHeight,
+            maxLines = 1, textAlign = TextAlign.End)
         Text("%,d원".format(option.displayPrice(atEpochMs)),
             modifier = Modifier.weight(1f),
-            color = priceColor, fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = 11.sp,
+            color = priceColor, fontSize = BottleMapTextSize.legacyMenuRowOption10,
+            lineHeight = ownerMenuOptionLineHeight,
             maxLines = 1, textAlign = TextAlign.End)
     }
 }
@@ -185,6 +214,7 @@ private fun OwnerMenuRowAction(
         verticalArrangement = Arrangement.Center) {
         BmIcon(icon, null, Modifier.size(16.dp), tint = V4Color.sub)
         Spacer(Modifier.height(2.dp))
-        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyButton10)
+        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyButton10,
+            lineHeight = ownerMenuBadgeLineHeight, maxLines = 1)
     }
 }
