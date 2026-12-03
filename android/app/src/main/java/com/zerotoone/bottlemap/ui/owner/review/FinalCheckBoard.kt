@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner.review
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -251,8 +252,8 @@ object FinalCheckRules {
     fun price(value: Double): String = NumberFormat.getNumberInstance(Locale.KOREA).format(value.toLong())
 }
 
-private val MarkAuto = Color(0xFFE9A135)
-private val MarkEdited = Color(0xFF7FB79A)
+// The two marks use the theme's accent and success colours, so they read on both themes.
+
 
 /**
  * The 최종 확인 layer over the review list. `onEdit` takes the owner to a menu's review card;
@@ -413,7 +414,7 @@ private fun BoardRow(
                 line.mark?.let { mark ->
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        val color = if (mark == FinalCheckMark.AUTO) MarkAuto else MarkEdited
+                        val color = if (mark == FinalCheckMark.AUTO) BottleMapColors.primary else BottleMapColors.success
                         Box(Modifier.size(5.dp).background(color, CircleShape))
                         Text(if (mark == FinalCheckMark.AUTO) "자동 매칭" else "내가 고침", style = uxText(10f, 400, color))
                     }

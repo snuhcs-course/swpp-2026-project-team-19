@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -30,12 +29,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.owner.*
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Exact error surface contract from ACTION_FIRST v4 pp.23-25. */
 internal enum class OwnerVerifyOutcome { MISMATCH, UNAVAILABLE, LIMIT }
 
 @Composable
 internal fun RegistrationVerifyException(outcome:OwnerVerifyOutcome) {
+    val bmOnPrimaryContainer = BottleMapColors.onPrimaryContainer
+    val bmOnErrorContainer = BottleMapColors.onErrorContainer
     val error=outcome==OwnerVerifyOutcome.MISMATCH
     val headline=when(outcome) {
         OwnerVerifyOutcome.MISMATCH -> "사업자 정보가\n맞지 않아요"
@@ -53,11 +56,11 @@ internal fun RegistrationVerifyException(outcome:OwnerVerifyOutcome) {
     Column(Modifier.fillMaxWidth().testTag("registration-verify-${outcome.name.lowercase()}"),
         horizontalAlignment=Alignment.CenterHorizontally,
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(64.dp).background(if(error)Color(0xFF8E3736)
-            else Color(0xFF503C29),CircleShape),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(64.dp).background(if(error)BottleMapColors.errorContainer
+            else BottleMapColors.primaryContainer,CircleShape),contentAlignment=Alignment.Center) {
             Canvas(Modifier.size(32.dp)) {
                 val u=size.width/24f
-                val fg=if(error)Color(0xFFFFD8CC) else Color(0xFFF7DFBF)
+                val fg=if(error)bmOnErrorContainer else bmOnPrimaryContainer
                 if(error) {
                     drawLine(fg,Offset(5f*u,5f*u),Offset(19f*u,19f*u),
                         strokeWidth=2.4f*u,cap=StrokeCap.Round)
@@ -76,7 +79,7 @@ internal fun RegistrationVerifyException(outcome:OwnerVerifyOutcome) {
         Spacer(Modifier.height(8.dp))
         Text(headline,style=MaterialTheme.typography.headlineSmall,
             lineHeight=32.sp,color=RegistrationV4.text,textAlign=TextAlign.Center)
-        Text(subtitle,color=RegistrationV4.secondary,fontSize=14.sp,
+        Text(subtitle,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,
             lineHeight=21.sp,textAlign=TextAlign.Center)
     }
 }
@@ -108,7 +111,7 @@ internal fun RegistrationOcrPartialReview(
         horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         RegistrationGlyph("info",color=RegistrationV4.primary,size=20.dp)
         Text("읽지 못한 항목은 직접 입력해 주세요.",
-            color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp)
+            color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
     }
 }
 @Composable
@@ -119,13 +122,13 @@ private fun RegistrationPartialRow(
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(label,modifier=Modifier.width(112.dp),color=RegistrationV4.secondary,
-            fontSize=14.sp,lineHeight=21.sp)
+            fontSize=BottleMapTextSize.legacyFieldLabel14,lineHeight=21.sp)
         Text(value,modifier=Modifier.weight(1f),textAlign=TextAlign.End,
-            fontSize=15.sp,lineHeight=22.sp,color=if(error)RegistrationV4.error
+            fontSize=BottleMapTextSize.legacyBody15,lineHeight=22.sp,color=if(error)RegistrationV4.error
             else RegistrationV4.text,fontWeight=FontWeight.Medium)
         Box(Modifier.width(48.dp).height(48.dp).ownerQuietClick(onClick=onEdit),
             contentAlignment=Alignment.Center){
-            Text(editLabel,color=RegistrationV4.primary,fontSize=14.sp,lineHeight=20.sp)
+            Text(editLabel,color=RegistrationV4.primary,fontSize=BottleMapTextSize.label,lineHeight=20.sp)
         }
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(RegistrationV4.border))
@@ -138,14 +141,14 @@ internal fun RegistrationExistingBarCard(
 ){
     Column(Modifier.fillMaxWidth().padding(top=4.dp)
         .background(RegistrationV4.surface,RoundedCornerShape(16.dp))
-        .border(1.dp,Color(0xFF786A60),RoundedCornerShape(16.dp))
+        .border(1.dp,BottleMapColors.outline,RoundedCornerShape(16.dp))
         .padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
         Text("BottleMap에 이미 등록된 매장이 있어요",
-            color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp)
+            color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
         Spacer(Modifier.height(4.dp))
-        Text(name,color=RegistrationV4.text,fontSize=16.sp,lineHeight=24.sp,
+        Text(name,color=RegistrationV4.text,fontSize=BottleMapTextSize.cardTitle,lineHeight=24.sp,
             fontWeight=FontWeight.SemiBold)
-        Text(address,color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp)
+        Text(address,color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             RegistrationMiniAction("우리 매장이에요",Modifier.weight(1f),primary=true,onClick=onMine)
@@ -160,7 +163,7 @@ internal fun RegistrationExistingBarCard(
         .background(if(primary)RegistrationV4.primary else RegistrationV4.elevated,
             RoundedCornerShape(12.dp)).ownerQuietClick(onClick=onClick),
         contentAlignment=Alignment.Center){
-        Text(text,fontSize=14.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,
+        Text(text,fontSize=BottleMapTextSize.label,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,
             color=if(primary)RegistrationV4.onPrimary else RegistrationV4.text)
     }
 }
@@ -184,32 +187,32 @@ internal fun RegistrationApplicationConfirmSheet(
         dragHandle={
             Box(Modifier.padding(top=12.dp,bottom=16.dp)
                 .size(width=36.dp,height=4.dp)
-                .background(Color(0xFF786A60),RoundedCornerShape(4.dp)))
+                .background(BottleMapColors.outline,RoundedCornerShape(4.dp)))
         }
     ) {
         Column(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,bottom=24.dp)
             .testTag(if(dismiss)"registration-dismiss-sheet" else "registration-cancel-sheet"),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(if(dismiss)"이 신청을 지울까요?" else "신청을 취소할까요?",
-                color=RegistrationV4.text,fontSize=20.sp,lineHeight=28.sp,
+                color=RegistrationV4.text,fontSize=BottleMapTextSize.sectionTitle,lineHeight=28.sp,
                 fontWeight=FontWeight.SemiBold)
             Text(if(dismiss)
                 "같은 매장은 언제든 다시 신청할 수 있어요."
                 else "취소하면 처음부터 다시 신청해야 해요.",
-                color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=21.sp)
+                color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=21.sp)
             Spacer(Modifier.heightIn(min=4.dp))
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Box(Modifier.weight(1f).heightIn(min=56.dp)
                     .background(RegistrationV4.elevated,RoundedCornerShape(12.dp))
                     .ownerQuietClick(onClick=onClose),contentAlignment=Alignment.Center){
-                    Text("닫기",color=RegistrationV4.text,fontSize=16.sp,
+                    Text("닫기",color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyButton16,
                         fontWeight=FontWeight.SemiBold)
                 }
                 Box(Modifier.weight(1f).heightIn(min=56.dp)
                     .background(RegistrationV4.primary,RoundedCornerShape(12.dp))
                     .ownerQuietClick(onClick=onConfirm),contentAlignment=Alignment.Center){
                     Text(if(dismiss)"지우기" else "취소하기",color=RegistrationV4.onPrimary,
-                        fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                        fontSize=BottleMapTextSize.legacyButton16,fontWeight=FontWeight.SemiBold)
                 }
             }
         }

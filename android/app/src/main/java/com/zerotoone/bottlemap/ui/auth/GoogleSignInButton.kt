@@ -6,12 +6,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.GoogleBrandColors
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -160,17 +161,17 @@ internal fun GoogleSignInButton(
             .testTag("customer-google-button"),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFFC99D6B),
-            contentColor = Color(0xFF211A14),
+            containerColor = BottleMapColors.primary,
+            contentColor = BottleMapColors.onPrimary,
         ),
         onClick = { launch() },
     ) {
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),
             verticalAlignment=Alignment.CenterVertically) {
-            Text("G",fontSize=23.sp,fontWeight=FontWeight.Bold,
-                color=Color(0xFF4285F4))
-            Text("Google 계정으로 계속",fontSize=16.sp,
-                fontWeight=FontWeight.SemiBold,color=Color(0xFF211E1B))
+            Text("G",fontSize=BottleMapTextSize.legacyGoogleGlyph23,fontWeight=FontWeight.Bold,
+                color=GoogleBrandColors.blue)
+            Text("Google 계정으로 계속",fontSize=BottleMapTextSize.legacyButton16,
+                fontWeight=FontWeight.SemiBold,color=BottleMapColors.legacyOnPrimaryCanvas)
         }
     }
 }

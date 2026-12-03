@@ -35,19 +35,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
 import com.zerotoone.bottlemap.data.owner.MockPhoto
@@ -150,7 +150,7 @@ fun OwnerPhotoHtmlV4Screen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("매장 사진 편집", color = V4Color.text, fontSize = 24.sp,
+                    Text("매장 사진 편집", color = V4Color.text, fontSize = BottleMapTextSize.screenTitle,
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                     Box(
                         Modifier.background(V4Color.elevated, RoundedCornerShape(10.dp))
@@ -168,7 +168,7 @@ fun OwnerPhotoHtmlV4Screen(
                             .padding(horizontal = 12.dp, vertical = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("+ 갤러리에서 추가", color = V4Color.text, fontSize = 12.sp,
+                        Text("+ 갤러리에서 추가", color = V4Color.text, fontSize = BottleMapTextSize.legacyButton12,
                             fontWeight = FontWeight.Bold)
                     }
                 }
@@ -222,7 +222,7 @@ fun OwnerPhotoHtmlV4Screen(
                                                     .ownerQuietClick { commit(makeCoverPhoto(bar.gallery, index)) }
                                                     .padding(horizontal = 8.dp),
                                                     contentAlignment = Alignment.CenterStart) {
-                                                    Text("대표 사진 등록", fontSize = 12.sp,
+                                                    Text("대표 사진 등록", fontSize = BottleMapTextSize.legacyButton12,
                                                         color = V4Color.text)
                                                 }
                                                 Spacer(Modifier.fillMaxWidth().height(1.dp)
@@ -233,8 +233,8 @@ fun OwnerPhotoHtmlV4Screen(
                                                         deletePhotoId = photo.photoId
                                                     }.padding(horizontal = 8.dp),
                                                     contentAlignment = Alignment.CenterStart) {
-                                                    Text("삭제하기", fontSize = 12.sp,
-                                                        color = Color(0xFFFFB4AB))
+                                                    Text("삭제하기", fontSize = BottleMapTextSize.legacyButton12,
+                                                        color = BottleMapColors.error)
                                                 }
                                                 Spacer(Modifier.fillMaxWidth().height(1.dp)
                                                     .background(V4Color.line))
@@ -242,7 +242,7 @@ fun OwnerPhotoHtmlV4Screen(
                                                     .ownerQuietClick { menuPhotoId = null }
                                                     .padding(horizontal = 8.dp),
                                                     contentAlignment = Alignment.CenterStart) {
-                                                    Text("닫기", fontSize = 12.sp,
+                                                    Text("닫기", fontSize = BottleMapTextSize.legacyButton12,
                                                         color = V4Color.sub)
                                                 }
                                             }

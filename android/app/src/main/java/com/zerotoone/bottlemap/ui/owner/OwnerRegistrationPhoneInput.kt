@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Keeps the caret at the same *digit*, rather than at a stale string offset
  * when a 02/010/0507 separator is inserted or removed. */
@@ -102,11 +103,11 @@ internal fun RegistrationPhoneInput(
                 RoundedCornerShape(12.dp))
             .onFocusChanged { focused=it.isFocused }
             .padding(horizontal=16.dp),
-        textStyle=TextStyle(color=RegistrationV4.text,fontSize=16.sp,lineHeight=24.sp),
+        textStyle=TextStyle(color=RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp),
         decorationBox={inner ->
             Box(Modifier.fillMaxWidth().height(56.dp),contentAlignment=Alignment.CenterStart) {
                 if(field.text.isEmpty()) androidx.compose.material3.Text(
-                    placeholder,color=RegistrationV4.muted,fontSize=16.sp,lineHeight=24.sp)
+                    placeholder,color=RegistrationV4.muted,fontSize=BottleMapTextSize.body,lineHeight=24.sp)
                 inner()
             }
         }

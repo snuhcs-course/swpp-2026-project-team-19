@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -47,7 +49,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -647,9 +648,9 @@ internal fun OwnerManualMenuScreen(
                 bar == null -> Text("관리할 매장이 없어요.", color = V4Color.sub)
                 screen == "list" -> {
                     Text("메뉴 관리", color=V4Color.text,fontWeight=FontWeight.Bold,
-                        fontFamily=FontFamily.Serif,fontSize=24.sp)
+                        fontFamily=FontFamily.Serif,fontSize=BottleMapTextSize.screenTitle)
                     Text("사진으로 메뉴 추가",color=V4Color.text,
-                        fontWeight=FontWeight.Bold,fontSize=16.sp)
+                        fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacySectionTitle16)
                     Row(Modifier.fillMaxWidth().background(V4Color.surface,
                         RoundedCornerShape(11.dp)).manualTap {
                             val status=activeJob?.status
@@ -666,31 +667,31 @@ internal fun OwnerManualMenuScreen(
                             MockImportStatus.FAILED -> "메뉴판 분석 실패 · 다시 확인하기"
                             else -> "메뉴판 사진으로 추가하기"
                         },color=V4Color.text,
-                            fontWeight=FontWeight.Bold,fontSize=13.sp,
+                            fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyCardTitle13,
                             modifier=Modifier.weight(1f))
                         if(activeJob!=null) {
                             Box(Modifier
-                                .background(Color(0xFF693630),RoundedCornerShape(7.dp))
-                                .border(1.dp,Color(0xFF7B453E),RoundedCornerShape(7.dp))
+                                .background(BottleMapColors.legacyDangerButtonBg,RoundedCornerShape(7.dp))
+                                .border(1.dp,BottleMapColors.legacyDangerButtonBorder,RoundedCornerShape(7.dp))
                                 .manualTap { cancelPhotoConfirm=true }
                                 .padding(horizontal=11.dp,vertical=5.dp)) {
-                                Text("취소하기",color=Color(0xFFFFE8E5),fontSize=11.sp,
+                                Text("취소하기",color=BottleMapColors.legacyDangerButtonText,fontSize=BottleMapTextSize.legacyButton11,
                                     fontWeight=FontWeight.SemiBold)
                             }
                         }
-                        Text("›",color=V4Color.sub,fontSize=20.sp)
+                        Text("›",color=V4Color.sub,fontSize=BottleMapTextSize.legacyGlyph20)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("현재 게시 메뉴", color = V4Color.text, fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp)
+                            fontSize = BottleMapTextSize.legacySectionTitle16)
                         Text("+ 직접 추가", Modifier.manualTap {
                             if (activePhotoImport) onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
                             else edit(null)
                         }
-                            .testTag("manual-menu-add"), color = V4Color.primary, fontSize = 12.sp)
+                            .testTag("manual-menu-add"), color = V4Color.primary, fontSize = BottleMapTextSize.legacyButton12)
                     }
-                    error?.let { Text(it, color = Color(0xFFFFB4AB), fontSize = 12.sp) }
+                    error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption) }
                     V4SearchField(query, { query = it }, "manual-menu-search", "메뉴명·브랜드 검색")
                     val entries = items.map { item ->
                         val p = products.firstOrNull { it.productId == item.productId }
@@ -707,16 +708,16 @@ internal fun OwnerManualMenuScreen(
                             verticalAlignment=Alignment.CenterVertically) {
                             Text(if(query.isEmpty()) "전체 " + items.size + "개" else
                                 visible.size.toString() + "개 검색됨",
-                                color=V4Color.sub,fontSize=11.sp)
+                                color=V4Color.sub,fontSize=BottleMapTextSize.legacyMeta11)
                             Text("최근 갱신 "+ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
-                                color=V4Color.primary,fontSize=11.sp)
+                                color=V4Color.primary,fontSize=BottleMapTextSize.legacyMeta11)
                         }
                         Text(
                             if (activePhotoImport)
                                 "사진 등록 중 · 편집 불가"
                             else "메뉴를 선택해서 편집하세요",
                             color = if (activePhotoImport) V4Color.primary else V4Color.sub,
-                            fontSize = 11.sp,
+                            fontSize = BottleMapTextSize.legacyMeta11,
                             textAlign = TextAlign.End,
                             softWrap = true,
                             modifier = Modifier.weight(1f).testTag("manual-menu-edit-guidance"),
@@ -745,7 +746,7 @@ internal fun OwnerManualMenuScreen(
                                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     Text(cat, Modifier.weight(1f), color = V4Color.text,
-                                        fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        fontSize = BottleMapTextSize.legacySectionLabel14, fontWeight = FontWeight.Bold)
                                     Text(if (open) "⌃" else "⌄", color = V4Color.sub)
                                 }
                                 if (open) {
@@ -755,7 +756,7 @@ internal fun OwnerManualMenuScreen(
                                         if (cat == "위스키") {
                                             Text(entry.key.ifBlank { "기타 브랜드" },
                                                 Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp),
-                                                color = V4Color.primary, fontSize = 13.sp,
+                                                color = V4Color.primary, fontSize = BottleMapTextSize.legacySectionLabel13,
                                                 fontWeight = FontWeight.Bold)
                                         } else Spacer(Modifier.height(8.dp))
                                         entry.value.forEachIndexed { index, (item, product) ->
@@ -788,8 +789,8 @@ internal fun OwnerManualMenuScreen(
                     }
                     HorizontalDivider(color = V4Color.line, thickness = 1.dp)
                     Box(Modifier.fillMaxWidth().height(43.dp)
-                        .background(Color(0xFF693630),RoundedCornerShape(7.dp))
-                        .border(1.dp, Color(0xFF7B453E), RoundedCornerShape(7.dp))
+                        .background(BottleMapColors.legacyDangerButtonBg,RoundedCornerShape(7.dp))
+                        .border(1.dp, BottleMapColors.legacyDangerButtonBorder, RoundedCornerShape(7.dp))
                         .manualTap {
                             if (activePhotoImport) onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
                             else confirm = "reset"
@@ -798,9 +799,9 @@ internal fun OwnerManualMenuScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             BmIcon(BmIconId.ERROR, null, Modifier.size(17.dp),
-                                tint = Color(0xFFFFE8E5))
-                            Text("전체 메뉴 초기화", color = Color(0xFFFFE8E5),
-                                fontSize = 12.sp,fontWeight=FontWeight.SemiBold)
+                                tint = BottleMapColors.legacyDangerButtonText)
+                            Text("전체 메뉴 초기화", color = BottleMapColors.legacyDangerButtonText,
+                                fontSize = BottleMapTextSize.legacyButton12,fontWeight=FontWeight.SemiBold)
                         }
                     }
                 }
@@ -810,7 +811,7 @@ internal fun OwnerManualMenuScreen(
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(if (editId == null) "메뉴 직접 추가" else "메뉴 수정",
                             color = V4Color.text, fontFamily = FontFamily.Serif,
-                            fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            fontSize = BottleMapTextSize.screenTitle, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             ManualTopButton("할인", false) {
                                 beforePromoOptions = optionText
@@ -838,7 +839,7 @@ internal fun OwnerManualMenuScreen(
                         if(inactiveMatch != null) {
                             Text("“" + inactiveMatch.displayName +
                                 "”은 현재 비활성 상품이에요. 선택하거나 새로 만들 수 없어요. 운영자에게 문의해 주세요.",
-                                color=V4Color.sub, fontSize=13.sp)
+                                color=V4Color.sub, fontSize=BottleMapTextSize.legacyMeta13)
                         }
                         if (suggested != null && inactiveMatch==null &&
                             linkedId != suggested.productId) {
@@ -859,7 +860,7 @@ internal fun OwnerManualMenuScreen(
                             }, secondary = false)
                         }
                     }
-                    Text("종류", color = V4Color.text, fontSize = 13.sp)
+                    Text("종류", color = V4Color.text, fontSize = BottleMapTextSize.legacyFieldLabel13)
                     Box(Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth().height(43.dp)
                             .background(V4Color.elevated, RoundedCornerShape(9.dp))
@@ -868,8 +869,8 @@ internal fun OwnerManualMenuScreen(
                             .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Text(category, color = V4Color.text, modifier = Modifier.weight(1f),
-                                fontSize = 14.sp)
-                            Text("⌄", color = V4Color.primary, fontSize = 16.sp)
+                                fontSize = BottleMapTextSize.legacyInput14)
+                            Text("⌄", color = V4Color.primary, fontSize = BottleMapTextSize.legacyGlyph16)
                         }
                         DropdownMenu(expanded = categoryMenuExpanded,
                             onDismissRequest = { categoryMenuExpanded = false },
@@ -885,7 +886,7 @@ internal fun OwnerManualMenuScreen(
                                             // Preserve provisional drafts across category toggles.
                                         }
                                     }.padding(horizontal = 16.dp, vertical = 12.dp),
-                                    color = V4Color.text, fontSize = 13.sp)
+                                    color = V4Color.text, fontSize = BottleMapTextSize.legacyInput13)
                             }
                         }
                     }
@@ -898,10 +899,10 @@ internal fun OwnerManualMenuScreen(
                     if (category == "위스키") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement =
                             Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("용량별 가격", color = V4Color.text, fontSize = 15.sp,
+                            Text("용량별 가격", color = V4Color.text, fontSize = BottleMapTextSize.legacySectionLabel15,
                                 fontWeight = FontWeight.Bold)
                             Text(draftOptions.size.toString() + "/3", color = V4Color.sub,
-                                fontSize = 11.sp)
+                                fontSize = BottleMapTextSize.legacyMeta11)
                         }
                     }
                     (if (category == "위스키") draftOptions else draftOptions.take(1))
@@ -917,15 +918,15 @@ internal fun OwnerManualMenuScreen(
                                             horizontalArrangement = Arrangement.spacedBy(7.dp),
                                             modifier = Modifier.weight(1f)) {
                                             Text((i+1).toString() + "번 옵션",
-                                                color = V4Color.sub, fontSize = 11.sp)
+                                                color = V4Color.sub, fontSize = BottleMapTextSize.legacyFieldLabel11)
                                             if (d.sale.isNotBlank()) {
                                                 Text("할인 · " + d.sale + "원",
-                                                    color = Color(0xFFF7DFBF),
-                                                    fontSize = 10.sp, lineHeight = 10.sp,
+                                                    color = BottleMapColors.onPrimaryContainer,
+                                                    fontSize = BottleMapTextSize.legacyBadge10, lineHeight = 10.sp,
                                                     modifier = Modifier
-                                                        .background(Color(0xFF4B3826),
+                                                        .background(BottleMapColors.legacyDiscountBadgeBg,
                                                             RoundedCornerShape(4.dp))
-                                                        .border(1.dp, Color(0xFF9C7A52),
+                                                        .border(1.dp, BottleMapColors.legacyDiscountBadgeBorder,
                                                             RoundedCornerShape(4.dp))
                                                         .padding(all = 4.dp))
                                             }
@@ -933,7 +934,7 @@ internal fun OwnerManualMenuScreen(
                                         if (draftOptions.size > 1) Text("제거",
                                             Modifier.manualTap {
                                                 setOptions(draftOptions.filterIndexed { j, _ -> j != i })
-                                            }, color = V4Color.primary, fontSize = 11.sp)
+                                            }, color = V4Color.primary, fontSize = BottleMapTextSize.legacyButton11)
                                     }
                                     V4CompactCheck("Bottle 판매", d.bottle) { checked ->
                                         changeOption(i) { it.copy(bottle = checked) }
@@ -944,13 +945,13 @@ internal fun OwnerManualMenuScreen(
                                         if (d.bottle) Column(Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text("용량", color = V4Color.text,
-                                                fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                                fontSize = BottleMapTextSize.legacyFieldLabel13, fontWeight = FontWeight.SemiBold)
                                             Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                                 .border(1.dp, V4Color.line, RoundedCornerShape(9.dp))
                                                 .background(V4Color.elevated, RoundedCornerShape(9.dp))
                                                 .padding(horizontal = 12.dp),
                                                 contentAlignment = Alignment.CenterStart) {
-                                                Text("Bottle", color = V4Color.text, fontSize = 14.sp)
+                                                Text("Bottle", color = V4Color.text, fontSize = BottleMapTextSize.legacyInput14)
                                             }
                                         } else V4FormField("용량 (ml)", d.ml, { v ->
                                             changeOption(i) { it.copy(ml = v.filter(Char::isDigit)) }
@@ -980,13 +981,13 @@ internal fun OwnerManualMenuScreen(
                                 .manualTap { setOptions(draftOptions + freshOption()) }
                                 .testTag("manual-menu-option-add"),
                                 contentAlignment = Alignment.Center) {
-                                Text("+ 용량 옵션 추가", color = V4Color.text, fontSize = 12.sp)
+                                Text("+ 용량 옵션 추가", color = V4Color.text, fontSize = BottleMapTextSize.legacyButton12)
                             }
                         else Text("가격 옵션은 최대 3개까지 등록할 수 있어요.",
-                            color = V4Color.sub, fontSize = 11.sp)
+                            color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11)
                     }
                     HorizontalDivider(color = V4Color.line, thickness = 1.dp)
-                    error?.let { Text(it, color = Color(0xFFFFB4AB)) }
+                    error?.let { Text(it, color = BottleMapColors.error) }
                     ManualButton(
                         if (saving) "저장 중…" else if (editId == null) "메뉴 추가" else "저장하기",
                         ::save, modifier = Modifier.testTag("manual-menu-save"), enabled = !saving,
@@ -994,11 +995,11 @@ internal fun OwnerManualMenuScreen(
                 }
                 screen == "promo" -> {
                     Text("할인 설정", color = V4Color.text, fontFamily = FontFamily.Serif,
-                        fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        fontSize = BottleMapTextSize.screenTitle, fontWeight = FontWeight.Bold)
                     Text("할인 기간과 가격을 설정해 주세요.", color = V4Color.sub,
-                        fontSize = 12.sp)
+                        fontSize = BottleMapTextSize.caption)
                     if (category == "위스키") {
-                        Text("적용 용량", color = V4Color.text, fontSize = 13.sp,
+                        Text("적용 용량", color = V4Color.text, fontSize = BottleMapTextSize.legacyFieldLabel13,
                             fontWeight = FontWeight.SemiBold)
                         Box(Modifier.fillMaxWidth()) {
                             Row(Modifier.fillMaxWidth().height(43.dp)
@@ -1012,7 +1013,7 @@ internal fun OwnerManualMenuScreen(
                                     (if (it.bottle) "Bottle" else it.ml + "ml") +
                                         " · " + it.price + "원"
                                 }.orEmpty(), modifier = Modifier.weight(1f),
-                                    color = V4Color.text, fontSize = 14.sp)
+                                    color = V4Color.text, fontSize = BottleMapTextSize.legacyInput14)
                                 Text("⌄", color = V4Color.text)
                             }
                             DropdownMenu(expanded = promoOptionExpanded,
@@ -1038,7 +1039,7 @@ internal fun OwnerManualMenuScreen(
                                                 promoOptionExpanded = false
                                             }
                                             .padding(horizontal = 16.dp, vertical = 12.dp),
-                                        color = V4Color.text, fontSize = 13.sp)
+                                        color = V4Color.text, fontSize = BottleMapTextSize.legacyInput13)
                                 }
                             }
                         }
@@ -1095,7 +1096,7 @@ internal fun OwnerManualMenuScreen(
                             }
                         }
                         HorizontalDivider(color = V4Color.line, thickness = 1.dp)
-                        error?.let { Text(it, color = Color(0xFFFFB4AB)) }
+                        error?.let { Text(it, color = BottleMapColors.error) }
                         ManualButton("할인 적용", {
                             try {
                                 val latest = decodedOptions(optionText)[saleOption]
@@ -1130,7 +1131,7 @@ private fun ManualSmallButton(label: String, onClick: () -> Unit) {
     Box(Modifier.border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
         .background(V4Color.elevated, RoundedCornerShape(7.dp))
         .manualTap(onClick).padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Text(label, color = V4Color.text, fontSize = 11.sp,
+        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyButton11,
             fontWeight = FontWeight.SemiBold)
     }
 }
@@ -1138,21 +1139,22 @@ private fun ManualSmallButton(label: String, onClick: () -> Unit) {
 @Composable
 private fun ManualTopButton(label: String, danger: Boolean, onClick: () -> Unit) {
     Box(Modifier.height(31.dp)
-        .background(if (danger) Color(0xFF693630) else V4Color.elevated,
+        .background(if (danger) BottleMapColors.legacyDangerButtonBg else V4Color.elevated,
             RoundedCornerShape(7.dp))
-        .border(1.dp, if (danger) Color(0xFF7B453E) else V4Color.line,
+        .border(1.dp, if (danger) BottleMapColors.legacyDangerButtonBorder else V4Color.line,
             RoundedCornerShape(7.dp))
         .manualTap(onClick).padding(horizontal = 11.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (danger) Color(0xFFFFE8E5) else V4Color.text,
-            fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (danger) BottleMapColors.legacyDangerButtonText else V4Color.text,
+            fontSize = BottleMapTextSize.legacyButton11, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit) {
+    val v4Text = V4Color.text
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, color = V4Color.text, fontSize = 13.sp,
+        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyFieldLabel13,
             fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth().height(43.dp)
             .background(V4Color.elevated, RoundedCornerShape(9.dp))
@@ -1167,17 +1169,17 @@ private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit)
                     java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy"))
             }.getOrDefault("날짜 선택")
             Text(display, modifier = Modifier.weight(1f), color = V4Color.text,
-                fontSize = 13.sp)
+                fontSize = BottleMapTextSize.legacyInput13)
             Canvas(Modifier.size(17.dp)) {
-                drawRoundRect(V4Color.text, topLeft = Offset(2.dp.toPx(), 3.dp.toPx()),
+                drawRoundRect(v4Text, topLeft = Offset(2.dp.toPx(), 3.dp.toPx()),
                     size = Size(13.dp.toPx(), 12.dp.toPx()),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()),
                     style = Stroke(1.5.dp.toPx()))
-                drawLine(V4Color.text, Offset(2.dp.toPx(), 7.dp.toPx()),
+                drawLine(v4Text, Offset(2.dp.toPx(), 7.dp.toPx()),
                     Offset(15.dp.toPx(), 7.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-                drawLine(V4Color.text, Offset(6.dp.toPx(), 1.dp.toPx()),
+                drawLine(v4Text, Offset(6.dp.toPx(), 1.dp.toPx()),
                     Offset(6.dp.toPx(), 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-                drawLine(V4Color.text, Offset(11.dp.toPx(), 1.dp.toPx()),
+                drawLine(v4Text, Offset(11.dp.toPx(), 1.dp.toPx()),
                     Offset(11.dp.toPx(), 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
             }
         }
@@ -1201,7 +1203,7 @@ private fun ManualButton(
         .border(1.dp, borderColor, shape)
         .ownerQuietClick(enabled = enabled, onClick = onClick).padding(12.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = labelColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = labelColor, fontSize = BottleMapTextSize.legacyButton13, fontWeight = FontWeight.Bold)
     }
 }
 

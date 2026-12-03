@@ -21,12 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.owner.MockBar
 import com.zerotoone.bottlemap.data.owner.MockCatalogProduct
 import com.zerotoone.bottlemap.data.owner.MockBrand
 import com.zerotoone.bottlemap.data.owner.MockPreview
 import com.zerotoone.bottlemap.ui.customer.P18DetailCategoryChevron
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 internal fun ownerV4Category(category: String): String = when (category.lowercase()) {
     "whisky", "whiskey" -> "위스키"
@@ -70,15 +70,15 @@ internal fun OwnerPreviewV4Menu(
     Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Text("메뉴", color = V4Color.text, fontSize = 16.sp,
+            Text("메뉴", color = V4Color.text, fontSize = BottleMapTextSize.legacySectionTitle16,
                 fontWeight = FontWeight.Bold)
             Text("최근 갱신 " + ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
-                color = V4Color.sub, fontSize = 11.sp)
+                color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11)
         }
         V4SearchField(query, { query = it }, "owner-preview-menu-search", "메뉴 검색")
         if (found.isEmpty()) {
             Text(if (query.isBlank()) "등록된 메뉴가 없어요." else "검색 결과가 없어요.",
-                color = V4Color.sub, fontSize = 12.sp)
+                color = V4Color.sub, fontSize = BottleMapTextSize.caption)
         }
         val groups = found.groupBy { (_, product) ->
             ownerV4Category(product)
@@ -95,7 +95,7 @@ internal fun OwnerPreviewV4Menu(
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(category, color = V4Color.text,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold, fontSize = BottleMapTextSize.legacySectionLabel14,
                         modifier = Modifier.weight(1f))
                     P18DetailCategoryChevron(open=open)
                 }
@@ -110,7 +110,7 @@ internal fun OwnerPreviewV4Menu(
                         if (category == "위스키" || category == "브랜디") {
                             Text(group.key, modifier = Modifier.padding(
                                 start = 4.dp, top = 18.dp, bottom = 8.dp),
-                                fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                fontSize = BottleMapTextSize.legacySectionLabel13, fontWeight = FontWeight.Bold,
                                 color = V4Color.primary)
                         } else Spacer(Modifier.height(8.dp))
                         group.value.forEachIndexed { index, (item, product) ->

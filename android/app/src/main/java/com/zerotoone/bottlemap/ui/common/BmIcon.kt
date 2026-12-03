@@ -52,6 +52,8 @@ enum class BmIconId(internal val resId: Int) {
     MANAGE_BAR(R.drawable.ic_bm_manage_bar),
     SETTINGS(R.drawable.ic_bm_settings),
     CERTIFICATE(R.drawable.ic_bm_certificate),
+    SUN(R.drawable.ic_bm_sun),
+    MOON(R.drawable.ic_bm_moon),
 }
 
 /**

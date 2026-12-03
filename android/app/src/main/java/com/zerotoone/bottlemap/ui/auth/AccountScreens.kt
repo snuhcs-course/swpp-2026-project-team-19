@@ -17,7 +17,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.graphics.Color
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import androidx.compose.runtime.Composable
 import android.os.SystemClock
 import android.util.Log
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.data.OwnerRepository
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
+import com.zerotoone.bottlemap.ui.common.ThemeToggleButton
 import com.zerotoone.bottlemap.ui.customer.P18Bg
 import com.zerotoone.bottlemap.ui.customer.P18Surface
 import com.zerotoone.bottlemap.ui.customer.P18Elevated
@@ -132,7 +134,7 @@ fun AccountScreen(
         text={Text("이 기능은 준비 중이에요.")},
         confirmButton={TextButton(onClick={infoDialog=null}) {Text("확인")}})
     Column(Modifier.fillMaxSize().background(P18Bg).testTag("customer-my-page")) {
-        AccountHeader("내 정보",onBack)
+        AccountHeader("내 정보",onBack) { ThemeToggleButton() }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start=20.dp,end=20.dp,top=17.dp,bottom=30.dp),
             verticalArrangement=Arrangement.spacedBy(0.dp)) {
@@ -150,12 +152,12 @@ fun AccountScreen(
                     Text(user?.displayName?.takeIf{it.isNotBlank()}
                         ?:user?.email?.substringBefore('@')?.takeIf{it.isNotBlank()}
                         ?: if(state is AuthUiState.SigningOut) "로그아웃 처리 중" else "로그인하기",
-                        fontSize=22.sp,lineHeight=30.sp,fontWeight=FontWeight.Bold,color=P18Text)
+                        fontSize=BottleMapTextSize.legacyHeroTitle22,lineHeight=30.sp,fontWeight=FontWeight.Bold,color=P18Text)
                     Text(user?.email ?: if(state is AuthUiState.SigningOut)
                         "이전 계정 연결을 정리하고 있어요." else "Google 계정으로 로그인",
-                        fontSize=14.sp,lineHeight=20.sp,color=P18Muted)
+                        fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp,color=P18Muted)
                 }
-                if(user==null) Text("›",color=P18Muted,fontSize=22.sp)
+                if(user==null) Text("›",color=P18Muted,fontSize=BottleMapTextSize.legacyGlyph22)
             }
             if(user!=null && ownerStatus is OwnerAreaLoad.Loading) {
                 Row(Modifier.fillMaxWidth().padding(top=28.dp),
@@ -170,15 +172,15 @@ fun AccountScreen(
                     verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("매장 상태를 불러오지 못했어요.", color=P18Text)
                     Text((ownerStatus as OwnerAreaLoad.Error).message,
-                        color=P18Muted, fontSize=13.sp)
+                        color=P18Muted, fontSize=BottleMapTextSize.legacyMeta13)
                     TextButton(onClick={ ownerRetryNonce++ }) { Text("다시 시도") }
                 }
             }
             if(user!=null && hasArea) {
                 Row(Modifier.fillMaxWidth().padding(top=28.dp).heightIn(min=96.dp)
-                    .background(androidx.compose.ui.graphics.Color(0xFF2A2521),
+                    .background(BottleMapColors.legacyOwnerEntryCardBg,
                         RoundedCornerShape(16.dp))
-                    .border(1.dp,androidx.compose.ui.graphics.Color(0xFF8C6C4A),
+                    .border(1.dp,BottleMapColors.legacyOwnerEntryCardBorder,
                         RoundedCornerShape(16.dp))
                     .clickable(onClick={ if(retryOwnerLookup) ownerRetryNonce++ else onOpenOwner() })
                     .testTag("customer-owner-entry")
@@ -186,16 +188,16 @@ fun AccountScreen(
                     verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.size(40.dp)
-                        .background(androidx.compose.ui.graphics.Color(0xFF5C4329),
+                        .background(BottleMapColors.legacyOwnerEntryIconBg,
                             RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
                         BmIcon(BmIconId.MANAGE_BAR,null,Modifier.size(23.dp),tint=P18Gold)
                     }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text("내 매장 관리",color=P18Text,fontSize=17.sp,
+                        Text("내 매장 관리",color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle17,
                             lineHeight=24.sp,fontWeight=FontWeight.Bold)
-                        Text(subtitle,color=P18Muted,fontSize=14.sp)
+                        Text(subtitle,color=P18Muted,fontSize=BottleMapTextSize.legacyBody14)
                     }
-                    Text("›",color=P18Muted,fontSize=21.sp)
+                    Text("›",color=P18Muted,fontSize=BottleMapTextSize.legacyGlyph21)
                 }
             }
             Column(Modifier.fillMaxWidth().padding(top=28.dp)) {
@@ -217,14 +219,14 @@ fun AccountScreen(
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("사용 기록 보내기",fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=P18Text)
-                    Text("앱 개선을 위한 오류·사용 기록이에요.",fontSize=11.sp,color=P18Muted)
+                    Text("사용 기록 보내기",fontSize=BottleMapTextSize.label,fontWeight=FontWeight.SemiBold,color=P18Text)
+                    Text("앱 개선을 위한 오류·사용 기록이에요.",fontSize=BottleMapTextSize.legacyMeta11,color=P18Muted)
                 }
                 Box(Modifier.size(width=44.dp,height=26.dp)
                     .background(if(usageEnabled)P18Gold else P18Surface,RoundedCornerShape(99.dp))
                     .border(1.dp,if(usageEnabled)P18Gold else P18Muted,RoundedCornerShape(99.dp))) {
                     Box(Modifier.padding(start=if(usageEnabled)21.dp else 3.dp,top=3.dp)
-                        .size(18.dp).background(if(usageEnabled)Color(0xFF211A14) else P18Muted,CircleShape))
+                        .size(18.dp).background(if(usageEnabled)BottleMapColors.onPrimary else P18Muted,CircleShape))
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(P18Line))
@@ -232,12 +234,12 @@ fun AccountScreen(
                 Row(Modifier.fillMaxWidth().padding(top=32.dp),
                     horizontalArrangement=Arrangement.Center,
                     verticalAlignment=Alignment.CenterVertically) {
-                    Text("사장님이신가요?",color=P18Muted,fontSize=15.sp)
+                    Text("사장님이신가요?",color=P18Muted,fontSize=BottleMapTextSize.legacyBody15)
                     Spacer(Modifier.width(6.dp))
                     Row(Modifier.heightIn(min=48.dp)
                         .clickable(onClick=if(user==null)onOpenLogin else onOpenOwner),
                         verticalAlignment=Alignment.CenterVertically) {
-                        Text("매장 등록하기",fontSize=15.sp,color=P18Gold,
+                        Text("매장 등록하기",fontSize=BottleMapTextSize.legacyButton15,color=P18Gold,
                             fontWeight=FontWeight.Bold,
                             textDecoration=androidx.compose.ui.text.style.TextDecoration.Underline)
                         Text("›",color=P18Gold)
@@ -257,11 +259,11 @@ private fun AccountNavRow(label:String,onClick:()->Unit) {
         .padding(horizontal=0.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.SpaceBetween) {
-        Text(label,color=P18Text,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
-        Text("›",color=P18Muted,fontSize=22.sp)
+        Text(label,color=P18Text,fontSize=BottleMapTextSize.label,fontWeight=FontWeight.SemiBold)
+        Text("›",color=P18Muted,fontSize=BottleMapTextSize.legacyGlyph22)
     }
     Box(Modifier.fillMaxWidth().height(1.dp)
-        .background(androidx.compose.ui.graphics.Color(0xFF3F3732)))
+        .background(BottleMapColors.legacyAccountRowDivider))
 }
 
 /** Existing Google credential exchange; this only changes visual presentation. */
@@ -281,15 +283,15 @@ fun GoogleLoginScreen(
         Column(Modifier.fillMaxSize().padding(horizontal=20.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(20.dp)) {
             Text("Google 계정으로 선택적으로 로그인해요.",
-                style=MaterialTheme.typography.headlineSmall,fontSize=24.sp,
+                style=MaterialTheme.typography.headlineSmall,fontSize=BottleMapTextSize.screenTitle,
                 lineHeight=34.sp,color=P18Text)
             if(state is AuthUiState.SignInError) {
                 Row(verticalAlignment=Alignment.Top,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     BmIcon(BmIconId.ERROR,null,Modifier.size(18.dp),
-                        tint=Color(0xFFFFB4AB))
+                        tint=BottleMapColors.error)
                     Text("로그인을 완료하지 못했습니다. 설정과 네트워크를 확인한 뒤 다시 시도해 주세요.",
-                        fontSize=14.sp,lineHeight=21.sp,color=Color(0xFFFFB4AB))
+                        fontSize=BottleMapTextSize.legacyError14,lineHeight=21.sp,color=BottleMapColors.error)
                 }
             }
             if(state is AuthUiState.SigningOut) {
@@ -302,12 +304,12 @@ fun GoogleLoginScreen(
                 GoogleSignInButton(viewModel=authViewModel,
                     enabled=state is AuthUiState.Guest || state is AuthUiState.SignInError)
                 Box(Modifier.fillMaxWidth().height(52.dp)
-                    .border(1.dp,com.zerotoone.bottlemap.ui.theme.BottleMapPalette.outline,
+                    .border(1.dp,com.zerotoone.bottlemap.ui.theme.BottleMapColors.outline,
                         RoundedCornerShape(12.dp))
                     .clickable(enabled = !isSigningOut, onClick=onContinueGuest),
                     contentAlignment=Alignment.Center) {
                     Text("취소하고 Guest로 계속",
-                        color=if(isSigningOut) P18Muted else P18Text,fontSize=15.sp,
+                        color=if(isSigningOut) P18Muted else P18Text,fontSize=BottleMapTextSize.legacyButton15,
                         fontWeight=FontWeight.SemiBold)
                 }
             }
@@ -315,17 +317,25 @@ fun GoogleLoginScreen(
     }
 }
 
-/** Explicit P18 correction: back icon consumes 48dp at the exact original x=8. */
+/**
+ * Explicit P18 correction: back icon consumes 48dp at the exact original x=8. An optional
+ * [trailing] 48dp action (the theme button on 내 정보) sits at the mirrored x=8 from the end.
+ */
 @Composable
-internal fun AccountHeader(title:String,onBack:()->Unit,backEnabled:Boolean=true) {
+internal fun AccountHeader(title:String,onBack:()->Unit,backEnabled:Boolean=true,
+    trailing:(@Composable ()->Unit)?=null) {
     Row(Modifier.fillMaxWidth().height(72.dp)
-        .padding(start=8.dp,end=20.dp,top=8.dp,bottom=8.dp),
+        .padding(start=8.dp,end=if(trailing==null)20.dp else 8.dp,top=8.dp,bottom=8.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         if(backEnabled) P18Back(onBack) else Spacer(Modifier.size(48.dp))
-        Text(title,color=P18Text,fontSize=18.sp,lineHeight=26.sp,
+        Text(title,color=P18Text,fontSize=BottleMapTextSize.legacySheetTitle18,lineHeight=26.sp,
             fontFamily=MaterialTheme.typography.headlineSmall.fontFamily,
             fontWeight=FontWeight.Bold)
+        if(trailing!=null) {
+            Spacer(Modifier.weight(1f))
+            trailing()
+        }
     }
 }
 

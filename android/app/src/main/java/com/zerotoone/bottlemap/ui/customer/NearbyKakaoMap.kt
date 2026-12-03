@@ -57,6 +57,7 @@ import com.zerotoone.bottlemap.data.viewportCornerPixels
 import com.zerotoone.bottlemap.data.MapPlace
 import com.zerotoone.bottlemap.data.NearbyCoordinate
 import com.zerotoone.bottlemap.ui.common.DelayedLoading
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 
@@ -603,11 +604,11 @@ private fun p18CardMarkerStyle(
     val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(242, 237, 232)
         isFakeBoldText = true
-        textSize = 10f*d
+        textSize = BottleMapTextSize.legacyMapMarkerLabel10.value*d
     }
     val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(207, 194, 184)
-        textSize = 10f*d
+        textSize = BottleMapTextSize.legacyMapMarkerLabel10.value*d
     }
     val maxTextWidth = 246f*d
     fun fitText(raw: String, paint: Paint): String {
@@ -664,7 +665,7 @@ private fun p18SimpleMarkerStyle(selected:Boolean,name:String,density:Float):Lab
     val textPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color=Color.rgb(33,26,18)
         textAlign=Paint.Align.CENTER
-        textSize=10f*d
+        textSize=BottleMapTextSize.legacyMapMarkerLabel10.value*d
         isFakeBoldText=true
     }
     val displayName=name.take(20)+(if(name.length>20)"…" else "")
@@ -721,7 +722,7 @@ private fun p18InlineMarkerStyle(selected: Boolean,name: String,density: Float):
     val title=Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color=Color.rgb(33,26,18)
         textAlign=Paint.Align.CENTER
-        textSize=10f*d
+        textSize=BottleMapTextSize.legacyMapMarkerLabel10.value*d
         isFakeBoldText=true
     }
     val displayName=name.take(16)+(if(name.length>16)"…" else "")

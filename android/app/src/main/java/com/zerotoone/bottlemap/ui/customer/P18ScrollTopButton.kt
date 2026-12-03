@@ -2,6 +2,7 @@ package com.zerotoone.bottlemap.ui.customer
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -10,11 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import kotlinx.coroutines.launch
 
 /**
@@ -30,7 +31,8 @@ internal fun P18ScrollTopButton(
     if(scroll.value<=0) return
     val scope=rememberCoroutineScope()
     Box(modifier.size(48.dp)
-        .background(Color.Black,CircleShape)
+        .background(BottleMapColors.legacyScrollTopButtonBg,CircleShape)
+        .border(1.dp,BottleMapColors.scrollTopButtonBorder,CircleShape)
         .clickable { scope.launch { scroll.animateScrollTo(0) } }
         .semantics { contentDescription="페이지 맨 위로 이동" }
         .testTag("customer-preview-scroll-top"),

@@ -1,6 +1,7 @@
 
 package com.zerotoone.bottlemap.ui.customer
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -62,7 +63,6 @@ import com.zerotoone.bottlemap.network.BarOperatingExceptionDto
 import com.zerotoone.bottlemap.network.BarWeeklyHoursDto
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
 import com.zerotoone.bottlemap.data.CustomerRepository
 import com.zerotoone.bottlemap.network.BottleMapApiException
 import kotlinx.coroutines.CancellationException
@@ -303,7 +303,7 @@ internal fun CustomerP18BarDetail(
                     fontWeight=FontWeight.Bold,color=P18Text,
                     maxLines=2,overflow=TextOverflow.Ellipsis)
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text(open.text,color=if(open.open)BottleMapPalette.success else P18Muted,
+                    Text(open.text,color=if(open.open)BottleMapColors.success else P18Muted,
                         fontSize=11.sp,fontWeight=FontWeight.Bold)
                     open.next?.let {Text("· $it",fontSize=11.sp,color=P18Muted)}
                 }
@@ -468,7 +468,7 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
                 horizontalArrangement=Arrangement.Center) {
                 photos.forEachIndexed{ i,_->
                     Box(Modifier.padding(horizontal=4.dp).size(7.dp)
-                        .background(if(i==photoIndex)P18Gold else BottleMapPalette.outline,
+                        .background(if(i==photoIndex)P18Gold else BottleMapColors.outline,
                             CircleShape))
                 }
             }
@@ -491,20 +491,21 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
                 horizontalArrangement=Arrangement.SpaceBetween) {
                 Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    Text(open.text,color=if(open.open)BottleMapPalette.success else P18Muted,
+                    Text(open.text,color=if(open.open)BottleMapColors.success else P18Muted,
                         fontSize=12.sp,fontWeight=FontWeight.Bold)
                     open.next?.let {Text(it,fontSize=11.sp,color=P18Muted)}
+                    val chevron=P18Gold  // read here: a draw scope is not composable
                     Canvas(Modifier.size(22.dp)
                         .clickable { expanded=p18NextExpandedPanel(expanded,"hours") }
                         .testTag("customer-hours-toggle")) {
                         val leftY=if(expanded=="hours") .65f else .35f
                         val centerY=if(expanded=="hours") .35f else .65f
                         val stroke=2.dp.toPx()
-                        drawLine(P18Gold,
+                        drawLine(chevron,
                             Offset(size.width*.18f,size.height*leftY),
                             Offset(size.width*.50f,size.height*centerY),
                             strokeWidth=stroke,cap=androidx.compose.ui.graphics.StrokeCap.Round)
-                        drawLine(P18Gold,
+                        drawLine(chevron,
                             Offset(size.width*.50f,size.height*centerY),
                             Offset(size.width*.82f,size.height*leftY),
                             strokeWidth=stroke,cap=androidx.compose.ui.graphics.StrokeCap.Round)

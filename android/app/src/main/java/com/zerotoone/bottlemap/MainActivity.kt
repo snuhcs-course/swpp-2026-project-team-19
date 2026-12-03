@@ -22,6 +22,16 @@ import com.zerotoone.bottlemap.ui.common.dismissKeyboardOnOutsideTap
 import com.zerotoone.bottlemap.navigation.BottleMapNavHost
 import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.ui.theme.BottleMapTheme
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.LocalBottleMapColors
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.view.Window
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -30,6 +40,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             BottleMapTheme {
+                SystemBarAppearance(window)
                 // All customer and owner interactions are quiet: no flash, highlight or ripple.
                 CompositionLocalProvider(
                     LocalIndication provides QuietIndication,
@@ -48,6 +59,29 @@ class MainActivity : ComponentActivity() {
                 }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Keeps the system bars readable in both themes: the window background behind the (edge-to-edge)
+ * bars is the theme canvas, and the bar icons are dark on the light theme and light on the dark one.
+ */
+@Composable
+private fun SystemBarAppearance(window: Window) {
+    val view = LocalView.current
+    val canvas = BottleMapColors.canvas
+    val dark = LocalBottleMapColors.current.isDark
+    SideEffect {
+        window.setBackgroundDrawable(ColorDrawable(canvas.toArgb()))
+        @Suppress("DEPRECATION") // Ignored on API 35+, where the bars are always transparent.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.statusBarColor = canvas.toArgb()
+            window.navigationBarColor = canvas.toArgb()
+        }
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 }

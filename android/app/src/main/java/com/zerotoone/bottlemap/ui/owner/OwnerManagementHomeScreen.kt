@@ -18,13 +18,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import java.time.LocalDate
@@ -75,7 +75,7 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 // Same typography for both management-card headings and every operating-status variant.
-private val ownerHomeCardTitleSize = 16.sp
+private val ownerHomeCardTitleSize = BottleMapTextSize.cardTitle
 
 private fun activeBar(state: MockOwnerLoadState): Pair<MockOwnerSnapshot, MockBar>? {
     val snapshot = when (state) {
@@ -290,7 +290,7 @@ fun OwnerManagementHomeScreen(
                                                             },
                                                         contentAlignment = Alignment.Center
                                                     ) {
-                                                        Text("×", fontSize = 29.sp,
+                                                        Text("×", fontSize = BottleMapTextSize.legacyGlyph29,
                                                             color = MaterialTheme.colorScheme.error)
                                                     }
                                                 }
@@ -312,7 +312,7 @@ fun OwnerManagementHomeScreen(
                                         if (statusDetail != null) {
                                             Text(statusDetail,
                                                 modifier = Modifier.padding(start = 36.dp),
-                                                fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                                fontSize = BottleMapTextSize.legacyBody13, fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 softWrap = true
                                             )
@@ -470,7 +470,7 @@ fun OwnerOperatingQuickScreen(
                 .padding(horizontal = BottleMapSpacing.screenHorizontal, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("영업 상태 변경", fontSize = 24.sp,
+            Text("영업 상태 변경", fontSize = BottleMapTextSize.screenTitle,
                 fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
                 color = V4Color.text, modifier = Modifier.padding(bottom = 6.dp))
             if (state == MockOwnerLoadState.Loading) {

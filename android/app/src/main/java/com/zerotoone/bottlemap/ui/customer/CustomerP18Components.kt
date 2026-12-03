@@ -1,6 +1,8 @@
 
 package com.zerotoone.bottlemap.ui.customer
 
+import androidx.compose.runtime.ReadOnlyComposable
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,19 +40,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
-import com.zerotoone.bottlemap.ui.theme.BottleMapPalette
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import java.text.NumberFormat
 import java.util.Locale
 
 /** P18 HTML uses the same approved Cocoa Charcoal semantic palette as design.md. */
-internal val P18Bg get() = BottleMapPalette.canvas
-internal val P18Surface get() = BottleMapPalette.surface
-internal val P18Elevated get() = BottleMapPalette.surfaceElevated
-internal val P18Text get() = BottleMapPalette.textPrimary
-internal val P18Muted get() = BottleMapPalette.textSecondary
-internal val P18Gold get() = BottleMapPalette.primary
-internal val P18Line get() = BottleMapPalette.outlineVariant
-internal val P18Soft get() = BottleMapPalette.surfaceVariant
+internal val P18Bg: Color @Composable @ReadOnlyComposable get() = BottleMapColors.canvas
+internal val P18Surface: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surface
+internal val P18Elevated: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceElevated
+internal val P18Text: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textPrimary
+internal val P18Muted: Color @Composable @ReadOnlyComposable get() = BottleMapColors.textSecondary
+internal val P18Gold: Color @Composable @ReadOnlyComposable get() = BottleMapColors.primary
+internal val P18Line: Color @Composable @ReadOnlyComposable get() = BottleMapColors.outlineVariant
+internal val P18Soft: Color @Composable @ReadOnlyComposable get() = BottleMapColors.surfaceVariant
 
 @Composable
 internal fun P18Back(onClick: () -> Unit, dark: Boolean = false, modifier: Modifier = Modifier) {
@@ -78,8 +81,8 @@ internal fun P18Action(label: String, onClick: () -> Unit,
         .then(if (primary) Modifier else Modifier.border(1.dp, P18Line, RoundedCornerShape(12.dp)))
         .clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-            color = if (primary) BottleMapPalette.onPrimary else P18Text)
+        Text(label, fontSize = BottleMapTextSize.label, fontWeight = FontWeight.SemiBold,
+            color = if (primary) BottleMapColors.onPrimary else P18Text)
     }
 }
 
@@ -92,7 +95,7 @@ internal fun P18Message(title: String, description: String, action: String,
         Text(title, style = MaterialTheme.typography.headlineSmall, color = P18Text,
             lineHeight = 32.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Text(description, color = P18Muted, fontSize = 14.sp, lineHeight = 21.sp,
+        Text(description, color = P18Muted, fontSize = BottleMapTextSize.legacyBody14, lineHeight = 21.sp,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         P18Action(action, onAction, primary = true, modifier = Modifier.fillMaxWidth())
@@ -123,16 +126,16 @@ internal fun P18SearchField(
     Row(modifier.height(56.dp)
         .background(P18Surface, RoundedCornerShape(12.dp))
         .border(if (focused) 1.5.dp else 1.dp,
-            if (focused) BottleMapPalette.outline else P18Line, RoundedCornerShape(12.dp))
+            if (focused) BottleMapColors.outline else P18Line, RoundedCornerShape(12.dp))
         .padding(start = 13.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BmIcon(BmIconId.SEARCH, null, Modifier.size(24.dp).clickable { submit() }, tint = P18Muted)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (query.isEmpty()) Text(placeholder, fontSize = 16.sp, color = BottleMapPalette.textMuted)
+            if (query.isEmpty()) Text(placeholder, fontSize = BottleMapTextSize.body, color = BottleMapColors.textMuted)
             BasicTextField(query, onValueChange = { onQuery(it.take(100)) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).testTag("customer-search-field"),
-                singleLine = true, textStyle = TextStyle(color = P18Text, fontSize = 16.sp),
+                singleLine = true, textStyle = TextStyle(color = P18Text, fontSize = BottleMapTextSize.body),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }))
         }
@@ -142,12 +145,13 @@ internal fun P18SearchField(
                 focusRequester.requestFocus()
                 keyboard?.show()
             }, contentAlignment = Alignment.Center) {
+                val muted = P18Muted
                 Canvas(Modifier.size(20.dp)) {
                     val width = 1.5.dp.toPx()
-                    drawLine(P18Muted, androidx.compose.ui.geometry.Offset(size.width*.23f,size.height*.23f),
+                    drawLine(muted, androidx.compose.ui.geometry.Offset(size.width*.23f,size.height*.23f),
                         androidx.compose.ui.geometry.Offset(size.width*.77f,size.height*.77f),
                         strokeWidth=width,cap=androidx.compose.ui.graphics.StrokeCap.Round)
-                    drawLine(P18Muted, androidx.compose.ui.geometry.Offset(size.width*.77f,size.height*.23f),
+                    drawLine(muted, androidx.compose.ui.geometry.Offset(size.width*.77f,size.height*.23f),
                         androidx.compose.ui.geometry.Offset(size.width*.23f,size.height*.77f),
                         strokeWidth=width,cap=androidx.compose.ui.graphics.StrokeCap.Round)
                 }

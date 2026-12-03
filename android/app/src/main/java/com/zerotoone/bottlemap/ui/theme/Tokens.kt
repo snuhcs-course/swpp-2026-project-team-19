@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +34,11 @@ import androidx.compose.ui.unit.sp
  *
  * Baseline: Compose + Material 3, namespace com.zerotoone.bottlemap.
  * Validate the package, theme integration and current Gradle versions in repo.
+ *
+ * Screen code reads colours and text sizes through the role-named tokens in
+ * BottleMapColors.kt and BottleMapTextSize.kt (which point here for approved roles and
+ * hold legacy-preserving values for the rest), not through literals.
+ * See docs/ui-review/1-tokens/token-map.md.
  */
 object BottleMapPalette {
     // Cocoa Charcoal - never a pure-black default canvas.
@@ -75,11 +81,91 @@ object BottleMapPalette {
 }
 
 /**
- * The current product decision is DARK FIRST. A full light scheme is not
- * approved; do not silently call lightColorScheme() or follow system dark
- * preference until a reviewed light palette and toggle behavior exist.
+ * Light "warm whisky paper" palette. Stage 3 PROPOSAL for team review, not approved:
+ * DESIGN.md section 2 still says dark first. Same role names as [BottleMapPalette].
+ * Every text role passes 4.5:1 on canvas, surface, surfaceElevated and surfaceVariant;
+ * the dark gold #C99D6B is never used as text on these backgrounds
+ * (docs/ui-review/3-light/contrast-light.md).
+ */
+object BottleMapLightPalette {
+    val canvas = Color(0xFFEDE3D1) // stage 5: was #F7F1E6; cards read as surfaces (1.22:1, was 1.08:1)
+    val surface = Color(0xFFFFFAF1)
+    val surfaceElevated = Color(0xFFF6EEE1) // stage 5: was #F3EBDD; raised above the darker canvas
+    val surfaceVariant = Color(0xFFEDE3D2)
+
+    val primary = Color(0xFF8A5A1F)
+    val onPrimary = Color(0xFFFFFFFF)
+    val primaryContainer = Color(0xFFF2DDBA)
+    val onPrimaryContainer = Color(0xFF3D2A12)
+
+    val textPrimary = Color(0xFF2A2219)
+    val textSecondary = Color(0xFF5E5245)
+    val textMuted = Color(0xFF6E6255)
+    val outline = Color(0xFF8F7F6B) // proposal started at #B7A893 (2.1:1), darkened to >= 3:1 on every surface
+    val outlineVariant = Color(0xFFC9B89D) // stage 5: was #DCCFBB; dividers 1.52:1 on canvas (was 1.36:1)
+
+    val error = Color(0xFFB3261E)
+    val onError = Color(0xFFFFFFFF)
+    val errorContainer = Color(0xFFF9DEDA)
+    val onErrorContainer = Color(0xFF5C1A14)
+    val success = Color(0xFF2E6B47)
+    val onSuccess = Color(0xFFFFFFFF)
+    val successContainer = Color(0xFFD3EBDB)
+    val onSuccessContainer = Color(0xFF10361F)
+
+    val divider = outlineVariant
+    val scrim = Color(0xFF000000)
+}
+
+/**
+ * Material light scheme from [BottleMapLightPalette] (stage 3 proposal). Unlike the dark scheme it
+ * also sets the surfaceContainer roles, so Material components (menus, dialogs, sheets) stay warm
+ * instead of falling back to Material's purple-tinted light defaults.
+ */
+val BottleMapLightColorScheme: ColorScheme = lightColorScheme(
+    primary = BottleMapLightPalette.primary,
+    onPrimary = BottleMapLightPalette.onPrimary,
+    primaryContainer = BottleMapLightPalette.primaryContainer,
+    onPrimaryContainer = BottleMapLightPalette.onPrimaryContainer,
+    secondary = BottleMapLightPalette.textSecondary,
+    onSecondary = BottleMapLightPalette.canvas,
+    secondaryContainer = BottleMapLightPalette.surfaceVariant,
+    onSecondaryContainer = BottleMapLightPalette.textPrimary,
+    tertiary = BottleMapLightPalette.success,
+    onTertiary = BottleMapLightPalette.onSuccess,
+    tertiaryContainer = BottleMapLightPalette.successContainer,
+    onTertiaryContainer = BottleMapLightPalette.onSuccessContainer,
+    background = BottleMapLightPalette.canvas,
+    onBackground = BottleMapLightPalette.textPrimary,
+    surface = BottleMapLightPalette.surface,
+    onSurface = BottleMapLightPalette.textPrimary,
+    surfaceVariant = BottleMapLightPalette.surfaceVariant,
+    onSurfaceVariant = BottleMapLightPalette.textSecondary,
+    outline = BottleMapLightPalette.outline,
+    outlineVariant = BottleMapLightPalette.outlineVariant,
+    error = BottleMapLightPalette.error,
+    onError = BottleMapLightPalette.onError,
+    errorContainer = BottleMapLightPalette.errorContainer,
+    onErrorContainer = BottleMapLightPalette.onErrorContainer,
+    inverseSurface = BottleMapLightPalette.textPrimary,
+    inverseOnSurface = BottleMapLightPalette.canvas,
+    inversePrimary = BottleMapPalette.primary,
+    surfaceTint = BottleMapLightPalette.primary,
+    scrim = BottleMapLightPalette.scrim,
+    surfaceBright = BottleMapLightPalette.surface,
+    surfaceDim = Color(0xFFE3D9C8),
+    surfaceContainerLowest = Color(0xFFFFFDF8),
+    surfaceContainerLow = Color(0xFFFBF6EC),
+    surfaceContainer = Color(0xFFF5EEE2),
+    surfaceContainerHigh = Color(0xFFF0E8DA),
+    surfaceContainerHighest = Color(0xFFEBE2D2),
+)
+
+/**
+ * Dark Cocoa Charcoal Material scheme (approved, dark first). Stage 3 adds
+ * [BottleMapLightColorScheme] as a reviewed-by-team proposal; [BottleMapTheme] picks one.
  *
- * Screen code should use MaterialTheme.colorScheme for semantic colors.
+ * Screen code should use MaterialTheme.colorScheme or BottleMapColors for semantic colors.
  */
 val BottleMapDarkColorScheme: ColorScheme = darkColorScheme(
     primary = BottleMapPalette.primary,

@@ -79,9 +79,10 @@ internal fun NavHostController.selectTab(tab: MainTab) {
 /** `.bottom-nav`: 66dp, top divider, two equal tabs, gold when active. */
 @Composable
 internal fun BottomTabs(selected: MainTab, onSelect: (MainTab) -> Unit) {
+    val uxLine = UxColor.line
     Row(
         Modifier.fillMaxWidth().height(66.dp).background(UxColor.bg)
-            .drawBehind { drawLine(UxColor.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .drawBehind { drawLine(uxLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .testTag("bottom-tabs"),
     ) {
         MainTab.entries.forEach { tab ->

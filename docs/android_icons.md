@@ -1,6 +1,6 @@
 # BottleMap icons and loading animations (Android)
 
-The app's own icon set: 19 outlined icons and two loading animations, drawn in the style set by `DESIGN.md` section 9 ("Icons and images", "Buttons, loading and feedback"). Colours come from `ui/theme/Tokens.kt`.
+The app's own icon set: 21 outlined icons and two loading animations, drawn in the style set by `DESIGN.md` section 9 ("Icons and images", "Buttons, loading and feedback"). Colours come from `ui/theme/Tokens.kt`.
 
 | What | Where |
 |---|---|
@@ -37,6 +37,8 @@ All icons are 24 x 24 dp on a 24-unit grid, with a 1.5-unit round outline.
 | `PUBLISH` | `ic_bm_publish` | 메뉴 게시 | Owner "confirm and publish" |
 | `MANAGE_BAR` | `ic_bm_manage_bar` | 내 바 관리 | Owner home / owner entry (not on `main` yet) |
 | `CERTIFICATE` | `ic_bm_certificate` | 사업자등록증 | Owner application: business registration certificate (planned) |
+| `SUN` | `ic_bm_sun` | 라이트 테마 | Theme button on 내 정보 while the dark theme is shown ("라이트 테마로 바꾸기"; stage 3 proposal) |
+| `MOON` | `ic_bm_moon` | 다크 테마 | Theme button on 내 정보 while the light theme is shown ("다크 테마로 바꾸기"; stage 3 proposal) |
 
 **Pending:** the bottle icon (병 (보틀), for the by-the-bottle menu option and bottle price rows) is not approved yet. It needs design changes and will come in a later PR. Until then those rows have no icon; do not substitute another icon such as `GLASS`.
 

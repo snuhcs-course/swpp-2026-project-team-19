@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +27,9 @@ import com.zerotoone.bottlemap.data.owner.MockMenuOption
 import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.MenuThumbnailIllustrationColors
 
 /** All three surfaces use the same fixed slots, so adding a discount cannot shift ml or price. */
 internal fun ownerOptionDiscountActive(option: MockMenuOption, atEpochMs: Long): Boolean =
@@ -49,11 +51,11 @@ internal fun OwnerMenuFlatRow(
     onStock: (() -> Unit)? = null,
 ) {
     val soldOut = item.soldOut
-    val primary = if (soldOut) Color(0xFFB1B1B1) else V4Color.text
-    val secondary = if (soldOut) Color(0xFF929292) else V4Color.sub
-    val imageBackground = if (soldOut) Color(0xFF363636) else Color(0xFF40352C)
-    val imageBottle = if (soldOut) Color(0xFF888888) else Color(0xFF658C7A)
-    val imageLabel = if (soldOut) Color(0xFFB7B7B7) else Color(0xFFE1D2B5)
+    val primary = if (soldOut) BottleMapColors.legacySoldOutTextPrimary else V4Color.text
+    val secondary = if (soldOut) BottleMapColors.legacySoldOutTextSecondary else V4Color.sub
+    val imageBackground = if (soldOut) MenuThumbnailIllustrationColors.soldOutBackground else MenuThumbnailIllustrationColors.background
+    val imageBottle = if (soldOut) MenuThumbnailIllustrationColors.soldOutBottle else MenuThumbnailIllustrationColors.bottle
+    val imageLabel = if (soldOut) MenuThumbnailIllustrationColors.soldOutLabel else MenuThumbnailIllustrationColors.label
     // Imported menus may carry four or more existing portions. They remain visible
     // even though the direct editor limits new entries to three portions.
     // Selection never changes the height for a given menu item.
@@ -68,12 +70,12 @@ internal fun OwnerMenuFlatRow(
     val pourWidth = with(density) {
         maxOf(30.dp, (item.options.maxOfOrNull { option ->
             measurer.measure(servingDisplayLabel(option.pourMl, option.label),
-                style = TextStyle(fontSize = 10.sp), maxLines = 1).size.width
+                style = TextStyle(fontSize = BottleMapTextSize.legacyMenuRowOption10), maxLines = 1).size.width
         } ?: 0).toDp())
     }
     val measuredPricePx = item.options.maxOfOrNull {
         measurer.measure("%,d원".format(it.displayPrice(nowEpochMs)),
-            style = TextStyle(fontSize = 10.sp), maxLines = 1).size.width
+            style = TextStyle(fontSize = BottleMapTextSize.legacyMenuRowOption10), maxLines = 1).size.width
     } ?: 0
     val priceSlotWidth = with(density) {
         maxOf(ownerMenuPriceSlotWidth, measuredPricePx.toDp() + 27.dp + pourWidth + 10.dp)
@@ -87,11 +89,11 @@ internal fun OwnerMenuFlatRow(
             horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(width = 37.dp, height = 49.dp)
                 .background(imageBackground, RoundedCornerShape(6.dp))
-                .border(1.dp, if (soldOut) Color(0xFF686868) else V4Color.line,
+                .border(1.dp, if (soldOut) BottleMapColors.legacySoldOutThumbnailBorder else V4Color.line,
                     RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(width = 27.dp, height = 40.dp)) {
                     val u = size.width / 27f
-                    drawRect(if (soldOut) Color(0xFF999999) else Color(0xFF967F58),
+                    drawRect(if (soldOut) MenuThumbnailIllustrationColors.soldOutCap else MenuThumbnailIllustrationColors.cap,
                         Offset(10 * u, 0f), Size(7 * u, 7 * u))
                     drawRoundRect(imageBottle, Offset(4 * u, 7 * u), Size(19 * u, 31 * u),
                         cornerRadius = CornerRadius(3 * u))
@@ -102,14 +104,14 @@ internal fun OwnerMenuFlatRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 val display = item.displayNameOverride ?: product?.displayName ?: "상품 정보 없음"
                 Text(display, modifier = Modifier.weight(1f, fill = false),
-                    color = primary, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    color = primary, fontSize = BottleMapTextSize.legacyCardTitle12, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (showStatus) {
-                    Box(Modifier.border(1.dp, if (soldOut) Color(0xFF737373)
+                    Box(Modifier.border(1.dp, if (soldOut) BottleMapColors.legacySoldOutStatusBorder
                         else V4Color.line, RoundedCornerShape(4.dp))
                         .padding(all = 4.dp)) {
                         Text(if (soldOut) "품절" else "판매 중",
-                            color = secondary, fontSize = 9.sp, lineHeight = 9.sp,
+                            color = secondary, fontSize = BottleMapTextSize.legacyBadge9, lineHeight = 9.sp,
                             maxLines = 1)
                     }
                 }
@@ -120,7 +122,7 @@ internal fun OwnerMenuFlatRow(
                 item.options.forEach { option ->
                     OwnerMenuPriceLine(option, nowEpochMs, soldOut, pourWidth)
                 }
-                if (item.options.isEmpty()) Text("가격 없음", color = secondary, fontSize = 10.sp)
+                if (item.options.isEmpty()) Text("가격 없음", color = secondary, fontSize = BottleMapTextSize.legacyMenuRowOption10)
             }
         }
         if (selected && onEdit != null && onStock != null) {
@@ -145,29 +147,29 @@ internal fun OwnerMenuFlatRow(
 @Composable
 internal fun OwnerMenuPriceLine(option: MockMenuOption, atEpochMs: Long, soldOut: Boolean = false, pourWidth: androidx.compose.ui.unit.Dp = 30.dp) {
     val active = ownerOptionDiscountActive(option, atEpochMs)
-    val textColor = if (soldOut) Color(0xFF999999) else V4Color.text
-    val priceColor = if (soldOut) Color(0xFF999999) else V4Color.sub
+    val textColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else V4Color.text
+    val priceColor = if (soldOut) BottleMapColors.legacySoldOutOptionText else V4Color.sub
     Row(Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Box(Modifier.width(27.dp), contentAlignment = Alignment.CenterEnd) {
             if (active) Box(Modifier.background(
-                if (soldOut) Color(0xFF414141) else Color(0xFF4B3826),
+                if (soldOut) BottleMapColors.legacySoldOutDiscountBg else BottleMapColors.legacyDiscountBadgeBg,
                 RoundedCornerShape(3.dp))
-                .border(1.dp, if (soldOut) Color(0xFF666666) else Color(0xFF9C7A52),
+                .border(1.dp, if (soldOut) BottleMapColors.legacySoldOutDiscountBorder else BottleMapColors.legacyDiscountBadgeBorder,
                     RoundedCornerShape(3.dp))
                 .padding(all = 3.dp)) {
-                Text("할인", color = if (soldOut) Color(0xFFB0B0B0)
-                    else Color(0xFFF7DFBF), fontSize = 8.sp, lineHeight = 8.sp,
+                Text("할인", color = if (soldOut) BottleMapColors.legacySoldOutDiscountText
+                    else BottleMapColors.onPrimaryContainer, fontSize = BottleMapTextSize.legacyBadge8, lineHeight = 8.sp,
                     maxLines = 1)
             }
         }
         Text(servingDisplayLabel(option.pourMl, option.label),
             modifier = Modifier.width(pourWidth), color = textColor,
-            fontSize = 10.sp, lineHeight = 11.sp, maxLines = 1, textAlign = TextAlign.End)
+            fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = 11.sp, maxLines = 1, textAlign = TextAlign.End)
         Text("%,d원".format(option.displayPrice(atEpochMs)),
             modifier = Modifier.weight(1f),
-            color = priceColor, fontSize = 10.sp, lineHeight = 11.sp,
+            color = priceColor, fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = 11.sp,
             maxLines = 1, textAlign = TextAlign.End)
     }
 }
@@ -183,6 +185,6 @@ private fun OwnerMenuRowAction(
         verticalArrangement = Arrangement.Center) {
         BmIcon(icon, null, Modifier.size(16.dp), tint = V4Color.sub)
         Spacer(Modifier.height(2.dp))
-        Text(label, color = V4Color.text, fontSize = 10.sp)
+        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyButton10)
     }
 }

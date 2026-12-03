@@ -22,7 +22,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
@@ -51,7 +52,7 @@ fun OwnerBottomConfirmSheet(
         sheetState = state,
         containerColor = UxColor.surface,
         contentColor = UxColor.text,
-        scrimColor = Color.Black.copy(alpha = 0.65f),
+        scrimColor = BottleMapColors.scrim.copy(alpha = 0.65f),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         dragHandle = null,
         modifier = Modifier.testTag(tag),
@@ -67,15 +68,15 @@ fun OwnerBottomConfirmSheet(
                     .size(width = 41.dp, height = 4.dp)
                     .background(UxColor.outline, RoundedCornerShape(10.dp))
             )
-            Text(title, style = uxText(21f, 700, serif = true),
+            Text(title, style = uxText(BottleMapTextSize.legacySheetTitle21.value, 700, serif = true),
                 modifier = Modifier.padding(vertical = 10.dp))
             if (message.isNotBlank()) {
-                Text(message, style = uxText(13f, 400, UxColor.sub, lineHeight = 1.65f),
+                Text(message, style = uxText(BottleMapTextSize.legacyMeta13.value, 400, UxColor.sub, lineHeight = 1.65f),
                     modifier = Modifier.padding(bottom = 16.dp))
             }
             extraContent?.invoke()
             if (error != null) {
-                Text(error, style = uxText(13f, 400, UxColor.error),
+                Text(error, style = uxText(BottleMapTextSize.legacyError13.value, 400, UxColor.error),
                     modifier = Modifier.padding(bottom = 12.dp))
             }
             Row(Modifier.fillMaxWidth(),

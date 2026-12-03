@@ -13,12 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** A single visual hierarchy for the editable application review and read-only
  * application details. These are already-existing DTO fields, not an API schema. */
@@ -49,14 +50,14 @@ internal fun RegistrationReviewDetails(
         modifier=Modifier.fillMaxWidth().testTag("registration-review-business")) {
         Row(verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text("사업자 정보",color=RegistrationV4.secondary,fontSize=14.sp)
+            Text("사업자 정보",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacySectionLabel14)
             androidx.compose.foundation.layout.Box(
-                Modifier.background(if(businessVerified)Color(0xFF244C38) else Color(0xFF503C29),
+                Modifier.background(if(businessVerified)BottleMapColors.successContainer else BottleMapColors.primaryContainer,
                     RoundedCornerShape(20.dp))
                     .padding(horizontal=8.dp,vertical=3.dp)) {
                 Text(if(businessVerified)"확인 완료" else "운영팀이 확인 예정",
-                    color=if(businessVerified)Color(0xFFB9DFC8) else Color(0xFFF7DFBF),
-                    fontSize=12.sp)
+                    color=if(businessVerified)BottleMapColors.success else BottleMapColors.onPrimaryContainer,
+                    fontSize=BottleMapTextSize.legacyBadge12)
             }
         }
         RegistrationRow("등록번호",values.number)
@@ -65,7 +66,7 @@ internal fun RegistrationReviewDetails(
     }
     Column(verticalArrangement=Arrangement.spacedBy(4.dp),
         modifier=Modifier.fillMaxWidth().testTag("registration-review-details")) {
-        Text("매장 정보",color=RegistrationV4.secondary,fontSize=14.sp)
+        Text("매장 정보",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacySectionLabel14)
         RegistrationRow("이름",values.name,edit("barname"))
         if(values.representativePhotoCount!=null) {
             RegistrationRow("대표 사진","${values.representativePhotoCount}장",edit("barphoto"))
@@ -77,7 +78,7 @@ internal fun RegistrationReviewDetails(
         RegistrationRow("메뉴판","${values.menuPhotoCount}장",edit("menus"))
     }
     Column(verticalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.fillMaxWidth()) {
-        Text("신청자",color=RegistrationV4.secondary,fontSize=14.sp)
+        Text("신청자",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacySectionLabel14)
         RegistrationRow("연락처",values.contact,edit("contact"),hint=
             if(values.contactFallbackPublic ||
                 (!values.phone.isNullOrBlank() && ownerPhoneDigits(values.phone)==ownerPhoneDigits(values.contact)))
@@ -93,7 +94,7 @@ internal fun RegistrationReviewDetails(
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start=6.dp))
         Text(if(values.representativePhotoCount==null) "기존 매장은 그대로 보여요. 신청 내용은 운영팀이 확인해요."
             else "운영팀 승인 전에는 새 매장과 메뉴가 손님에게 보이지 않아요.",
-            color=RegistrationV4.secondary,fontSize=14.sp,lineHeight=20.sp,
+            color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacyBody14,lineHeight=20.sp,
             textAlign=TextAlign.Center)
     }
 }
