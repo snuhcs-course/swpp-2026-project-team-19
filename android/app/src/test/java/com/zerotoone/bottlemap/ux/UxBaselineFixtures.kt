@@ -22,6 +22,7 @@ import com.zerotoone.bottlemap.network.BarMenuItemDto
 import com.zerotoone.bottlemap.network.BarMenuOptionDto
 import com.zerotoone.bottlemap.network.BarMenuResponseDto
 import com.zerotoone.bottlemap.network.BarNamesResponseDto
+import com.zerotoone.bottlemap.network.BarWeeklyHoursDto
 import com.zerotoone.bottlemap.network.MatchedProductDto
 import com.zerotoone.bottlemap.network.PopularProductDto
 import com.zerotoone.bottlemap.network.PopularProductsResponseDto
@@ -30,6 +31,8 @@ import com.zerotoone.bottlemap.network.SearchOptionDto
 import com.zerotoone.bottlemap.network.SearchResultDto
 import com.zerotoone.bottlemap.ui.owner.RegistrationReviewValues
 import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /**
  * Fixed sample data for the opt-in `base-*` baseline screenshots in [UxV18ScreenshotTest].
@@ -149,6 +152,33 @@ internal object UxBaseline {
         )
     }
 
+    // ---- Extra captures (`extra-*.png`, stage 2). The base fixtures above stay unchanged. ----
+
+    private val SEOUL: ZoneId = ZoneId.of("Asia/Seoul")
+    /** Pinned clocks for the bar-detail opening status, all on Tuesday 2026-12-01 in Seoul. */
+    val TUE_2000: ZonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(NOW_EPOCH_MS), SEOUL)
+    val TUE_1500: ZonedDateTime = ZonedDateTime.of(2026, 12, 1, 15, 0, 0, 0, SEOUL)
+    val TUE_0300: ZonedDateTime = ZonedDateTime.of(2026, 12, 1, 3, 0, 0, 0, SEOUL)
+
+    /** Mon-Sat 18:00 to 02:00 (overnight), Sunday closed. */
+    private val nightlyHours = (1..6).map { BarWeeklyHoursDto(it, false, "18:00", "02:00") } +
+        BarWeeklyHoursDto(7, true)
+    /** Tuesday and Sunday closed, other days 19:00 to 02:00. */
+    private val tuesdayOffHours = (1..7).map { day ->
+        if (day == 2 || day == 7) BarWeeklyHoursDto(day, true)
+        else BarWeeklyHoursDto(day, false, "19:00", "02:00")
+    }
+    /** At [TUE_2000] open ("익일 02:00 종료"), at [TUE_1500] "오늘 18:00 오픈". */
+    val barDetailNightly: BarMenuResponseDto by lazy { barDetail.copy(weeklyHours = nightlyHours) }
+    /** At [TUE_0300] Monday's overnight session has ended and Tuesday is off: "내일 19:00 오픈". */
+    val barDetailTuesdayOff: BarMenuResponseDto by lazy { barDetail.copy(weeklyHours = tuesdayOffHours) }
+
+    /** #246: a popular whisky with a very long name in first place. */
+    val popularLongName = listOf(
+        PopularProductDto("p-glendronach-21", "글렌드로낙 21년 팔리아먼트 올로로소 앤 페드로 히메네스 셰리 캐스크",
+            "글렌드로낙", 21, barCount = 11),
+    ) + popular
+
     // Map / nearby lists
     val gwanakBounds = MapBounds(37.470, 126.940, 37.490, 126.960)
     val origin = NearbyCoordinate(37.4812, 126.9527)
@@ -248,8 +278,15 @@ internal class BaselineDiscoverySource : CustomerDiscoverySource {
         }
 }
 
-internal class BaselineBarDetailSource : CustomerBarDetailSource {
-    override suspend fun getPublishedBarMenu(barId: String) = UxBaseline.barDetail
+internal class BaselineBarDetailSource(
+    private val detail: () -> BarMenuResponseDto = { UxBaseline.barDetail },
+) : CustomerBarDetailSource {
+    override suspend fun getPublishedBarMenu(barId: String) = detail()
+}
+
+/** Same as [BaselineDiscoverySource] with [UxBaseline.popularLongName] as the popular list. */
+internal class LongPopularDiscoverySource : CustomerDiscoverySource by BaselineDiscoverySource() {
+    override suspend fun popularProducts(limit: Int) = PopularProductsResponseDto(UxBaseline.popularLongName.take(limit))
 }
 
 internal class BaselineMapBarsSource : MapBarsSource {

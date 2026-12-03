@@ -145,7 +145,16 @@ class UxV18ScreenshotTest {
     }
 
     private fun captureBase(name: String, heightDp: Int, widthDp: Int = 390,
-        steps: List<(ComponentActivity) -> Unit> = emptyList(), content: @Composable () -> Unit) {
+        steps: List<(ComponentActivity) -> Unit> = emptyList(), content: @Composable () -> Unit) =
+        captureFile("base-$name", heightDp, widthDp, steps, content)
+
+    /** Stage 2 additions: same capture as [captureBase], saved as `extra-<name>.png`. */
+    private fun captureExtra(name: String, heightDp: Int, widthDp: Int = 390,
+        steps: List<(ComponentActivity) -> Unit> = emptyList(), content: @Composable () -> Unit) =
+        captureFile("extra-$name", heightDp, widthDp, steps, content)
+
+    private fun captureFile(fileName: String, heightDp: Int, widthDp: Int,
+        steps: List<(ComponentActivity) -> Unit>, content: @Composable () -> Unit) {
         RuntimeEnvironment.setQualifiers("w${widthDp}dp-h${heightDp}dp-xhdpi")
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
@@ -165,7 +174,7 @@ class UxV18ScreenshotTest {
                 val view: View = activity.window.decorView
                 val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(bitmap))
-                File(outDir, "base-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File(outDir, "$fileName.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }
@@ -253,6 +262,48 @@ class UxV18ScreenshotTest {
         captureBase("map-explore-list", 844, steps = listOf(click("목록"))) {
             CustomerP18Explore(onBack = {}, onOpenBar = {}, viewModel = explore,
                 searchViewModel = exploreSearch)
+        }
+    }
+
+    /**
+     * Stage 2 extra captures: bar-detail opening status (#240/#245) with weekly hours and a
+     * pinned clock, the sticky bar header (#241), and a long popular whisky name (#246).
+     */
+    @Test fun extraCustomerScreens() {
+        fun detail(fixture: () -> com.zerotoone.bottlemap.network.BarMenuResponseDto) =
+            BarDetailViewModel(BaselineBarDetailSource(fixture)).also { it.load(UxBaseline.DETAIL_BAR_ID) }
+
+        val open = detail { UxBaseline.barDetailNightly }
+        settle()
+        captureExtra("bar-detail-open", 844) {
+            BarDetailScreen(barId = UxBaseline.DETAIL_BAR_ID, onBack = {}, viewModel = open,
+                now = { UxBaseline.TUE_2000 })
+        }
+        val closedToday = detail { UxBaseline.barDetailNightly }
+        settle()
+        captureExtra("bar-detail-closed-today", 844) {
+            BarDetailScreen(barId = UxBaseline.DETAIL_BAR_ID, onBack = {}, viewModel = closedToday,
+                now = { UxBaseline.TUE_1500 })
+        }
+        val closedTomorrow = detail { UxBaseline.barDetailTuesdayOff }
+        settle()
+        captureExtra("bar-detail-closed-tomorrow", 844) {
+            BarDetailScreen(barId = UxBaseline.DETAIL_BAR_ID, onBack = {}, viewModel = closedTomorrow,
+                now = { UxBaseline.TUE_0300 })
+        }
+        // Opened from a search for 라프로익 10년: auto-scrolled to the menu row, sticky header shown.
+        val sticky = detail { UxBaseline.barDetailNightly }
+        settle()
+        captureExtra("bar-detail-sticky", 844) {
+            BarDetailScreen(barId = UxBaseline.DETAIL_BAR_ID, onBack = {}, viewModel = sticky,
+                highlightProductId = UxBaseline.LAPHROAIG_10, now = { UxBaseline.TUE_2000 })
+        }
+
+        val popular = P18PopularViewModel(LongPopularDiscoverySource()).also { it.load() }
+        settle()
+        captureExtra("customer-home-long-popular", 844) {
+            CustomerP18Home(onSearch = { _, _ -> }, onPopular = {}, onAccount = null, onMap = {},
+                popularViewModel = popular)
         }
     }
 

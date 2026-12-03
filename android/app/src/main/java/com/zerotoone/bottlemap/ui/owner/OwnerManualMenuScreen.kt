@@ -487,8 +487,8 @@ internal fun OwnerManualMenuScreen(
                     ?: if (whisky) "기타 브랜드" else alcoholKind.trim().ifEmpty { category })
             val stagedItem = MockBarMenuItem(old?.barMenuItemId ?: manualId("local-menu-"),
                 bar.barId, p.productId, options, soldOut = old?.soldOut ?: false,
-                // The owner's typed name is the menu's displayName (spec 3.14.3).
-                displayNameOverride = manualMenuDisplayNameOverride(name, p, sharedLocal))
+                displayNameOverride = if ((p.catalogMatched || sharedLocal) &&
+                    name != p.displayName) name else null)
             val stagedProduct = if (products.none { it.productId == p.productId } ||
                 (linked != null && !linked.catalogMatched && !sharedLocal)) p else null
             // Unmatched items now publish to this bar only via kind (PR #164).

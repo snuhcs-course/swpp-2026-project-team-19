@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -48,6 +50,7 @@ import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.BottleMapTypeScale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -233,7 +236,8 @@ internal fun CustomerP18Home(
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     val examples = if (recent.isEmpty()) listOf("글렌피딕","Glenfiddich 12") else recent.take(3)
                     examples.forEach { term ->
-                        Box(Modifier.height(40.dp)
+                        // 40dp pill, 48dp touch area reserved around it.
+                        Box(Modifier.minimumInteractiveComponentSize().height(40.dp)
                             .background(if(recent.isEmpty())P18Bg else P18Surface,
                                 RoundedCornerShape(20.dp))
                             .border(1.dp,if(recent.isEmpty())BottleMapColors.outline else P18Line,
@@ -257,7 +261,8 @@ internal fun CustomerP18Home(
                         .padding(horizontal=20.dp),
                         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         items.forEach { product ->
-                            Column(Modifier.width(112.dp).heightIn(min=160.dp)
+                            // #246: a little wider so common names fit on their one line.
+                            Column(Modifier.width(136.dp).heightIn(min=160.dp)
                                 .background(P18Surface,RoundedCornerShape(16.dp))
                                 .clickable { onPopular(product.productId) }
                                 .testTag("customer-popular-${product.productId}")
@@ -267,9 +272,10 @@ internal fun CustomerP18Home(
                                 P18Bottle(product.displayName)
                                 Column(horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                    // #246: long names stay on one line with an ellipsis.
                                     Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
-                                        lineHeight=20.sp,fontWeight=FontWeight.SemiBold,
-                                        textAlign=TextAlign.Center)
+                                        lineHeight=BottleMapTypeScale.cardTitleLineHeight,fontWeight=FontWeight.SemiBold,
+                                        textAlign=TextAlign.Center,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     Text("매장 ${product.barCount}곳",color=P18Muted,
                                         fontSize=BottleMapTextSize.caption,lineHeight=18.sp,
                                         textAlign=TextAlign.Center)

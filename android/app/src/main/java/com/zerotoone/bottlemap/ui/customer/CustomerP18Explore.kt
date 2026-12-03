@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -481,7 +482,7 @@ internal fun CustomerP18Explore(
                                         }
                                     }
                                 }
-                                Box(Modifier.size(40.dp)
+                                Box(Modifier.size(BottleMapSizes.minTouchTarget)
                                     .clickable { viewModel.openingBar(); onOpenBar(bar.barId) },
                                     contentAlignment=Alignment.Center) {
                                     // White right-pointing arrow, replacing "보기".
@@ -501,6 +502,8 @@ internal fun CustomerP18Explore(
                     chosen!=null -> 102.dp
                     else -> 12.dp
                 },end=12.dp)
+                // 42dp white disk, 48dp touch area reserved around it.
+                .minimumInteractiveComponentSize()
                 .size(42.dp)
                 .background(BottleMapColors.legacyMapControlBg,CircleShape)
                 .border(1.5.dp,BottleMapColors.legacyMapControlContent,CircleShape)

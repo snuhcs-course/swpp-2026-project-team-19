@@ -143,6 +143,59 @@ internal fun barMenuSearchHasNoResults(
 internal data class P18BusinessStatus(val text:String,val next:String?=null,
     val note:String?=null, val open:Boolean=false)
 
+/** True when [date] (Seoul calendar date) lies inside the exception's inclusive range. */
+private fun p18ExceptionCovers(exception:BarOperatingExceptionDto?,date:LocalDate):Boolean =
+    exception!=null && runCatching{date>=LocalDate.parse(exception.startDate) &&
+        date<=LocalDate.parse(exception.endDate)}.getOrDefault(false)
+
+/**
+ * Opening interval (open to close, close < open means it ends after midnight) of one Seoul
+ * date: a custom-hours exception replaces the weekly hours, any other covering exception
+ * closes the day, and a closed, missing or unparsable weekly entry means no opening.
+ */
+private fun p18EffectiveHours(
+    hours:List<BarWeeklyHoursDto>, exception:BarOperatingExceptionDto?, date:LocalDate,
+):Pair<LocalTime,LocalTime>? {
+    if(p18ExceptionCovers(exception,date) && exception!=null) {
+        if(exception.kind!="custom_hours")return null
+        return runCatching {LocalTime.parse(requireNotNull(exception.openTime)) to
+            LocalTime.parse(requireNotNull(exception.closeTime))}.getOrNull()
+    }
+    val item=hours.firstOrNull{it.dayOfWeek==date.dayOfWeek.value}
+    if(item==null || item.closed)return null
+    return runCatching {LocalTime.parse(requireNotNull(item.openTime)) to
+        LocalTime.parse(requireNotNull(item.closeTime))}.getOrNull()
+}
+
+private val P18FullWeekdays=listOf("월요일","화요일","수요일","목요일","금요일","토요일","일요일")
+
+/**
+ * #240: when a bar is closed, the next opening within the coming 7 days (today included) as
+ * "오늘 18:00 오픈", "내일 19:00 오픈" or, 2 to 6 days ahead, "수요일 18:00 오픈". Computed only
+ * from the published weekly hours and the current operating exception (no API change).
+ * Null when nothing opens within that window or the hours are unknown.
+ */
+internal fun p18NextOpening(
+    hours:List<BarWeeklyHoursDto>, exception:BarOperatingExceptionDto?, at:ZonedDateTime,
+):String? {
+    val local=at.withZoneSameInstant(KST)
+    val today=local.toLocalDate()
+    val now=local.toLocalTime()
+    for(offset in 0..6) {
+        val date=today.plusDays(offset.toLong())
+        val open=p18EffectiveHours(hours,exception,date)?.first ?: continue
+        // Today's opening only counts while it is still ahead.
+        if(offset==0 && open<=now) continue
+        val time=String.format(Locale.ROOT,"%02d:%02d",open.hour,open.minute)
+        return when(offset) {
+            0->"오늘 $time 오픈"
+            1->"내일 $time 오픈"
+            else->"${P18FullWeekdays[date.dayOfWeek.value-1]} $time 오픈"
+        }
+    }
+    return null
+}
+
 /** API §3.15.5: include overnight carryover and current operating exceptions. */
 internal fun p18BusinessStatus(
     hours:List<BarWeeklyHoursDto>, exception:BarOperatingExceptionDto?,
@@ -151,20 +204,9 @@ internal fun p18BusinessStatus(
     val day=at.withZoneSameInstant(KST).toLocalDate()
     val now=at.withZoneSameInstant(KST).toLocalTime()
     val prev=day.minusDays(1)
-    fun covered(date:LocalDate):Boolean = exception!=null &&
-        runCatching{date>=LocalDate.parse(exception.startDate) &&
-            date<=LocalDate.parse(exception.endDate)}.getOrDefault(false)
-    fun effective(date:LocalDate):Pair<LocalTime,LocalTime>? {
-        if(covered(date) && exception!=null) {
-            if(exception.kind!="custom_hours")return null
-            return runCatching {LocalTime.parse(requireNotNull(exception.openTime)) to
-                LocalTime.parse(requireNotNull(exception.closeTime))}.getOrNull()
-        }
-        val item=hours.firstOrNull{it.dayOfWeek==date.dayOfWeek.value}
-        if(item==null || item.closed)return null
-        return runCatching {LocalTime.parse(requireNotNull(item.openTime)) to
-            LocalTime.parse(requireNotNull(item.closeTime))}.getOrNull()
-    }
+    fun covered(date:LocalDate):Boolean = p18ExceptionCovers(exception,date)
+    fun effective(date:LocalDate):Pair<LocalTime,LocalTime>? =
+        p18EffectiveHours(hours,exception,date)
     val old=effective(prev)
     // Yesterday's exception note carries into today only while its actual
     // overnight custom-hours interval is still active, not for closures.
@@ -174,7 +216,7 @@ internal fun p18BusinessStatus(
     val note=if(covered(day) || overnightExceptionStillActive)
         exception?.note else null
     if(covered(day) && exception?.kind!="custom_hours")
-        return P18BusinessStatus("임시 휴무",note=note)
+        return P18BusinessStatus("임시 휴무",p18NextOpening(hours,exception,at),note=note)
     if(old!=null && old.second<old.first && now<old.second)
         return P18BusinessStatus("영업 중","종료 ${old.second}",note,true)
     val current=effective(day)
@@ -185,7 +227,9 @@ internal fun p18BusinessStatus(
                 current.second.toString()+" 종료",note,true)
     val available=covered(day) && exception?.kind=="custom_hours" ||
         hours.any {it.dayOfWeek==day.dayOfWeek.value}
-    return P18BusinessStatus(if(available)"영업 종료" else "영업시간 정보 없음",note=note)
+    // Unknown hours keep today's text; a closed bar shows its next opening when known.
+    return if(available) P18BusinessStatus("영업 종료",p18NextOpening(hours,exception,at),note=note)
+    else P18BusinessStatus("영업시간 정보 없음",note=note)
 }
 
 @Composable
@@ -230,6 +274,7 @@ internal fun CustomerP18BarDetail(
     empty:EmptyMenuReason?,
     onBack:()->Unit,
     highlightProductId:String?,
+    now:()->ZonedDateTime={ZonedDateTime.now(KST)},
 ) {
     val scroll=rememberScrollState()
     val anchorPx=with(LocalDensity.current){190.dp.roundToPx()}
@@ -288,8 +333,8 @@ internal fun CustomerP18BarDetail(
             aliasLookup = BarAliasLookupState(query = query, failed = true)
         }
     }
-    var at by remember {mutableStateOf(ZonedDateTime.now(KST))}
-    LaunchedEffect(bar.barId) { while(true) { at=ZonedDateTime.now(KST);delay(30000) } }
+    var at by remember {mutableStateOf(now())}
+    LaunchedEffect(bar.barId) { while(true) { at=now();delay(30000) } }
     val open=p18BusinessStatus(bar.weeklyHours,bar.operatingException,at)
     opened?.let { item -> P18MenuItemSheet(item,at) { opened=null } }
     Box(Modifier.fillMaxSize().background(P18Bg).testTag("customer-bar-detail")) {
@@ -514,7 +559,6 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
                 P18PreviewSmallButton("지도","location") {
                     expanded=p18NextExpandedPanel(expanded,"address")
                 }
-                Spacer(Modifier.width(6.dp))
                 P18PreviewSmallButton("전화","phone") {
                     expanded=p18NextExpandedPanel(expanded,"phone")
                 }

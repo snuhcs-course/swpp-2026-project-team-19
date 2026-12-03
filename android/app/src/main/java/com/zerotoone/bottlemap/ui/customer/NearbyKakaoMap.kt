@@ -623,7 +623,8 @@ private fun p18CardMarkerStyle(
     val width=(maxOf(titlePaint.measureText(first),
         valuePaint.measureText(second.orEmpty())) + 10f*d).toInt()
         .coerceAtLeast((32f*d).toInt())
-    val bubbleHeight=if(second!=null)35f*d else 23f*d
+    // 12dp text: about 16dp per line so the name and price lines never touch.
+    val bubbleHeight=if(second!=null)39f*d else 25f*d
     val height=(bubbleHeight+9f*d).toInt().coerceAtLeast(1)
     val bitmap=Bitmap.createBitmap(width.coerceAtLeast(1),height,
         Bitmap.Config.ARGB_8888)
@@ -651,8 +652,8 @@ private fun p18CardMarkerStyle(
     // Cover the tail/bubble seam to avoid a horizontal stroke through the pointer.
     canvas.drawRect(cx-4f*d,bubbleHeight-2.5f*d,
         cx+4f*d,bubbleHeight+.6f*d,fill)
-    canvas.drawText(first,5f*d,15.0f*d,titlePaint)
-    if(second!=null)canvas.drawText(second,5f*d,28.0f*d,valuePaint)
+    canvas.drawText(first,5f*d,16.5f*d,titlePaint)
+    if(second!=null)canvas.drawText(second,5f*d,32.0f*d,valuePaint)
     return LabelStyle.from(bitmap).setAnchorPoint(.5f,1f)
 }
 
