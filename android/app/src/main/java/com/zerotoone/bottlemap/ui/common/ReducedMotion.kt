@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.common
 
+import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -14,10 +15,11 @@ import androidx.compose.ui.platform.LocalContext
  */
 @Composable
 internal fun rememberReducedMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        runCatching {
-            Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-        }.getOrDefault(false)
-    }
+    val context = LocalContext.current
+    return remember(context.contentResolver) { isReducedMotion(context) }
 }
+
+/** The same check, read now: for a motion started by a tap (the theme reveal at the app root). */
+internal fun isReducedMotion(context: Context): Boolean = runCatching {
+    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+}.getOrDefault(false)

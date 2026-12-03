@@ -60,7 +60,12 @@ import com.zerotoone.bottlemap.ui.auth.WelcomeScreen
 import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewScreen
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewViewModel
+import com.zerotoone.bottlemap.ui.common.THEME_TOGGLE_TAG
+import com.zerotoone.bottlemap.ui.common.ThemeRevealHost
+import com.zerotoone.bottlemap.ui.common.ThemeRevealMotion
 import com.zerotoone.bottlemap.ui.theme.BottleMapTheme
+import com.zerotoone.bottlemap.ui.theme.ThemeMode
+import com.zerotoone.bottlemap.ui.theme.ThemePreference
 import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -69,6 +74,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
