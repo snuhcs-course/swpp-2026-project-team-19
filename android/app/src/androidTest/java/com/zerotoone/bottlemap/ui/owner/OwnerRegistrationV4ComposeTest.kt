@@ -8,7 +8,12 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -20,8 +25,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zerotoone.bottlemap.data.owner.*
+import com.zerotoone.bottlemap.network.BottleMapApiException
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -359,6 +367,39 @@ class OwnerRegistrationV4ComposeTest {
         compose.runOnIdle { org.junit.Assert.assertTrue(triggered.value) }
     }
 
+    @Test fun submittedLinkedContactReflectsPublicationConsent() {
+        val application = MockOwnerApplication(
+            applicationId = "linked-contact-application",
+            kind = MockApplicationKind.NEW_BAR,
+            status = MockApplicationStatus.PENDING,
+            proposedBarName = "테스트 매장",
+            contactPhone = "01012345678",
+            contactPhonePublic = true,
+        )
+        val snapshot = MockOwnerSnapshot(applications = listOf(application))
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(snapshot))
+        val vm = OwnerMockViewModel(repo)
+        compose.setContent {
+            MaterialTheme {
+                OwnerOnboardingScreen(vm, onBack = {}, onManagerPreview = {})
+            }
+        }
+
+        compose.onNodeWithText("신청 내용 보기").performScrollTo().performClick()
+        compose.onNodeWithText("신청한 내용").assertExists()
+        compose.onNodeWithText("010-1234-5678").assertExists()
+        compose.onNodeWithText("전화번호").assertDoesNotExist()
+        compose.onNodeWithText("운영팀 연락 · 손님에게도 공개").assertExists()
+
+        compose.runOnIdle {
+            repo.replaceFromBackend(snapshot.copy(applications = listOf(
+                application.copy(contactPhonePublic = false),
+            )))
+        }
+        compose.onNodeWithText("운영팀 연락용").assertExists()
+        compose.onNodeWithText("운영팀 연락 · 손님에게도 공개").assertDoesNotExist()
+    }
+
     @Test fun concurrentApplicationConflictOpensTheServerIdentifiedExistingApplication() {
         val draft = MockRegistrationDraft(
             businessNumberDigits="1234567891", representativeName="김민준", openingDateIso="2019-05-14",
@@ -444,17 +485,7 @@ class OwnerRegistrationV4ComposeTest {
     }
 
     @Test fun completeReviewSubmitsMockPendingApplicationWithoutNtsNetworkCall() {
-        val gallery=MockPhoto("cover","content://mock/cover",MockPhotoKind.BAR_GALLERY)
-        val menu=MockPhoto("menu","content://mock/menu",MockPhotoKind.MENU_CAPTURE)
-        val draft=MockRegistrationDraft(
-            businessNumberDigits="1234567891",representativeName="김민준",
-            openingDateIso="2019-05-14",proposedBarName="몰트 앤 무드",
-            proposedBarAddress="서울특별시 관악구 봉천로12길 8",
-            proposedBarAddressDetail="2층",storePhone="025551234",
-            contactPhone="01012345678",applicantGallery=listOf(gallery),
-            initialMenuPhotos=listOf(menu),phonePublic=true,resumePageKey="REVIEW"
-        )
-        val vm=show(MockOwnerSnapshot(registrationDraft=draft))
+        val vm=show(MockOwnerSnapshot(registrationDraft=readyNewBarDraft()))
         compose.waitUntil(4000) {
             compose.onAllNodesWithText("이렇게\n신청할게요")
                 .fetchSemanticsNodes().isNotEmpty()
@@ -472,6 +503,103 @@ class OwnerRegistrationV4ComposeTest {
             assertEquals(1,state.snapshot.applications.single()
                 .registrationPhotos.count{it.kind==MockPhotoKind.MENU_CAPTURE})
         }
+    }
+
+    @Test fun submissionCanRetryAndKeepsReviewVisibleUntilThePostWriteRefreshReturns() {
+        val draft = readyNewBarDraft().copy(resumePageKey = "BIZCHECK")
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(
+            MockOwnerSnapshot(registrationDraft = draft)))
+        val finishRefresh = CompletableDeferred<Unit>()
+        var attempts = 0
+        val vm = OwnerMockViewModel(
+            repo,
+            businessVerificationFixture = { _, _, _ -> "matched" },
+            registrationSubmissionFixture = {
+                if (++attempts == 1) {
+                    throw BottleMapApiException(httpStatus = 503, code = "SERVICE_UNAVAILABLE", message = "")
+                }
+                repo.saveRegistrationDraft(null)
+                finishRefresh.await()
+            },
+        )
+        compose.setContent {
+            MaterialTheme {
+                OwnerOnboardingScreen(vm, onBack = {}, onManagerPreview = {}, startRegistration = true)
+            }
+        }
+        fun waitFor(text: String) = compose.waitUntil(5000) {
+            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitFor("이 정보로\n확인할게요")
+        compose.onNodeWithText("확인하기").performClick()
+        waitFor("사업자 정보가\n확인됐어요")
+        compose.onNodeWithText("다음").performClick()
+        for (title in listOf("매장 이름을\n알려주세요", "매장 사진을\n올려 주세요",
+            "매장 주소를\n알려주세요", "메뉴판 사진을\n올려 주세요",
+            "연락받을 번호를\n알려주세요", "매장 전화번호를\n알려주세요")) {
+            waitFor(title)
+            compose.onNodeWithText("다음").assertIsEnabled().performClick()
+        }
+        compose.onNodeWithTag("registration-phone-agree").performClick()
+        waitFor("신청하기")
+        compose.onNodeWithText("신청하기").performClick()
+        compose.onNodeWithTag("registration-submit-error").assertExists()
+        compose.onNodeWithText("신청하기").assertIsEnabled().performClick()
+        waitFor("신청 중…")
+        compose.onNodeWithText("신청 중…").assertIsNotEnabled()
+        compose.onNodeWithTag("registration-submit-error").assertDoesNotExist()
+        compose.onNodeWithText("몰트 앤 무드").assertExists()
+        compose.onNodeWithText("이 정보로\n확인할게요").assertDoesNotExist()
+        compose.runOnIdle { finishRefresh.complete(Unit) }
+        waitFor("신청을 마쳤어요")
+        compose.onNodeWithText(
+            "운영팀이 검토한 후 등록돼요.\n마이페이지 › 내 매장 관리에서 진행 내역을 확인할 수 있어요."
+        ).assertExists()
+        compose.onNodeWithText("승인될 때까지", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun reviewScrollSurvivesReturningFromMenuEdit() {
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(
+            MockOwnerSnapshot(registrationDraft = readyNewBarDraft())))
+        val vm = OwnerMockViewModel(repo)
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.height(420.dp)) {
+                    OwnerOnboardingScreen(vm, onBack = {}, onManagerPreview = {}, startRegistration = true)
+                }
+            }
+        }
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText("신청하기").fetchSemanticsNodes().isNotEmpty()
+        }
+        val menuEdit = compose.onAllNodesWithTag("registration-review-edit")[4]
+        fun offset() = compose.onNode(hasScrollAction()).fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+        menuEdit.performScrollTo()
+        val originalOffset = offset()
+        assertTrue(originalOffset > 0f)
+        menuEdit.performClick()
+        compose.onNodeWithText("메뉴판 사진을\n올려 주세요").assertExists()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        assertEquals(originalOffset, offset(), 0f)
+
+        menuEdit.performClick()
+        compose.onNodeWithText("다음").performClick()
+        assertEquals(originalOffset, offset(), 0f)
+    }
+
+    private fun readyNewBarDraft(): MockRegistrationDraft {
+        val gallery=MockPhoto("cover","content://mock/cover",MockPhotoKind.BAR_GALLERY)
+        val menu=MockPhoto("menu","content://mock/menu",MockPhotoKind.MENU_CAPTURE)
+        return MockRegistrationDraft(
+            businessNumberDigits="1234567891",representativeName="김민준",
+            openingDateIso="2019-05-14",proposedBarName="몰트 앤 무드",
+            proposedBarAddress="서울특별시 관악구 봉천로12길 8",
+            proposedBarAddressDetail="2층",storePhone="025551234",
+            contactPhone="01012345678",applicantGallery=listOf(gallery),
+            initialMenuPhotos=listOf(menu),phonePublic=true,resumePageKey="REVIEW"
+        )
     }
     @Test fun phoneConsentLaterKeepsNumberPrivateAndContinuesToReview() {
         val draft=MockRegistrationDraft(contactPhone="01012345678",storePhone="025551234",

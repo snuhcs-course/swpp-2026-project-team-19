@@ -321,6 +321,7 @@ class LiveOwnerScreenRepository(
         businessNumberDigits = app.businessRegistrationNumber,
         openingDateIso = app.openingDate,
         contactPhone = app.contactPhone,
+        contactPhonePublic = app.contactPhonePublic == true,
         phonePublic = app.proposedBar?.phonePublic ?:
             (app.applicantNote?.startsWith(com.zerotoone.bottlemap.ui.owner.EXISTING_PRIVATE_PHONE_NOTE) != true),
         storePhone = app.proposedBar?.phone ?: com.zerotoone.bottlemap.ui.owner.existingBarPhoneFromNote(app.applicantNote),
@@ -941,7 +942,8 @@ class LiveOwnerScreenRepository(
         registrationNumber, representativeName, openingDate,
     ).result
 
-    suspend fun submitRegistrationDraftLive() {
+    /** Returns whether the representative photo must be kept locally until approval. */
+    suspend fun submitRegistrationDraftLive(): Boolean {
         val draft = snapshot().registrationDraft
             ?: error("등록 신청 정보를 먼저 입력해 주세요.")
         com.zerotoone.bottlemap.ui.owner.registrationPhoneError(draft)?.let {
@@ -955,8 +957,7 @@ class LiveOwnerScreenRepository(
             "representativeName" to draft.representativeName,
             "openingDate" to draft.openingDateIso,
             "contactPhone" to draft.contactPhone,
-            // Consent covered this same number, not an unrelated private contact.
-            "contactPhonePublic" to (draft.phonePublic==true && draft.storePhone==draft.contactPhone),
+            "contactPhonePublic" to draft.contactPhonePublic,
         )
         if(draft.kind == MockApplicationKind.EXISTING_BAR) {
             body["barId"] = requireNotNull(draft.existingBarId)
@@ -968,7 +969,8 @@ class LiveOwnerScreenRepository(
                 "name" to draft.proposedBarName,
                 "address" to listOf(draft.proposedBarAddress, draft.proposedBarAddressDetail)
                     .filter { it.isNotBlank() }.joinToString(" "),
-                "phone" to draft.storePhone.takeIf { it.isNotBlank() },
+                // Explicitly linked contacts use the server's owner-contact fallback.
+                "phone" to draft.proposedBusinessPhone,
                 "phonePublic" to requireNotNull(draft.phonePublic),
             )
         }
@@ -996,6 +998,7 @@ class LiveOwnerScreenRepository(
         acceptApplication(application)
         val applicationId = application.applicationId
         pendingApplicationId = applicationId
+        var coverUploadDeferred = false
         if(draft.kind == MockApplicationKind.NEW_BAR) {
             withContext(Dispatchers.IO) {
                 pendingCoverStore.attach(ownerSubject,draft.businessNumberDigits,applicationId)
@@ -1014,6 +1017,7 @@ class LiveOwnerScreenRepository(
                 // Old servers have no cover upload route: retain private staged JPEG
                 // for the existing after-approval attachment fallback.
                 if(e.httpStatus != 404 || e.code != "HTTP_404") throw e
+                coverUploadDeferred = true
             }
         }
         if(draft.initialMenuPhotos.isNotEmpty()) {
@@ -1026,6 +1030,7 @@ class LiveOwnerScreenRepository(
         pendingApplicationId = null
         local.saveRegistrationDraft(null)
         refreshAfterWrite()
+        return coverUploadDeferred
     }
 
     suspend fun readBusinessCertificateLive(uri: String):

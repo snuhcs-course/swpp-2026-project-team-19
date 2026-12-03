@@ -157,6 +157,7 @@ data class BarMenuResponseDto(
     val operatingException: BarOperatingExceptionDto? = null,
     val photos: List<BarPhotoDto> = emptyList(),
     val menuVersion: Int? = null,
+    val phoneSource: String? = null,
 )
 
 // Backend PR #54: GET /api/search/bar-names (public).
