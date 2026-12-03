@@ -161,11 +161,9 @@ private fun mapServerReviewItem(
     val firstServerOption = recognized.firstOrNull()
     val oldPrice = linkedId?.let(existingPrices::get)
     val photoPrice = firstServerOption?.extractedPriceKrw?.toDouble()
-    // Raw OCR text is evidence, not a publishable menu name: it can contain
-    // price/volume tokens. A missing name must remain blank until Owner input.
-    val displayName = dto.extractedProductName?.trim()?.ifBlank { null }
-        ?: dto.newProductDraft?.displayName?.trim()?.ifBlank { null }
-        ?: ""
+    // Use the extracted menu name. Raw OCR may include prices, and a product
+    // draft is only a suggestion. Missing names need owner input.
+    val displayName = dto.extractedProductName?.trim().orEmpty()
     // Existing product-less rows update by normalized bar-local menu name, NOT
     // by a catalog productId. Show their saved prices during review, not just
     // during final wire serialization where a discount could be cleared.

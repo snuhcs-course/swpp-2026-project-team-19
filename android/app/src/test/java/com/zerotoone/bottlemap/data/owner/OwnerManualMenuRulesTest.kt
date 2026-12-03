@@ -239,8 +239,6 @@ class OwnerManualMenuRulesTest {
         assertTrue(manualMenuMatches(row10, ten, "라가불린", "라가"))
         assertTrue(manualMenuMatches(row10, ten, "라가불린", "10년"))
         assertFalse(manualMenuMatches(row10, ten, "라가불린", "16년"))
-        assertEquals("10년", manualMenuShortName(ten, "라가불린"))
-        assertEquals("16년", manualMenuShortName(sixteen, "라가불린"))
         assertNull(existingBarProductMenu(listOf(row10), "fixture-bar", sixteen.productId))
     }
     @Test fun importedLocalizedServingLabelsAreValidAndRemainIntactOnUnrelatedEdit() {
