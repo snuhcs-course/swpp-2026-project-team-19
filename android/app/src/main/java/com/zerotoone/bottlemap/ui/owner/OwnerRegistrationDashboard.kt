@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -188,7 +189,7 @@ internal fun OwnerRegistrationDashboard(
         }
     }
     Box(Modifier.fillMaxWidth().padding(top=4.dp)
-        .border(1.dp,Color(0xFF786A60),RoundedCornerShape(12.dp))
+        .border(1.dp,BottleMapColors.outline,RoundedCornerShape(12.dp))
         .ownerQuietClick(onClick=onRegister).testTag("registration-dashboard-add"),
         contentAlignment=Alignment.Center){
         Row(Modifier.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically,
@@ -206,10 +207,10 @@ private fun RegistrationEndedCardFooter(message: String, onDelete: () -> Unit) {
         Text(message, Modifier.weight(1f), color = RegistrationV4.secondary, fontSize = 14.sp)
         Box(Modifier.heightIn(min = 44.dp).ownerQuietClick(onClick = onDelete),
             contentAlignment = Alignment.Center) {
-            Box(Modifier.background(Color(0xFF693630), RoundedCornerShape(7.dp))
-                .border(1.dp, Color(0xFF7B453E), RoundedCornerShape(7.dp))
+            Box(Modifier.background(BottleMapColors.legacyDangerButtonBg, RoundedCornerShape(7.dp))
+                .border(1.dp, BottleMapColors.legacyDangerButtonBorder, RoundedCornerShape(7.dp))
                 .padding(horizontal = 11.dp, vertical = 7.dp)) {
-                Text("삭제", color = Color(0xFFFFE8E5), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("삭제", color = BottleMapColors.legacyDangerButtonText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -218,14 +219,14 @@ private fun RegistrationEndedCardFooter(message: String, onDelete: () -> Unit) {
 @Composable
 internal fun RegistrationDashboardBadge(label:String,kind:String) {
     val bg=when(kind){
-        "approved"->Color(0xFF244C38)
-        "rejected"->Color(0xFF8E3736)
-        else->Color(0xFF503C29)
+        "approved"->BottleMapColors.successContainer
+        "rejected"->BottleMapColors.errorContainer
+        else->BottleMapColors.primaryContainer
     }
     val fg=when(kind){
-        "approved"->Color(0xFFB9DFC8)
-        "rejected"->Color(0xFFFFD8CC)
-        else->Color(0xFFF7DFBF)
+        "approved"->BottleMapColors.success
+        "rejected"->BottleMapColors.onErrorContainer
+        else->BottleMapColors.onPrimaryContainer
     }
     Box(Modifier.background(bg,RoundedCornerShape(50))
         .padding(horizontal=8.dp,vertical=2.dp)) {

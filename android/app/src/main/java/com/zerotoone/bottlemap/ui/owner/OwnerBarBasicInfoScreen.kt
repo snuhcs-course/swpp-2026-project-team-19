@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -42,9 +43,9 @@ internal fun OwnerBarChangeBadge(request: OwnerBarChange?) {
     Text(
         if (rejected) "반려됨" else "검토 중",
         modifier = Modifier.background(
-            if (rejected) Color(0xFF8E3736) else Color(0xFF503C29), RoundedCornerShape(50),
+            if (rejected) BottleMapColors.errorContainer else BottleMapColors.primaryContainer, RoundedCornerShape(50),
         ).padding(horizontal = 8.dp, vertical = 2.dp).testTag("owner-bar-change-badge"),
-        color = if (rejected) Color(0xFFFFD8CC) else Color(0xFFF7DFBF),
+        color = if (rejected) BottleMapColors.onErrorContainer else BottleMapColors.onPrimaryContainer,
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
     )
