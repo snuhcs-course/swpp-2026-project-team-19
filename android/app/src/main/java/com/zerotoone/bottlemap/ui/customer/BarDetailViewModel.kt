@@ -56,6 +56,8 @@ data class BarDetailUiModel(
     val latitude: Double?,
     val longitude: Double?,
     val publishedAtText: String?,
+    // "메뉴 갱신 2026.11.28" under the menu type tabs; null when never published or unreadable.
+    val menuUpdatedText: String? = null,
     val items: List<BarMenuItemUiModel>,
     val description: String? = null,
     val tags: List<String> = emptyList(),
@@ -74,6 +76,13 @@ data class BarMenuItemUiModel(
     val brandName: String? = null,
     val category: String = "whisky",
     val soldOut: Boolean = false,
+    val brandId: String? = null,
+    // API spec 2.3: whisky | spirit | beer | wine | sake | cocktail | food | unknown.
+    val menuCategory: String = "whisky",
+    // Only for spirit: brandy | gin | rum | vodka | tequila | other.
+    val menuSubtype: String? = null,
+    // Only for cocktail: rock | highball | martini | coupe | margarita | mule | wine | tiki.
+    val glass: String? = null,
 )
 
 data class BarMenuOptionUiModel(
@@ -190,6 +199,7 @@ internal fun BarMenuResponseDto.toBarDetailUiState(): BarDetailUiState {
         latitude = latitude,
         longitude = longitude,
         publishedAtText = publishedAt?.let(::formatMenuTimestamp),
+        menuUpdatedText = publishedAt?.let(::p18MenuUpdatedText),
         description = description,
         tags = tags,
         weeklyHours = weeklyHours,
@@ -203,6 +213,10 @@ internal fun BarMenuResponseDto.toBarDetailUiState(): BarDetailUiState {
                 soldOut = item.soldOut,
                 brandName = item.brandName,
                 category = item.category ?: if (item.kind == "whisky") "whisky" else "otherAlcohol",
+                brandId = item.brandId,
+                menuCategory = p18MenuCategory(item.kind, item.menuCategory),
+                menuSubtype = item.menuSubtype,
+                glass = item.glass,
                 options = item.options.map { option ->
                     BarMenuOptionUiModel(
                         text = formatBarMenuOption(

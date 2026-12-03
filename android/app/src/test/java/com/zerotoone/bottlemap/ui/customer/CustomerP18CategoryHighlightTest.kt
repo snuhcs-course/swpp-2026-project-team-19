@@ -3,56 +3,39 @@ package com.zerotoone.bottlemap.ui.customer
 import org.junit.Assert.*
 import org.junit.Test
 
+/** Which tab a visit opens, and that only a real product-search hit counts as a highlight. */
 class CustomerP18CategoryHighlightTest {
-    @Test fun defaultAccordionRemainsUnchangedWithoutProductSearch() {
-        val default = p18InitiallyCollapsedCategories(null)
-        assertTrue("brandy" in default)
-        assertTrue("cocktail" in default)
-        assertTrue("food" in default)
-        assertFalse("whisky" in default)
+    private fun row(id: String, productId: String?, menuCategory: String, category: String = menuCategory) =
+        BarMenuItemUiModel(menuBoardEntryId = id, productId = productId, menuDisplayName = id,
+            options = emptyList(), category = category, menuCategory = menuCategory)
+
+    private val rows = listOf(
+        row("cocktail", null, "cocktail"),
+        row("whisky", "whisky-a", "whisky"),
+        row("gin", null, "spirit"),
+    )
+
+    @Test fun normalVisitOpensTheFirstTabThatHasAMenu() {
+        assertEquals(P18MenuTab.WHISKY, p18InitialMenuTab(rows, null))
+        assertEquals(P18MenuTab.OTHER_DRINKS, p18InitialMenuTab(rows.filter { it.menuCategory == "spirit" }, null))
+        assertEquals(P18MenuTab.COCKTAIL, p18InitialMenuTab(rows.take(1), null))
+        assertEquals(P18MenuTab.WHISKY, p18InitialMenuTab(emptyList(), null))
     }
 
-    @Test fun onlySearchHitNonWhiskyCategoryOpens() {
-        val expanded = p18InitiallyCollapsedCategories("Brandy")
-        assertFalse("brandy" in expanded)
-        assertTrue("whisky" in expanded)
-        assertTrue("whiskey" in expanded)
-        assertTrue("food" in expanded)
-        assertTrue("gin" in expanded)
-        assertTrue("rum" in expanded)
+    @Test fun productSearchOpensTheTabOfTheFoundProduct() {
+        val linkedElsewhere = rows + row("brandy", "brandy-a", "spirit")
+        assertEquals(P18MenuTab.OTHER_DRINKS, p18InitialMenuTab(linkedElsewhere, "brandy-a"))
+        assertEquals(P18MenuTab.WHISKY, p18InitialMenuTab(linkedElsewhere, "whisky-a"))
     }
 
-    @Test fun onlyTheHighlightedNonWhiskyCategoryIsInitiallyExpanded() {
-        for(target in listOf("brandy","gin","rum","wine","beer","food","other")) {
-            val collapsed = p18InitiallyCollapsedCategories(target.uppercase())
-            assertFalse(target in collapsed)
-            assertTrue("whisky" in collapsed)
-            assertTrue("whiskey" in collapsed)
-        }
-        val whisky = p18InitiallyCollapsedCategories("whisky")
-        assertFalse("whisky" in whisky)
-        assertTrue("brandy" in whisky)
-    }
-
-    @Test fun whiskySearchDoesNotChangeOtherCategoryState() {
-        assertEquals(p18InitiallyCollapsedCategories(null) + "whiskey",
-            p18InitiallyCollapsedCategories("whisky"))
+    @Test fun aSearchedProductThatIsNotOnTheMenuOpensTheNormalTab() {
+        val cocktailsOnly = rows.take(1)
+        assertEquals(P18MenuTab.COCKTAIL, p18InitialMenuTab(cocktailsOnly, "missing-id"))
+        assertEquals(P18MenuTab.COCKTAIL, p18InitialMenuTab(cocktailsOnly, ""))
     }
 
     @Test fun normalBarVisitDoesNotSelectProductlessCategoryAsSearchHighlight() {
-        val rows = listOf(
-            BarMenuItemUiModel(menuBoardEntryId = "other-first", productId = null,
-                menuDisplayName = "칵테일", options = emptyList(), category = "cocktail"),
-            BarMenuItemUiModel(menuBoardEntryId = "whisky", productId = "whisky-a",
-                menuDisplayName = "위스키", options = emptyList(), category = "whisky"),
-        )
-        val ordinary = p18HighlightedCategory(rows, null)
-        assertNull(ordinary)
-        assertEquals(p18InitiallyCollapsedCategories(null),
-            p18InitiallyCollapsedCategories(ordinary))
-        assertFalse("whisky" in p18InitiallyCollapsedCategories(ordinary))
-        assertTrue("cocktail" in p18InitiallyCollapsedCategories(ordinary))
-
+        assertNull(p18HighlightedCategory(rows, null))
         assertNull(p18HighlightedCategory(rows, "missing-id"))
         assertEquals("whisky", p18HighlightedCategory(rows, "whisky-a"))
         assertNull(p18HighlightedCategory(rows, ""))

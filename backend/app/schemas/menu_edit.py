@@ -12,6 +12,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool
 
 from app.models.menu import MenuItemKind
+from app.schemas.menu import GLASS_INPUT, MENU_CATEGORY_INPUT, MENU_SUBTYPE_INPUT, Glass, MenuSubtype, OtherMenuCategory
 from app.schemas.menu_review import BrandDecision, NewProduct, ProductAliasInput
 
 MAX_MENU_PRICE_KRW = 99_999_999
@@ -72,12 +73,18 @@ class MenuItemAddRequest(_Strict):
         max_length=200,
         description="Name on the menu; null for the product's name. Required with `kind`",
     )
+    menuCategory: OtherMenuCategory | None = Field(default=None, description=MENU_CATEGORY_INPUT + ": the item is `unknown`")
+    menuSubtype: MenuSubtype | None = Field(default=None, description=MENU_SUBTYPE_INPUT)
+    glass: Glass | None = Field(default=None, description=GLASS_INPUT)
     options: Options
 
 
 class MenuItemUpdateRequest(_Strict):
     menuVersion: int = Field(description="`menuVersion` of the menu the edit was made on")
     displayName: str = Field(min_length=1, max_length=200, description="Name on the menu")
+    menuCategory: OtherMenuCategory | None = Field(default=None, description=MENU_CATEGORY_INPUT + ": the item keeps its category, subtype and glass")
+    menuSubtype: MenuSubtype | None = Field(default=None, description=MENU_SUBTYPE_INPUT)
+    glass: Glass | None = Field(default=None, description=GLASS_INPUT)
     options: Options
 
 

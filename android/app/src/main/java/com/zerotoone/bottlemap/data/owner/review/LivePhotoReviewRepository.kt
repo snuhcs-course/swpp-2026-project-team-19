@@ -675,6 +675,11 @@ class LivePhotoReviewRepository(
                 // server snapshot; a saved draft must not mask a price conflict.
                 existingPriceByProductId = fresh.existingPriceByProductId,
                 existingServingPricesByProductId = fresh.existingServingPricesByProductId,
+                // Not in the draft (stripped, or saved before these fields existed): what the
+                // server read and what the menu has now come from the current review.
+                existingMenuNameByProductId = fresh.existingMenuNameByProductId,
+                recognizedProductId = fresh.recognizedProductId,
+                menuCategory = fresh.menuCategory,
                 mergeSources = if (old.manuallySplitGroup) old.mergeSources
                     else fresh.mergeSources,
                 // Existing prices are refreshed from the server; the OCR

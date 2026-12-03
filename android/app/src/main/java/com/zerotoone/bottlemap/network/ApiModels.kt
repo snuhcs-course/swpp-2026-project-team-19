@@ -135,6 +135,10 @@ data class BarMenuItemDto(
     val category: String? = null,
     val kind: String = "whisky",
     val soldOut: Boolean = false,
+    // API spec 2.3 and 3.9 (menu type). Null from a server that does not send them yet.
+    val menuCategory: String? = null,
+    val menuSubtype: String? = null,
+    val glass: String? = null,
 )
 
 data class BarMenuResponseDto(

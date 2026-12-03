@@ -156,6 +156,16 @@ fun PhotoReviewScreen(
         if (index >= 0) listState.scrollToItem(index)
     }
 
+    var editTarget by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(editTarget, rows) {
+        val id = editTarget ?: return@LaunchedEffect
+        val index = rows.indexOfFirst { it.key == "item-$id" }
+        if (index >= 0) {
+            listState.animateScrollToItem(index)
+            editTarget = null
+        }
+    }
+
     BackHandler {
         if (!publishing) {
             when (val outcome = publishOutcome) {
@@ -235,7 +245,11 @@ fun PhotoReviewScreen(
                         }
                     }
                 }
-                ReviewModalLayer(s, vm, publishing)
+                ReviewModalLayer(s, vm, publishing) { itemIds ->
+                    // From the final check to the cards of the tapped menu, opened for editing.
+                    vm.editFromFinalCheck(itemIds)
+                    editTarget = itemIds.firstOrNull()
+                }
             }
         }
         toast?.let { (_, message) ->
@@ -450,21 +464,16 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
 // ---- Modals ----
 
 @Composable
-private fun ReviewModalLayer(s: PhotoReviewState, vm: PhotoReviewViewModel, publishing: Boolean) {
+private fun ReviewModalLayer(
+    s: PhotoReviewState, vm: PhotoReviewViewModel, publishing: Boolean, onEdit: (List<String>) -> Unit,
+) {
     val modal = s.modal ?: return
     when (modal.type) {
         ReviewModalType.SOURCE_PHOTO -> SourcePhotoModal(s, modal, vm)
-        ReviewModalType.PUBLISH -> {
-            val stats = PhotoReviewRules.stats(s)
-            val summary = "위스키 ${stats.ready.size} · 그 외 메뉴 ${stats.other.size} · 제외 ${stats.excluded.size}"
-            val preview = PhotoReviewRules.publicationPreview(s)
-            val previewText = summary +
-                "\n기존 가격 변경 ${preview.changedExistingPrices}건 · " +
-                "연결 없이 등록할 메뉴 ${preview.publishWithoutProduct}건"
-            BottomSheetLayer("이대로 게시할까요?", previewText, "게시하기",
-                vm::dismissModal, vm::confirmPublish,
-                "review-publish-sheet", busy = publishing)
-        }
+        // 최종 확인 (시안 12): the menu as customers will read it, instead of a count-only sheet.
+        ReviewModalType.PUBLISH -> FinalCheckLayer(
+            s, publishing, canPublish = PhotoReviewRules.stats(s).canPublish,
+            onBack = vm::dismissModal, onEdit = onEdit, onPublish = vm::confirmPublish)
         ReviewModalType.EXCLUDE -> BottomSheetLayer("이번 게시에서 제외할까요?", "기존에 등록된 메뉴는 삭제하지 않아요.", "제외",
             vm::dismissModal, { modal.itemId?.let(vm::confirmExclude) }, "review-exclude-sheet")
     }

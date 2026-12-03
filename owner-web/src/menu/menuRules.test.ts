@@ -60,6 +60,9 @@ const option = (optionId: string, pourMl: number | null, priceKrw: number, bottl
 });
 /** A menu item as GET /api/bars/{barId}/menu returns it (spec 3.9). */
 const item = (overrides: Partial<MenuItem>): MenuItem => ({
+  menuCategory: "whisky",
+  menuSubtype: null,
+  glass: null,
   menuBoardEntryId: "entry",
   barMenuItemId: "item",
   productId: null,

@@ -62,6 +62,7 @@ from app.models import (
     ResolutionStatus,
 )
 from app.services.menu_draft import product_items, replace_draft
+from app.services.menu_type import MenuType, menu_type
 from app.services.menu_import_upload import detect_image_type
 
 logger = logging.getLogger(__name__)
@@ -260,6 +261,10 @@ def _extract_all(session: Session, storage: ImageStorage, extractor: MenuExtract
 
 
 def _store_item(session: Session, run: ExtractionRun, data: ExtractedItemData) -> None:
+    # Only a non-whisky product line has a menu type (spec 5.4); the adapter gives none for the others.
+    # The database refuses a type on any other line, so one the adapter gives by mistake is dropped here.
+    is_other = data.line_type == LineType.PRODUCT and data.kind == MenuItemKind.OTHER
+    line_type = menu_type(data.menu_category, data.menu_subtype, data.glass) if is_other else MenuType()
     item = ExtractedItem(
         extraction_run_id=run.id,
         item_order=data.item_order,
@@ -267,6 +272,9 @@ def _store_item(session: Session, run: ExtractionRun, data: ExtractedItemData) -
         extracted_line_type=data.line_type,
         # The AI's kind of a product line (flow doc 4.3), whisky when it gives none; null for other lines.
         extracted_kind=(data.kind or MenuItemKind.WHISKY) if data.line_type == LineType.PRODUCT else None,
+        extracted_menu_category=line_type.category,
+        extracted_menu_subtype=line_type.subtype,
+        extracted_glass=line_type.glass,
         extracted_product_name=data.product_name,
         extracted_brand_name=data.brand_text,
         extracted_age_years=data.age_years,

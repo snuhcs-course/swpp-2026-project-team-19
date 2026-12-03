@@ -55,6 +55,11 @@ class ExtractedItemData:
     # The AI's kind of a product line (flow doc 4.3): whisky, or other for a non-whisky menu. None for
     # the other line types.
     kind: MenuItemKind | None = None
+    # What a non-whisky product line is, as the AI said it (API spec 2.3): any text or None here; the
+    # import keeps what is a stored value (app.services.menu_type.menu_type).
+    menu_category: str | None = None
+    menu_subtype: str | None = None
+    glass: str | None = None
 
 
 @dataclass(frozen=True)
@@ -161,9 +166,19 @@ def parse_extraction_response(payload: Any) -> list[ExtractedItemData]:
                 confidence=_decimal(raw.get("confidence"), f"{where}.confidence", maximum=1, places="0.0001"),
                 options=tuple(options),
                 kind=kind,
+                **(_menu_type(raw, where) if kind == MenuItemKind.OTHER else {}),
             )
         )
     return items
+
+
+def _menu_type(raw: dict[str, Any], where: str) -> dict[str, str | None]:
+    """The optional menu type of a non-whisky line. A value the server does not know is not an error
+    (it is stored as not known), but each must be text or null."""
+    return {
+        field: _text(raw.get(key), f"{where}.{key}", 40)
+        for field, key in (("menu_category", "menuCategory"), ("menu_subtype", "menuSubtype"), ("glass", "glass"))
+    }
 
 
 def _kind(value: Any, line_type: LineType, where: str) -> MenuItemKind | None:

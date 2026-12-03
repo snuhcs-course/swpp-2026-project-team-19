@@ -14,6 +14,7 @@ from app.core.errors import register_union_tags
 from app.models import LineType
 from app.models.menu import MenuItemKind
 from app.schemas.common import UtcDateTime
+from app.schemas.menu import GLASS_INPUT, MENU_CATEGORY_INPUT, MENU_SUBTYPE_INPUT, Glass, MenuSubtype, OtherMenuCategory
 
 # The same limits as a manual edit (spec 3.14.2).
 MAX_PRICE_KRW = 99_999_999
@@ -107,6 +108,9 @@ class PublishWithoutProduct(_ProductDecision):
 
     action: Literal["publish_without_product"]
     kind: MenuItemKind = Field(description="whisky waits for an operator to link it; other is a non-whisky menu")
+    menuCategory: OtherMenuCategory | None = Field(default=None, description=MENU_CATEGORY_INPUT + ": the line's `extractedMenuCategory`, subtype and glass are published")
+    menuSubtype: MenuSubtype | None = Field(default=None, description=MENU_SUBTYPE_INPUT)
+    glass: Glass | None = Field(default=None, description=GLASS_INPUT)
 
 
 class ConfirmNonProduct(_Strict):

@@ -11,6 +11,7 @@ from app.schemas.menu import BarMenuResponse, DiscountResponse, MenuItemResponse
 from app.services.bar_hours import operating_exceptions_by_bar, seoul_today, weekly_hours_by_bar
 from app.services.bar_photo_links import photos_by_bar
 from app.services.customer_phone import customer_phones
+from app.services.menu_type import response_fields, stored
 
 
 def bar_not_found(bar_id: str) -> ApiError:
@@ -41,6 +42,7 @@ def _item_response(entry: MenuBoardEntry, now: datetime) -> MenuItemResponse:
         brandName=product.brand.canonical_name if product else None,
         category=product.category if product else None,
         kind=item.kind,
+        **response_fields(item.kind, stored(item)),
         displayName=entry.display_name,
         sortOrder=entry.sort_order,
         soldOut=item.sold_out_at is not None,

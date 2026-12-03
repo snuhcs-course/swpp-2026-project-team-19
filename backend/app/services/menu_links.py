@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import BarMenuItem, ExtractedOption, MenuBoard, MenuBoardEntry, MenuEntryOption, MenuItemKind
+from app.services.menu_type import MenuType, set_menu_type
 
 
 @dataclass
@@ -51,6 +52,7 @@ def link_entry(session: Session, board: MenuBoard, entry: MenuBoardEntry, produc
     )
     if item.product_id is None and sold_before is None:
         item.product_id, item.name_key, item.kind = product_id, None, MenuItemKind.WHISKY
+        set_menu_type(item, MenuType())  # a whisky has no stored menu type
         session.flush()
         return LinkResult(entry)
     target = sold_before

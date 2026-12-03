@@ -3225,6 +3225,21 @@ export interface components {
              */
             displayName?: string | null;
             /**
+             * Menucategory
+             * @description What a non-whisky item is (spec 2.3). Used only with `kind = other`; null leaves it to the server: the item is `unknown`
+             */
+            menuCategory?: ("spirit" | "beer" | "wine" | "sake" | "cocktail" | "food" | "unknown") | null;
+            /**
+             * Menusubtype
+             * @description The spirit's subtype; kept only with `menuCategory = spirit`, where null means `other`
+             */
+            menuSubtype?: ("brandy" | "gin" | "rum" | "vodka" | "tequila" | "other") | null;
+            /**
+             * Glass
+             * @description The cocktail's glass, for its icon; kept only with `menuCategory = cocktail`
+             */
+            glass?: ("rock" | "highball" | "martini" | "coupe" | "margarita" | "mule" | "wine" | "tiki") | null;
+            /**
              * Options
              * @description 1 to 3 options in display order; replaces all options
              */
@@ -3319,6 +3334,22 @@ export interface components {
             /** @description whisky, or other for a non-whisky menu (spec 2.3). An item with a product is always whisky */
             kind: components["schemas"]["MenuItemKind"];
             /**
+             * Menucategory
+             * @description What the item is, for the menu tabs (spec 2.3): `whisky` exactly when `kind` is whisky; a non-whisky item is spirit, beer, wine, sake, cocktail or food, or `unknown` when nobody said
+             * @enum {string}
+             */
+            menuCategory: "whisky" | "spirit" | "beer" | "wine" | "sake" | "cocktail" | "food" | "unknown";
+            /**
+             * Menusubtype
+             * @description brandy, gin, rum, vodka, tequila or other; set exactly when `menuCategory` is spirit
+             */
+            menuSubtype: ("brandy" | "gin" | "rum" | "vodka" | "tequila" | "other") | null;
+            /**
+             * Glass
+             * @description The glass a cocktail is served in, for its icon; null when not known and for anything but a cocktail
+             */
+            glass: ("rock" | "highball" | "martini" | "coupe" | "margarita" | "mule" | "wine" | "tiki") | null;
+            /**
              * Displayname
              * @description Name as written on the bar's menu, not the canonical product name
              */
@@ -3351,6 +3382,21 @@ export interface components {
              * @description Name on the menu
              */
             displayName: string;
+            /**
+             * Menucategory
+             * @description What a non-whisky item is (spec 2.3). Used only with `kind = other`; null leaves it to the server: the item keeps its category, subtype and glass
+             */
+            menuCategory?: ("spirit" | "beer" | "wine" | "sake" | "cocktail" | "food" | "unknown") | null;
+            /**
+             * Menusubtype
+             * @description The spirit's subtype; kept only with `menuCategory = spirit`, where null means `other`
+             */
+            menuSubtype?: ("brandy" | "gin" | "rum" | "vodka" | "tequila" | "other") | null;
+            /**
+             * Glass
+             * @description The cocktail's glass, for its icon; kept only with `menuCategory = cocktail`
+             */
+            glass?: ("rock" | "highball" | "martini" | "coupe" | "margarita" | "mule" | "wine" | "tiki") | null;
             /**
              * Options
              * @description 1 to 3 options in display order; replaces all options
@@ -3881,6 +3927,21 @@ export interface components {
             action: "publish_without_product";
             /** @description whisky waits for an operator to link it; other is a non-whisky menu */
             kind: components["schemas"]["MenuItemKind"];
+            /**
+             * Menucategory
+             * @description What a non-whisky item is (spec 2.3). Used only with `kind = other`; null leaves it to the server: the line's `extractedMenuCategory`, subtype and glass are published
+             */
+            menuCategory?: ("spirit" | "beer" | "wine" | "sake" | "cocktail" | "food" | "unknown") | null;
+            /**
+             * Menusubtype
+             * @description The spirit's subtype; kept only with `menuCategory = spirit`, where null means `other`
+             */
+            menuSubtype?: ("brandy" | "gin" | "rum" | "vodka" | "tequila" | "other") | null;
+            /**
+             * Glass
+             * @description The cocktail's glass, for its icon; kept only with `menuCategory = cocktail`
+             */
+            glass?: ("rock" | "highball" | "martini" | "coupe" | "margarita" | "mule" | "wine" | "tiki") | null;
         };
         /** Reject */
         Reject: {
@@ -4151,6 +4212,21 @@ export interface components {
             extractedLineType: components["schemas"]["LineType"];
             /** @description The AI's menu kind for product lines (spec 2.3): whisky, or other for a non-whisky menu, which is not matched. Null for non-product lines. Never changed by review */
             extractedKind: components["schemas"]["MenuItemKind"] | null;
+            /**
+             * Extractedmenucategory
+             * @description What the AI said the line is (spec 2.3): `whisky` exactly when `extractedKind` is whisky; a non-whisky line is spirit, beer, wine, sake, cocktail or food, or `unknown` when the AI gave none. Null for non-product lines. Never changed by review
+             */
+            extractedMenuCategory: ("whisky" | "spirit" | "beer" | "wine" | "sake" | "cocktail" | "food" | "unknown") | null;
+            /**
+             * Extractedmenusubtype
+             * @description Set exactly when `extractedMenuCategory` is spirit
+             */
+            extractedMenuSubtype: ("brandy" | "gin" | "rum" | "vodka" | "tequila" | "other") | null;
+            /**
+             * Extractedglass
+             * @description The AI's glass of a cocktail line; null when not known
+             */
+            extractedGlass: ("rock" | "highball" | "martini" | "coupe" | "margarita" | "mule" | "wine" | "tiki") | null;
             /** @description Set only when review changed the classification */
             correctedLineType: components["schemas"]["LineType"] | null;
             /** @description correctedLineType ?? extractedLineType; use for display */

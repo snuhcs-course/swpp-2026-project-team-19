@@ -628,6 +628,9 @@ AI가 반환한 최초 분류는 `extracted_items.extracted_line_type`에 변경
 | `bar_id` | `uuid`, NOT NULL, FK → `bars.id` | 관악 위스키 바 ID | 어느 업장의 항목인지 나타낸다. |
 | `product_id` | `uuid`, nullable, FK → `products.id` | Deanston 12 상품 ID | 어떤 정규 상품인지 나타낸다. 카탈로그에 매칭되지 않아 운영자의 연결을 기다리는 위스키와 위스키가 아닌 메뉴는 `null`이다(API 명세 3.9). |
 | `kind` | `menu_item_kind`, NOT NULL, 기본 `whisky` | `other` | 위스키 메뉴인지, 위스키가 아닌 메뉴인지다(4.20). 상품에 연결된 항목은 항상 `whisky`이고, `other`는 상품에 연결하지 않는다. |
+| `menu_category` | `varchar(16)`, nullable | `cocktail` | `kind = other`인 항목의 분류다. `spirit`, `beer`, `wine`, `sake`, `cocktail`, `food` 중 하나(CHECK)이고, 분류한 적이 없으면 `null`이다(API는 `unknown`으로 준다). `kind = whisky`인 항목은 항상 `null`이다(CHECK, API는 `whisky`로 준다). 값을 정리해 쓰는 곳은 `app/services/menu_type.py` 하나다. |
+| `menu_subtype` | `varchar(16)`, nullable | `gin` | `menu_category = spirit`일 때만, 그리고 그때는 항상 값이 있다(CHECK). `brandy`, `gin`, `rum`, `vodka`, `tequila`, `other`. |
+| `glass` | `varchar(16)`, nullable | `highball` | `menu_category = cocktail`일 때만 값이 있을 수 있다(CHECK). 고객 화면의 잔 아이콘을 고르는 데 쓴다. `rock`, `highball`, `martini`, `coupe`, `margarita`, `mule`, `wine`, `tiki`. |
 | `name_key` | `text`, nullable | `진토닉` | 상품이 없는 항목의 메뉴판 이름을 공통 정규화 함수(별칭과 같은 함수)로 정규화한 값이다. 메뉴판 이름은 200자까지지만 NFKC 정규화로 길어질 수 있어 길이 제한을 두지 않는다. 상품이 없는 항목을 업장 안에서 구분하는 키이며, 다음 메뉴판을 올렸을 때 같은 메뉴를 알아보는 데 쓴다. 상품에 연결된 항목은 `null`이다. |
 | `sold_out_at` | `timestamptz`, nullable | `2026-11-02T12:00:00Z` | 품절로 표시한 시각이다. `null`이면 판매 중이다(API 명세 3.14.8). 품절 항목은 메뉴판에 남는다. 손님의 업장 메뉴에서는 기본으로 빠지고 `includeSoldOut = true`로 조회하면 품절로 표시되어 나오며(API 명세 3.9), 업주와 운영자에게는 항상 품절로 보인다. 고객 검색은 기본으로 빼고, `includeSoldOut = true`로 검색하면 품절로 표시해 판매 중인 업장 뒤에 둔다(API 명세 3.10.2). 인기 위스키의 업장 수에는 세지 않는다. 항목이 현재 메뉴판에서 빠지면 `null`로 되돌려, 다시 추가했을 때 판매 중으로 시작한다. 메뉴판을 다시 써도 이 행은 남으므로 품절을 여기에 저장한다. |
 | `created_at` | `timestamptz`, NOT NULL | `2026-09-28T04:30:00Z` | 업장 메뉴 항목 최초 생성 시점이다. |
@@ -857,6 +860,9 @@ MVP에서는 한 업장에 `uploaded`, `processing`, `ready_for_review` 상태�
 | `extracted_line_type` | `extracted_line_type`, NOT NULL, 기본 `unknown` | `product` | AI가 1차 판별한 역할이다. 평가를 위해 운영자 검수 후에도 변경하지 않는다. |
 | `extracted_kind` | `menu_item_kind`, nullable | `other` | AI가 1차 판별한 메뉴 종류(4.20)다. `extracted_line_type = product`인 줄은 `whisky` 또는 `other`이고(AI가 돌려주지 않으면 `whisky`), 비상품 줄은 `null`이다. `whisky`인 줄만 상품 매칭을 한다. 검수 후에도 변경하지 않는다. |
 | `corrected_kind` | `menu_item_kind`, nullable | `whisky` | 검수자가 게시한 종류가 `extracted_kind`와 다를 때만 그 값을 저장하고, 같으면 `null`이다(`corrected_line_type`과 같은 규칙). 상품에 연결해 게시한 줄은 `whisky`로 본다. 게시된 `bar_menu_items.kind`는 다음 검수나 운영자 처리로 바뀌므로, AI 종류 분류의 정확도는 이 컬럼으로 평가한다. |
+| `extracted_menu_category` | `varchar(16)`, nullable | `cocktail` | AI가 1차 판별한 분류다. `bar_menu_items.menu_category`와 같은 값과 CHECK를 쓴다. `extracted_kind = other`인 줄에만 있고(CHECK), AI가 답하지 않았거나 `unknown`이면 `null`이다. 검수 후에도 변경하지 않는다. 검수자가 분류를 보내지 않으면 이 값으로 게시한다. |
+| `extracted_menu_subtype` | `varchar(16)`, nullable | `gin` | `extracted_menu_category = spirit`일 때만, 그때는 항상 값이 있다. |
+| `extracted_glass` | `varchar(16)`, nullable | `highball` | `extracted_menu_category = cocktail`일 때만 값이 있을 수 있다. |
 | `corrected_line_type` | `extracted_line_type`, nullable | `product` | 운영자가 최초 역할을 바꾼 경우에만 교정값을 저장한다. 그대로 승인하면 null이다. |
 | `extracted_product_name` | `varchar(200)`, nullable | `딘스톤 12년` | AI가 구조화한 상품명이다. |
 | `extracted_brand_name` | `varchar(120)`, nullable | `딘스톤` | AI가 분리한 브랜드 표기다. 브랜드 별칭 조회에 사용한다. |

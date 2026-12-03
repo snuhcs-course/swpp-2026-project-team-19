@@ -627,6 +627,9 @@ Table extracted_items {
   extracted_line_type extracted_line_type [not null, default: 'unknown']
   extracted_kind menu_item_kind [note: 'AI menu kind for product lines (whisky or other); null for non-product lines. Only whisky lines are matched']
   corrected_kind menu_item_kind [note: 'Kind the reviewer published when it differs from extracted_kind; null when unchanged, like corrected_line_type. A line published with a product counts as whisky']
+  extracted_menu_category varchar(16) [note: 'AI menu category of a non-whisky product line: spirit, beer, wine, sake, cocktail or food (CHECK). Null for a whisky line, a non-product line, and when the AI gave none or unknown']
+  extracted_menu_subtype varchar(16) [note: 'brandy, gin, rum, vodka, tequila or other (CHECK); set exactly when extracted_menu_category = spirit']
+  extracted_glass varchar(16) [note: 'rock, highball, martini, coupe, margarita, mule, wine or tiki (CHECK); only when extracted_menu_category = cocktail']
   corrected_line_type extracted_line_type
   extracted_product_name varchar(200)
   extracted_brand_name varchar(120)
@@ -763,6 +766,9 @@ Table bar_menu_items {
   bar_id uuid [not null, ref: > bars.id]
   product_id uuid [ref: > products.id, note: 'Null for a whisky waiting for an operator to link it, and always null for kind = other']
   kind menu_item_kind [not null, default: 'whisky']
+  menu_category varchar(16) [note: 'What a kind = other item is: spirit, beer, wine, sake, cocktail or food (CHECK). Null when not known (the API returns unknown) and always null for kind = whisky (the API returns whisky)']
+  menu_subtype varchar(16) [note: 'brandy, gin, rum, vodka, tequila or other (CHECK); set exactly when menu_category = spirit']
+  glass varchar(16) [note: 'Glass shape of a cocktail for its icon: rock, highball, martini, coupe, margarita, mule, wine or tiki (CHECK); only when menu_category = cocktail']
   name_key text [note: 'Normalized menu name; set exactly when product_id is null. Identifies an unlinked item within the bar. Unbounded because NFKC normalization can lengthen a 200-character name. Recomputed with the aliases when the normalization rule changes']
   sold_out_at timestamptz [note: 'Set while the item is sold out; null when on sale. Cleared when the item leaves the current board']
   created_at timestamptz [not null]

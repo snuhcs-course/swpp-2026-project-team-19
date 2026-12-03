@@ -12,6 +12,9 @@ import com.zerotoone.bottlemap.network.ReviewCandidateDto
 import com.zerotoone.bottlemap.network.ReviewImageDto
 import com.zerotoone.bottlemap.network.ReviewItemDto
 import com.zerotoone.bottlemap.network.ReviewOptionDto
+import com.zerotoone.bottlemap.ui.owner.review.FinalCheckMark
+import com.zerotoone.bottlemap.ui.owner.review.FinalCheckRules
+import com.zerotoone.bottlemap.ui.owner.review.FinalCheckSection
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules
 import com.zerotoone.bottlemap.ui.owner.review.PriceChoice
 import com.zerotoone.bottlemap.ui.owner.review.ReviewMatch
@@ -53,6 +56,42 @@ class LivePhotoReviewMappingTest {
             items=items.toList(),
         )),
     )
+
+    @Test fun aServerReviewTellsTheFinalCheckWhatTheSystemDecidedAndWhatTheOwnerChanged() {
+        // 최종 확인 (시안 12): every server line is `required`, so the marks read what was loaded.
+        val empty=fixture().copy(menuItems=emptyList())
+        val matched=item(options=listOf(option("opt-1",null,15000),
+            ReviewOptionDto("opt-2",2,"Bottle",null,180000)))
+        val cocktail=item(status="unmatched",proposedId=null).copy(
+            extractedItemId="line-2",itemOrder=2,extractedKind="other",
+            extractedProductName="하이볼",candidates=emptyList(),newProductDraft=null,
+            extractedMenuCategory="cocktail",extractedGlass="highball")
+        val state=mapServerPhotoReview(response(matched,cocktail),empty)
+        val whisky=state.items.first { it.id=="line-1" }
+        val other=state.items.first { it.id=="line-2" }
+
+        assertTrue(whisky.required)
+        assertEquals("product-1",whisky.recognizedProductId)
+        assertEquals(FinalCheckMark.AUTO,FinalCheckRules.mark(whisky))
+        assertEquals(FinalCheckMark.EDITED,FinalCheckRules.mark(whisky.copy(price=16000.0)))
+        assertEquals("cocktail",other.menuCategory)
+        assertNull(FinalCheckRules.mark(other))
+        val page=FinalCheckRules.pages(state).single()
+        assertEquals(listOf("line-1"),page.whisky.map { it.itemId })
+        assertEquals(listOf(FinalCheckSection.COCKTAIL to listOf("line-2")),
+            page.others.map { (section,lines) -> section to lines.map { it.itemId } })
+    }
+
+    @Test fun aLineKnowsTheNameItsProductHasOnTheMenuNow() {
+        val named=fixture().copy(menuItems=listOf(MockBarMenuItem("row-1","bar-1","product-1",
+            listOf(MockMenuOption("saved-30",pourMl=30,priceKrw=15000)),displayNameOverride="우리집 위스키 12")))
+        val card=mapServerPhotoReview(response(item()),named).items.single()
+
+        assertEquals(mapOf("product-1" to "우리집 위스키 12"),card.existingMenuNameByProductId)
+        // Same serving and price as the menu: the final check shows the name the menu keeps.
+        assertEquals("우리집 위스키 12",FinalCheckRules.pages(mapServerPhotoReview(response(item()),named))
+            .single().whisky.single().name)
+    }
 
     @Test fun mapsRealExtractedIdsAndExistingPriceConflictWithoutDemoProducts() {
         val dto=item()

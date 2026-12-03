@@ -52,6 +52,7 @@ from app.models import (
 )
 from app.services.menu_items import ItemKey, item_key, name_key
 from app.services.menu_review_catalog import CatalogResult
+from app.services.menu_type import MenuType, extracted, menu_type, set_menu_type, stored
 from app.services.menu_review_validation import ValidatedReview
 
 @dataclass(frozen=True)
@@ -78,6 +79,9 @@ class BoardEntry:
     kind: MenuItemKind = MenuItemKind.WHISKY
     name_key: str | None = None
     extracted_item_id: UUID | None = None
+    # What a non-whisky item is (app.services.menu_type). Not part of what makes a line a change: a
+    # line that differs from the board only here is still unchanged, and its item takes the type.
+    menu_type: MenuType = MenuType()
 
     @property
     def key(self) -> ItemKey:
@@ -94,6 +98,8 @@ class Proposal:
     options: tuple[PublishedOption, ...]
     kind: MenuItemKind = MenuItemKind.WHISKY
     name_key: str | None = None
+    # What a line published as a non-whisky menu is: the reviewer's, else the AI's (spec 8.10).
+    menu_type: MenuType = MenuType()
     # The reviewer sent the menu name (correctedProductName); it replaces the board's name even when the
     # options are the same (spec 8.7). A name only read differently by the AI keeps the board's name.
     name_corrected: bool = False
@@ -155,6 +161,8 @@ def merge_proposals(proposals: list[Proposal]) -> tuple[list[Proposal], dict[UUI
             into,
             options=tuple(options),
             kind=MenuItemKind.WHISKY if MenuItemKind.WHISKY in (into.kind, proposal.kind) else MenuItemKind.OTHER,
+            # The first line that says what the menu is decides (spec 8.12).
+            menu_type=into.menu_type if into.menu_type.known else proposal.menu_type,
             line_ids=(*into.line_ids, proposal.extracted_item_id),
             replaces=(*into.replaces, *(r for r in proposal.replaces if r not in into.replaces)),
         )
@@ -258,6 +266,8 @@ def plan_publish(
             kind=proposal.kind,
             name_key=proposal.name_key,
         )
+        if proposal.menu_type.known:
+            entry = replace(entry, menu_type=proposal.menu_type)
         published[proposal.key] = replace(entry, extracted_item_id=proposal.extracted_item_id)
         if on_board is not None:
             slots[on_board.bar_menu_item_id] = published[proposal.key]
@@ -332,6 +342,7 @@ def load_board(session: Session, bar_id: UUID) -> tuple[MenuBoard | None, list[B
             bar_menu_item_id=entry.bar_menu_item_id,
             kind=entry.bar_menu_item.kind,
             name_key=entry.bar_menu_item.name_key,
+            menu_type=stored(entry.bar_menu_item),
         )
         for entry in board.entries
     ]
@@ -379,6 +390,7 @@ def proposals_from_review(
                     product_id=None,
                     display_name=entry.menu_name,
                     kind=kind,
+                    menu_type=published_type(entry) if kind == MenuItemKind.OTHER else MenuType(),
                     name_key=name_key(entry.menu_name),
                     **common,
                 )
@@ -388,6 +400,15 @@ def proposals_from_review(
             Proposal(product_id=product_id, display_name=entry.menu_name or product_names[product_id], **common)
         )
     return proposals
+
+
+def published_type(entry) -> MenuType:
+    """What a line published as a non-whisky menu is (spec 8.10): what the reviewer sent, and the AI's
+    reading of the line when the reviewer sent no category (clients that do not know the fields)."""
+    decision = entry.decision
+    if decision.menuCategory is None:
+        return extracted(entry.item)
+    return menu_type(decision.menuCategory, decision.menuSubtype, decision.glass)
 
 
 def review_plan(
@@ -501,10 +522,12 @@ def _item_for(session: Session, bar_id: UUID, entry: BoardEntry, items: dict[UUI
     if entry.product_id is None:
         if current is not None and current.product_id is None and current.name_key == entry.name_key:
             current.kind = entry.kind
+            set_menu_type(current, entry.menu_type, keep_known=True)
             return current
         # A new unlinked item, also when the line takes the place of an item of another product or name
         # (spec 8.11): that item stays as it is and the sold-out mark moves to the new one.
         item = BarMenuItem(bar_id=bar_id, kind=entry.kind, name_key=entry.name_key)
+        set_menu_type(item, entry.menu_type)
         if current is not None:
             item.sold_out_at = current.sold_out_at
         session.add(item)
@@ -523,6 +546,7 @@ def _item_for(session: Session, bar_id: UUID, entry: BoardEntry, items: dict[UUI
     )
     if current is not None and sold_before is None:
         current.product_id, current.name_key, current.kind = entry.product_id, None, MenuItemKind.WHISKY
+        set_menu_type(current, MenuType())
         session.flush()
         return current
     if sold_before is None:

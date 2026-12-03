@@ -739,6 +739,27 @@ class PhotoReviewViewModel(
         }
     }
 
+    /**
+     * 최종 확인 (시안 12): the owner tapped a menu on the board. Close the board and show that
+     * menu's cards opened, with their groups unfolded, so the name or the price can be corrected.
+     */
+    fun editFromFinalCheck(ids: List<String>) {
+        if (_publishing.value) return
+        val s = review ?: return
+        // A line of the board can be several review lines published as one item (API spec 8.12):
+        // every one of them is opened, since the wrong value can be on any.
+        val cards = ids.mapNotNull(::item)
+        if (cards.isEmpty()) return
+        val shown = cards.map { PhotoReviewRules.displayGroup(s, it) }.distinct()
+            .fold(s.show) { show, group -> show.with(group, true) }
+        val opened = cards.mapTo(mutableSetOf()) { it.id }
+        set(s.copy(
+            modal = null,
+            show = shown,
+            items = s.items.map { if (it.id in opened) it.copy(expanded = true) else it },
+        ))
+    }
+
     fun dismissModal() {
         if (_publishing.value) return
         val s = review ?: return

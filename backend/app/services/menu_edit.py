@@ -53,6 +53,7 @@ from app.services.menu_items import name_key, unlinked_entry_with_key
 from app.services.menu_links import link_entry, unlink_entry
 from app.services.menu_publish import clear_sold_out
 from app.services.menu_review_catalog import create_new_product
+from app.services.menu_type import menu_type, set_menu_type
 from app.services.serializable import SessionFactory, run_serializable, write_conflict
 from app.services.users import caller_user_id
 
@@ -253,6 +254,8 @@ def _add_once(
     entries = board.entries if board is not None else []
     if body.kind is not None:
         item, display_name = _unlinked_item(session, bar_id, entries, body.kind, body.displayName)
+        # Only a non-whisky item has a menu type (spec 3.14.3); for a whisky the fields are not used.
+        set_menu_type(item, menu_type(body.menuCategory, body.menuSubtype, body.glass))
     else:
         if body.newProduct is not None and not is_operator(session, principal):
             # Checked after the caller may manage the bar: an owner may add, but not grow the shared catalog.
@@ -332,6 +335,9 @@ def _update_once(
             raise _item_exists(same.bar_menu_item_id, unlinked=True)
         if item.product_id is None:
             item.name_key = key
+    if body.menuCategory is not None:
+        # The owner says what a non-whisky item is (spec 3.14.4); without a category it stays as it is.
+        set_menu_type(item, menu_type(body.menuCategory, body.menuSubtype, body.glass))
     rename_open_check(session, item.id, body.displayName)
     entry.display_name = body.displayName
     # Delete the old options before inserting the new ones, which reuse their sort orders.
