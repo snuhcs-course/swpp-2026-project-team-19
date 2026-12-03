@@ -337,7 +337,7 @@ class OwnerManualMenuComposeTest {
         }
         val before = compose.onNodeWithTag("manual-menu-row-bar-10")
             .fetchSemanticsNode().boundsInRoot.height
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.onNodeWithText("품절로 표시했어요.").assertExists()
         assertEquals(before, compose.onNodeWithTag("manual-menu-row-bar-10")
             .fetchSemanticsNode().boundsInRoot.height, 0.1f)
@@ -347,7 +347,8 @@ class OwnerManualMenuComposeTest {
             assertEquals(1, state.snapshot.menuItems.size)
             assertEquals(true, state.snapshot.menuItems.single().soldOut)
         }
-        compose.onNodeWithText("품절", substring = true).assertExists()
+        // The chip itself now reads exactly "품절" (the guidance and snackbar also mention it).
+        compose.onNodeWithText("품절").assertExists()
     }
 
     @Test fun soldOutUndoRestoresSale() {
@@ -357,7 +358,7 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.onNodeWithText("되돌리기").performClick()
         compose.runOnIdle {
             val state = vm.state.value as MockOwnerLoadState.Ready
@@ -891,7 +892,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.runOnIdle { store.offline = true }
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.runOnIdle {
             assertEquals(1, notices)
             assertEquals(false, store.saved.menuItems.single().soldOut)
@@ -899,12 +900,12 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithText("raw socket trace").assertDoesNotExist()
         compose.onNodeWithText(ActionErrorNotices.NETWORK_MESSAGE).assertDoesNotExist() // toast host owns copy
         // Retry the same toggle immediately, including while still offline.
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.runOnIdle {
             assertEquals(2, notices)
             store.offline = false
         }
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.runOnIdle {
             assertEquals(true, store.saved.menuItems.single().soldOut)
             assertEquals(true, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.single().soldOut)
@@ -932,7 +933,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.runOnIdle { store.rejectWrites = true }
-        compose.onNodeWithTag("manual-menu-row-stock").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.onAllNodesWithText("서버 변경에 실패했어요.").onFirst().assertExists()
         compose.onNodeWithText("테스트 저장 오류").assertDoesNotExist()
         compose.runOnIdle {
@@ -940,7 +941,7 @@ class OwnerManualMenuComposeTest {
             assertEquals(false, (vm.state.value as MockOwnerLoadState.Ready)
                 .snapshot.menuItems.single().soldOut)
         }
-        compose.onNodeWithText("취소").performClick()
+        // No confirmation sheet for sold-out any more, so nothing to cancel before the reset.
         compose.onNodeWithTag("manual-menu-reset").performScrollTo().performClick()
         compose.onNodeWithText("초기화", substring = false).performClick()
         compose.onAllNodesWithText("서버 변경에 실패했어요.").onFirst().assertExists()
