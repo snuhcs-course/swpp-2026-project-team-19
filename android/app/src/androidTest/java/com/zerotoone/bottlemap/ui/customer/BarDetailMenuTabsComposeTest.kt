@@ -54,7 +54,9 @@ class BarDetailMenuTabsComposeTest {
 
     @Test fun aBottleOpensItsPricesAndTheListShowsThemInPlace() {
         show()
-        compose.onAllNodesWithTag("customer-shelf-bottle").onFirst().performClick()
+        // TalkBack reads a bottle by its menu name, and says when it is sold out.
+        compose.onNodeWithContentDescription("글렌피딕 15, 품절").assertIsDisplayed()
+        compose.onNodeWithContentDescription("글렌드로낙 12").performClick()
         compose.onNodeWithTag("customer-menu-item-sheet").assertIsDisplayed()
     }
 
