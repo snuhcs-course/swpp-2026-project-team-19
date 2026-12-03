@@ -140,12 +140,12 @@ def main(argv=None) -> int:
         if worst > COST_LIMIT_USD:
             raise SystemExit(f"the call can cost ${worst:.2f}, over the limit ${COST_LIMIT_USD}")
         route = RouteSettings(openrouter=OpenRouterSettings(api_key=openrouter_key, model=SONNET, max_tokens=SONNET_MAX_TOKENS),
-                              direct=closed, lite=closed)
+                              direct=closed, lite=closed, prompt="v2.1")  # the prompt these runs were recorded with
     else:
         direct = ExtractionSettings(api_key=gemini_key, model=DIRECT_MODEL, thinking_level="medium", max_attempts=1)
         lite = ExtractionSettings(api_key=gemini_key, model=LITE_MODEL, thinking_level="medium", max_attempts=1)
         route = RouteSettings(openrouter=OpenRouterSettings(api_key="not-used", model="not-used"),
-                              direct=direct, lite=lite if args.stage == "lite" else closed)
+                              direct=direct, lite=lite if args.stage == "lite" else closed, prompt="v2.1")
         budget = RefusingBudget()
         client = OnlyModel(gemini.make_client(direct), LITE_MODEL if args.stage == "lite" else DIRECT_MODEL)
 

@@ -53,7 +53,7 @@ for _p in ("ai/regression", "ai/eval", "ai/extract", "backend"):
     sys.path.insert(0, str(REPO_ROOT / _p))
 
 import httpx  # noqa: E402
-from pydantic import BaseModel, ValidationError  # noqa: E402
+from pydantic import BaseModel, ValidationError, model_validator  # noqa: E402
 
 import i5_category_labels as labels_mod  # noqa: E402
 from i5_spend_guard import SpendGuard  # noqa: E402
@@ -105,6 +105,18 @@ class LineKind(BaseModel):
 
 class LineKinds(BaseModel):
     lines: list[LineKind]
+
+
+def line_kinds_for(count: int) -> type[LineKinds]:
+    """LineKinds that also needs one answer for each of the `count` lines: an answer that leaves a
+    line out, repeats one or numbers one that was not sent is a format failure, asked for again."""
+    class ExactLineKinds(LineKinds):
+        @model_validator(mode="after")
+        def _one_answer_per_line(self):
+            if sorted(line.index for line in self.lines) != list(range(1, count + 1)):
+                raise ValueError(f"the answer does not have exactly the lines 1..{count}")
+            return self
+    return ExactLineKinds
 
 
 PROMPTS = {
@@ -418,8 +430,14 @@ def cmd_classify(args) -> int:
     for photo in photos(args.photos):
         record_path = source / f"{photo['stem']}_r1.json"
         target = folder / f"{photo['stem']}_r1.json"
-        if record_path.exists() and not target.exists():
+        if not record_path.exists():
+            continue
+        if not target.exists():
             jobs.append((photo, record_path, target))
+        elif json.loads(target.read_text(encoding="utf-8")).get("source_record", record_path.relative_to(args.out).as_posix())                 != record_path.relative_to(args.out).as_posix():
+            # the folder name has no source model: lines of another model would be scored with these answers
+            raise SystemExit(f"{target.relative_to(args.out).as_posix()} classifies the lines of another model; "
+                             f"use another --out for {args.from_model}")
     print(f"B2 {B2_MODEL} on the lines of {source.relative_to(args.out).as_posix()}: calls to make {len(jobs)}; "
           f"one call costs at most ${worst_case(B2_MODEL, 16000):.2f}")
     if args.check:
@@ -454,7 +472,7 @@ def cmd_classify(args) -> int:
             "reasoning": {"effort": REASONING}, "max_tokens": 16000,
             "provider": {"data_collection": "deny", "require_parameters": True}, "usage": {"include": True},
         }
-        record = call(key, B2_MODEL, body, LineKinds, 16000)
+        record = call(key, B2_MODEL, body, line_kinds_for(len(lines)), 16000)
         parsed = record.pop("parsed")
         if parsed is None and all(f["kind"] == "transport" for f in record["failures"]):
             print(f"{photo['stem']}: no answer; not recorded", flush=True)
