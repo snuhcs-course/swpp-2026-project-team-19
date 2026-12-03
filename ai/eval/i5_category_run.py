@@ -23,7 +23,8 @@ flash-lite, which returns category, subtype, base and glass per line. One call p
 
 Spending guard: OpenRouter's own usage of the key is read before every call. A call is made only
 while (usage now - USAGE_AT_START) + the most the call can cost stays within SPEND_LIMIT_USD;
-the recorded costs under <out> are checked the same way. CLOVA calls are counted in
+the recorded costs under <out> are checked the same way, and so is the worst cost of the calls
+other workers have in flight (i5_spend_guard). CLOVA calls are counted in
 <out>/clova_calls.jsonl and stop at CLOVA_CALL_LIMIT.
 
 Keys are read from the repo .env and are never printed or written.
@@ -50,6 +51,7 @@ import httpx  # noqa: E402
 from pydantic import BaseModel, ValidationError  # noqa: E402
 
 import i5_category_labels as labels_mod  # noqa: E402
+from i5_spend_guard import SpendGuard  # noqa: E402
 import run_extraction as rx  # noqa: E402
 from app.extraction import openrouter  # noqa: E402
 from app.extraction.clova import ocr_image  # noqa: E402
@@ -103,7 +105,6 @@ PROMPTS = {
 }
 B2_PROMPT = REPO_ROOT / "ai" / "eval" / "i5_prompt_b2_classify.md"
 
-_lock = threading.Lock()
 
 
 def read_lf(path: Path) -> str:
@@ -236,14 +237,23 @@ def worst_case(model: str, max_tokens: int = MAX_TOKENS) -> float:
     return 2 * (INPUT_TOKENS_BOUND * price_in + max_tokens * price_out) / 1e6
 
 
-def may_spend(key: str, out: Path, model: str, max_tokens: int = MAX_TOKENS) -> tuple[bool, str]:
-    """Whether one more call of `model` fits in the limit, and the line that says why not."""
-    with _lock:
-        used = max(key_usage(key) - USAGE_AT_START, recorded_cost(out))
-    most = worst_case(model, max_tokens)
-    if used + most > SPEND_LIMIT_USD:
-        return False, f"spent ${used:.2f} of ${SPEND_LIMIT_USD}; one more {model} call can cost ${most:.2f}"
-    return True, f"spent ${used:.2f}"
+_guards: dict[tuple[str, str], SpendGuard] = {}
+
+
+def _guard(key: str, out: Path) -> SpendGuard:
+    return _guards.setdefault((key, str(out)), SpendGuard(
+        SPEND_LIMIT_USD, lambda: max(key_usage(key) - USAGE_AT_START, recorded_cost(out))))
+
+
+def may_spend(key: str, out: Path, model: str, max_tokens: int = MAX_TOKENS,
+              reserve: bool = False) -> tuple[bool, str, int | None]:
+    """Whether one more call of `model` fits in the limit, the line that says why not, and with
+    `reserve` the id that holds the call's worst cost until `release` (i5_spend_guard)."""
+    return _guard(key, out).ask(worst_case(model, max_tokens), model, reserve)
+
+
+def release(key: str, out: Path, reservation: int | None) -> None:
+    _guard(key, out).release(reservation)
 
 
 def cmd_spend(args) -> int:
@@ -326,10 +336,16 @@ def cmd_extract(args) -> int:
 
     def worker(job) -> bool:
         photo, run, target = job
-        ok, why = may_spend(key, args.out, args.model)
+        ok, why, reservation = may_spend(key, args.out, args.model, reserve=True)
         if not ok:
             print(f"stopped before {photo['stem']} r{run}: {why}", flush=True)
             return False
+        try:
+            return extract_one(photo, run, target)
+        finally:
+            release(key, args.out, reservation)
+
+    def extract_one(photo, run, target) -> bool:
         sent = inputs(photo, root)
         body = openrouter.build_body(
             openrouter.OpenRouterSettings(api_key=key, model=args.model, reasoning_effort=REASONING, max_tokens=MAX_TOKENS),
@@ -407,10 +423,16 @@ def cmd_classify(args) -> int:
             target.write_bytes(json.dumps({"photo_id": photo["photo_id"], "stem": photo["stem"], "lines": [], "kinds": [],
                                            "cost_usd": 0, "note": "no lines to classify"}, ensure_ascii=False).encode("utf-8"))
             return True
-        ok, why = may_spend(key, args.out, B2_MODEL, 16000)
+        ok, why, reservation = may_spend(key, args.out, B2_MODEL, 16000, reserve=True)
         if not ok:
             print(f"stopped before {photo['stem']}: {why}", flush=True)
             return False
+        try:
+            return classify_one(photo, record_path, target, items)
+        finally:
+            release(key, args.out, reservation)
+
+    def classify_one(photo, record_path, target, items) -> bool:
         lines = line_groups(items)
         table = inputs(photo, root)["table"]
         body = {

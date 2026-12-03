@@ -390,7 +390,7 @@ def proposals_from_review(
                     product_id=None,
                     display_name=entry.menu_name,
                     kind=kind,
-                    menu_type=_published_type(entry) if kind == MenuItemKind.OTHER else MenuType(),
+                    menu_type=published_type(entry) if kind == MenuItemKind.OTHER else MenuType(),
                     name_key=name_key(entry.menu_name),
                     **common,
                 )
@@ -402,7 +402,7 @@ def proposals_from_review(
     return proposals
 
 
-def _published_type(entry) -> MenuType:
+def published_type(entry) -> MenuType:
     """What a line published as a non-whisky menu is (spec 8.10): what the reviewer sent, and the AI's
     reading of the line when the reviewer sent no category (clients that do not know the fields)."""
     decision = entry.decision

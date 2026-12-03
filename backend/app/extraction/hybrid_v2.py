@@ -128,10 +128,28 @@ def _plain(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{k: v for k, v in row.items() if k not in ("source_lines", "category", *KIND_FIELDS)} for row in rows]
 
 
+# The subtypes prompt v2.2 pairs with each category (its "종류" table).
+SUBTYPES_OF = {
+    "whisky": {"whisky"}, "spirit": {"brandy", "gin", "rum", "vodka", "tequila", "other"}, "beer": {"beer"},
+    "wine": {"wine"}, "sake": {"sake"}, "cocktail": {"cocktail"}, "food": {"food"}, "unknown": {"other"},
+}
+
+
 def _kind_fields(row: dict[str, Any]) -> dict[str, Any]:
     """`subtype` and `glass` of a prompt v2.2 row; nothing for a v2 or v2.1 row. The cocktail base is
-    left out: it is not shown (2026-12-03 decision) and stays only in `rawOutput`."""
-    return {key: row[key] for key in ("subtype", "glass") if key in row}
+    left out: it is not shown (2026-12-03 decision) and stays only in `rawOutput`.
+
+    The answer schema checks each field alone, so the model can pair them wrongly ("beer" with the
+    subtype "gin", a glass on a food). `category` decides, as it decides the path of the line: a
+    subtype the prompt does not pair with the category and a glass on a line that is not a cocktail
+    are stored as null instead of failing the whole photo. `rawOutput` keeps what the model said."""
+    if "subtype" not in row:
+        return {}
+    category = row.get("category")
+    return {
+        "subtype": row["subtype"] if row["subtype"] in SUBTYPES_OF.get(category, ()) else None,
+        "glass": row.get("glass") if category == "cocktail" else None,
+    }
 
 
 def other_items(hybrid_items: list[dict[str, Any]], table: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:

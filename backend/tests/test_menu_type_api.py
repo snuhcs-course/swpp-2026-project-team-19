@@ -6,9 +6,10 @@ glass) and 치즈 플래터 (food).
 """
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 
-from app.models import BarMenuItem, MenuItemKind
+from app.models import BarMenuItem, MenuItemKind, ReviewStatus
 from tests.test_menu_check_api import resolve
 from tests.test_menu_edit_api import (  # noqa: F401  (fixtures)
     add,
@@ -155,6 +156,35 @@ def test_a_line_published_as_a_whisky_has_no_menu_type_of_its_own(
     assert [(i["kind"], *menu_type(i)) for i in menu][1] == ("whisky", "whisky", None, None)
 
 
+def test_a_menu_type_the_reviewer_changed_makes_the_line_corrected(
+    client, db_session, operator, imported, glenfiddich  # noqa: F811
+):
+    _, menu_import, items = imported
+    decisions = decisions_for(
+        items,
+        glenfiddich,
+        # the AI read a cocktail in a highball glass and a food; only the first is changed
+        **{"글렌피딕": {"menuCategory": "spirit", "menuSubtype": "gin"}, "치즈 플": {"menuCategory": "food"}},
+    )
+
+    publish(client, operator, menu_import, decisions)
+
+    db_session.expire_all()
+    assert [(i.extracted_menu_category, i.review_status) for i in items if i.extracted_kind == MenuItemKind.OTHER] == [
+        ("cocktail", ReviewStatus.CORRECTED),
+        ("food", ReviewStatus.CONFIRMED),
+    ]
+
+
+def test_a_line_published_without_the_fields_is_confirmed(client, db_session, operator, imported, glenfiddich):  # noqa: F811
+    _, menu_import, items = imported
+
+    publish(client, operator, menu_import, decisions_for(items, glenfiddich))
+
+    db_session.expire_all()
+    assert {i.review_status for i in items if i.extracted_kind == MenuItemKind.OTHER} == {ReviewStatus.CONFIRMED}
+
+
 @pytest.mark.parametrize("fields, path", [
     ({"menuCategory": "whisky"}, "menuCategory"),  # a whisky is said with `kind`
     ({"menuCategory": "soju"}, "menuCategory"),
@@ -243,3 +273,17 @@ def test_an_unlinked_whisky_marked_as_other_is_unknown_until_someone_says(client
     assert response.status_code == 200, response.text
     assert added["items"][-1]["menuCategory"] == "whisky"
     assert menu_type(client.get(f"/api/bars/{bar.id}/menu").json()["items"][-1]) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize("change", [
+    "menu_category = 'spirit', menu_subtype = NULL",  # a spirit always has a subtype
+    "menu_category = 'beer', menu_subtype = 'gin'",  # and nothing else has one
+    "menu_category = NULL, menu_subtype = 'gin'",
+    "menu_category = 'food', glass = 'rock'",
+])
+def test_the_database_refuses_a_menu_type_that_does_not_agree(client, db_session, bar, operator, change):  # noqa: F811
+    added = add(client, bar.id, unlinked("other", "헨드릭스", menuCategory="spirit", menuSubtype="gin"), operator)
+    item_id = added.json()["items"][-1]["barMenuItemId"]
+
+    with pytest.raises(IntegrityError, match="ck_bar_menu_items_"), db_session.begin_nested():
+        db_session.execute(text(f"UPDATE bar_menu_items SET {change} WHERE id = :id"), {"id": item_id})

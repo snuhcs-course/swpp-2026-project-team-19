@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.ui.customer
 
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -93,5 +95,18 @@ class CustomerP18MenuSectionsTest {
         assertEquals("메뉴 갱신 2026.11.29", p18MenuUpdatedText("2026-11-28T15:30:00Z"))
         assertEquals("메뉴 갱신 2026.11.28", p18MenuUpdatedText("2026-11-28T09:00:00Z"))
         assertNull(p18MenuUpdatedText("yesterday"))
+    }
+
+    @Test fun aDiscountIsOnOnlyInsideItsPeriod() {
+        val discount = com.zerotoone.bottlemap.network.BarMenuDiscountDto(7000, "2026-12-01T00:00:00Z", "2026-12-08T00:00:00Z")
+        val discounted = option("잔").copy(discount = discount)
+        fun at(time: String) = p18DiscountActive(discounted, java.time.Instant.parse(time))
+
+        assertTrue(at("2026-12-01T00:00:00Z"))
+        assertFalse(at("2026-11-30T23:59:59Z"))
+        assertFalse(at("2026-12-08T00:00:00Z"))
+        assertFalse(p18DiscountActive(option("잔"), java.time.Instant.parse("2026-12-03T00:00:00Z")))
+        assertFalse(p18DiscountActive(discounted.copy(discount = discount.copy(startsAt = "soon")),
+            java.time.Instant.parse("2026-12-03T00:00:00Z")))
     }
 }
