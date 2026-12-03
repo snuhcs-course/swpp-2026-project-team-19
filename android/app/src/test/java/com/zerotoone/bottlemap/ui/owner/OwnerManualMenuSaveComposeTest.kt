@@ -1,0 +1,103 @@
+package com.zerotoone.bottlemap.ui.owner
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import com.zerotoone.bottlemap.data.OwnerApiFixture
+import com.zerotoone.bottlemap.data.owner.LiveOwnerScreenRepository
+import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
+import com.zerotoone.bottlemap.network.OwnerCatalogBrandsDto
+import com.zerotoone.bottlemap.network.OwnerCatalogProductDto
+import com.zerotoone.bottlemap.network.OwnerCatalogProductsDto
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w390dp-h1200dp-xhdpi")
+class OwnerManualMenuSaveComposeTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun acknowledgedAddKeepsSaveDisabledWithoutShowingDuplicateAction() {
+        val api = OwnerApiFixture()
+        val published = api.menu
+        api.menu = published.copy(items = emptyList())
+        api.handlers["searchOwnerCatalogProducts"] = {
+            OwnerCatalogProductsDto(listOf(
+                OwnerCatalogProductDto("product", "Whisky", "brand", "Brand", "whisky"),
+            ))
+        }
+        api.handlers["searchOwnerCatalogBrands"] = { OwnerCatalogBrandsDto() }
+        val allowRefresh = CompletableDeferred<Unit>()
+        val acknowledged = CompletableDeferred<Unit>()
+        api.handlers["addOwnedMenuItem"] = {
+            api.menu = published
+            acknowledged.complete(Unit)
+            published
+        }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val repository = LiveOwnerScreenRepository(
+            RuntimeEnvironment.getApplication(), api.repository,
+            accessToken = {
+                if (acknowledged.isCompleted) allowRefresh.await()
+                api.token
+            },
+            scope = scope,
+        )
+        val viewModel = OwnerMockViewModel(repository)
+
+        try {
+            compose.setContent {
+                MaterialTheme {
+                    OwnerManualMenuScreen(viewModel.state.collectAsState().value, viewModel, {}, {}, {})
+                }
+            }
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("+ 직접 추가").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("manual-menu-add").performClick()
+            compose.onNodeWithTag("manual-menu-name").performTextReplacement("Whisky")
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("맞아요").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("맞아요").performClick()
+            compose.onNodeWithTag("manual-menu-ml-0").performScrollTo().performTextReplacement("30")
+            compose.onNodeWithTag("manual-menu-price-0").performScrollTo().performTextReplacement("12000")
+            val save = compose.onNodeWithTag("manual-menu-save").performScrollTo()
+            save.performClick()
+
+            save.assertTextEquals("저장 중…").assertIsNotEnabled()
+            compose.onNodeWithText("기존 메뉴에서 용량·가격 수정").assertDoesNotExist()
+            val snapshot = (repository.state.value as MockOwnerLoadState.Ready).snapshot
+            assertTrue(snapshot.menuItems.any { it.productId == "product" })
+            assertEquals(1, api.callsTo("addOwnedMenuItem").size)
+
+            allowRefresh.complete(Unit)
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("저장 중…").fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithTag("manual-menu-row-row").assertExists()
+        } finally {
+            allowRefresh.complete(Unit)
+            scope.cancel()
+        }
+    }
+}

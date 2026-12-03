@@ -275,6 +275,34 @@ class LivePhotoReviewMappingTest {
         assertEquals("사장님이 수정한 맥주 이름",decision.newProduct?.name)
     }
 
+    @Test fun extractedMenuNameIsPreservedWithOrWithoutPrintedEnglish() {
+        val bilingual = "몽키숄더 / Monkey Shoulder"
+        val draft = NewProductDraftDto(category = "whisky", displayName = bilingual)
+        for (extractedName in listOf("몽키숄더", bilingual)) {
+            val dto = item().copy(extractedProductName = extractedName, newProductDraft = draft)
+            val card = mapServerPhotoReview(response(dto), fixture()).items.single()
+
+            assertEquals(extractedName, card.name)
+            assertEquals(extractedName, card.recognizedName)
+            val decision = mapConfirmedReviewDecision(card, dto, 30.0, emptyMap())
+            assertEquals("product-1", decision.productId)
+            assertNull(decision.displayNameOverride)
+        }
+    }
+
+    @Test fun productDraftDoesNotSupplyAnUnrecognizedMenuName() {
+        val dto = item(status = "unmatched", proposedId = null).copy(
+            extractedProductName = null, candidates = emptyList(),
+            newProductDraft = NewProductDraftDto(category = "whisky", displayName = "Monkey Shoulder"),
+        )
+        val state = mapServerPhotoReview(response(dto), fixture())
+        val card = state.items.single()
+
+        assertEquals("", card.name)
+        assertEquals("", card.recognizedName)
+        assertFalse(PhotoReviewRules.stats(state).canPublish)
+    }
+
     @Test fun unnamedNonWhiskyMustReceiveOwnerNameInsteadOfRawOcrPriceLine() {
         val dto=item(options=listOf(ReviewOptionDto("cola-1",1,null,null,5000)),
             status="unmatched",proposedId=null)

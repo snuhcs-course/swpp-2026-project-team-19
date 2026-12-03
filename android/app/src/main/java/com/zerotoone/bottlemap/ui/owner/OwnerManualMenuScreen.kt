@@ -277,7 +277,7 @@ internal fun OwnerManualMenuScreen(
     var calendarTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var promoOptionExpanded by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    var saving by rememberSaveable(bar?.barId) { mutableStateOf(false) }
+    var saving by remember(bar?.barId) { mutableStateOf(false) }
     val saveScope = rememberCoroutineScope()
     val draftOptions = decodedOptions(optionText)
     fun setOptions(v: List<DraftOption>) { optionText = encodedOptions(v) }
@@ -849,7 +849,7 @@ internal fun OwnerManualMenuScreen(
                                     modifier = Modifier.weight(1f), secondary = true)
                             }
                         }
-                        if (linkedId != null) {
+                        if (!saving && linkedId != null) {
                             val old = existingBarProductMenu(items, bar.barId, requireNotNull(linkedId))
                             if (old != null) ManualButton("기존 메뉴에서 용량·가격 수정", {
                                 edit(old)
@@ -984,8 +984,10 @@ internal fun OwnerManualMenuScreen(
                     }
                     HorizontalDivider(color = V4Color.line, thickness = 1.dp)
                     error?.let { Text(it, color = Color(0xFFFFB4AB)) }
-                    ManualButton(if(saving) "저장 중..." else if (editId == null) "메뉴 추가"
-                        else "저장하기", ::save, modifier = Modifier.testTag("manual-menu-save"))
+                    ManualButton(
+                        if (saving) "저장 중…" else if (editId == null) "메뉴 추가" else "저장하기",
+                        ::save, modifier = Modifier.testTag("manual-menu-save"), enabled = !saving,
+                    )
                 }
                 screen == "promo" -> {
                     Text("할인 설정", color = V4Color.text, fontFamily = FontFamily.Serif,
@@ -1182,15 +1184,21 @@ private fun ManualDateField(label: String, isoDate: String, onClick: () -> Unit)
 @Composable
 private fun ManualButton(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    secondary: Boolean = false
+    secondary: Boolean = false, enabled: Boolean = true,
 ) {
-    Box(modifier.fillMaxWidth().background(
-        if (secondary) V4Color.elevated else V4Color.primary, RoundedCornerShape(9.dp))
-        .border(1.dp, if (secondary) V4Color.line else V4Color.primary,
-            RoundedCornerShape(9.dp)).manualTap(onClick).padding(12.dp),
+    val shape = RoundedCornerShape(9.dp)
+    val background = if (!enabled || secondary) V4Color.elevated else V4Color.primary
+    val borderColor = if (!enabled || secondary) V4Color.line else V4Color.primary
+    val labelColor = when {
+        !enabled -> V4Color.sub
+        secondary -> V4Color.text
+        else -> V4Color.background
+    }
+    Box(modifier.fillMaxWidth().background(background, shape)
+        .border(1.dp, borderColor, shape)
+        .ownerQuietClick(enabled = enabled, onClick = onClick).padding(12.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (secondary) V4Color.text else V4Color.background,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = labelColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
