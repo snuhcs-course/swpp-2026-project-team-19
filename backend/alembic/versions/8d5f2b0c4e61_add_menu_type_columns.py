@@ -46,7 +46,7 @@ def upgrade() -> None:
         op.create_check_constraint(
             f"ck_{table}_{subtype}",
             table,
-            f"({_one_of(subtype, SUBTYPES)}) AND ({subtype} IS NULL OR {category} = 'spirit')",
+            f"({_one_of(subtype, SUBTYPES)}) AND (({category} IS NOT DISTINCT FROM 'spirit') = ({subtype} IS NOT NULL))",
         )
         op.create_check_constraint(
             f"ck_{table}_{glass}",

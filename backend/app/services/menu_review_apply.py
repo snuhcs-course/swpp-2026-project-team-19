@@ -65,10 +65,18 @@ from app.services.menu_draft import build_draft, draft_compared_items, replace_d
 from app.matching.db_catalog import DbCatalog
 from app.matching.pick_check import check_pick, db_similarities
 from app.matching.rematch import name_corrected
-from app.services.menu_publish import AppliedChange, BoardEntry, PublishPlan, review_plan, write_board
+from app.services.menu_publish import (
+    AppliedChange,
+    BoardEntry,
+    PublishPlan,
+    published_type,
+    review_plan,
+    write_board,
+)
 from app.services.menu_review_catalog import CatalogResult, create_catalog_entries
 from app.services.menu_review_draft import clear_review_draft
 from app.services.menu_review_validation import ReviewedItem, ValidatedReview, pending_changes, validate_review
+from app.services.menu_type import extracted
 from app.services.serializable import SessionFactory, run_serializable, write_conflict
 from app.services.users import caller_user_id
 
@@ -166,6 +174,8 @@ def _record_item(entry: ReviewedItem, catalog: CatalogResult, review: ValidatedR
             and item.corrected_line_type is None
             and item.corrected_product_name is None
             and item.corrected_kind is None
+            # A reviewer who sends another category, subtype or glass than the AI read corrected the line.
+            and (final_kind != MenuItemKind.OTHER or published_type(entry) == extracted(item))
         )
         item.review_status = ReviewStatus.CONFIRMED if unchanged and not options_corrected else ReviewStatus.CORRECTED
         return
