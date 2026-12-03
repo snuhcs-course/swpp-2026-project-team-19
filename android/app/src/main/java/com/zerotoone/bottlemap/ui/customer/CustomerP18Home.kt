@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -269,6 +270,7 @@ internal fun CustomerP18Home(
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                     Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
                                         lineHeight=20.sp,fontWeight=FontWeight.SemiBold,
+                                        maxLines=1,overflow=TextOverflow.Ellipsis,
                                         textAlign=TextAlign.Center)
                                     Text("매장 ${product.barCount}곳",color=P18Muted,
                                         fontSize=BottleMapTextSize.caption,lineHeight=18.sp,

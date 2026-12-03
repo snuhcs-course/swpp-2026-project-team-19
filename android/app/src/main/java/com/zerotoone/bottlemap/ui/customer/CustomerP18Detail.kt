@@ -148,12 +148,15 @@ internal fun p18BusinessStatus(
     hours:List<BarWeeklyHoursDto>, exception:BarOperatingExceptionDto?,
     at:ZonedDateTime,
 ):P18BusinessStatus {
-    val day=at.withZoneSameInstant(KST).toLocalDate()
-    val now=at.withZoneSameInstant(KST).toLocalTime()
+    val seoulTime = at.withZoneSameInstant(KST)
+    val day = seoulTime.toLocalDate()
+    val now = seoulTime.toLocalTime()
     val prev=day.minusDays(1)
-    fun covered(date:LocalDate):Boolean = exception!=null &&
-        runCatching{date>=LocalDate.parse(exception.startDate) &&
-            date<=LocalDate.parse(exception.endDate)}.getOrDefault(false)
+    val exceptionDates = exception?.let {
+        runCatching { LocalDate.parse(it.startDate)..LocalDate.parse(it.endDate) }.getOrNull()
+            ?.takeUnless { dates -> dates.isEmpty() }
+    }
+    fun covered(date: LocalDate): Boolean = exceptionDates?.contains(date) == true
     fun effective(date:LocalDate):Pair<LocalTime,LocalTime>? {
         if(covered(date) && exception!=null) {
             if(exception.kind!="custom_hours")return null
@@ -173,19 +176,42 @@ internal fun p18BusinessStatus(
         old!=null && old.second<old.first && now<old.second
     val note=if(covered(day) || overnightExceptionStillActive)
         exception?.note else null
-    if(covered(day) && exception?.kind!="custom_hours")
-        return P18BusinessStatus("임시 휴무",note=note)
-    if(old!=null && old.second<old.first && now<old.second)
-        return P18BusinessStatus("영업 중","종료 ${old.second}",note,true)
-    val current=effective(day)
-    if(current!=null && now>=current.first &&
-        (current.second<current.first || now<current.second))
-        return P18BusinessStatus("영업 중",
-            (if(current.second<current.first)"익일 " else "")+
-                current.second.toString()+" 종료",note,true)
-    val available=covered(day) && exception?.kind=="custom_hours" ||
-        hours.any {it.dayOfWeek==day.dayOfWeek.value}
-    return P18BusinessStatus(if(available)"영업 종료" else "영업시간 정보 없음",note=note)
+    val temporarilyClosed = covered(day) && exception?.kind != "custom_hours"
+    if (!temporarilyClosed) {
+        if (old != null && old.second < old.first && now < old.second)
+            return P18BusinessStatus("영업 중", "종료 ${old.second}", note, true)
+        val current = effective(day)
+        if (current != null && now >= current.first &&
+            (current.second < current.first || now < current.second)) {
+            val closingDay = if (current.second < current.first) "익일 " else ""
+            return P18BusinessStatus("영업 중", "$closingDay${current.second} 종료", note, true)
+        }
+        val hasHoursToday = covered(day) && exception?.kind == "custom_hours" ||
+            hours.any { it.dayOfWeek == day.dayOfWeek.value }
+        if (!hasHoursToday) return P18BusinessStatus("영업시간 정보 없음", note = note)
+    }
+
+    // A weekly schedule repeats after seven days. An exception can replace an entire
+    // week, so also check its start and the first full week after it ends.
+    val openingDates = buildList {
+        addAll((0L..7L).map(day::plusDays))
+        if (exceptionDates != null && exceptionDates.endInclusive >= day) {
+            if (exceptionDates.start > day) add(exceptionDates.start)
+            addAll((1L..7L).map(exceptionDates.endInclusive::plusDays))
+        }
+    }
+    val opening = openingDates.asSequence().mapNotNull { date ->
+        effective(date)?.first?.let(date::atTime)
+    }.filter { it > seoulTime.toLocalDateTime() }.minOrNull()
+    val next = opening?.let {
+        val openingDay = when (it.toLocalDate()) {
+            day -> "오늘"
+            day.plusDays(1) -> "내일"
+            else -> "${it.monthValue}월 ${it.dayOfMonth}일"
+        }
+        "$openingDay ${it.toLocalTime()} 오픈"
+    }
+    return P18BusinessStatus(if (temporarilyClosed) "임시 휴무" else "영업 종료", next, note)
 }
 
 @Composable
@@ -255,8 +281,8 @@ internal fun CustomerP18BarDetail(
     val tabItems=bar.items.filter { p18MenuTab(it)==menuTab }
     val listShown=!p18TabHasShelves(menuTab) || !shelfMode
     // The search field belongs to the list of a bottle tab; elsewhere no query applies.
-    val searchShown=p18TabHasShelves(menuTab) && !shelfMode
-    val activeQuery=if(searchShown) menuQuery else ""
+    val bottleListShown=p18TabHasShelves(menuTab) && !shelfMode
+    val activeQuery=if(bottleListShown) menuQuery else ""
     // A local miss may be an alias. Keep the existing public catalog API,
     // but distinguish a failed request from a genuine empty search result.
     LaunchedEffect(bar.barId, activeQuery, menuTab, aliasRetryNonce) {
@@ -323,7 +349,7 @@ internal fun CustomerP18BarDetail(
                 if(p18TabHasShelves(menuTab) && tabItems.isNotEmpty())
                     P18MenuModeToggle(shelfMode) { shelfMode=it }
             }
-            if(searchShown) P18SearchField(menuQuery,{menuQuery=it},{},
+            if(bottleListShown) P18SearchField(menuQuery,{menuQuery=it},{},
                 placeholder="메뉴 검색",modifier=Modifier.fillMaxWidth().height(48.dp),
                 focused=false)
             // Only render outcomes for the current query. Local invalid text
@@ -400,8 +426,8 @@ internal fun CustomerP18BarDetail(
             }
         }
       }
-      if(!infoTab) P18ScrollTopButton(scroll,Modifier.align(Alignment.BottomEnd)
-          .padding(end=16.dp,bottom=18.dp))
+      if(!infoTab && bottleListShown) P18ScrollTopButton(scroll,Modifier.align(Alignment.BottomEnd)
+          .padding(end=16.dp,bottom=18.dp), emphasized = true)
     }
 }
 

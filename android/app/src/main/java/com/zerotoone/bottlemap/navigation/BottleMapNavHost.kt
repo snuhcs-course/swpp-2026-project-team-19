@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.navigation
 
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,6 +22,7 @@ import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.ui.auth.LoginErrorScreen
 import com.zerotoone.bottlemap.ui.auth.SharedPrefsFirstLaunchStore
 import com.zerotoone.bottlemap.ui.auth.SignInOutcome
+import com.zerotoone.bottlemap.ui.auth.UserPrivacySettings
 import com.zerotoone.bottlemap.ui.auth.WelcomeScreen
 import com.zerotoone.bottlemap.ui.auth.rememberGoogleSignInFlow
 import com.zerotoone.bottlemap.ui.common.UxToast
@@ -88,6 +90,7 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
     // Single Activity-scoped state shared by My Page, Login and restored sessions.
     val authViewModel: AuthViewModel = viewModel()
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val firstLaunch = remember {
         SharedPrefsFirstLaunchStore(context).also { if (BuildConfig.DEBUG && resetWelcome) it.reset() }
     }
@@ -166,6 +169,19 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
                         }
                         val state = authViewModel.state.collectAsStateWithLifecycle().value
                         WelcomeScreen(
+                            ageConfirmed = ageConfirmed,
+                            onAgeConfirmed = { sendUsageRecords ->
+                                if (BuildConfig.FIREBASE_ENABLED &&
+                                    !UserPrivacySettings.get(context).setUsageEnabled(sendUsageRecords)
+                                ) {
+                                    false
+                                } else {
+                                    firstLaunch.confirmAge()
+                                    ageConfirmed = true
+                                    true
+                                }
+                            },
+                            onCloseApp = { activity?.finish() },
                             onBrowseAsGuest = {
                                 authViewModel.continueAsGuest()
                                 enterTabs(MainTab.SEARCH)
@@ -182,7 +198,6 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
                                 }
                             },
                             busy = state is AuthUiState.SigningIn,
-                            onAgeConfirmed = { firstLaunch.confirmAge(); ageConfirmed = true },
                             onNotice = showToast,
                         )
                     }

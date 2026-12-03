@@ -1,8 +1,10 @@
 package com.zerotoone.bottlemap.ux
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
@@ -11,16 +13,24 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import com.zerotoone.bottlemap.data.CustomerDiscoverySource
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewRepository
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewScenario
 import com.zerotoone.bottlemap.navigation.BottomTabs
 import com.zerotoone.bottlemap.navigation.MainTab
+import com.zerotoone.bottlemap.network.PopularProductDto
+import com.zerotoone.bottlemap.network.PopularProductsResponseDto
+import com.zerotoone.bottlemap.network.SearchBarsResponseDto
 import com.zerotoone.bottlemap.ui.auth.LoginErrorScreen
+import com.zerotoone.bottlemap.ui.auth.FirstLaunchConsentDialog
 import com.zerotoone.bottlemap.ui.auth.WelcomeScreen
+import com.zerotoone.bottlemap.ui.customer.CustomerP18Home
+import com.zerotoone.bottlemap.ui.customer.P18PopularViewModel
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewLoad
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewScreen
@@ -57,7 +67,23 @@ class UxV18ComposeTest {
 
     @Test fun welcomeButtonsReportEachChoice() {
         val calls = mutableListOf<String>()
-        rule.setContent { BottleMapTheme { WelcomeScreen({ calls += "guest" }, { calls += "google" }, { calls += "owner" }) } }
+        val confirmed = mutableStateOf(false)
+        rule.setContent { BottleMapTheme {
+            WelcomeScreen({ calls += "guest" }, { calls += "google" }, { calls += "owner" },
+                ageConfirmed = confirmed.value,
+                onAgeConfirmed = { usage -> assertFalse(usage); confirmed.value = true; true },
+                onCloseApp = { calls += "close" })
+        } }
+        rule.onNodeWithTag("first-launch-consent").assertIsDisplayed()
+        rule.onNodeWithTag("welcome-usage-consent").assertDoesNotExist()
+        rule.onNodeWithTag("first-launch-privacy").assertIsDisplayed()
+        rule.onNodeWithTag("welcome-google").assertDoesNotExist()
+        rule.onNodeWithTag("welcome-guest").assertDoesNotExist()
+        rule.onNodeWithTag("welcome-owner").assertDoesNotExist()
+        rule.onNodeWithTag("welcome-close-app").performClick()
+        assertFalse(confirmed.value)
+        rule.onNodeWithTag("welcome-age-confirmation").performClick()
+        rule.onNodeWithTag("first-launch-consent").assertDoesNotExist()
         rule.onNodeWithText("Find the bottle first,\nthen the bar.").assertIsDisplayed()
         rule.onNodeWithTag("welcome-pin").assertIsDisplayed()
         rule.onNodeWithText("사장님이신가요?").assertIsDisplayed()
@@ -67,14 +93,43 @@ class UxV18ComposeTest {
         val first = rule.onNodeWithTag("welcome-google").fetchSemanticsNode().boundsInRoot
         val second = rule.onNodeWithTag("welcome-guest").fetchSemanticsNode().boundsInRoot
         assertTrue("Google must be above guest in v20", first.bottom < second.top)
-        rule.onNodeWithTag("welcome-google").assertIsNotEnabled()
-        rule.onNodeWithTag("welcome-guest").assertIsNotEnabled()
-        rule.onNodeWithTag("welcome-owner").assertIsNotEnabled()
-        rule.onNodeWithTag("welcome-age-confirmation").performClick()
         rule.onNodeWithTag("welcome-google").performClick()
         rule.onNodeWithTag("welcome-guest").performClick()
         rule.onNodeWithTag("welcome-owner").performClick()
-        assertEquals(listOf("google", "guest", "owner"), calls)
+        assertEquals(listOf("close", "google", "guest", "owner"), calls)
+    }
+
+    @Test fun firstLaunchSubmitsOptionalUsageOnlyWithAgeConfirmation() {
+        val choices = mutableListOf<Boolean>()
+        rule.setContent { BottleMapTheme {
+            FirstLaunchConsentDialog(canSendUsageRecords = true, onConfirm = { choices += it; false },
+                onCloseApp = {}, onOpenPolicy = {})
+        } }
+        rule.onNodeWithTag("welcome-age-confirmation").performClick()
+        rule.onNodeWithText("설정을 저장하지 못했어요. 다시 시도해 주세요.").assertIsDisplayed()
+        rule.onNodeWithTag("welcome-usage-consent").performClick()
+        assertEquals(listOf(false), choices)
+        rule.onNodeWithTag("welcome-age-confirmation").performClick()
+        assertEquals(listOf(false, true), choices)
+    }
+
+    @Test fun longPopularProductNameUsesOneLineAndKeepsTheFullSemanticsText() {
+        val name = "더 글렌리벳 파운더스 리저브 스페셜 에디션"
+        val source = object : CustomerDiscoverySource {
+            override suspend fun popularProducts(limit: Int) = PopularProductsResponseDto(
+                listOf(PopularProductDto("whisky", name, "Glenlivet", barCount = 7)))
+            override suspend fun searchProduct(query: String?, productId: String?, source: String): SearchBarsResponseDto =
+                error("Home must not search by itself")
+        }
+        rule.setContent { BottleMapTheme {
+            CustomerP18Home(onSearch = { _, _ -> }, onPopular = {}, onAccount = null,
+                onMap = {}, popularViewModel = P18PopularViewModel(source))
+        } }
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText(name, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals(1, layouts.single().lineCount)
+        assertTrue(layouts.single().isLineEllipsized(0))
     }
 
     @Test fun loginErrorOffersRetryAndGuest() {
