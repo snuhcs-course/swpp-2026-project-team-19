@@ -86,6 +86,10 @@ data class ReviewItemDto(
     val sourceBox: List<Int>? = null,
     val extractedLineType: String,
     val extractedKind: String? = null,
+    // What the AI read a non-whisky line as (API spec 2.3, 3.14.3); null from a server without them.
+    val extractedMenuCategory: String? = null,
+    val extractedMenuSubtype: String? = null,
+    val extractedGlass: String? = null,
     val correctedLineType: String? = null,
     val effectiveLineType: String,
     val initialResolutionStatus: String? = null,

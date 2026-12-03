@@ -148,6 +148,13 @@ data class ReviewItem(
     /** Counts toward "검수 n/m 완료" even after it is resolved. */
     val required: Boolean = false,
     val recognizedName: String = name,
+    /** The product the system had linked when the review was loaded; null when it had linked none. */
+    val recognizedProductId: String? = linkedProductId,
+    /**
+     * `extractedMenuCategory` of the line (API spec 2.3). A line published as a non-whisky menu
+     * without a category of its own takes this one on the server, so the final check reads it.
+     */
+    val menuCategory: String? = null,
     val recognizedOffers: List<RecognizedOffer> = listOf(RecognizedOffer(priceKrw = price.takeIf { it > 0 }?.toInt())),
     // Production-only signed image URL and normalized extraction box.
     // Mock scenarios leave them null, retaining their exact visual fixtures.

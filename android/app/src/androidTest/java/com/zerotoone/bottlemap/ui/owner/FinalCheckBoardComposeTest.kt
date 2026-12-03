@@ -1,5 +1,15 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import com.zerotoone.bottlemap.ui.owner.review.ReviewOption
+import com.zerotoone.bottlemap.ui.owner.review.ReviewItem
+import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewState
+import com.zerotoone.bottlemap.data.owner.review.PhotoReviewRepository
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -55,5 +65,27 @@ class FinalCheckBoardComposeTest {
         assertNull(review.modal)
         assertTrue(review.items.first { it.id == "gin" }.expanded)
         assertNull(repository.published)
+    }
+
+    @Test fun aWhiskyWithManyServingSizesKeepsItsNameAndEveryPriceInView() {
+        // Four serving columns do not fit beside a name on a narrow phone: each row lists its own.
+        val items = listOf(
+            ReviewItem(id = "a", name = "글렌드로낙 12년 셰리 캐스크", linkedProductId = "p-a", price = 12000.0,
+                volume = 30.0, options = listOf(ReviewOption(45.0, 17000.0), ReviewOption(700.0, 180000.0, bottle = true))),
+            ReviewItem(id = "b", name = "라가불린 16년", linkedProductId = "p-b", price = 9000.0, volume = 15.0,
+                sourceLine = 2, options = listOf(ReviewOption(60.0, 30000.0))))
+        val base = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
+        val vm = PhotoReviewViewModel(object : PhotoReviewRepository by base {
+            override suspend fun loadReview() = PhotoReviewState(items = items)
+        })
+        compose.setContent {
+            BottleMapTheme { Box(Modifier.width(320.dp)) { PhotoReviewScreen(vm = vm, onLeave = {}) } }
+        }
+        compose.runOnIdle { vm.requestPublish() }
+
+        compose.onNodeWithTag("final-check-name-a", useUnmergedTree = true).assertIsDisplayed().assertWidthIsAtLeast(100.dp)
+        listOf("12,000", "17,000", "180,000", "9,000", "30,000").forEach { price ->
+            compose.onNodeWithText(price, useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 }

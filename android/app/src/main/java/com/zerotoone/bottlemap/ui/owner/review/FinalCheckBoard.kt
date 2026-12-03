@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,17 +44,25 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /*
- * 최종 확인 (final design 시안 12): before publishing, the owner sees the reviewed menu the way
- * a customer will read it, one menu board per photo. It replaces the "이대로 게시할까요?" sheet.
+ * 최종 확인 (final design 시안 12): before publishing, the owner sees the reviewed menu as the
+ * items it will become, one menu board per photo. It replaces the "이대로 게시할까요?" sheet.
  *
  * The board is read from the review state as it is; it holds no state of its own. A name or a
  * price that is wrong is fixed on that menu's review card: tapping the line goes back to the card.
+ * The prices are the list prices the owner reviewed. A period discount is not part of a review
+ * (API spec 8.7 decides on the server whether one carries over), so the board does not show any.
  */
 
 /** How a line got onto the board, shown as a small mark under its name. */
 enum class FinalCheckMark { AUTO, EDITED }
 
+/** The parts of a board, the tabs the customer's menu is divided into (API spec 2.3). */
+enum class FinalCheckSection(val title: String) {
+    WHISKY("위스키"), OTHER_DRINKS("기타 주류"), COCKTAIL("칵테일"), FOOD("안주"),
+}
+
 data class FinalCheckLine(
+    /** The card a tap goes to: the first line of the menu in menu order. */
     val itemId: String,
     val name: String,
     val mark: FinalCheckMark?,
@@ -66,11 +75,17 @@ data class FinalCheckPage(
     /** Serving columns of the whisky table, glass sizes ascending and Bottle last. */
     val columns: List<String>,
     val whisky: List<FinalCheckLine>,
-    val other: List<FinalCheckLine>,
-)
+    /** The non-whisky sections that have a menu, in the order of [FinalCheckSection]. */
+    val others: List<Pair<FinalCheckSection, List<FinalCheckLine>>>,
+) {
+    val lines: List<FinalCheckLine> get() = whisky + others.flatMap { it.second }
+}
 
 object FinalCheckRules {
     const val BOTTLE = "Bottle"
+
+    /** With more whisky columns than this, a row lists its own servings instead of a table. */
+    const val MAX_TABLE_COLUMNS = 2
 
     /** The column a whisky serving is listed under: "30ml" or "Bottle". */
     fun servingColumn(option: ReviewOption): String =
@@ -84,51 +99,102 @@ object FinalCheckRules {
         else -> ""
     }
 
+    private fun offerKey(bottle: Boolean, price: Int, volume: Int?) = Triple(bottle, price, if (bottle) null else volume)
+
     /**
-     * A whisky the catalog matched by itself and the owner never had to decide on is "자동 매칭";
-     * a line the owner had to check or correct is "내가 고침". Other lines carry no mark.
+     * Whether the owner changed what the system read or decided for the line: its name, its kind,
+     * the product it is linked to, or a serving (size or price). The review's `required` flag is
+     * not this: on a review from the server every product line is `required`.
+     */
+    fun edited(x: ReviewItem): Boolean {
+        if (x.name.trim() != x.recognizedName.trim() || x.classificationSnapshot != null) return true
+        if (x.linkedProductId != x.recognizedProductId) return true
+        val read = PhotoReviewRules.recognizedOffers(x).mapNotNull { offer ->
+            offer.priceKrw?.let { offerKey(offer.bottle, it, offer.volumeMl) }
+        }.toSet()
+        val now = PhotoReviewRules.optionSummary(x).filter { validPrice(it.price) }.map { option ->
+            offerKey(option.bottle, option.price.toInt(),
+                option.volume.takeIf { validVolume(it) && !option.volumeFromDefault }?.toInt())
+        }.toSet()
+        return read != now
+    }
+
+    /**
+     * "내가 고침" for a line the owner changed ([edited]); "자동 매칭" for a whisky that still has
+     * the product the system linked, with nothing changed. Other lines carry no mark.
      */
     fun mark(x: ReviewItem): FinalCheckMark? = when {
-        x.required -> FinalCheckMark.EDITED
-        x.type == ReviewItemType.WHISKY && x.match == ReviewMatch.EXACT && x.linkedProductId != null ->
-            FinalCheckMark.AUTO
+        edited(x) -> FinalCheckMark.EDITED
+        x.type == ReviewItemType.WHISKY && x.linkedProductId != null -> FinalCheckMark.AUTO
         else -> null
+    }
+
+    /** The part of the customer's menu a non-whisky category is shown in. */
+    fun section(menuCategory: String?): FinalCheckSection = when (menuCategory) {
+        "cocktail" -> FinalCheckSection.COCKTAIL
+        "food" -> FinalCheckSection.FOOD
+        else -> FinalCheckSection.OTHER_DRINKS
     }
 
     private fun columnOrder(column: String): Double =
         if (column == BOTTLE) Double.MAX_VALUE else column.removeSuffix("ml").toDoubleOrNull() ?: Double.MAX_VALUE
 
+    /** Lines that become one published item (API spec 8.12): the same product, or the same name key. */
+    private fun itemKey(x: ReviewItem): String = x.linkedProductId?.let { "product:$it" }
+        ?: PhotoReviewRules.normalizedUnlinkedMenuName(x.name).ifEmpty { null }?.let { "name:$it" }
+        ?: "line:${x.id}"
+
     /**
-     * One page per photo, in photo order, lines in the order they stand on the photo. Only what
-     * will be published is on the board: excluded lines, lines merged into another card and cards
-     * that still need the owner are left out (the last cannot exist when publishing is allowed).
+     * One page per photo, in photo order, with the items that will be published. Excluded lines,
+     * lines merged into another card and cards that still need the owner are left out (the last
+     * cannot exist when publishing is allowed).
+     *
+     * Lines the server publishes as one item are one line here, as API spec 8.12 joins them: on
+     * the page and at the place of the first line in menu order, a whisky when any of them is one,
+     * with the category of the first line that has one, and the options of every line in order
+     * with equal ones kept once.
      */
     fun pages(state: PhotoReviewState): List<FinalCheckPage> {
         val stats = PhotoReviewRules.stats(state)
-        return (stats.ready + stats.other).groupBy { it.photoIndex }.toSortedMap().map { (photo, items) ->
-            val ordered = items.sortedBy { PhotoReviewRules.photoLine(state, it) }
-            val (whisky, other) = ordered.partition { it.type == ReviewItemType.WHISKY }
-            val whiskyLines = whisky.map { x ->
-                FinalCheckLine(x.id, x.name, mark(x), PhotoReviewRules.optionSummary(x)
-                    .filter { validPrice(it.price) }.map { servingColumn(it) to it.price })
+        val inMenuOrder = (stats.ready + stats.other)
+            .sortedWith(compareBy({ it.photoIndex }, { PhotoReviewRules.photoLine(state, it) }))
+        val items = LinkedHashMap<String, MutableList<ReviewItem>>()
+        inMenuOrder.forEach { x -> items.getOrPut(itemKey(x)) { mutableListOf() } += x }
+
+        return items.values.groupBy { it.first().photoIndex }.toSortedMap().map { (photo, groups) ->
+            val whisky = mutableListOf<FinalCheckLine>()
+            val others = mutableMapOf<FinalCheckSection, MutableList<FinalCheckLine>>()
+            groups.forEach { lines ->
+                val first = lines.first()
+                val isWhisky = lines.any { it.type == ReviewItemType.WHISKY }
+                val marks = lines.map(::mark)
+                val options = lines.flatMap { PhotoReviewRules.optionSummary(it).filter { o -> validPrice(o.price) } }
+                val line = FinalCheckLine(
+                    itemId = first.id, name = first.name,
+                    mark = if (FinalCheckMark.EDITED in marks) FinalCheckMark.EDITED else marks.first(),
+                    prices = options.map { (if (isWhisky) servingColumn(it) else optionName(it)) to it.price }.distinct(),
+                )
+                if (isWhisky) whisky += line
+                else {
+                    val category = lines.firstNotNullOfOrNull { x ->
+                        x.menuCategory?.takeIf { it != "unknown" && it != "whisky" }
+                    }
+                    others.getOrPut(section(category)) { mutableListOf() } += line
+                }
             }
             FinalCheckPage(
                 photoIndex = photo,
-                columns = whiskyLines.flatMap { line -> line.prices.map { it.first } }.distinct()
-                    .sortedBy(::columnOrder),
-                whisky = whiskyLines,
-                other = other.map { x ->
-                    FinalCheckLine(x.id, x.name, mark(x), PhotoReviewRules.optionSummary(x)
-                        .filter { validPrice(it.price) }.map { optionName(it) to it.price })
-                },
+                columns = whisky.flatMap { line -> line.prices.map { it.first } }.distinct().sortedBy(::columnOrder),
+                whisky = whisky,
+                others = FinalCheckSection.entries.mapNotNull { section -> others[section]?.let { section to it.toList() } },
             )
         }
     }
 
-    fun menuCount(pages: List<FinalCheckPage>): Int = pages.sumOf { it.whisky.size + it.other.size }
+    fun menuCount(pages: List<FinalCheckPage>): Int = pages.sumOf { it.lines.size }
 
     fun markCount(pages: List<FinalCheckPage>, mark: FinalCheckMark): Int =
-        pages.sumOf { page -> (page.whisky + page.other).count { it.mark == mark } }
+        pages.sumOf { page -> page.lines.count { it.mark == mark } }
 
     fun price(value: Double): String = NumberFormat.getNumberInstance(Locale.KOREA).format(value.toLong())
 }
@@ -161,7 +227,7 @@ internal fun FinalCheckLayer(
         }
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
             Text("최종 확인", style = uxText(21f, 700, serif = true), modifier = Modifier.testTag("final-check-title"))
-            Text("손님에게 이렇게 보여요. 틀린 이름이나 가격을 누르면 그 메뉴로 돌아가 고칠 수 있어요.",
+            Text("이 이름과 정가로 메뉴판에 올라가요. 틀린 줄을 누르면 그 메뉴로 돌아가 고칠 수 있어요.",
                 style = uxText(13f, 400, UxColor.sub, lineHeight = 1.65f),
                 modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
             if (pages.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -207,43 +273,51 @@ private fun FinalCheckBoard(page: FinalCheckPage, enabled: Boolean, onEdit: (Str
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 14.dp, vertical = 16.dp)
         .testTag("final-check-board-${page.photoIndex}")) {
+        // A table needs room for the name beside its price columns: with many columns or large
+        // text each whisky lists its own servings instead, so the name never loses its width.
+        val table = page.columns.size <= FinalCheckRules.MAX_TABLE_COLUMNS && LocalDensity.current.fontScale <= 1.3f
         if (page.whisky.isNotEmpty()) {
-            BoardTitle("위스키")
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), horizontalArrangement = Arrangement.End) {
+            BoardTitle(FinalCheckSection.WHISKY.title)
+            if (table) Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+                horizontalArrangement = Arrangement.End) {
                 page.columns.forEach { column ->
                     Text(column, style = uxText(10f, 400, UxColor.sub), textAlign = TextAlign.End, maxLines = 1,
                         modifier = Modifier.width(PRICE_COLUMN_WIDTH.dp))
                 }
-            }
+            } else Box(Modifier.height(6.dp))
             page.whisky.forEach { line ->
                 BoardRow(line, enabled, onEdit) {
-                    page.columns.forEach { column ->
+                    if (table) page.columns.forEach { column ->
                         val price = line.prices.firstOrNull { it.first == column }?.second
                         Text(price?.let(FinalCheckRules::price) ?: "–",
                             style = uxText(13f, if (price == null) 400 else 600,
                                 if (price == null) UxColor.muted else UxColor.text),
                             textAlign = TextAlign.End, maxLines = 1,
                             modifier = Modifier.width(PRICE_COLUMN_WIDTH.dp))
-                    }
+                    } else NamedPrices(line)
                 }
             }
         }
-        if (page.other.isNotEmpty()) {
-            if (page.whisky.isNotEmpty()) Box(Modifier.height(18.dp))
-            BoardTitle("그 외 메뉴")
+        page.others.forEachIndexed { index, (section, lines) ->
+            if (index > 0 || page.whisky.isNotEmpty()) Box(Modifier.height(18.dp))
+            Box(Modifier.testTag("final-check-section-${section.name}")) { BoardTitle(section.title) }
             Box(Modifier.height(6.dp))
-            page.other.forEach { line ->
-                BoardRow(line, enabled, onEdit) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        line.prices.forEach { (name, price) ->
-                            Text((if (name.isEmpty()) "" else "$name  ") + FinalCheckRules.price(price),
-                                style = uxText(13f, 600), maxLines = 1)
-                        }
-                        if (line.prices.isEmpty()) Text("–", style = uxText(13f, 400, UxColor.muted))
-                    }
-                }
+            lines.forEach { line -> BoardRow(line, enabled, onEdit) { NamedPrices(line) } }
+        }
+    }
+}
+
+/** The prices of a line one under another, each after its option name ("Bottle  180,000"). */
+@Composable
+private fun NamedPrices(line: FinalCheckLine) {
+    Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.End) {
+        line.prices.forEach { (name, price) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (name.isNotEmpty()) Text(name, style = uxText(11f, 400, UxColor.sub), maxLines = 1)
+                Text(FinalCheckRules.price(price), style = uxText(13f, 600), maxLines = 1)
             }
         }
+        if (line.prices.isEmpty()) Text("–", style = uxText(13f, 400, UxColor.muted))
     }
 }
 
@@ -271,7 +345,8 @@ private fun BoardRow(
             .testTag("final-check-line-${line.itemId}"),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(line.name, style = uxText(13f, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line.name, style = uxText(13f, 700), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("final-check-name-${line.itemId}"))
                 line.mark?.let { mark ->
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {

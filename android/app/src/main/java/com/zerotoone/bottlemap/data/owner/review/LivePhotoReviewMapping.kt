@@ -223,6 +223,8 @@ private fun mapServerReviewItem(
         hasSourceBox = dto.sourceBox?.size == 4,
         required = !nonProduct,
         recognizedName = displayName,
+        recognizedProductId = linkedId,
+        menuCategory = dto.extractedMenuCategory,
         sourcePhotoUrl = photoUrl,
         sourceBox = dto.sourceBox,
         recognizedOffers = recognized.map {
