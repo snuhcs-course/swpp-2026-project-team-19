@@ -98,6 +98,46 @@ class BarMenuDtoContractTest {
         assertEquals("otherAlcohol", display.bar.items.single().category)
     }
 
+    private fun menuJson(items: String) = """
+        {"barId":"22222222-2222-4222-8222-222222222222","name":"관악 바","address":"관악로 1",
+         "latitude":37.478321,"longitude":126.951234,"phone":null,
+         "menuBoardId":"66666666-6666-4666-8666-666666666666","publishedAt":"2026-11-28T08:00:00Z",
+         "items":[$items]}
+    """.trimIndent()
+
+    private fun itemJson(name: String, kind: String, extra: String) = """
+        {"menuBoardEntryId":"e-$name","barMenuItemId":"i-$name","productId":null,"kind":"$kind",
+         "displayName":"$name","sortOrder":1,"soldOut":false,
+         "options":[{"menuEntryOptionId":"o-$name","optionLabel":null,"pourMl":null,"priceKrw":12000,"sortOrder":1}]$extra}
+    """.trimIndent()
+
+    /** API spec 2.3 and 3.9: menuCategory, menuSubtype and glass divide the menu into tabs and shelves. */
+    @Test
+    fun menuTypeFieldsDecodeAndReachTheScreenModel() {
+        val json = menuJson(listOf(
+            itemJson("헨드릭스", "other", ""","menuCategory":"spirit","menuSubtype":"gin","glass":null"""),
+            itemJson("모스코 뮬", "other", ""","menuCategory":"cocktail","menuSubtype":null,"glass":"mule""""),
+            itemJson("글렌알라키", "whisky", ""","menuCategory":"whisky","menuSubtype":null,"glass":null"""),
+        ).joinToString(","))
+        val bar = (requireNotNull(adapter.fromJson(json)).toBarDetailUiState() as BarDetailUiState.Success).bar
+        assertEquals(listOf("spirit" to "gin", "cocktail" to null, "whisky" to null),
+            bar.items.map { it.menuCategory to it.menuSubtype })
+        assertEquals(listOf(null, "mule", null), bar.items.map { it.glass })
+        assertEquals(listOf(P18MenuTab.OTHER_DRINKS, P18MenuTab.COCKTAIL, P18MenuTab.WHISKY),
+            bar.items.map(::p18MenuTab))
+        assertEquals("메뉴 갱신 2026.11.28", bar.menuUpdatedText)
+    }
+
+    /** A server deployed before the fields exist sends only `kind`. */
+    @Test
+    fun aResponseWithoutMenuTypeFieldsFallsBackToKind() {
+        val json = menuJson(listOf(itemJson("맥주 1", "other", ""), itemJson("글렌알라키", "whisky", ""))
+            .joinToString(","))
+        val bar = (requireNotNull(adapter.fromJson(json)).toBarDetailUiState() as BarDetailUiState.Success).bar
+        assertEquals(listOf("unknown", "whisky"), bar.items.map { it.menuCategory })
+        assertEquals(listOf(P18MenuTab.OTHER_DRINKS, P18MenuTab.WHISKY), bar.items.map(::p18MenuTab))
+    }
+
     @Test
     fun decodesBarWithoutPublishedMenu() {
         val json = """

@@ -58,6 +58,8 @@ class BarCopyFeedbackComposeTest {
                 }
             }
         }
+        // Address and phone are on the 매장 정보 tab since the menu and info tabs (시안 14).
+        compose.onNodeWithTag("customer-detail-tab-info").performClick()
         compose.onNodeWithText("지도").performScrollTo().performClick()
         compose.onNodeWithText("복사").performScrollTo().performClick()
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
@@ -83,6 +85,8 @@ class BarCopyFeedbackComposeTest {
                 )
             }
         }
+        // Address and phone are on the 매장 정보 tab since the menu and info tabs (시안 14).
+        compose.onNodeWithTag("customer-detail-tab-info").performClick()
         compose.onNodeWithText("전화").performScrollTo().performClick()
         compose.onNodeWithText("복사").assertIsNotEnabled()
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
