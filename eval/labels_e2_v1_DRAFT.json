@@ -2781,13 +2781,14 @@
       3500
      ],
      "section": "추가",
-     "category": "unknown",
-     "subtype": "other",
+     "category": "food",
+     "subtype": "food",
      "evidence": "name",
      "base": null,
      "base_text": null,
      "base_gold_inferred": null,
-     "glass": null
+     "glass": null,
+     "why": "2026-12-03 진우 결정: 레몬·라임 슬라이스는 food (라벨러 A·B는 unknown/other로 적었음)"
     },
     {
      "line_no": 15,
@@ -2857,14 +2858,14 @@
       3500
      ],
      "section": "주류",
-     "category": "unknown",
-     "subtype": "other",
+     "category": "food",
+     "subtype": "food",
      "evidence": "name",
      "base": null,
      "base_text": null,
      "base_gold_inferred": null,
      "glass": null,
-     "why": "생맥주 행 아래에 있지만 행 제목이 따로 없어 표 제목(주류)을 section으로"
+     "why": "2026-12-03 진우 결정: 레몬·라임 슬라이스는 food (라벨러 A·B는 unknown/other로 적었음)"
     }
    ],
    "unreadable": 0
@@ -3942,5 +3943,6 @@
   }
  ],
  "labelers": "A and B labelled independently from the guide and the photos only (2026-12-02); 242 / 241 lines, same category, subtype, base, inferred base and glass on every shared line. Differences (evidence on 13 lines, 4 name spellings, 2 cut-off prices, 7 section values, 1 notice line) were settled against the photos. DRAFT until Jinwoo reviews the 30-line sample.",
- "guide": "ai/runs/2026-12-02_i5_category_experiments/label_guide.md"
+ "guide": "ai/runs/2026-12-02_i5_category_experiments/label_guide.md",
+ "reviewed": "2026-12-03 박진우: e2_08_illo 레몬슬라이스·라임슬라이스를 food/food로 결정. 나머지 줄은 검수 전(DRAFT). 기주·잔 필드는 검수 대상에서 뺌(시안14에서 기주 표시 제외)."
 }
