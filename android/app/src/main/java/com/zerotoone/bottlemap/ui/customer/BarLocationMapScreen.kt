@@ -229,6 +229,7 @@ private fun BarLocationContent(
             Surface(
                 modifier = Modifier.fillMaxWidth()
                     .padding(bottom = if (compactHeight) 6.dp else 16.dp)
+                    .heightIn(min = 48.dp)
                     .clickable(enabled = addressToCopy != null, role = Role.Button) {
                         val address = addressToCopy ?: return@clickable
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)

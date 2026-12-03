@@ -44,17 +44,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zerotoone.bottlemap.ui.common.BmIcon
+import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /** Shared Owner action: no temporary highlight/ripple; unfocus and hide the keyboard. */
 internal fun Modifier.ownerQuietClick(
-    enabled: Boolean = true, onClick: () -> Unit,
+    enabled: Boolean = true, onClickLabel: String? = null, onClick: () -> Unit,
 ): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    clickable(enabled = enabled, interactionSource = interaction, indication = null) {
+    // onClickLabel names the action for TalkBack ("메뉴 수정" rather than a bare "double-tap").
+    clickable(enabled = enabled, onClickLabel = onClickLabel, interactionSource = interaction,
+        indication = null) {
         focus.clearFocus()
         keyboard?.hide()
         onClick()
@@ -121,7 +126,8 @@ internal fun V4CompactCheck(label: String, checked: Boolean, onChange: (Boolean)
     val keyboard = LocalSoftwareKeyboardController.current
     val interaction = remember { MutableInteractionSource() }
     Row(verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.heightIn(min = 48.dp).clickable(interactionSource = interaction, indication = null) {
+        modifier = Modifier.heightIn(min = BottleMapSizes.minTouchTarget).widthIn(min = BottleMapSizes.minTouchTarget)
+            .clickable(interactionSource = interaction, indication = null) {
             focus.clearFocus()
             keyboard?.hide()
             onChange(!checked)
@@ -184,7 +190,8 @@ internal fun V4SearchField(value: String, onChange: (String) -> Unit, tag: Strin
         .padding(horizontal = 13.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("⌕", color = V4Color.sub, fontSize = BottleMapTextSize.legacyGlyph21, lineHeight = 22.sp)
+        // Stage 5: the drawn search icon the customer search field uses (was a ⌕ glyph).
+        BmIcon(BmIconId.SEARCH, null, Modifier.size(22.dp), tint = V4Color.sub)
         BasicTextField(
             value = value, onValueChange = onChange, singleLine = true,
             modifier = Modifier.weight(1f).heightIn(min = 26.dp).testTag(tag),
@@ -205,7 +212,8 @@ internal fun V4SearchField(value: String, onChange: (String) -> Unit, tag: Strin
 
 @Composable
 internal fun V4TagChip(label: String, selected: Boolean = false, onClick: ()->Unit) {
-    Box(Modifier.heightIn(min = 48.dp).ownerQuietClick(onClick = onClick),
+    Box(Modifier.heightIn(min = BottleMapSizes.minTouchTarget).widthIn(min = BottleMapSizes.minTouchTarget)
+        .ownerQuietClick(onClick = onClick),
         contentAlignment = Alignment.Center) {
         Box(Modifier
             .background(if (selected) BottleMapColors.legacySelectedChipBg else V4Color.elevated,

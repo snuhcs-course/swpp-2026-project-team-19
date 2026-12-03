@@ -2,9 +2,13 @@
 package com.zerotoone.bottlemap.ui.customer
 
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.common.KoreanWordWrap
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import com.zerotoone.bottlemap.R
 import androidx.compose.foundation.background
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,11 +51,10 @@ import com.zerotoone.bottlemap.data.CustomerDiscoverySource
 import com.zerotoone.bottlemap.data.Repositories
 import com.zerotoone.bottlemap.network.PopularProductDto
 import com.zerotoone.bottlemap.ui.common.BmIcon
-import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
+import com.zerotoone.bottlemap.ui.theme.BottleMapTypeScale
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -141,15 +145,10 @@ internal fun CustomerP18Home(
 ) {
     val context = LocalContext.current
     var search by rememberSaveable { mutableStateOf("") }
-    // Same non-blocking, auto-dismissing top toast as login/confirmation notices.
-    // The nonce allows the exact same validation to display again on a second tap.
+    // Stage 5: the validation message sits under the search field and stays until the query
+    // changes (it was a top toast that vanished after 2.5s, far from where the user looks).
+    // The nonce lets the same message be announced again on a second tap.
     var searchNotice by remember { mutableStateOf<Pair<Long, String>?>(null) }
-    LaunchedEffect(searchNotice) {
-        if (searchNotice != null) {
-            delay(2500)
-            searchNotice = null
-        }
-    }
     // Home must always show an empty query after returning from any other route.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -213,13 +212,23 @@ internal fun CustomerP18Home(
                 Text("어떤 위스키를\n마실까요?",
                     style=MaterialTheme.typography.headlineSmall,
                     fontSize=BottleMapTextSize.screenTitle,lineHeight=32.sp,color=P18Text)
-                P18SearchField(search, { search = it; searchNotice = null },
-                    { launch(search, "input") }, modifier = Modifier.fillMaxWidth())
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    P18SearchField(search, { search = it; searchNotice = null },
+                        { launch(search, "input") }, modifier = Modifier.fillMaxWidth())
+                    searchNotice?.let { (_, message) ->
+                        Text(message, color = BottleMapColors.error,
+                            fontSize = BottleMapTextSize.caption,
+                            lineHeight = BottleMapTypeScale.captionLineHeight,
+                            modifier = Modifier.padding(start = 4.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite }
+                                .testTag("customer-home-search-error"))
+                    }
+                }
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal=20.dp),
+            Column(Modifier.fillMaxWidth(),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 if (recent.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().heightIn(min=40.dp),
+                    Row(Modifier.fillMaxWidth().padding(start=20.dp,end=8.dp).heightIn(min=40.dp),
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.SpaceBetween) {
                         Text("최근 검색",fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
@@ -228,13 +237,17 @@ internal fun CustomerP18Home(
                         }
                     }
                 } else {
-                    Text("이렇게 찾아보세요",fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
+                    Text("이렇게 찾아보세요",Modifier.padding(horizontal=20.dp),
+                        fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
                 }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                // Stage 5: padding inside the scroll, so chips run to the screen edge.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .padding(horizontal=20.dp),
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     val examples = if (recent.isEmpty()) listOf("글렌피딕","Glenfiddich 12") else recent.take(3)
                     examples.forEach { term ->
-                        Box(Modifier.height(40.dp)
+                        // 40dp pill, 48dp touch area reserved around it.
+                        Box(Modifier.minimumInteractiveComponentSize().height(40.dp)
                             .background(if(recent.isEmpty())P18Bg else P18Surface,
                                 RoundedCornerShape(20.dp))
                             .border(1.dp,if(recent.isEmpty())BottleMapColors.outline else P18Line,
@@ -254,11 +267,13 @@ internal fun CustomerP18Home(
                     Text("요즘 많이 찾는 위스키",
                         Modifier.padding(horizontal=20.dp),fontSize=BottleMapTextSize.legacySectionTitle16,
                         fontWeight=FontWeight.SemiBold,color=P18Text)
+                    // Stage 5: IntrinsicSize.Max keeps every card as tall as the tallest one.
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                        .padding(horizontal=20.dp),
+                        .padding(horizontal=20.dp).height(IntrinsicSize.Max),
                         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         items.forEach { product ->
-                            Column(Modifier.width(112.dp).heightIn(min=160.dp)
+                            // #246: a little wider so common names fit on their one line.
+                            Column(Modifier.width(136.dp).heightIn(min=160.dp).fillMaxHeight()
                                 .background(P18Surface,RoundedCornerShape(16.dp))
                                 .clickable { onPopular(product.productId) }
                                 .testTag("customer-popular-${product.productId}")
@@ -317,9 +332,6 @@ internal fun CustomerP18Home(
                 Text("›",fontSize=BottleMapTextSize.legacyGlyph22,color=P18Muted)
             }
         }
-    }
-    searchNotice?.let { (_, message) ->
-        UxToast(message, Modifier.align(Alignment.TopCenter))
     }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -26,6 +27,7 @@ import com.zerotoone.bottlemap.data.owner.MockCatalogProduct
 import com.zerotoone.bottlemap.data.owner.MockBrand
 import com.zerotoone.bottlemap.data.owner.MockPreview
 import com.zerotoone.bottlemap.ui.customer.P18DetailCategoryChevron
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 internal fun ownerV4Category(category: String): String = when (category.lowercase()) {
@@ -87,6 +89,7 @@ internal fun OwnerPreviewV4Menu(
             val open = query.isNotBlank() || category in openCategories
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth()
+                    .heightIn(min = BottleMapSizes.minTouchTarget)
                     .clip(RoundedCornerShape(8.dp))
                     .background(V4Color.surface)
                     .ownerQuietClick {

@@ -54,7 +54,7 @@ internal fun P18BarChoiceRow(bar:BarNameItemDto,onClick:()->Unit) {
 @Composable
 internal fun P18SoldOutBadge() {
     Box(Modifier.border(1.dp,BottleMapColors.legacySoldOutStatusBorder,RoundedCornerShape(4.dp))
-        .padding(4.dp).testTag("customer-sold-out")) {
-        Text("품절",color=BottleMapColors.legacySoldOutTextPrimary,fontSize=BottleMapTextSize.legacyBadge9,lineHeight=12.sp)
+        .padding(horizontal=4.dp,vertical=1.dp).testTag("customer-sold-out")) {
+        Text("품절",color=BottleMapColors.legacySoldOutTextPrimary,fontSize=BottleMapTextSize.legacyBadge9,lineHeight=16.sp)
     }
 }

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +57,7 @@ import com.zerotoone.bottlemap.data.owner.MockPhoto
 import com.zerotoone.bottlemap.data.owner.MockPhotoKind
 import com.zerotoone.bottlemap.ui.common.OwnerActionButton
 import com.zerotoone.bottlemap.ui.common.OwnerLoading
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapSpacing
 import java.util.UUID
 
@@ -152,9 +156,9 @@ fun OwnerPhotoHtmlV4Screen(
                 ) {
                     Text("매장 사진 편집", color = V4Color.text, fontSize = BottleMapTextSize.screenTitle,
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                    // 48dp touch area around the unchanged button frame.
                     Box(
-                        Modifier.background(V4Color.elevated, RoundedCornerShape(10.dp))
-                            .border(1.dp, V4Color.line, RoundedCornerShape(10.dp))
+                        Modifier.heightIn(min = BottleMapSizes.minTouchTarget)
                             .ownerQuietClick {
                                 if (bar.gallery.size >= MAX_OWNER_BAR_GALLERY_PHOTOS) {
                                     error = "매장 사진은 최대 15장까지 등록할 수 있어요."
@@ -164,12 +168,18 @@ fun OwnerPhotoHtmlV4Screen(
                                         ActivityResultContracts.PickVisualMedia.ImageOnly))
                                 }
                             }
-                            .testTag("owner-photo-add")
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                            .testTag("owner-photo-add"),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("+ 갤러리에서 추가", color = V4Color.text, fontSize = BottleMapTextSize.legacyButton12,
-                            fontWeight = FontWeight.Bold)
+                        Box(
+                            Modifier.background(V4Color.elevated, RoundedCornerShape(10.dp))
+                                .border(1.dp, V4Color.line, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("+ 갤러리에서 추가", color = V4Color.text, fontSize = BottleMapTextSize.legacyButton12,
+                                fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 if (bar.gallery.isEmpty()) {
@@ -189,7 +199,9 @@ fun OwnerPhotoHtmlV4Screen(
                             ) {
                                 Column(Modifier.padding(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Box(Modifier.fillMaxWidth().height(111.dp)) {
+                                    // zIndex: the open action panel may extend below the photo
+                                    // over the arrow buttons, so it must draw and take touches first.
+                                    Box(Modifier.fillMaxWidth().height(111.dp).zIndex(1f)) {
                                         // The image itself is clipped; the popup isn't clipped
                                         // by the image card, matching v17 HTML overflow safeguards.
                                         Box(
@@ -209,8 +221,12 @@ fun OwnerPhotoHtmlV4Screen(
                                                 style = MaterialTheme.typography.labelSmall)
                                         }
                                         if (menuPhotoId == photo.photoId) {
+                                            // Each action is a 48dp row, so the panel grows past
+                                            // the 111dp photo instead of squeezing the rows.
                                             Column(
-                                                Modifier.matchParentSize()
+                                                Modifier.fillMaxWidth()
+                                                    .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                                                    .heightIn(min = 111.dp)
                                                     .clip(RoundedCornerShape(8.dp))
                                                     .background(V4Color.background)
                                                     .border(1.dp, V4Color.primary,
@@ -218,7 +234,7 @@ fun OwnerPhotoHtmlV4Screen(
                                                     .testTag("owner-photo-action-panel")
                                                     .padding(horizontal = 6.dp, vertical = 3.dp),
                                             ) {
-                                                Box(Modifier.fillMaxWidth().weight(1f)
+                                                Box(Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget)
                                                     .ownerQuietClick { commit(makeCoverPhoto(bar.gallery, index)) }
                                                     .padding(horizontal = 8.dp),
                                                     contentAlignment = Alignment.CenterStart) {
@@ -227,7 +243,7 @@ fun OwnerPhotoHtmlV4Screen(
                                                 }
                                                 Spacer(Modifier.fillMaxWidth().height(1.dp)
                                                     .background(V4Color.line))
-                                                Box(Modifier.fillMaxWidth().weight(1f)
+                                                Box(Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget)
                                                     .ownerQuietClick {
                                                         menuPhotoId = null
                                                         deletePhotoId = photo.photoId
@@ -238,7 +254,7 @@ fun OwnerPhotoHtmlV4Screen(
                                                 }
                                                 Spacer(Modifier.fillMaxWidth().height(1.dp)
                                                     .background(V4Color.line))
-                                                Box(Modifier.fillMaxWidth().weight(1f)
+                                                Box(Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget)
                                                     .ownerQuietClick { menuPhotoId = null }
                                                     .padding(horizontal = 8.dp),
                                                     contentAlignment = Alignment.CenterStart) {
@@ -256,14 +272,14 @@ fun OwnerPhotoHtmlV4Screen(
                                             onClick = {
                                                 commit(moveSecondaryBarPhoto(bar.gallery, index, -1))
                                             }, enabled = index > 1,
-                                            modifier = Modifier.weight(1f).height(36.dp),
+                                            modifier = Modifier.weight(1f).heightIn(min = BottleMapSizes.minTouchTarget),
                                             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                                         ) { Text("←") }
                                         OutlinedButton(
                                             onClick = {
                                                 commit(moveSecondaryBarPhoto(bar.gallery, index, 1))
                                             }, enabled = index > 0 && index < bar.gallery.lastIndex,
-                                            modifier = Modifier.weight(1f).height(36.dp),
+                                            modifier = Modifier.weight(1f).heightIn(min = BottleMapSizes.minTouchTarget),
                                             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                                         ) { Text("→") }
                                     }

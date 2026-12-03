@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -48,6 +49,7 @@ import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import com.zerotoone.bottlemap.ui.theme.ReviewPaperIllustrationColors
 import kotlin.math.abs
@@ -137,7 +139,8 @@ internal fun ReviewField(
             },
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().heightIn(min = minHeight)
+                // Every field is at least a 48dp touch target, whatever minHeight a caller asks for.
+                Modifier.fillMaxWidth().heightIn(min = maxOf(minHeight, BottleMapSizes.minTouchTarget))
                     .background(background, shape)
                     .border(
                         if (focused) 2.dp else 1.dp,
@@ -180,7 +183,9 @@ internal fun ReviewChoice(
 ) {
     val shape = RoundedCornerShape(9.dp)
     Box(
-        modifier.heightIn(min = minHeight)
+        // At least 48x48dp to tap, even for a short label such as "확인" or a smaller minHeight.
+        modifier.sizeIn(minWidth = BottleMapSizes.minTouchTarget,
+            minHeight = maxOf(minHeight, BottleMapSizes.minTouchTarget))
             .background(if (selected) ReviewColor.selectedBg else UxColor.elevated, shape)
             .border(if (selected) 2.dp else 1.dp, if (selected) UxColor.gold else UxColor.outline, shape)
             .then(Modifier.quietReviewClick(onClick))

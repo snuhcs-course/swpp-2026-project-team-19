@@ -11,9 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -256,7 +256,12 @@ internal fun CustomerP18BarDetail(
     empty:EmptyMenuReason?,
     onBack:()->Unit,
     highlightProductId:String?,
+    now:()->ZonedDateTime={ZonedDateTime.now(KST)},
+    // Stage 5: "전화" opens the dialer. Returns false when no app can dial (tablets), and the
+    // number panel with its copy button opens instead.
+    dial:((String)->Boolean)?=null,
 ) {
+    val context=LocalContext.current
     val scroll=rememberScrollState()
     val anchorPx=with(LocalDensity.current){190.dp.roundToPx()}
     var highlightTarget by remember(bar.barId,highlightProductId) {
@@ -312,8 +317,8 @@ internal fun CustomerP18BarDetail(
             aliasLookup = BarAliasLookupState(query = query, failed = true)
         }
     }
-    var at by remember {mutableStateOf(ZonedDateTime.now(KST))}
-    LaunchedEffect(bar.barId) { while(true) { at=ZonedDateTime.now(KST);delay(30000) } }
+    var at by remember {mutableStateOf(now())}
+    LaunchedEffect(bar.barId) { while(true) { at=now();delay(30000) } }
     val open=p18BusinessStatus(bar.weeklyHours,bar.operatingException,at)
     opened?.let { item -> P18MenuItemSheet(item,at) { opened=null } }
     Box(Modifier.fillMaxSize().background(P18Bg).testTag("customer-bar-detail")) {
@@ -334,9 +339,10 @@ internal fun CustomerP18BarDetail(
             }
         }
         P18DetailTabs(menuCount=bar.items.size,infoSelected=infoTab) { infoTab=it }
-        if(infoTab) P18StoreInfoTab(bar,open)
+        if(infoTab) P18StoreInfoTab(bar,open,dial ?: { number -> p18OpenDialer(context,number) })
         else Column(Modifier.fillMaxSize().verticalScroll(scroll)
-            .padding(start=16.dp,end=16.dp,top=12.dp,bottom=24.dp)
+            // Audit P1: keep the last menu row clear of the scroll-to-top button (18dp + 48dp + gap).
+            .padding(start=16.dp,end=16.dp,top=12.dp,bottom=84.dp)
             .testTag("customer-menu-tab"),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             P18MenuTypeChips(p18TabCounts(bar.items),menuTab) { menuTab=it }
@@ -431,7 +437,7 @@ internal fun CustomerP18BarDetail(
 
 /** 매장 정보: the photo, description, tags, hours, address and phone of the screen before the tabs. */
 @Composable
-private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
+private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus,dial:(String)->Boolean) {
     val clipboard=LocalClipboardManager.current
     var photoIndex by rememberSaveable(bar.barId) {mutableIntStateOf(0)}
     var photoFull by rememberSaveable {mutableStateOf(false)}
@@ -539,8 +545,11 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
                     expanded=p18NextExpandedPanel(expanded,"address")
                 }
                 Spacer(Modifier.width(6.dp))
+                // Stage 5: with a number, "전화" opens the dialer; without one, or on a device
+                // that cannot dial, it opens the number panel with its copy button.
                 P18PreviewSmallButton("전화","phone") {
-                    expanded=p18NextExpandedPanel(expanded,"phone")
+                    val number=bar.phone?.takeIf { it.isNotBlank() }
+                    if(number==null || !dial(number)) expanded=p18NextExpandedPanel(expanded,"phone")
                 }
             }
             open.note?.let {Text(it,color=P18Muted,fontSize=12.sp)}
@@ -617,3 +626,13 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus) {
 /** Exactly one of Owner preview's hours/address/phone panels can be open. */
 internal fun p18NextExpandedPanel(current:String,tapped:String):String =
     if(current==tapped)"" else tapped
+
+/** Stage 5: opens the system dialer with the number filled in (no permission needed). */
+internal fun p18OpenDialer(context:android.content.Context, phone:String):Boolean = try {
+    val intent=Intent(Intent.ACTION_DIAL, Uri.fromParts("tel",phone,null))
+    if(context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+    true
+} catch(_:android.content.ActivityNotFoundException) {
+    false
+}

@@ -127,10 +127,14 @@ internal fun P18SearchField(
         .background(P18Surface, RoundedCornerShape(12.dp))
         .border(if (focused) 1.5.dp else 1.dp,
             if (focused) BottleMapColors.outline else P18Line, RoundedCornerShape(12.dp))
-        .padding(start = 13.dp, end = 4.dp),
+        .padding(start = 1.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BmIcon(BmIconId.SEARCH, null, Modifier.size(24.dp).clickable { submit() }, tint = P18Muted)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // 24dp icon at the same place as before, inside a 48dp touch target.
+        Box(Modifier.size(BottleMapSizes.minTouchTarget).clickable { submit() },
+            contentAlignment = Alignment.Center) {
+            BmIcon(BmIconId.SEARCH, null, Modifier.size(24.dp), tint = P18Muted)
+        }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) Text(placeholder, fontSize = BottleMapTextSize.body, color = BottleMapColors.textMuted)
             BasicTextField(query, onValueChange = { onQuery(it.take(100)) },

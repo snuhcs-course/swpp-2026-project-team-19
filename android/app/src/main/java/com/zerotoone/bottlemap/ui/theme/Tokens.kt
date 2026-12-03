@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.sp
  */
 object BottleMapPalette {
     // Cocoa Charcoal - never a pure-black default canvas.
-    val canvas = Color(0xFF211E1B)
-    val surface = Color(0xFF302B27)
-    val surfaceElevated = Color(0xFF3A332E)
-    val surfaceVariant = Color(0xFF403832)
+    val canvas = Color(0xFF171411) // stage 2 (proposal): was #211E1B
+    val surface = Color(0xFF312A24) // stage 2 (proposal): was #302B27
+    val surfaceElevated = Color(0xFF3F3630) // stage 2 (proposal): was #3A332E
+    val surfaceVariant = Color(0xFF433A33) // stage 2 (proposal): was #403832
 
     // Keep emphasis sparing. The eight principal HEX roles are user-approved.
     val primary = Color(0xFFC99D6B)
@@ -57,8 +57,8 @@ object BottleMapPalette {
     val textPrimary = Color(0xFFF2EDE8)
     val textSecondary = Color(0xFFC7BBB0)
     val textMuted = Color(0xFFB9AEA4)
-    val outline = Color(0xFF786A60)
-    val outlineVariant = Color(0xFF51473F)
+    val outline = Color(0xFF8A7A6C) // stage 2 (proposal): was #786A60
+    val outlineVariant = Color(0xFF5E5348) // stage 2 (proposal): was #51473F
 
     // Semantic states - not general-purpose decorative accents.
     val error = Color(0xFFFFB4AB)

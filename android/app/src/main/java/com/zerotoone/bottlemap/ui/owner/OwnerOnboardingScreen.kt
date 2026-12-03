@@ -1020,7 +1020,7 @@ fun OwnerOnboardingScreen(
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
                             verticalAlignment=Alignment.CenterVertically) {
                             RegistrationVisibility(public=draft.phonePublic==true)
-                            Box(Modifier.heightIn(min=44.dp)
+                            Box(Modifier.heightIn(min=com.zerotoone.bottlemap.ui.theme.BottleMapSizes.minTouchTarget)
                                 .ownerQuietClick(enabled=validContact) {
                                     save(registrationUseContactPhone(draft))
                                 }.testTag("registration-use-contact-phone"),
@@ -1052,8 +1052,9 @@ fun OwnerOnboardingScreen(
                                             .background(RegistrationV4.bg,RoundedCornerShape(50))
                                             .padding(horizontal=6.dp,vertical=3.dp),
                                         color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyPhotoOverlay10)
-                                    Text("×",Modifier.align(Alignment.TopEnd).padding(4.dp)
-                                        .background(RegistrationV4.bg,RoundedCornerShape(50))
+                                    // 48dp touch corner; the × badge draws where it did before.
+                                    Box(Modifier.align(Alignment.TopEnd)
+                                        .size(com.zerotoone.bottlemap.ui.theme.BottleMapSizes.minTouchTarget)
                                         .ownerQuietClick {
                                             save(draft.copy(initialMenuPhotos=photoItems.filterIndexed {
                                                 i,_->i!=index }))
@@ -1071,9 +1072,13 @@ fun OwnerOnboardingScreen(
                                             }
                                             if(!retainedByDraft && !retainedByApplication && !retainedByImport)
                                                 deleteOwnedRegistrationMenuCapture(ctx,Uri.parse(photo.uri))
-                                        }.testTag("registration-remove-menu-$index")
-                                        .padding(horizontal=7.dp),
-                                        color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyGlyph15)
+                                        }.testTag("registration-remove-menu-$index"),
+                                        contentAlignment=Alignment.TopEnd) {
+                                        Text("×",Modifier.padding(4.dp)
+                                            .background(RegistrationV4.bg,RoundedCornerShape(50))
+                                            .padding(horizontal=7.dp),
+                                            color=RegistrationV4.text,fontSize=BottleMapTextSize.legacyGlyph15)
+                                    }
                                 }
                             }
                             if(photoItems.size<15) {

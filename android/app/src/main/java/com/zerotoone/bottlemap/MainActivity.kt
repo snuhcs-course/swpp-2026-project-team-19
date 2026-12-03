@@ -22,7 +22,10 @@ import com.zerotoone.bottlemap.ui.common.dismissKeyboardOnOutsideTap
 import com.zerotoone.bottlemap.navigation.BottleMapNavHost
 import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.ui.theme.BottleMapTheme
-import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.common.LocalThemeReveal
+import com.zerotoone.bottlemap.ui.common.ThemeRevealHost
+import com.zerotoone.bottlemap.ui.theme.BottleMapDarkColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapLightColors
 import com.zerotoone.bottlemap.ui.theme.LocalBottleMapColors
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -40,6 +43,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             BottleMapTheme {
+                // Theme switches spread as a circle from the theme button over the whole window.
+                ThemeRevealHost {
                 SystemBarAppearance(window)
                 // All customer and owner interactions are quiet: no flash, highlight or ripple.
                 CompositionLocalProvider(
@@ -58,6 +63,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 }
+                }
             }
         }
     }
@@ -66,12 +72,15 @@ class MainActivity : ComponentActivity() {
 /**
  * Keeps the system bars readable in both themes: the window background behind the (edge-to-edge)
  * bars is the theme canvas, and the bar icons are dark on the light theme and light on the dark one.
+ * During a theme reveal the bars keep the old theme, which the saved frame still shows at the
+ * window edges, and switch when the circle covers the window.
  */
 @Composable
 private fun SystemBarAppearance(window: Window) {
     val view = LocalView.current
-    val canvas = BottleMapColors.canvas
-    val dark = LocalBottleMapColors.current.isDark
+    val themeDark = LocalBottleMapColors.current.isDark
+    val dark = LocalThemeReveal.current?.barsDark(themeDark) ?: themeDark
+    val canvas = if (dark) BottleMapDarkColors.canvas else BottleMapLightColors.canvas
     SideEffect {
         window.setBackgroundDrawable(ColorDrawable(canvas.toArgb()))
         @Suppress("DEPRECATION") // Ignored on API 35+, where the bars are always transparent.

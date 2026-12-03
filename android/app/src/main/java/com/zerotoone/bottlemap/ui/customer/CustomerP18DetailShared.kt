@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.ui.customer
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.zerotoone.bottlemap.ui.common.KoreanWordWrap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -96,13 +98,15 @@ internal fun P18PreviewGlyph(kind:String,modifier:Modifier=Modifier,accent:Boole
     }
 }
 
-/** Matches Owner preview: 7dp corner, 7px-ish inline padding, 15dp line icon. */
+/** Owner preview look (7dp corner, 15dp line icon), now a full 48dp-tall touch target
+ * so it lines up with the bar-detail status card. */
 @Composable
 internal fun P18PreviewSmallButton(label:String,kind:String,onClick:()->Unit) {
-    Row(Modifier.background(P18Surface,RoundedCornerShape(7.dp))
+    Row(Modifier.heightIn(min=BottleMapSizes.minTouchTarget)
+        .background(P18Surface,RoundedCornerShape(7.dp))
         .border(1.dp,P18Line,RoundedCornerShape(7.dp))
         .clickable(onClick=onClick)
-        .padding(horizontal=7.dp,vertical=7.dp),
+        .padding(horizontal=8.dp),
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         P18PreviewGlyph(kind,Modifier.size(15.dp))
@@ -110,10 +114,12 @@ internal fun P18PreviewSmallButton(label:String,kind:String,onClick:()->Unit) {
     }
 }
 
-/** The Owner preview uses a separate bordered elevated '복사' button. */
+/** The Owner preview uses a separate bordered elevated '복사' button. The visual chip keeps
+ * its size; the layout reserves a 48dp touch area around it. */
 @Composable
 internal fun P18PreviewCopy(onClick:()->Unit,enabled:Boolean=true) {
-    Box(Modifier.background(P18Elevated,RoundedCornerShape(7.dp))
+    Box(Modifier.minimumInteractiveComponentSize()
+        .background(P18Elevated,RoundedCornerShape(7.dp))
         .border(1.dp,P18Line,RoundedCornerShape(7.dp))
         .clickable(enabled=enabled,onClick=onClick)
         .padding(horizontal=10.dp,vertical=7.dp)) {
@@ -167,6 +173,9 @@ private fun customerDiscountActive(
         .getOrDefault(false)
 }==true
 
+/** "할인" badge slot left of each option: fits the 12sp badge text plus its padding. */
+private val P18DiscountSlot=34.dp
+
 /** OwnerSharedMenuRow geometry: 37x49 photo, 129dp price slot, 30dp ml, 10sp price. */
 @Composable
 internal fun P18OwnerParityMenuRow(
@@ -193,17 +202,18 @@ internal fun P18OwnerParityMenuRow(
         ).size.width
     } ?: 0
     val priceWidth=with(density) {
-        maxOf(129.dp,measuredPricePx.toDp()+27.dp+pourWidth+10.dp)
+        maxOf(129.dp,measuredPricePx.toDp()+P18DiscountSlot+pourWidth+10.dp)
     }
-    // Owner's currently published menu and Customer use the same compact row.
-    val rowHeight=(maxOf(66f,(item.options.size*16+10).toFloat())*fontScale).dp
-    Box(Modifier.fillMaxWidth().height(rowHeight)) {
+    // Owner's currently published menu and Customer use the same compact row. A minimum
+    // (not fixed) height: 12sp options on 16sp lines and a 2-line 16sp name never clip.
+    val rowHeight=(maxOf(66f,(item.options.size*18+10).toFloat())*fontScale).dp
+    Box(Modifier.fillMaxWidth().heightIn(min=rowHeight)) {
         if(highlighted) {
             val elevated=P18Elevated
             val gold=P18Gold
             // Extend the highlight BEYOND the fixed content slots, not into them.
             // Avoids a gold border visually colliding with price/volume or bottle.
-            Box(Modifier.fillMaxSize().drawBehind {
+            Box(Modifier.matchParentSize().drawBehind {
                 // Draw past both sides of the row's layout bounds without
                 // reducing the content's own width/price slots.
                 val extend=8.dp.toPx()
@@ -215,8 +225,8 @@ internal fun P18OwnerParityMenuRow(
                 drawRoundRect(gold,topLeft=origin,size=bounds,
                     cornerRadius=shape,style=Stroke(width=1.5.dp.toPx()))
             })
-        } else Box(Modifier.fillMaxSize().background(P18Bg))
-        Row(Modifier.fillMaxSize().padding(horizontal=4.dp),
+        } else Box(Modifier.matchParentSize().background(P18Bg))
+        Row(Modifier.fillMaxWidth().heightIn(min=rowHeight).padding(horizontal=4.dp,vertical=4.dp),
             verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(width=37.dp,height=49.dp)
@@ -237,7 +247,7 @@ internal fun P18OwnerParityMenuRow(
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text(item.menuDisplayName,modifier=Modifier.weight(1f,fill=false),
+                    Text(item.menuDisplayName,style=KoreanWordWrap,modifier=Modifier.weight(1f,fill=false),
                         color=primary,fontSize=BottleMapTextSize.legacyCardTitle12,fontWeight=FontWeight.Bold,
                         maxLines=2,overflow=TextOverflow.Ellipsis)
                     if(item.soldOut) P18SoldOutBadge()
@@ -246,7 +256,7 @@ internal fun P18OwnerParityMenuRow(
                     Box(Modifier.background(P18Gold,RoundedCornerShape(20.dp))
                         .padding(horizontal=6.dp,vertical=1.dp)) {
                         Text("찾은 메뉴",fontSize=BottleMapTextSize.legacyBadge10Half,
-                            lineHeight=15.sp,fontWeight=FontWeight.Bold,
+                            lineHeight=16.sp,fontWeight=FontWeight.Bold,
                             color=BottleMapColors.onPrimary)
                     }
                 }
@@ -259,23 +269,26 @@ internal fun P18OwnerParityMenuRow(
                     Row(Modifier.fillMaxWidth(),
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Box(Modifier.width(27.dp),
+                        Box(Modifier.width(P18DiscountSlot),
                             contentAlignment=Alignment.CenterEnd) {
                             if(active) Box(Modifier.background(BottleMapColors.legacyDiscountBadgeBg,
                                 RoundedCornerShape(3.dp))
                                 .border(1.dp,BottleMapColors.legacyDiscountBadgeBorder,RoundedCornerShape(3.dp))
                                 .padding(3.dp)) {
                                 Text("할인",color=BottleMapColors.onPrimaryContainer,
-                                    fontSize=BottleMapTextSize.legacyBadge8,lineHeight=8.sp,maxLines=1)
+                                    fontSize=BottleMapTextSize.legacyBadge8,
+                                    lineHeight=16.sp,maxLines=1)
                             }
                         }
                         Text(servingDisplayLabel(option.pourMl,option.label),
-                            Modifier.width(pourWidth),color=primary,fontSize=BottleMapTextSize.legacyMenuRowOption10,lineHeight=11.sp,
+                            Modifier.width(pourWidth),color=secondary,fontSize=BottleMapTextSize.legacyMenuRowOption10,
+                            lineHeight=16.sp,
                             maxLines=1,textAlign=TextAlign.End)
                         Text(option.priceKrw?.let{
                             p18Price(p18EffectivePrice(it,option.discount,timestamp))
                         } ?: option.text,
-                            modifier=Modifier.weight(1f),color=secondary,fontSize=BottleMapTextSize.legacyMenuRowOption10,lineHeight=11.sp,
+                            modifier=Modifier.weight(1f),color=primary,fontSize=BottleMapTextSize.legacyMenuRowOption10,
+                            lineHeight=16.sp,
                             maxLines=1,textAlign=TextAlign.End)
                     }
                 }

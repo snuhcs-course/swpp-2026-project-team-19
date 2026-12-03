@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zerotoone.bottlemap.ui.common.BmIconId
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /**
  * Only the P18 / Owner customer-preview detail UI is navigable.
@@ -25,6 +27,8 @@ fun BarDetailScreen(
     onOpenMap: (String) -> Unit = {},
     viewModel: BarDetailViewModel = viewModel(),
     highlightProductId: String? = null,
+    /** Clock for the opening status; tests and screenshots pin it. */
+    now: () -> ZonedDateTime = { ZonedDateTime.now(ZoneId.of("Asia/Seoul")) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(barId) { viewModel.load(barId) }
@@ -39,10 +43,10 @@ fun BarDetailScreen(
         when(val current = state) {
             is BarDetailUiState.Success -> CustomerP18BarDetail(
                 bar=current.bar, empty=null, onBack=onBack,
-                highlightProductId=highlightProductId)
+                highlightProductId=highlightProductId, now=now)
             is BarDetailUiState.Empty -> CustomerP18BarDetail(
                 bar=current.bar, empty=current.reason, onBack=onBack,
-                highlightProductId=highlightProductId)
+                highlightProductId=highlightProductId, now=now)
             BarDetailUiState.Loading -> P18LoadingScene("매장 찾는 중",effectiveBack)
             is BarDetailUiState.Error -> Column(Modifier.fillMaxSize().background(P18Bg)) {
                 Row(Modifier.fillMaxWidth().height(56.dp).padding(start=8.dp),

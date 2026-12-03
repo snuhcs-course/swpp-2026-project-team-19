@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -56,6 +57,7 @@ import com.zerotoone.bottlemap.ui.common.UxMainButton
 import com.zerotoone.bottlemap.ui.common.UxSecondaryButton
 import com.zerotoone.bottlemap.ui.common.quietClick
 import com.zerotoone.bottlemap.ui.common.uxText
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
 /**
@@ -142,10 +144,14 @@ fun WelcomeScreen(
 
                 Box(Modifier.fillMaxWidth().padding(top = 5.dp),
                     contentAlignment = Alignment.Center) {
-                    Text("개인정보처리방침", style = uxText(BottleMapTextSize.legacyButton11.value, 400, UxColor.sub),
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.quietClick { openPrivacyPolicy(context, onNotice) }
-                            .padding(6.dp).testTag("welcome-privacy"))
+                    // The link's touch area is 48dp tall; the underlined text stays centred in it.
+                    Box(Modifier.sizeIn(minWidth = BottleMapSizes.minTouchTarget, minHeight = BottleMapSizes.minTouchTarget)
+                        .quietClick { openPrivacyPolicy(context, onNotice) }
+                        .padding(horizontal = 6.dp).testTag("welcome-privacy"),
+                        contentAlignment = Alignment.Center) {
+                        Text("개인정보처리방침", style = uxText(BottleMapTextSize.legacyButton11.value, 400, UxColor.sub),
+                            textDecoration = TextDecoration.Underline)
+                    }
                 }
             }
         }

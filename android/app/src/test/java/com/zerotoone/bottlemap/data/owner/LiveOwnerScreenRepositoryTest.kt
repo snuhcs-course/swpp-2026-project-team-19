@@ -141,6 +141,23 @@ class LiveOwnerScreenRepositoryTest {
         assertFalse(added.containsKey("kind"))
     }
 
+    @Test fun confirmedCatalogLinkKeepsOwnersTypedNameAsDisplayName() = runTest {
+        // #242: after "맞아요" the add request is productId + the owner's typed displayName (spec 3.14.3).
+        val f = OwnerApiFixture()
+        val repo = repository(f)
+        f.handlers["addOwnedMenuItem"] = { f.menu }
+        val row = repo.snapshot().menuItems.single()
+        val product = MockCatalogProduct("22222222-2222-4222-8222-222222222222", "brand",
+            "Lagavulin 16 Year Old", category = "whisky")
+        repo.saveManualMenuItemLive(row.copy(barMenuItemId = "new-row", productId = product.productId,
+            displayNameOverride = "라가불린 16년"), product, null)
+        @Suppress("UNCHECKED_CAST") val added = f.callsTo("addOwnedMenuItem").single().args.last() as Map<String, Any?>
+        assertEquals(product.productId, added["productId"])
+        assertEquals("라가불린 16년", added["displayName"])
+        assertFalse(added.containsKey("kind"))
+        assertFalse(added.containsKey("newProduct"))
+    }
+
     @Test fun deleteResetAndConfirmationUseLatestMenuVersion() = runTest {
         val f = OwnerApiFixture()
         val repo = repository(f)

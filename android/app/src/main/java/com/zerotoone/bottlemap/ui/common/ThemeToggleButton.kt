@@ -7,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -22,16 +25,23 @@ const val THEME_TOGGLE_TAG = "theme-toggle"
 /**
  * The app's single theme switch: a 48dp icon button showing the theme it switches TO (sun in the
  * dark theme, moon in the light one). Tapping stores the opposite of the theme now shown, so the
- * choice survives a restart and no longer follows the system setting.
+ * choice survives a restart and no longer follows the system setting. Under a [ThemeRevealHost]
+ * (the app root) the new theme spreads from this button's centre; elsewhere it switches at once.
  */
 @Composable
 fun ThemeToggleButton(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val preference = remember(context) { ThemePreference.get(context) }
     val showingDark = LocalBottleMapColors.current.isDark
+    val reveal = LocalThemeReveal.current
+    val centre = remember { arrayOf(Offset.Zero) } // Read on tap only: no recomposition.
     Box(
         modifier.size(BottleMapSizes.minTouchTarget)
-            .clickable(role = Role.Button) { preference.toggle(showingDark) }
+            .onGloballyPositioned { centre[0] = it.boundsInWindow().center }
+            .clickable(role = Role.Button) {
+                val switchTheme = { preference.toggle(showingDark); Unit }
+                if (reveal == null) switchTheme() else reveal.reveal(centre[0], showingDark, switchTheme)
+            }
             .testTag(THEME_TOGGLE_TAG),
         contentAlignment = Alignment.Center,
     ) {

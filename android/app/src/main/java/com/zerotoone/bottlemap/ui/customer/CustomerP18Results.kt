@@ -77,6 +77,7 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.GlassFillLoading
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -828,12 +829,12 @@ private fun P18ResultSearchField(query: String, onQuery: (String) -> Unit, onSub
                 keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
                 keyboardActions=KeyboardActions(onSearch={submit()}))
         }
-        Box(Modifier.size(width=38.dp,height=44.dp).clickable {
+        Box(Modifier.size(BottleMapSizes.minTouchTarget).clickable {
                 onQuery(""); focus.requestFocus(); keyboard?.show()
             }.semantics {contentDescription="검색어 지우기"},contentAlignment=Alignment.Center) {
             BmLineIcon(BmLineIconId.CLOSE,17.dp,P18Muted)
         }
-        Box(Modifier.size(width=38.dp,height=44.dp).clickable {submit()}
+        Box(Modifier.size(BottleMapSizes.minTouchTarget).clickable {submit()}
             .semantics {contentDescription="검색"},contentAlignment=Alignment.Center) {
             BmIcon(BmIconId.SEARCH,null,Modifier.size(21.dp),tint=P18Muted)
         }

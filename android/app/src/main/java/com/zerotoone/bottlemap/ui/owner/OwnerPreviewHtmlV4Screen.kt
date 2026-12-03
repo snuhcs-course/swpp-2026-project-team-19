@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -65,6 +67,7 @@ import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
 import com.zerotoone.bottlemap.ui.common.OwnerHeader
 import com.zerotoone.bottlemap.ui.common.OwnerLoading
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapSpacing
 import com.zerotoone.bottlemap.ui.customer.P18InlineBarMap
 import com.zerotoone.bottlemap.ui.customer.P18Back
@@ -251,6 +254,7 @@ fun OwnerPreviewHtmlV4Screen(
                                     .ownerQuietClick(enabled = customerNote != null) {
                                         noteVisible = !noteVisible
                                     }
+                                    .minimumInteractiveComponentSize()
                                     .testTag("owner-preview-status-label"))
                             if (noteVisible && customerNote != null) {
                                 Box(Modifier.matchParentSize().zIndex(3f)) {
@@ -270,13 +274,15 @@ fun OwnerPreviewHtmlV4Screen(
                             Text(it, color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11,
                                 maxLines = 1)
                         }
-                        Canvas(Modifier.size(22.dp)
+                        Box(Modifier.size(BottleMapSizes.minTouchTarget)
                             .ownerQuietClick {
                                 noteVisible = false
                                 expanded = if (expanded == "hours") "" else "hours"
                             }
                             .semantics { contentDescription = "전체 영업시간 보기" }
-                            .testTag("owner-preview-hours-toggle")) {
+                            .testTag("owner-preview-hours-toggle"),
+                            contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.size(22.dp)) {
                             val leftY = if (expanded == "hours") 0.65f else 0.35f
                             val centerY = if (expanded == "hours") 0.35f else 0.65f
                             val stroke = 2.dp.toPx()
@@ -288,6 +294,7 @@ fun OwnerPreviewHtmlV4Screen(
                                 Offset(size.width * .50f, size.height * centerY),
                                 Offset(size.width * .82f, size.height * leftY),
                                 strokeWidth = stroke, cap = StrokeCap.Round)
+                        }
                         }
                     }
                     V4PreviewSmallButton("지도", "location") {
@@ -414,25 +421,31 @@ private fun OwnerStatusNoteBubble(note: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun V4PreviewSmallButton(label: String, kind: String, onClick: () -> Unit) {
-    Row(Modifier.background(V4Color.surface, RoundedCornerShape(7.dp))
-        .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
-        .ownerQuietClick(onClick = onClick)
-        .padding(horizontal = 7.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        V4PreviewGlyph(kind, Modifier.size(15.dp))
-        Text(label, fontSize = BottleMapTextSize.legacyTag11, color = V4Color.text, maxLines = 1)
+    // 48dp touch area around the unchanged small frame.
+    Box(Modifier.sizeIn(minWidth = BottleMapSizes.minTouchTarget, minHeight = BottleMapSizes.minTouchTarget)
+        .ownerQuietClick(onClick = onClick), contentAlignment = Alignment.Center) {
+        Row(Modifier.background(V4Color.surface, RoundedCornerShape(7.dp))
+            .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
+            .padding(horizontal = 7.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            V4PreviewGlyph(kind, Modifier.size(15.dp))
+            Text(label, fontSize = BottleMapTextSize.legacyTag11, color = V4Color.text, maxLines = 1)
+        }
     }
 }
 
 @Composable
 private fun V4PreviewCopy(label: String, onClick: () -> Unit, enabled: Boolean = true) {
-    Box(Modifier.background(V4Color.elevated, RoundedCornerShape(7.dp))
-        .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
-        .ownerQuietClick(enabled = enabled, onClick = onClick)
-        .padding(horizontal = 10.dp, vertical = 7.dp)) {
-        Text(label, fontSize = BottleMapTextSize.legacyButton11,
-            color = if (enabled) V4Color.primary else V4Color.sub)
+    // 48dp touch area around the unchanged small frame.
+    Box(Modifier.sizeIn(minWidth = BottleMapSizes.minTouchTarget, minHeight = BottleMapSizes.minTouchTarget)
+        .ownerQuietClick(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.background(V4Color.elevated, RoundedCornerShape(7.dp))
+            .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
+            .padding(horizontal = 10.dp, vertical = 7.dp)) {
+            Text(label, fontSize = BottleMapTextSize.legacyButton11,
+                color = if (enabled) V4Color.primary else V4Color.sub)
+        }
     }
 }
 

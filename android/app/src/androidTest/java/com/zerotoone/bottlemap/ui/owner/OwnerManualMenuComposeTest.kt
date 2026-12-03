@@ -70,23 +70,18 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithText("맥주", substring = false).performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun selectedRowKeepsFixedHeightAndEditReturnsToUnselectedList() {
+    @Test fun rowTapOpensEditorAndSaveReturnsToList() {
         val vm = fixture()
         compose.setContent {
             MaterialTheme {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        val row = compose.onNodeWithTag("manual-menu-row-bar-10")
-        compose.onNodeWithText("라가불린 10년").assertIsDisplayed()
-        val before = row.fetchSemanticsNode().boundsInRoot.height
-        row.performClick()
-        val after = compose.onNodeWithTag("manual-menu-row-bar-10")
-            .fetchSemanticsNode().boundsInRoot.height
-        assertEquals(before, after, 0.1f)
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        // Stage 5: no selection step; the row itself opens the editor.
+        compose.onNodeWithTag("manual-menu-row-bar-10").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").assertDoesNotExist()
+        compose.onNodeWithTag("manual-menu-row-bar-10").assertExists()
+        compose.onNodeWithTag("manual-menu-save").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(2, vm.preview("fixture-bar", 0L)!!.visibleMenu.single().options.size)
         }
@@ -176,8 +171,7 @@ class OwnerManualMenuComposeTest {
         }
         compose.onNodeWithText("할인").assertExists()
         compose.onNodeWithText("5,000원").assertExists()
-        compose.onNodeWithTag("manual-menu-row-discounted").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-discounted").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("할인 · 5000원").assertExists()
     }
 
@@ -260,7 +254,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-add").performClick()
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("123456789")
         compose.onNodeWithTag("manual-menu-price-0").assertTextEquals("12345678")
-        compose.onNodeWithText("할인").performClick()
+        compose.onNodeWithTag("manual-menu-promo-0").performScrollTo().performClick()
         compose.onNodeWithTag("manual-menu-discount-price").performTextInput("999999999")
         compose.onNodeWithTag("manual-menu-discount-price").assertTextEquals("99999999")
         compose.onNodeWithTag("manual-menu-start-date").performScrollTo().performClick()
@@ -275,9 +269,8 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithTag("manual-menu-row-bar-10").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
-        compose.onNodeWithText("할인").performClick()
+        compose.onNodeWithTag("manual-menu-row-bar-10").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-promo-0").performScrollTo().performClick()
         compose.onNodeWithTag("manual-menu-discount-price").performTextInput("3000")
         compose.onNodeWithContentDescription("뒤로가기").performClick()
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
@@ -305,8 +298,7 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithTag("manual-menu-row-menu-exact").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-menu-exact").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(discount, r.preview("fixture-bar", now)!!.visibleMenu.single()
@@ -329,31 +321,49 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithTag("manual-menu-row-menu-import").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-menu-import").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(four, r.preview("fixture-bar", 0)!!.visibleMenu.single().options)
         }
     }
 
-    @Test fun soldOutConfirmationKeepsCustomerAndOwnerMenuWithStatus() {
+    @Test fun soldOutToggleKeepsCustomerAndOwnerMenuWithStatus() {
         val vm = fixture()
         compose.setContent {
             MaterialTheme {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithTag("manual-menu-row-bar-10").performClick()
+        val before = compose.onNodeWithTag("manual-menu-row-bar-10")
+            .fetchSemanticsNode().boundsInRoot.height
         compose.onNodeWithTag("manual-menu-row-stock").performClick()
-        compose.onNodeWithText("상태 변경").performClick()
+        compose.onNodeWithText("품절로 표시했어요.").assertExists()
+        assertEquals(before, compose.onNodeWithTag("manual-menu-row-bar-10")
+            .fetchSemanticsNode().boundsInRoot.height, 0.1f)
         compose.runOnIdle {
             assertEquals(true, vm.preview("fixture-bar", 0L)!!.visibleMenu.single().soldOut)
             val state = vm.state.value as MockOwnerLoadState.Ready
             assertEquals(1, state.snapshot.menuItems.size)
             assertEquals(true, state.snapshot.menuItems.single().soldOut)
         }
-        compose.onNodeWithText("품절", substring = true).assertExists()
+        // The chip itself now reads exactly "품절" (the guidance and snackbar also mention it).
+        compose.onNodeWithText("품절").assertExists()
+    }
+
+    @Test fun soldOutUndoRestoresSale() {
+        val vm = fixture()
+        compose.setContent {
+            MaterialTheme {
+                OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
+            }
+        }
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
+        compose.onNodeWithText("되돌리기").performClick()
+        compose.runOnIdle {
+            val state = vm.state.value as MockOwnerLoadState.Ready
+            assertEquals(false, state.snapshot.menuItems.single().soldOut)
+        }
     }
     @Test fun importedLocalizedBottleAndHighPriceRemainUnchangedAfterSaving() {
         val r = LocalOwnerMockRepository(
@@ -369,8 +379,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-menu-local").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-menu-local").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(original, r.preview("fixture-bar", 0)!!.visibleMenu.single().options)
@@ -383,8 +392,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-bar-10").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-bar-10").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("위스키", substring = false).performClick()
         compose.onNodeWithText("칵테일", substring = false).performClick()
         compose.onNodeWithText("칵테일", substring = false).performClick()
@@ -430,9 +438,8 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-nullable-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
-        compose.onNodeWithText("할인").performClick()
+        compose.onNodeWithTag("manual-menu-row-nullable-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-promo-0").performScrollTo().performClick()
         compose.onNodeWithTag("manual-menu-promo-apply").performScrollTo().performClick()
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -454,8 +461,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-long-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-long-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(original, r.preview("fixture-bar", 0L)!!.visibleMenu.single())
@@ -476,8 +482,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-high-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-high-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(original, r.preview("fixture-bar", 0L)!!.visibleMenu.single()
@@ -501,8 +506,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithText("기타 주류", substring = false).performScrollTo().performClick()
-        compose.onNodeWithTag("manual-menu-row-menu-other").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-menu-other").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("수제 주류 수정")
         compose.onNodeWithTag("manual-menu-price-0").performScrollTo()
             .performTextReplacement("19000")
@@ -528,8 +532,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-bottle-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-bottle-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("Bottle 판매").performScrollTo().performClick()
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.onNodeWithText("용량을 입력하거나 Bottle 판매를 선택해 주세요.").assertExists()
@@ -555,8 +558,7 @@ class OwnerManualMenuComposeTest {
             p,MockBrand(p.brandId,"브랜드"))
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
-        compose.onNodeWithTag("manual-menu-row-type-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-type-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("칵테일",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
@@ -609,9 +611,8 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-promo-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
-        compose.onNodeWithText("할인").performClick()
+        compose.onNodeWithTag("manual-menu-row-promo-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
+        compose.onNodeWithTag("manual-menu-promo-0").performScrollTo().performClick()
         // Edit first option but intentionally do not press Apply.
         compose.onNodeWithTag("manual-menu-discount-price").performTextReplacement("8000")
         compose.onNodeWithText("30ml · 13000원").performClick()
@@ -735,8 +736,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-shared-own").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-shared-own").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("우리 바 위스키 18년")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -792,8 +792,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithText("리큐르", substring = false).performScrollTo().performClick()
-        compose.onNodeWithTag("manual-menu-row-catalog-kind-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-catalog-kind-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-alcohol-kind").performTextReplacement("맥주")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.onNodeWithText("카탈로그 상품의 주류 종류는 변경할 수 없어요.").assertExists()
@@ -826,16 +825,14 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithTag("manual-menu-row-poured-bottle-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-poured-bottle-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("병 위스키 12년 추천")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(option, vm.preview("fixture-bar", 0L)!!.visibleMenu.single()
                 .options.single())
         }
-        compose.onNodeWithTag("manual-menu-row-poured-bottle-row").performClick()
-        compose.onNodeWithTag("manual-menu-row-edit").performClick()
+        compose.onNodeWithTag("manual-menu-row-poured-bottle-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         // Bottle's serving identity deliberately has no editable ml field.
         // Convert to a glass serving explicitly before changing the pour.
         compose.onNodeWithTag("manual-menu-ml-0").assertDoesNotExist()
@@ -895,22 +892,20 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.runOnIdle { store.offline = true }
-        compose.onNodeWithTag("manual-menu-row-retry-row").performClick()
         compose.onNodeWithTag("manual-menu-row-stock").performClick()
-        compose.onNodeWithText("상태 변경").performClick()
         compose.runOnIdle {
             assertEquals(1, notices)
             assertEquals(false, store.saved.menuItems.single().soldOut)
         }
         compose.onNodeWithText("raw socket trace").assertDoesNotExist()
         compose.onNodeWithText(ActionErrorNotices.NETWORK_MESSAGE).assertDoesNotExist() // toast host owns copy
-        // Retry the same confirmation immediately, including while still offline.
-        compose.onNodeWithText("상태 변경").performClick()
+        // Retry the same toggle immediately, including while still offline.
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.runOnIdle {
             assertEquals(2, notices)
             store.offline = false
         }
-        compose.onNodeWithText("상태 변경").performClick()
+        compose.onNodeWithTag("manual-menu-row-stock").performClick()
         compose.runOnIdle {
             assertEquals(true, store.saved.menuItems.single().soldOut)
             assertEquals(true, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.single().soldOut)
@@ -938,9 +933,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.runOnIdle { store.rejectWrites = true }
-        compose.onNodeWithTag("manual-menu-row-failure-row").performClick()
         compose.onNodeWithTag("manual-menu-row-stock").performClick()
-        compose.onNodeWithText("상태 변경").performClick()
         compose.onAllNodesWithText("서버 변경에 실패했어요.").onFirst().assertExists()
         compose.onNodeWithText("테스트 저장 오류").assertDoesNotExist()
         compose.runOnIdle {
@@ -948,7 +941,7 @@ class OwnerManualMenuComposeTest {
             assertEquals(false, (vm.state.value as MockOwnerLoadState.Ready)
                 .snapshot.menuItems.single().soldOut)
         }
-        compose.onNodeWithText("취소").performClick()
+        // No confirmation sheet for sold-out any more, so nothing to cancel before the reset.
         compose.onNodeWithTag("manual-menu-reset").performScrollTo().performClick()
         compose.onNodeWithText("초기화", substring = false).performClick()
         compose.onAllNodesWithText("서버 변경에 실패했어요.").onFirst().assertExists()

@@ -59,6 +59,8 @@ class BarCopyFeedbackComposeTest {
                         empty = null,
                         onBack = {},
                         highlightProductId = null,
+                        // No dialer: "전화" opens the number panel with its copy button.
+                        dial = { false },
                     )
                 }
             }
@@ -79,7 +81,7 @@ class BarCopyFeedbackComposeTest {
         compose.onNodeWithTag("ux-toast").assertDoesNotExist()
     }
 
-    @Test fun missingPhoneNeverClaimsCopySucceeded() {
+    @Test fun missingPhoneHasNoCallButton() {
         compose.setContent {
             MaterialTheme {
                 CustomerP18BarDetail(
@@ -87,6 +89,8 @@ class BarCopyFeedbackComposeTest {
                     empty = null,
                     onBack = {},
                     highlightProductId = null,
+                    // No dialer: "전화" opens the number panel with its copy button.
+                    dial = { false },
                 )
             }
         }
@@ -103,6 +107,7 @@ class BarCopyFeedbackComposeTest {
             MaterialTheme {
                 CustomerP18BarDetail(
                     bar = detail.value, empty = null, onBack = {}, highlightProductId = null,
+                    dial = { false },
                 )
             }
         }

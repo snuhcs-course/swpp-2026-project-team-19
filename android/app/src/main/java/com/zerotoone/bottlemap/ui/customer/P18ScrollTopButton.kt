@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 /**
  * Shared fixed overlay for Customer detail and Owner customer preview.
  * Kept out of verticalScroll so it never moves with menu content.
- * 48dp touch target, black disk and centered amber upward chevron.
+ * 48dp touch target. #241: raised-surface disk with a 1dp outline ring so it stands out
+ * from the page, and the centered amber (primary) upward chevron.
  */
 @Composable
 internal fun P18ScrollTopButton(
