@@ -83,8 +83,14 @@ class BarDetailMenuTabsComposeTest {
         compose.onNodeWithText("하프").assertIsDisplayed()
     }
 
-    @Test fun aProductSearchOpensTheListOnTheFoundRow() {
+    @Test fun aProductSearchOpensTheShelfAndTheListStillMarksTheFoundRow() {
         show(highlightProductId = "p-glenfiddich-12")
+        compose.onNodeWithTag("customer-back-bar").assertIsDisplayed()
+        val shelf = compose.onNodeWithTag("customer-menu-mode-shelf")
+        val list = compose.onNodeWithTag("customer-menu-mode-list")
+        shelf.assertIsSelected()
+        org.junit.Assert.assertTrue(shelf.fetchSemanticsNode().boundsInRoot.left < list.fetchSemanticsNode().boundsInRoot.left)
+        list.performClick()
         compose.onNodeWithTag("customer-menu-list").assertIsDisplayed()
         compose.onNodeWithText("찾은 메뉴").assertIsDisplayed()
     }

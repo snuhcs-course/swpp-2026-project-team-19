@@ -172,13 +172,13 @@ internal fun FirstLaunchConsentDialog(
                 style = uxText(19f, 700, UxColor.text, lineHeight = 1.25f))
             Text("계속하려면 만 19세 이상인지 확인해 주세요.",
                 style = uxText(BottleMapTextSize.legacyBody14.value, 400, UxColor.muted))
-            if (canSendUsageRecords) {
-                Spacer(Modifier.fillMaxWidth().height(1.dp).background(UxColor.line))
-                Column {
-                    UsageConsentCheck(usageChecked) { usageChecked = it }
-                    Text("앱 개선을 위해 사용 기록, 오류·비정상 종료 기록, 기기·앱 정보를 Google Firebase에 보내요. 내 정보에서 언제든 끌 수 있어요.",
-                        style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted))
-                }
+            Spacer(Modifier.fillMaxWidth().height(1.dp).background(UxColor.line))
+            Column {
+                UsageConsentCheck(usageChecked, enabled = canSendUsageRecords) { usageChecked = it }
+                val description = if (canSendUsageRecords)
+                    "앱 개선을 위해 사용 기록, 오류·비정상 종료 기록, 기기·앱 정보를 Google Firebase에 보내요. 내 정보에서 언제든 끌 수 있어요."
+                else "이 빌드에서는 사용 기록을 보내지 않아요."
+                Text(description, style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted))
             }
             Box(Modifier.heightIn(min = 48.dp).quietClick(onClick = onOpenPolicy)
                 .testTag("first-launch-privacy"), contentAlignment = Alignment.CenterStart) {
@@ -202,9 +202,9 @@ internal fun FirstLaunchConsentDialog(
 }
 
 @Composable
-private fun UsageConsentCheck(checked: Boolean, onChecked: (Boolean) -> Unit) {
+private fun UsageConsentCheck(checked: Boolean, enabled: Boolean, onChecked: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
-        .toggleable(checked, role = Role.Checkbox, onValueChange = onChecked)
+        .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChecked)
         .testTag("welcome-usage-consent"), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Box(Modifier.size(18.dp).background(if(checked) UxColor.gold else UxColor.surface, RoundedCornerShape(3.dp))

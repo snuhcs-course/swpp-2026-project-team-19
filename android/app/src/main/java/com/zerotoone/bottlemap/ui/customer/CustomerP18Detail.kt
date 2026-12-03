@@ -267,13 +267,11 @@ internal fun CustomerP18BarDetail(
             scroll.animateScrollTo(highlightTarget)
     }
     var infoTab by rememberSaveable(bar.barId) {mutableStateOf(false)}
-    // A visit from a product search opens that product's type as a list, so the found row can
-    // be scrolled to and marked. Any other visit starts on the back bar.
-    val searched=p18HighlightedCategory(bar.items,highlightProductId)!=null
+    // Open the matching menu type on its shelf. Switching to the list reveals the marked row.
     var menuTab by rememberSaveable(bar.barId,highlightProductId) {
         mutableStateOf(p18InitialMenuTab(bar.items,highlightProductId))
     }
-    var shelfMode by rememberSaveable(bar.barId,highlightProductId) {mutableStateOf(!searched)}
+    var shelfMode by rememberSaveable(bar.barId,highlightProductId) {mutableStateOf(true)}
     var opened by remember(bar.barId) {mutableStateOf<BarMenuItemUiModel?>(null)}
     var menuQuery by rememberSaveable(bar.barId) {mutableStateOf("")}
     var aliasLookup by remember(bar.barId) { mutableStateOf(BarAliasLookupState()) }

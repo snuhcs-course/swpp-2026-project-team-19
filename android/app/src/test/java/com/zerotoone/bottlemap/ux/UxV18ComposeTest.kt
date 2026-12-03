@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.ux
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,7 +77,7 @@ class UxV18ComposeTest {
                 onCloseApp = { calls += "close" })
         } }
         rule.onNodeWithTag("first-launch-consent").assertIsDisplayed()
-        rule.onNodeWithTag("welcome-usage-consent").assertDoesNotExist()
+        rule.onNodeWithTag("welcome-usage-consent").assertIsNotEnabled()
         rule.onNodeWithTag("first-launch-privacy").assertIsDisplayed()
         rule.onNodeWithTag("welcome-google").assertDoesNotExist()
         rule.onNodeWithTag("welcome-guest").assertDoesNotExist()
