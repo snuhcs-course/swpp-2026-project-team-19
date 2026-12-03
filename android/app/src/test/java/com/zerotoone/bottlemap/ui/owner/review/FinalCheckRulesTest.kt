@@ -197,6 +197,16 @@ class FinalCheckRulesTest {
         assertEquals(2, FinalCheckRules.rematchCount(pages))
     }
 
+    @Test fun linesOfOneItemThatDisagreeOnAPriceShowTheEarlierLinesPrice() {
+        // API spec 8.12: the earlier line's price is published; the other goes to the operator.
+        fun house(id: String, line: Int, price: Double) = whisky(id, line = line, linked = false, price = price)
+            .copy(name = "하우스 블렌드", recognizedName = "하우스 블렌드")
+        val item = pages(house("a", 1, 9000.0), house("b", 2, 9500.0)).single().whisky.single()
+
+        assertEquals(listOf("a", "b"), item.itemIds)
+        assertEquals(listOf("30ml" to 9000.0), item.prices)
+    }
+
     @Test fun aServingTheMenuKeepsWithoutASizeKeepsItsLabel() {
         val kept = ReviewPriceCandidate(servingKey = "label:잔", label = "잔", priceKrw = 15000, existing = true)
         val line = whisky("a", options = emptyList()).copy(linkedProductId = "p", price = 180000.0, bottle = true,

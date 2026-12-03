@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -216,7 +217,10 @@ object FinalCheckRules {
                     name = currentName?.takeIf { unchanged } ?: first.name,
                     mark = if (FinalCheckMark.EDITED in marks) FinalCheckMark.EDITED else marks.first(),
                     prices = (options.map { (if (isWhisky) servingColumn(it) else optionName(it)) to it.price } +
-                        kept.map { existingName(it) to it.priceKrw.toDouble() }).distinct(),
+                        kept.map { existingName(it) to it.priceKrw.toDouble() })
+                        // One price per serving: when lines of one item disagree, the server
+                        // publishes the earlier line's price (API spec 8.12).
+                        .distinctBy { it.first },
                     rematched = lines.any(::rematched),
                 )
                 if (isWhisky) whisky += line
@@ -365,10 +369,12 @@ private fun FinalCheckBoard(page: FinalCheckPage, enabled: Boolean, onEdit: (Lis
 /** The prices of a line one under another, each after its option name ("Bottle  180,000"). */
 @Composable
 private fun NamedPrices(line: FinalCheckLine) {
-    Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.End) {
+    // Measured before the name, so its width is bounded and a long option name wraps inside it.
+    Column(Modifier.widthIn(max = NAMED_PRICES_MAX_WIDTH.dp).padding(vertical = 6.dp), horizontalAlignment = Alignment.End) {
         line.prices.forEach { (name, price) ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (name.isNotEmpty()) Text(name, style = uxText(11f, 400, UxColor.sub), maxLines = 1)
+                if (name.isNotEmpty()) Text(name, style = uxText(11f, 400, UxColor.sub), textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f, fill = false))
                 Text(FinalCheckRules.price(price), style = uxText(13f, 600), maxLines = 1)
             }
         }
@@ -377,6 +383,7 @@ private fun NamedPrices(line: FinalCheckLine) {
 }
 
 private const val PRICE_COLUMN_WIDTH = 74
+private const val NAMED_PRICES_MAX_WIDTH = 168
 
 @Composable
 private fun BoardTitle(title: String) {
