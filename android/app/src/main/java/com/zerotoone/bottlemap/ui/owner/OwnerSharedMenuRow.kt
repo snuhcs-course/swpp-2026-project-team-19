@@ -4,7 +4,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +40,7 @@ import com.zerotoone.bottlemap.ui.common.BmIcon
 import com.zerotoone.bottlemap.ui.common.BmIconId
 import com.zerotoone.bottlemap.ui.common.servingDisplayLabel
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import com.zerotoone.bottlemap.ui.theme.BottleMapTypeScale
 import com.zerotoone.bottlemap.ui.theme.MenuThumbnailIllustrationColors
@@ -63,9 +72,8 @@ internal fun OwnerMenuFlatRow(
     product: MockCatalogProduct?,
     nowEpochMs: Long,
     showStatus: Boolean,
-    selected: Boolean = false,
-    onSelect: (() -> Unit)? = null,
-    onEdit: (() -> Unit)? = null,
+    // Stage 5: a row tap opens the editor; the status chip itself toggles sold-out.
+    onOpen: (() -> Unit)? = null,
     onStock: (() -> Unit)? = null,
 ) {
     val soldOut = item.soldOut
@@ -107,14 +115,17 @@ internal fun OwnerMenuFlatRow(
             measuredPricePx.toDp() + discountSlotWidth + pourWidth + 10.dp)
     }
     // Width the status badge takes from the name (badge + border + padding + gap).
+    // As a toggle it keeps a 48dp touch target, so it never takes less than that.
     val statusBadgeWidth = if (!showStatus) 0.dp else with(density) {
-        measurer.measure(if (soldOut) "품절" else "판매 중",
+        val badge = measurer.measure(if (soldOut) "품절" else "판매 중",
             style = TextStyle(fontSize = BottleMapTextSize.legacyBadge9), maxLines = 1)
-            .size.width.toDp() + 8.dp + 2.dp + 4.dp
+            .size.width.toDp() + 8.dp + 2.dp + (if (onStock != null) 10.dp else 0.dp)
+        (if (onStock != null) maxOf(badge, BottleMapSizes.minTouchTarget) else badge) + 4.dp
     }
     BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = rowMinHeight)
         .background(V4Color.background)
-        .then(if (onSelect != null) Modifier.ownerQuietClick(onClick = onSelect) else Modifier)
+        .then(if (onOpen != null) Modifier.ownerQuietClick(onClickLabel = "메뉴 수정", onClick = onOpen)
+            else Modifier)
         .testTag("manual-menu-row-" + item.barMenuItemId),
         contentAlignment = Alignment.CenterStart) {
         // The price column grows with the font scale. When it would leave the name
@@ -130,8 +141,10 @@ internal fun OwnerMenuFlatRow(
                     .testTag("owner-menu-row-name"),
                     color = primary, fontSize = BottleMapTextSize.legacyCardTitle12, fontWeight = FontWeight.Bold,
                     lineHeight = BottleMapTypeScale.cardTitleLineHeight,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (showStatus) {
+                    // Stage 5: three lines, so a vintage or cask at the end of a long name stays visible.
+                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (showStatus && onStock != null) OwnerMenuStockToggle(soldOut, onStock)
+                else if (showStatus) {
                     Box(Modifier.border(1.dp, if (soldOut) BottleMapColors.legacySoldOutStatusBorder
                         else V4Color.line, RoundedCornerShape(4.dp))
                         .padding(horizontal = 4.dp, vertical = 2.dp)) {
@@ -179,26 +192,6 @@ internal fun OwnerMenuFlatRow(
                     }
                     if (item.options.isEmpty()) Text("가격 없음", color = secondary,
                         fontSize = BottleMapTextSize.legacyMenuRowOption10, lineHeight = ownerMenuOptionLineHeight)
-                }
-            }
-        }
-        if (selected && onEdit != null && onStock != null) {
-            // Deliberately wider than the total price column: even the discount badge
-            // at its leading edge is covered, without changing the product row height.
-            // matchParentSize: the row height follows its content (min height above).
-            // Stacked rows keep the leading half (thumbnail and name start) visible.
-            val actionsWidth = if (stacked) maxOf(maxWidth * 0.5f, 120.dp) else priceSlotWidth + 6.dp
-            Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
-                Row(Modifier.width(actionsWidth)
-                    .fillMaxHeight().background(V4Color.background)
-                    .padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    OwnerMenuRowAction("수정", BmIconId.REVIEW, onEdit,
-                        Modifier.weight(1f).testTag("manual-menu-row-edit"))
-                    OwnerMenuRowAction(if (soldOut) "재개" else "품절",
-                        BmIconId.ERROR, onStock,
-                        Modifier.weight(1f).testTag("manual-menu-row-stock"))
                 }
             }
         }
@@ -274,19 +267,33 @@ private fun OwnerMenuStackedPriceLine(option: MockMenuOption, atEpochMs: Long, s
     }
 }
 
+/**
+ * Stage 5: the status chip is the sold-out switch, so an owner marks a bottle sold out in one tap
+ * (the screen offers undo). On sale it is a quiet outlined chip with a small dot; sold out it is a
+ * filled grey chip. The visual stays chip-sized; the touch target is 48dp.
+ */
 @Composable
-private fun OwnerMenuRowAction(
-    label: String, icon: BmIconId, onClick: () -> Unit, modifier: Modifier
-) {
-    // A minimum, so the 12sp label still fits at large font scales.
-    Column(modifier.heightIn(min = 49.dp)
-        .background(V4Color.elevated, RoundedCornerShape(7.dp))
-        .border(1.dp, V4Color.line, RoundedCornerShape(7.dp))
-        .ownerQuietClick(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center) {
-        BmIcon(icon, null, Modifier.size(16.dp), tint = V4Color.sub)
-        Spacer(Modifier.height(2.dp))
-        Text(label, color = V4Color.text, fontSize = BottleMapTextSize.legacyButton10,
-            lineHeight = ownerMenuBadgeLineHeight, maxLines = 1)
+private fun OwnerMenuStockToggle(soldOut: Boolean, onToggle: () -> Unit) {
+    Box(Modifier.minimumInteractiveComponentSize()
+        .toggleable(value = !soldOut, role = Role.Switch, onValueChange = { onToggle() },
+            interactionSource = remember { MutableInteractionSource() }, indication = null)
+        .semantics { stateDescription = if (soldOut) "품절" else "판매 중" }
+        .testTag("manual-menu-row-stock"),
+        contentAlignment = Alignment.Center) {
+        Row(Modifier
+            .background(if (soldOut) BottleMapColors.legacySoldOutDiscountBg else V4Color.background,
+                RoundedCornerShape(4.dp))
+            .border(1.dp, if (soldOut) BottleMapColors.legacySoldOutStatusBorder else V4Color.line,
+                RoundedCornerShape(4.dp))
+            .padding(horizontal = 5.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (!soldOut) Box(Modifier.size(6.dp).background(V4Color.positive, CircleShape))
+            Text(if (soldOut) "품절" else "판매 중",
+                color = if (soldOut) BottleMapColors.legacySoldOutTextPrimary else V4Color.sub,
+                fontSize = BottleMapTextSize.legacyBadge9,
+                fontWeight = if (soldOut) FontWeight.SemiBold else FontWeight.Normal,
+                lineHeight = ownerMenuBadgeLineHeight, maxLines = 1, softWrap = false)
+        }
     }
 }
