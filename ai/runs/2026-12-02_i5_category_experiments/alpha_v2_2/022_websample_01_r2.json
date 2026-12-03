@@ -1,0 +1,576 @@
+{
+ "condition": "hybrid",
+ "photo_id": "022_웹견본_01",
+ "source_image": "022_websample_01.jpg",
+ "run": 2,
+ "model": "google/gemini-3.8-flash",
+ "reasoning": "medium",
+ "prompt_version": "hybrid-v2.2",
+ "prompt_sha256": "45b4d4a9a97986687ee3b51fd9ba78c1fe7aa22f7ae695c9319aacc64d82ef4b",
+ "prepared_sha256": "c2cda75e45acab364d45f4ee0fcb055ddcebb1c184210bb13bcea601d80a0c9f",
+ "started_at": "2026-12-02T10:01:05.997134+00:00",
+ "from_record": "ai/runs/2026-12-02_i5_category_experiments/extract/v2.2/google__gemini-3.8-flash/022_websample_01_r2.json",
+ "raw_text": "{\n  \"items\": [\n    {\n      \"raw_name\": \"글렌리벳 12년\",\n      \"price_krw\": 14500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L011\"],\n        \"price\": [\"L006\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 12년\",\n      \"price_krw\": 85000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L011\"],\n        \"price\": [\"L008\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 12년\",\n      \"price_krw\": 270000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L011\"],\n        \"price\": [\"L009\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 15년\",\n      \"price_krw\": 17500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L012\"],\n        \"price\": [\"L016\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 15년\",\n      \"price_krw\": 100000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L012\"],\n        \"price\": [\"L018\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 15년\",\n      \"price_krw\": 330000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L012\"],\n        \"price\": [\"L020\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 18년\",\n      \"price_krw\": 28500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L013\"],\n        \"price\": [\"L017\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 18년\",\n      \"price_krw\": 160000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L013\"],\n        \"price\": [\"L019\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌리벳 18년\",\n      \"price_krw\": 550000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L013\"],\n        \"price\": [\"L021\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 12년\",\n      \"price_krw\": 14500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L022\"],\n        \"price\": [\"L028\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 12년\",\n      \"price_krw\": 85000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L022\"],\n        \"price\": [\"L031\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 12년\",\n      \"price_krw\": 270000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L022\"],\n        \"price\": [\"L034\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 15년\",\n      \"price_krw\": 17500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L023\"],\n        \"price\": [\"L029\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 15년\",\n      \"price_krw\": 100000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L023\"],\n        \"price\": [\"L032\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 15년\",\n      \"price_krw\": 330000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L023\"],\n        \"price\": [\"L035\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 18년\",\n      \"price_krw\": 28500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L024\"],\n        \"price\": [\"L030\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 18년\",\n      \"price_krw\": 160000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L024\"],\n        \"price\": [\"L033\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌피딕 18년\",\n      \"price_krw\": 550000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L024\"],\n        \"price\": [\"L036\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 12년 오리지널\",\n      \"price_krw\": 13500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L037\"],\n        \"price\": [\"L039\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 12년 오리지널\",\n      \"price_krw\": 75000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L037\"],\n        \"price\": [\"L040\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 12년 오리지널\",\n      \"price_krw\": 250000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L037\"],\n        \"price\": [\"L041\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 14년 퀸타루반\",\n      \"price_krw\": 17500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L042\"],\n        \"price\": [\"L044\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 14년 퀸타루반\",\n      \"price_krw\": 99000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L042\"],\n        \"price\": [\"L045\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 14년 퀸타루반\",\n      \"price_krw\": 350000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L042\"],\n        \"price\": [\"L046\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 16년 넥타도르\",\n      \"price_krw\": 19500,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L047\"],\n        \"price\": [\"L049\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 16년 넥타도르\",\n      \"price_krw\": 115000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L047\"],\n        \"price\": [\"L050\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 16년 넥타도르\",\n      \"price_krw\": 390000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L047\"],\n        \"price\": [\"L051\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 시그넷\",\n      \"price_krw\": 42000,\n      \"pour_ml\": null,\n      \"unit\": \"glass\",\n      \"source_lines\": {\n        \"name\": [\"L052\"],\n        \"price\": [\"L054\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 시그넷\",\n      \"price_krw\": 245000,\n      \"pour_ml\": 200,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L052\"],\n        \"price\": [\"L055\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    },\n    {\n      \"raw_name\": \"글렌모렌지 시그넷\",\n      \"price_krw\": 850000,\n      \"pour_ml\": null,\n      \"unit\": \"bottle\",\n      \"source_lines\": {\n        \"name\": [\"L052\"],\n        \"price\": [\"L056\"]\n      },\n      \"category\": \"whisky\",\n      \"subtype\": \"whisky\",\n      \"base\": null,\n      \"base_source\": null,\n      \"glass\": null\n    }\n  ]\n}",
+ "ocr_lines": [
+  {
+   "id": "L001",
+   "box": [
+    59,
+    0,
+    430,
+    24
+   ],
+   "text": "Single Malt Whisky"
+  },
+  {
+   "id": "L002",
+   "box": [
+    460,
+    0,
+    928,
+    21
+   ],
+   "text": "-바틀 구매시 사이드 메뉴중 두가지 서비스-"
+  },
+  {
+   "id": "L003",
+   "box": [
+    488,
+    70,
+    532,
+    86
+   ],
+   "text": "ABV"
+  },
+  {
+   "id": "L004",
+   "box": [
+    479,
+    116,
+    543,
+    132
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L005",
+   "box": [
+    603,
+    70,
+    659,
+    86
+   ],
+   "text": "Glass"
+  },
+  {
+   "id": "L006",
+   "box": [
+    609,
+    116,
+    654,
+    132
+   ],
+   "text": "14.5"
+  },
+  {
+   "id": "L007",
+   "box": [
+    732,
+    68,
+    800,
+    86
+   ],
+   "text": "200ml"
+  },
+  {
+   "id": "L008",
+   "box": [
+    741,
+    116,
+    788,
+    132
+   ],
+   "text": "85.0"
+  },
+  {
+   "id": "L009",
+   "box": [
+    874,
+    116,
+    924,
+    132
+   ],
+   "text": "270-"
+  },
+  {
+   "id": "L010",
+   "box": [
+    869,
+    70,
+    932,
+    86
+   ],
+   "text": "Bottle"
+  },
+  {
+   "id": "L011",
+   "box": [
+    60,
+    114,
+    229,
+    138
+   ],
+   "text": "글렌리벳 12년"
+  },
+  {
+   "id": "L012",
+   "box": [
+    60,
+    186,
+    229,
+    209
+   ],
+   "text": "글렌리벳 15년"
+  },
+  {
+   "id": "L013",
+   "box": [
+    60,
+    269,
+    229,
+    292
+   ],
+   "text": "글렌리벳 18년"
+  },
+  {
+   "id": "L014",
+   "box": [
+    477,
+    271,
+    543,
+    288
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L015",
+   "box": [
+    479,
+    188,
+    544,
+    205
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L016",
+   "box": [
+    609,
+    188,
+    652,
+    205
+   ],
+   "text": "17.5"
+  },
+  {
+   "id": "L017",
+   "box": [
+    607,
+    271,
+    654,
+    288
+   ],
+   "text": "28.5"
+  },
+  {
+   "id": "L018",
+   "box": [
+    736,
+    188,
+    793,
+    205
+   ],
+   "text": "100.0"
+  },
+  {
+   "id": "L019",
+   "box": [
+    736,
+    271,
+    793,
+    288
+   ],
+   "text": "160.0"
+  },
+  {
+   "id": "L020",
+   "box": [
+    874,
+    188,
+    924,
+    205
+   ],
+   "text": "330-"
+  },
+  {
+   "id": "L021",
+   "box": [
+    874,
+    271,
+    924,
+    288
+   ],
+   "text": "550-"
+  },
+  {
+   "id": "L022",
+   "box": [
+    60,
+    394,
+    229,
+    418
+   ],
+   "text": "글렌피딕 12년"
+  },
+  {
+   "id": "L023",
+   "box": [
+    60,
+    472,
+    229,
+    497
+   ],
+   "text": "글렌피딕 15년"
+  },
+  {
+   "id": "L024",
+   "box": [
+    60,
+    552,
+    229,
+    575
+   ],
+   "text": "글렌피딕 18년"
+  },
+  {
+   "id": "L025",
+   "box": [
+    479,
+    475,
+    543,
+    492
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L026",
+   "box": [
+    479,
+    554,
+    543,
+    570
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L027",
+   "box": [
+    479,
+    396,
+    544,
+    412
+   ],
+   "text": "40.0%"
+  },
+  {
+   "id": "L028",
+   "box": [
+    609,
+    396,
+    652,
+    412
+   ],
+   "text": "14.5"
+  },
+  {
+   "id": "L029",
+   "box": [
+    609,
+    475,
+    652,
+    492
+   ],
+   "text": "17.5"
+  },
+  {
+   "id": "L030",
+   "box": [
+    607,
+    554,
+    654,
+    570
+   ],
+   "text": "28.5"
+  },
+  {
+   "id": "L031",
+   "box": [
+    741,
+    396,
+    788,
+    412
+   ],
+   "text": "85.0"
+  },
+  {
+   "id": "L032",
+   "box": [
+    736,
+    475,
+    793,
+    492
+   ],
+   "text": "100.0"
+  },
+  {
+   "id": "L033",
+   "box": [
+    736,
+    554,
+    793,
+    570
+   ],
+   "text": "160.0"
+  },
+  {
+   "id": "L034",
+   "box": [
+    874,
+    396,
+    924,
+    412
+   ],
+   "text": "270-"
+  },
+  {
+   "id": "L035",
+   "box": [
+    874,
+    475,
+    924,
+    492
+   ],
+   "text": "330-"
+  },
+  {
+   "id": "L036",
+   "box": [
+    874,
+    554,
+    924,
+    570
+   ],
+   "text": "550-"
+  },
+  {
+   "id": "L037",
+   "box": [
+    60,
+    658,
+    371,
+    682
+   ],
+   "text": "글렌모렌지 12년 오리지널"
+  },
+  {
+   "id": "L038",
+   "box": [
+    477,
+    660,
+    543,
+    677
+   ],
+   "text": "46.0%"
+  },
+  {
+   "id": "L039",
+   "box": [
+    609,
+    660,
+    650,
+    677
+   ],
+   "text": "13.5"
+  },
+  {
+   "id": "L040",
+   "box": [
+    741,
+    660,
+    788,
+    677
+   ],
+   "text": "75.0"
+  },
+  {
+   "id": "L041",
+   "box": [
+    874,
+    661,
+    924,
+    677
+   ],
+   "text": "250-"
+  },
+  {
+   "id": "L042",
+   "box": [
+    60,
+    738,
+    372,
+    760
+   ],
+   "text": "글렌모렌지 14년 퀸타루반"
+  },
+  {
+   "id": "L043",
+   "box": [
+    477,
+    739,
+    544,
+    756
+   ],
+   "text": "46.0%"
+  },
+  {
+   "id": "L044",
+   "box": [
+    609,
+    739,
+    652,
+    756
+   ],
+   "text": "17.5"
+  },
+  {
+   "id": "L045",
+   "box": [
+    741,
+    739,
+    788,
+    756
+   ],
+   "text": "99.0"
+  },
+  {
+   "id": "L046",
+   "box": [
+    874,
+    739,
+    924,
+    756
+   ],
+   "text": "350-"
+  },
+  {
+   "id": "L047",
+   "box": [
+    60,
+    818,
+    372,
+    841
+   ],
+   "text": "글렌모렌지 16년 넥타도르"
+  },
+  {
+   "id": "L048",
+   "box": [
+    477,
+    820,
+    544,
+    836
+   ],
+   "text": "46.0%"
+  },
+  {
+   "id": "L049",
+   "box": [
+    609,
+    820,
+    652,
+    836
+   ],
+   "text": "19.5"
+  },
+  {
+   "id": "L050",
+   "box": [
+    739,
+    820,
+    791,
+    836
+   ],
+   "text": "115.0"
+  },
+  {
+   "id": "L051",
+   "box": [
+    874,
+    820,
+    924,
+    836
+   ],
+   "text": "390-"
+  },
+  {
+   "id": "L052",
+   "box": [
+    60,
+    899,
+    286,
+    922
+   ],
+   "text": "글렌모렌지 시그넷"
+  },
+  {
+   "id": "L053",
+   "box": [
+    477,
+    901,
+    544,
+    918
+   ],
+   "text": "46.0%"
+  },
+  {
+   "id": "L054",
+   "box": [
+    607,
+    901,
+    656,
+    918
+   ],
+   "text": "42.0"
+  },
+  {
+   "id": "L055",
+   "box": [
+    733,
+    901,
+    794,
+    918
+   ],
+   "text": "245.0"
+  },
+  {
+   "id": "L056",
+   "box": [
+    874,
+    902,
+    924,
+    918
+   ],
+   "text": "850-"
+  }
+ ]
+}
