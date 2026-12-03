@@ -80,6 +80,33 @@ class CustomerP18PolicyTest {
     @Test fun unknownHoursAreNotReportedAsClosed() {
         val time=ZonedDateTime.of(2026,11,3,14,0,0,0,
             ZoneId.of("Asia/Seoul"))
-        assertEquals("영업시간 정보 없음",p18BusinessStatus(emptyList(),null,time).text)
+        val hours = listOf(BarWeeklyHoursDto(3, false, "18:00", "23:00"))
+        val status = p18BusinessStatus(hours, null, time)
+        assertEquals("영업시간 정보 없음", status.text)
+        assertNull(status.next)
+    }
+
+    @Test fun nextOpeningUsesSeoulTimeAndKeepsTheOpenStatusAtTheBoundary() {
+        val hours = listOf(
+            BarWeeklyHoursDto(3, false, "18:00", "23:00"),
+            BarWeeklyHoursDto(4, false, "18:00", "01:00"),
+        )
+        fun status(utc: String) = p18BusinessStatus(hours, null, ZonedDateTime.parse(utc))
+        assertEquals("오늘 18:00 오픈", status("2026-12-02T08:59Z").next)
+        assertEquals("영업 중", status("2026-12-02T09:00Z").text)
+        val afterClosing = status("2026-12-02T14:00Z")
+        assertEquals("영업 종료", afterClosing.text)
+        assertEquals("내일 18:00 오픈", afterClosing.next)
+    }
+
+    @Test fun nextOpeningSkipsLongClosuresAndUsesCustomHours() {
+        val hours = listOf(BarWeeklyHoursDto(5, false, "19:00", "02:00"))
+        val at = ZonedDateTime.parse("2026-12-04T16:00+09:00[Asia/Seoul]")
+        val vacation = BarOperatingExceptionDto("vacation", "2026-12-04", "2026-12-17")
+        val custom = BarOperatingExceptionDto("custom_hours", "2026-12-04", "2026-12-04", "17:00", "21:00")
+        assertEquals("임시 휴무", p18BusinessStatus(hours, vacation, at).text)
+        assertEquals("12월 18일 19:00 오픈", p18BusinessStatus(hours, vacation, at).next)
+        assertEquals("오늘 17:00 오픈", p18BusinessStatus(hours, custom, at).next)
+        assertNull(p18BusinessStatus(emptyList(), vacation, at).next)
     }
 }

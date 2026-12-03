@@ -1,14 +1,13 @@
 package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.hasText
+import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.ui.auth.AccountScreen
 import com.zerotoone.bottlemap.ui.auth.AuthUiState
-import com.zerotoone.bottlemap.ui.auth.UserPrivacySettings
 import com.zerotoone.bottlemap.ui.customer.CustomerP18Results
 import com.zerotoone.bottlemap.ui.customer.P18SearchViewModel
 import com.zerotoone.bottlemap.data.CustomerDiscoverySource
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -45,38 +45,35 @@ class OwnerUxConsistencyComposeTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun welcomeRequiresAgeButNotOptionalUsageForEveryEntry() {
-        val settings=UserPrivacySettings.get(compose.activity)
-        val previous=settings.usageEnabled.value
-        try {
-            settings.setUsageEnabled(false)
-            val calls=mutableListOf<String>()
-            compose.setContent { MaterialTheme {
-                WelcomeScreen({calls+="guest"},{calls+="google"},{calls+="owner"})
-            } }
-            for(tag in listOf("welcome-google","welcome-guest","welcome-owner"))
-                compose.onNodeWithTag(tag).assertIsNotEnabled()
-            compose.onNodeWithTag("welcome-usage-consent").performClick()
-            compose.onNodeWithTag("welcome-google").assertIsNotEnabled()
-            compose.onNodeWithTag("welcome-usage-consent").performClick()
-            compose.onNodeWithTag("welcome-age-confirmation").performClick()
-            for(tag in listOf("welcome-google","welcome-guest","welcome-owner"))
-                compose.onNodeWithTag(tag).assertIsEnabled().performClick()
-            compose.runOnIdle {assertEquals(listOf("google","guest","owner"),calls);assertEquals(false,settings.usageEnabled.value)}
-            compose.onNodeWithTag("welcome-age-confirmation").performClick()
-            compose.onNodeWithTag("welcome-guest").assertIsNotEnabled()
-            compose.onNodeWithTag("welcome-privacy").assertExists()
-        } finally {settings.setUsageEnabled(previous)}
+        val confirmed = mutableStateOf(false)
+        val calls = mutableListOf<String>()
+        compose.setContent { MaterialTheme {
+            WelcomeScreen({ calls += "guest" }, { calls += "google" }, { calls += "owner" },
+                ageConfirmed = confirmed.value,
+                onAgeConfirmed = { usage -> assertEquals(false, usage); confirmed.value = true; true },
+                onCloseApp = {})
+        } }
+        val entryTags = listOf("welcome-google", "welcome-guest", "welcome-owner")
+        entryTags.forEach { compose.onNodeWithTag(it).assertDoesNotExist() }
+        compose.onNodeWithTag("first-launch-privacy").assertIsDisplayed()
+        compose.onNodeWithTag("welcome-usage-consent").assertDoesNotExist()
+        compose.onNodeWithTag("welcome-age-confirmation").performClick()
+        entryTags.forEach { compose.onNodeWithTag(it).assertIsEnabled().performClick() }
+        compose.runOnIdle { assertEquals(listOf("google", "guest", "owner"), calls) }
+        compose.onNodeWithTag("welcome-privacy").assertExists()
     }
 
     @Test fun guestAccountHasPolicyAndQualityControlInApprovedOrder() {
         compose.setContent { MaterialTheme {
             AccountScreen(AuthUiState.Guest,{},{},{},{})
         } }
-        val titles=listOf("공지사항","문제 신고하기","개인정보처리방침","사용 기록 보내기")
+        val titles = listOf("공지사항", "문제 신고하기", "개인정보처리방침") +
+            if (BuildConfig.FIREBASE_ENABLED) listOf("사용 기록 보내기") else emptyList()
         val tops=titles.map {compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top}
         for(i in 1 until tops.size) org.junit.Assert.assertTrue(tops[i]>tops[i-1])
         compose.onNodeWithText("로그아웃").assertDoesNotExist()
-        compose.onNodeWithTag("account-usage-consent").assertExists()
+        if (BuildConfig.FIREBASE_ENABLED) compose.onNodeWithTag("account-usage-consent").assertExists()
+        else compose.onNodeWithTag("account-usage-consent").assertDoesNotExist()
     }
 
     @Test fun selectedWhiskyResultsKeepEditableSearchAboveScrolledRows() {
@@ -115,7 +112,9 @@ class OwnerUxConsistencyComposeTest {
     }
 
     @Test fun welcomePinAndHeadlineMatchTheApprovedHtmlStack() {
-        compose.setContent { MaterialTheme { WelcomeScreen({}, {}, {}) } }
+        compose.setContent { MaterialTheme {
+            WelcomeScreen({}, {}, {}, ageConfirmed = true, onAgeConfirmed = { true }, onCloseApp = {})
+        } }
         val root=compose.onNodeWithTag("welcome-screen").getUnclippedBoundsInRoot()
         val pin=compose.onNodeWithTag("welcome-pin").getUnclippedBoundsInRoot()
         val headline=compose.onNodeWithTag("welcome-headline").getUnclippedBoundsInRoot()

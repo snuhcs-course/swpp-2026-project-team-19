@@ -78,7 +78,9 @@ class UxV18ScreenshotTest {
     }
 
     @Test fun firstLaunchAndTabs() {
-        capture("auth-welcome", 390, 744) { WelcomeScreen({}, {}, {}) }
+        capture("auth-welcome", 390, 744) {
+            WelcomeScreen({}, {}, {}, ageConfirmed = true, onAgeConfirmed = { true }, onCloseApp = {})
+        }
         capture("auth-login-fail", 390, 744) { LoginErrorScreen("Google 로그인에 실패했어요.", {}, {}, {}) }
         capture("auth-session-expired", 390, 744) { LoginErrorScreen("로그인이 만료됐어요.", {}, {}, {}) }
         capture("tabs-search", 390, 200) {

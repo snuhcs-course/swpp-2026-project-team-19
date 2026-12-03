@@ -34,11 +34,8 @@ import com.zerotoone.bottlemap.ui.common.BmLineIconId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +48,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.ui.common.UxColor
 import com.zerotoone.bottlemap.ui.common.UxMainButton
 import com.zerotoone.bottlemap.ui.common.UxSecondaryButton
@@ -87,27 +87,31 @@ class SharedPrefsFirstLaunchStore(context: Context) : FirstLaunchStore {
     }
 }
 
-/** Approved Welcome HTML: original pin, headline, actions, owner link, aligned checks, policy. */
 @Composable
 fun WelcomeScreen(
     onBrowseAsGuest: () -> Unit,
     onGoogle: () -> Unit,
     onOwner: () -> Unit,
+    ageConfirmed: Boolean,
+    onAgeConfirmed: (sendUsageRecords: Boolean) -> Boolean,
+    onCloseApp: () -> Unit,
     busy: Boolean = false,
     inlineError: String? = null,
-    onAgeConfirmed: () -> Unit = {},
     onNotice: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
-    val privacy = remember(context) { UserPrivacySettings.get(context) }
-    val usageEnabled by privacy.usageEnabled.collectAsState()
-    var ageChecked by rememberSaveable { mutableStateOf(false) }
-    fun enter(action: () -> Unit) {
-        if (ageChecked && !busy) { onAgeConfirmed(); action() }
+    if (!ageConfirmed) {
+        Box(Modifier.fillMaxSize().background(UxColor.bg))
+        FirstLaunchConsentDialog(
+            canSendUsageRecords = BuildConfig.FIREBASE_ENABLED,
+            onConfirm = onAgeConfirmed,
+            onCloseApp = onCloseApp,
+            onOpenPolicy = { openPrivacyPolicy(context, onNotice) },
+        )
+        return
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(UxColor.bg).testTag("welcome-screen")) {
         val viewportHeight = maxHeight
-        val narrow = maxWidth < 350.dp
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().heightIn(min = viewportHeight)
             .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp),
@@ -123,33 +127,16 @@ fun WelcomeScreen(
                         style = uxText(BottleMapTextSize.display.value, 700, UxColor.text, 1.27f, serif = true, letterSpacing = (-0.9).sp),
                         modifier = Modifier.fillMaxWidth().testTag("welcome-headline"))
                 }
-                UxMainButton("Google로 계속", { enter(onGoogle) }, Modifier.testTag("welcome-google"), ageChecked && !busy)
-                UxSecondaryButton("로그인 없이 둘러보기", { enter(onBrowseAsGuest) }, Modifier.testTag("welcome-guest"), ageChecked && !busy)
+                UxMainButton("Google로 계속", onGoogle, Modifier.testTag("welcome-google"), enabled = !busy)
+                UxSecondaryButton("로그인 없이 둘러보기", onBrowseAsGuest, Modifier.testTag("welcome-guest"), enabled = !busy)
                 if (inlineError != null) InlineAlert(inlineError)
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
                     Text("사장님이신가요?", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted))
-                    Box(Modifier.heightIn(min = 48.dp).quietClick(ageChecked && !busy) { enter(onOwner) }
+                    Box(Modifier.heightIn(min = 48.dp).quietClick(enabled = !busy, onClick = onOwner)
                         .testTag("welcome-owner"), contentAlignment = Alignment.Center) {
                         Text("매장 등록하기", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold))
-                    }
-                }
-
-                Row(Modifier.fillMaxWidth().padding(top = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(if (narrow) 6.dp else 12.dp),
-                    verticalAlignment = Alignment.Top) {
-                    Box(Modifier.weight(1f)) {
-                        WelcomeCheck("만 19세 이상인가요?", ageChecked, { ageChecked = it },
-                            "welcome-age-confirmation", narrow)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        WelcomeCheck("사용 기록 보내기", usageEnabled, { privacy.setUsageEnabled(it) },
-                            "welcome-usage-consent", narrow)
-                        Text("사용 기록은 앱 개선에 사용해요.",
-                            style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted),
-                            modifier = Modifier.padding(start = 25.dp),
-                            textAlign = TextAlign.Start)
                     }
                 }
 
@@ -167,16 +154,65 @@ fun WelcomeScreen(
 }
 
 @Composable
-private fun WelcomeCheck(label: String, checked: Boolean, onChecked: (Boolean) -> Unit, tag: String, narrow: Boolean) {
-    Row(Modifier.heightIn(min = 44.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked)
-        .testTag(tag), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if(narrow) 6.dp else 7.dp)) {
+internal fun FirstLaunchConsentDialog(
+    canSendUsageRecords: Boolean,
+    onConfirm: (sendUsageRecords: Boolean) -> Boolean,
+    onCloseApp: () -> Unit,
+    onOpenPolicy: () -> Unit,
+) {
+    var usageChecked by rememberSaveable { mutableStateOf(false) }
+    var saveFailed by rememberSaveable { mutableStateOf(false) }
+    Dialog(onDismissRequest = onCloseApp, properties = DialogProperties(dismissOnClickOutside = false)) {
+        Column(
+            Modifier.fillMaxWidth().background(UxColor.surface, RoundedCornerShape(16.dp))
+                .verticalScroll(rememberScrollState()).padding(16.dp).testTag("first-launch-consent"),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("만 19세 이상만\n이용할 수 있어요",
+                style = uxText(19f, 700, UxColor.text, lineHeight = 1.25f))
+            Text("계속하려면 만 19세 이상인지 확인해 주세요.",
+                style = uxText(BottleMapTextSize.legacyBody14.value, 400, UxColor.muted))
+            if (canSendUsageRecords) {
+                Spacer(Modifier.fillMaxWidth().height(1.dp).background(UxColor.line))
+                Column {
+                    UsageConsentCheck(usageChecked) { usageChecked = it }
+                    Text("앱 개선을 위해 사용 기록, 오류·비정상 종료 기록, 기기·앱 정보를 Google Firebase에 보내요. 내 정보에서 언제든 끌 수 있어요.",
+                        style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted))
+                }
+            }
+            Box(Modifier.heightIn(min = 48.dp).quietClick(onClick = onOpenPolicy)
+                .testTag("first-launch-privacy"), contentAlignment = Alignment.CenterStart) {
+                Text("개인정보처리방침", style = uxText(BottleMapTextSize.legacyBody14.value, 500, UxColor.gold),
+                    textDecoration = TextDecoration.Underline)
+            }
+            if (saveFailed) InlineAlert("설정을 저장하지 못했어요. 다시 시도해 주세요.")
+            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .background(UxColor.gold, RoundedCornerShape(8.dp))
+                .quietClick { saveFailed = !onConfirm(canSendUsageRecords && usageChecked) }
+                .padding(horizontal = 12.dp, vertical = 8.dp).testTag("welcome-age-confirmation"),
+                contentAlignment = Alignment.Center) {
+                Text("만 19세 이상입니다", style = uxText(BottleMapTextSize.legacyBody14.value, 700, UxColor.goldOn))
+            }
+            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).quietClick(onClick = onCloseApp)
+                .testTag("welcome-close-app"), contentAlignment = Alignment.Center) {
+                Text("앱 닫기", style = uxText(BottleMapTextSize.legacyBody14.value, 500, UxColor.text))
+            }
+        }
+    }
+}
+
+@Composable
+private fun UsageConsentCheck(checked: Boolean, onChecked: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
+        .toggleable(checked, role = Role.Checkbox, onValueChange = onChecked)
+        .testTag("welcome-usage-consent"), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Box(Modifier.size(18.dp).background(if(checked) UxColor.gold else UxColor.surface, RoundedCornerShape(3.dp))
             .border(1.dp, if(checked) UxColor.gold else UxColor.outline, RoundedCornerShape(3.dp)),
             contentAlignment = Alignment.Center) {
             if(checked) BmLineIcon(BmLineIconId.CHECK,14.dp,UxColor.goldOn)
         }
-        Text(label, style = uxText(if(narrow) BottleMapTextSize.legacyCheckLabel11.value else BottleMapTextSize.legacyCheckLabel12.value, 500, UxColor.text))
+        Text("사용 기록 보내기 (선택)", style = uxText(BottleMapTextSize.legacyBody14.value, 700, UxColor.text))
     }
 }
 
