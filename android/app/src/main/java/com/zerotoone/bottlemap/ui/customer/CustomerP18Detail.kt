@@ -470,8 +470,7 @@ private fun P18StoreInfoTab(bar:BarDetailUiModel,open:P18BusinessStatus,dial:(St
         .testTag("customer-info-tab"),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
             var dragDistance by remember {mutableStateOf(0f)}
-            // Stage 5: no empty 185dp placeholder when the bar has no photo; the menu moves up.
-            if(photos.isNotEmpty()) Box(Modifier.fillMaxWidth().height(185.dp)
+            Box(Modifier.fillMaxWidth().height(185.dp)
                 .clip(RoundedCornerShape(11.dp))
                 .background(P18Soft)
                 .pointerInput(photos.size) {
