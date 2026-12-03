@@ -90,6 +90,21 @@ class TelemetryViewModelTest {
         assertEquals(listOf(TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,SearchResult.NO_BAR,false),
             TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME,SearchResult.FOUND,false)),fake.events)
     }
+    @Test fun resultsScreenOpensBarNameBarsWithoutEndingTheWhiskyEpisode() {
+        var now = 0L
+        val journey = DiscoveryJourney { now }
+        val vm = P18SearchViewModel(object: CustomerDiscoverySource {
+            override suspend fun popularProducts(limit:Int):PopularProductsResponseDto = error("unused")
+            override suspend fun searchProduct(query:String?,productId:String?,source:String):SearchBarsResponseDto = error("unused")
+        }, FakeTelemetry(), journey)
+        journey.searched(startedAt = 0); now = 40_000
+        vm.openingBar("input", barName = true)
+        assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.SEARCH, null), journey.detailOpened())
+        vm.openingBar("popular")
+        assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.POPULAR, null), journey.detailOpened())
+        now = 45_000; vm.openingBar("input")
+        assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.SEARCH, SearchTime.FROM_30_TO_60), journey.detailOpened())
+    }
     @Test fun locationlessCarouselUsesMapAndLocatedCarouselUsesNearby() {
         val journey = DiscoveryJourney()
         val vm = P18ExploreViewModel(journey = journey)

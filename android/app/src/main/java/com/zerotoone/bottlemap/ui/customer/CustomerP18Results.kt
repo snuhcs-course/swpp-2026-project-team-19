@@ -214,8 +214,12 @@ internal class P18SearchViewModel(
             if (result.matchType == "brand") SearchKind.BRAND else SearchKind.PRODUCT,
             found, journey.searched(searchStartedAt))
     }
-    fun openingBar(source: String) {
-        if (source == "popular") journey.openingPopular() else journey.openingSearchResult()
+    fun openingBar(source: String, barName: Boolean = false) {
+        when {
+            barName -> journey.openingBarNameResult()
+            source == "popular" -> journey.openingPopular()
+            else -> journey.openingSearchResult()
+        }
     }
     fun retry() { lastKey=null }
 }
@@ -494,7 +498,7 @@ internal fun CustomerP18Results(
     LaunchedEffect(exactBar?.barId,state) {
         if(state is P18SearchState.Ready && chosenId==null && !openedExactBar && exactBar!=null) {
             openedExactBar=true
-            viewModel.openingBar(source)
+            viewModel.openingBar(source, barName = true)
             onOpenBar(exactBar.barId,null)
         }
     }
@@ -585,7 +589,7 @@ internal fun CustomerP18Results(
                     if(barMatches.isNotEmpty()) {
                         if(choices.isNotEmpty()) item { P18SearchSectionTitle("매장",barMatches.size) }
                         items(barMatches,key={"bar:"+it.barId}) { bar ->
-                            P18BarChoiceRow(bar) { viewModel.openingBar(source);onOpenBar(bar.barId,null) }
+                            P18BarChoiceRow(bar) { viewModel.openingBar(source, barName = true);onOpenBar(bar.barId,null) }
                         }
                         if(choices.isNotEmpty()) item { P18SearchSectionTitle("위스키",choices.size) }
                     }

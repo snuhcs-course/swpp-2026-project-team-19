@@ -166,29 +166,33 @@ enum class ScreenRoute(val template: String) {
 /**
  * Beta plan 4.2 search episode. A product or brand search opens an episode when none is open; later
  * searches join it. The first bar page opened from a search gets the time since the episode's first
- * search and ends the episode; bar pages opened from popular, map or nearby leave it open. 30 minutes
+ * search and ends the episode; bar pages opened from popular, map, nearby or a bar-name result leave
+ * it open (a bar-name search does not start an episode, so it does not end one either). 30 minutes
  * in the background also ends it. Ephemeral timings only; no query, ID or coordinates, never
  * persisted across process death.
  */
 class DiscoveryJourney(private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     private var source = DetailSource.SEARCH
+    private var endsEpisode = true
     private var episodeStartedAt: Long? = null
     private var backgroundedAt: Pair<Long, Long>? = null
 
     /** A completed product or brand search. Returns whether it starts a search episode. */
     fun searched(startedAt: Long = clock()): Boolean {
-        source = DetailSource.SEARCH
+        openingSearchResult()
         if (episodeStartedAt != null) return false
         episodeStartedAt = startedAt
         return true
     }
-    fun openingSearchResult() { source = DetailSource.SEARCH }
+    fun openingSearchResult() { source = DetailSource.SEARCH; endsEpisode = true }
+    /** A bar from the bar-name results of the main search: still `source = search`, but untimed. */
+    fun openingBarNameResult() { source = DetailSource.SEARCH; endsEpisode = false }
     fun openingPopular() { source = DetailSource.POPULAR }
     fun fromMap(nearby: Boolean = false) {
         source = if (nearby) DetailSource.NEARBY else DetailSource.MAP
     }
     fun detailOpened(): TelemetryEvent.BarDetailOpened {
-        val startedAt = episodeStartedAt.takeIf { source == DetailSource.SEARCH }
+        val startedAt = episodeStartedAt.takeIf { source == DetailSource.SEARCH && endsEpisode }
         if (startedAt != null) episodeStartedAt = null
         return TelemetryEvent.BarDetailOpened(source,
             startedAt?.let { SearchTime.fromMillis((clock() - it).coerceAtLeast(0)) })

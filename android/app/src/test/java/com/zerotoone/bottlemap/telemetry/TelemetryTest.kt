@@ -68,6 +68,20 @@ class TelemetryTest {
         assertTrue(journey.searched(startedAt = 80_000))
         now = 85_000; assertEquals(SearchTime.UNDER_30, journey.detailOpened().secondsSinceSearch)
     }
+    @Test fun barFromABarNameResultNeitherEndsTheEpisodeNorCarriesItsTime() {
+        var now = 0L
+        val journey = DiscoveryJourney { now }
+        assertTrue(journey.searched(startedAt = 0))
+        now = 40_000; journey.openingBarNameResult()
+        assertEquals(TelemetryEvent.BarDetailOpened(DetailSource.SEARCH, null), journey.detailOpened())
+        // The whisky search's episode is still open, so its first bar is timed from the first search.
+        now = 70_000; journey.openingSearchResult()
+        assertEquals(SearchTime.FROM_60_TO_180, journey.detailOpened().secondsSinceSearch)
+        // A later whisky search after a bar-name bar is timed again.
+        assertTrue(journey.searched(startedAt = 80_000)); journey.openingBarNameResult(); journey.detailOpened()
+        assertFalse(journey.searched(startedAt = 90_000))
+        now = 100_000; assertEquals(SearchTime.UNDER_30, journey.detailOpened().secondsSinceSearch)
+    }
     @Test fun thirtyMinutesInTheBackgroundEndTheEpisodeAndSleepCountsTowardItsTime() {
         var now = 0L
         val journey = DiscoveryJourney { now }
