@@ -580,8 +580,8 @@ internal fun P18FoodBoard(items:List<BarMenuItemUiModel>,now:ZonedDateTime) {
                 if(!single) item.options.forEach { option ->
                     Box(Modifier.padding(start=12.dp)) {
                         P18BoardLine {
+                            // A long option label wraps: two options can differ only at the end.
                             Text(p18BoardOptionLabel(option),color=P18Muted,fontSize=12.sp,
-                                maxLines=1,overflow=TextOverflow.Ellipsis,
                                 modifier=Modifier.weight(1f,fill=false).background(P18Surface)
                                     .padding(end=6.dp))
                             P18BoardPrice(option,now,text)
