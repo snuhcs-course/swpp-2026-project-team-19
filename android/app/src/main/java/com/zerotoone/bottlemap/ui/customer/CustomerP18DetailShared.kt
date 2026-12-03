@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.ui.customer
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.zerotoone.bottlemap.ui.common.KoreanWordWrap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -246,7 +247,7 @@ internal fun P18OwnerParityMenuRow(
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text(item.menuDisplayName,modifier=Modifier.weight(1f,fill=false),
+                    Text(item.menuDisplayName,style=KoreanWordWrap,modifier=Modifier.weight(1f,fill=false),
                         color=primary,fontSize=BottleMapTextSize.legacyCardTitle12,fontWeight=FontWeight.Bold,
                         maxLines=2,overflow=TextOverflow.Ellipsis)
                     if(item.soldOut) P18SoldOutBadge()

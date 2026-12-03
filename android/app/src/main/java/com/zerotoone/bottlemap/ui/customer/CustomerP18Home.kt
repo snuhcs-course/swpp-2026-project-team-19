@@ -2,6 +2,7 @@
 package com.zerotoone.bottlemap.ui.customer
 
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
+import com.zerotoone.bottlemap.ui.common.KoreanWordWrap
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
@@ -284,7 +285,7 @@ internal fun CustomerP18Home(
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                     // Stage 5 (revisits #246): two lines, so "셰리 오크" or "21년" at the end
                                     // of a name is not cut off; the exact bottle comes first.
-                                    Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
+                                    Text(product.displayName,style=KoreanWordWrap,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
                                         lineHeight=BottleMapTypeScale.cardTitleLineHeight,fontWeight=FontWeight.SemiBold,
                                         textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
                                     Text("매장 ${product.barCount}곳",color=P18Muted,

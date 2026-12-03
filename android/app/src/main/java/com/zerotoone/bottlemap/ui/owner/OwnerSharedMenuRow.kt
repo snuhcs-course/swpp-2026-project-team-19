@@ -1,6 +1,7 @@
 package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.foundation.Canvas
+import com.zerotoone.bottlemap.ui.common.KoreanWordWrap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -137,7 +138,7 @@ internal fun OwnerMenuFlatRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 // #247: the full name, the same as the customer menu (brand kept).
                 val display = item.displayNameOverride ?: product?.displayName ?: "상품 정보 없음"
-                Text(display, modifier = Modifier.weight(1f, fill = false)
+                Text(display, style = KoreanWordWrap, modifier = Modifier.weight(1f, fill = false)
                     .testTag("owner-menu-row-name"),
                     color = primary, fontSize = BottleMapTextSize.legacyCardTitle12, fontWeight = FontWeight.Bold,
                     lineHeight = BottleMapTypeScale.cardTitleLineHeight,

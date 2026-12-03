@@ -755,7 +755,7 @@ internal fun OwnerManualMenuScreen(
                         Text(
                             if (activePhotoImport)
                                 "사진 등록 중 · 편집 불가"
-                            else "메뉴를 누르면 수정, 상태를 누르면 품절 전환",
+                            else "상태를 누르면 품절 전환",
                             color = if (activePhotoImport) V4Color.primary else V4Color.sub,
                             fontSize = BottleMapTextSize.legacyMeta11,
                             textAlign = TextAlign.End,
