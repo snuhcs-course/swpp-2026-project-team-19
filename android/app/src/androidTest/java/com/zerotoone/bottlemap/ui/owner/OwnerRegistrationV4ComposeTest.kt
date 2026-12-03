@@ -367,6 +367,39 @@ class OwnerRegistrationV4ComposeTest {
         compose.runOnIdle { org.junit.Assert.assertTrue(triggered.value) }
     }
 
+    @Test fun submittedLinkedContactReflectsPublicationConsent() {
+        val application = MockOwnerApplication(
+            applicationId = "linked-contact-application",
+            kind = MockApplicationKind.NEW_BAR,
+            status = MockApplicationStatus.PENDING,
+            proposedBarName = "테스트 매장",
+            contactPhone = "01012345678",
+            contactPhonePublic = true,
+        )
+        val snapshot = MockOwnerSnapshot(applications = listOf(application))
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(snapshot))
+        val vm = OwnerMockViewModel(repo)
+        compose.setContent {
+            MaterialTheme {
+                OwnerOnboardingScreen(vm, onBack = {}, onManagerPreview = {})
+            }
+        }
+
+        compose.onNodeWithText("신청 내용 보기").performScrollTo().performClick()
+        compose.onNodeWithText("신청한 내용").assertExists()
+        compose.onNodeWithText("010-1234-5678").assertExists()
+        compose.onNodeWithText("전화번호").assertDoesNotExist()
+        compose.onNodeWithText("운영팀 연락 · 손님에게도 공개").assertExists()
+
+        compose.runOnIdle {
+            repo.replaceFromBackend(snapshot.copy(applications = listOf(
+                application.copy(contactPhonePublic = false),
+            )))
+        }
+        compose.onNodeWithText("운영팀 연락용").assertExists()
+        compose.onNodeWithText("운영팀 연락 · 손님에게도 공개").assertDoesNotExist()
+    }
+
     @Test fun concurrentApplicationConflictOpensTheServerIdentifiedExistingApplication() {
         val draft = MockRegistrationDraft(
             businessNumberDigits="1234567891", representativeName="김민준", openingDateIso="2019-05-14",

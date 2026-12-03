@@ -321,6 +321,7 @@ class LiveOwnerScreenRepository(
         businessNumberDigits = app.businessRegistrationNumber,
         openingDateIso = app.openingDate,
         contactPhone = app.contactPhone,
+        contactPhonePublic = app.contactPhonePublic == true,
         phonePublic = app.proposedBar?.phonePublic ?:
             (app.applicantNote?.startsWith(com.zerotoone.bottlemap.ui.owner.EXISTING_PRIVATE_PHONE_NOTE) != true),
         storePhone = app.proposedBar?.phone ?: com.zerotoone.bottlemap.ui.owner.existingBarPhoneFromNote(app.applicantNote),

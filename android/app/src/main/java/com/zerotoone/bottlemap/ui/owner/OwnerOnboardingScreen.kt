@@ -1175,7 +1175,10 @@ fun OwnerOnboardingScreen(
                                     menuPhotoCount=application.registrationPhotos.count {
                                         it.kind==MockPhotoKind.MENU_CAPTURE
                                     },
-                                    contact=formatOwnerPhone(application.contactPhone.orEmpty())
+                                    contact=formatOwnerPhone(application.contactPhone.orEmpty()),
+                                    contactFallbackPublic=application.kind==MockApplicationKind.NEW_BAR &&
+                                        application.storePhone.isNullOrBlank() &&
+                                        !application.contactPhone.isNullOrBlank() && application.contactPhonePublic,
                                 ),
                                 readOnly=true,onEdit={}
                             )

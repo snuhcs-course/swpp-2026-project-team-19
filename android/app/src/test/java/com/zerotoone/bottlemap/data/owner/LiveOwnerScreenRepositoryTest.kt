@@ -324,6 +324,10 @@ class LiveOwnerScreenRepositoryTest {
                 assertEquals(businessPhone,proposedBar["phone"])
                 assertEquals(public,proposedBar["phonePublic"])
                 assertEquals(linked && public,body["contactPhonePublic"])
+                val savedApplication = repo.snapshot().applications.single()
+                assertEquals(number,savedApplication.contactPhone)
+                assertEquals(businessPhone,savedApplication.storePhone)
+                assertEquals(linked && public,savedApplication.contactPhonePublic)
             }
         } finally {
             file.delete()
