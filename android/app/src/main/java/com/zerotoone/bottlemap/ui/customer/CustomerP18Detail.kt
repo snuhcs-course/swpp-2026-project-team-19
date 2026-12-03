@@ -357,7 +357,8 @@ internal fun CustomerP18BarDetail(
         P18DetailTabs(menuCount=bar.items.size,infoSelected=infoTab) { infoTab=it }
         if(infoTab) P18StoreInfoTab(bar,open)
         else Column(Modifier.fillMaxSize().verticalScroll(scroll)
-            .padding(start=16.dp,end=16.dp,top=12.dp,bottom=24.dp)
+            // Audit P1: keep the last menu row clear of the scroll-to-top button (18dp + 48dp + gap).
+            .padding(start=16.dp,end=16.dp,top=12.dp,bottom=84.dp)
             .testTag("customer-menu-tab"),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             P18MenuTypeChips(p18TabCounts(bar.items),menuTab) { menuTab=it }
