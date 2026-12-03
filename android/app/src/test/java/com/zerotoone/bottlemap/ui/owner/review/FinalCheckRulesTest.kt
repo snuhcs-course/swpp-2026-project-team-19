@@ -94,12 +94,56 @@ class FinalCheckRulesTest {
         assertEquals(1, FinalCheckRules.markCount(pages, FinalCheckMark.EDITED))
     }
 
-    @Test fun otherMenuOptionsKeepTheirOwnNames() {
+    @Test fun otherMenuOptionsAreNamedAsTheyArePublished() {
+        // A sized serving is published without its label and customers read its size; a label
+        // stays only on a serving without a size (ownerFinalReviewOptions, servingDisplayLabel).
         val line = pages(other("wine", options = listOf(
             ReviewOption(0.0, 60000.0, bottle = true, label = "Bottle"),
             ReviewOption(150.0, 15000.0, label = " Large ")))).single().others.single().second.single()
+        val labelled = pages(other("pasta").copy(primaryOptionLabel = " 하프 ")).single().others.single().second.single()
 
-        assertEquals(listOf("" to 9000.0, "Bottle" to 60000.0, "Large" to 15000.0), line.prices)
+        assertEquals(listOf("" to 9000.0, "Bottle" to 60000.0, "150ml" to 15000.0), line.prices)
+        assertEquals(listOf("하프" to 9000.0), labelled.prices)
+    }
+
+    @Test fun aPhotoWithNothingToPublishHasNoBoardAndTheOthersKeepTheirPhotoNumber() {
+        val pages = pages(whisky("a"), whisky("gone", photo = 2).copy(excluded = true), whisky("c", photo = 3))
+
+        assertEquals(listOf(1, 3), pages.map { it.photoIndex })
+    }
+
+    @Test fun servingsTheMenuHasAndThePhotoDoesNotUpdateStayOnTheItem() {
+        fun saved(key: String, ml: Int?, price: Int, bottle: Boolean = false) =
+            ReviewPriceCandidate(servingKey = key, volumeMl = ml, bottle = bottle, priceKrw = price, existing = true)
+        val linked = whisky("a").copy(existingServingPricesByProductId = mapOf(
+            "product-a" to listOf(saved("ml:30", 30, 12000), saved("ml:60", 60, 22000), saved("bottle", null, 150000, true)),
+            "product-other" to listOf(saved("ml:15", 15, 5000))))
+        val unlinked = other("b", line = 2).copy(priceCandidates = listOf(
+            ReviewPriceCandidate("ml:unspecified", priceKrw = 9000, sourceItemId = "b"),
+            ReviewPriceCandidate("ml:500", volumeMl = 500, priceKrw = 30000, existing = true)))
+
+        val page = pages(linked, unlinked).single()
+
+        assertEquals(listOf("30ml" to 12000.0, "60ml" to 22000.0, "Bottle" to 150000.0), page.whisky.single().prices)
+        assertEquals(listOf("" to 9000.0, "500ml" to 30000.0), page.others.single().second.single().prices)
+    }
+
+    @Test fun anItemThatIsNotChangedKeepsTheNameItHasOnTheMenu() {
+        fun saved(price: Int) = mapOf("product-a" to listOf(
+            ReviewPriceCandidate("ml:30", volumeMl = 30, priceKrw = price, existing = true)))
+        val names = mapOf("product-a" to "글렌피딕 12년")
+        fun name(item: ReviewItem) = pages(item).single().whisky.single().name
+
+        // same serving and price, the name only read differently: the menu keeps its name
+        assertEquals("글렌피딕 12년", name(whisky("a").copy(existingServingPricesByProductId = saved(12000),
+            existingMenuNameByProductId = names)))
+        // a serving the menu does not have is an update, and so is a name the owner wrote
+        assertEquals("a", name(whisky("a").copy(existingMenuNameByProductId = names, existingServingPricesByProductId =
+            mapOf("product-a" to listOf(ReviewPriceCandidate("ml:60", volumeMl = 60, priceKrw = 22000, existing = true))))))
+        assertEquals("글렌피딕 12", name(whisky("a").copy(name = "글렌피딕 12", existingServingPricesByProductId = saved(12000),
+            existingMenuNameByProductId = names)))
+        // an item that is not on the menu has only the name of the line
+        assertEquals("a", name(whisky("a").copy(existingMenuNameByProductId = names)))
     }
 
     @Test fun nonWhiskyLinesStandInTheSectionOfTheirCategory() {
@@ -129,6 +173,7 @@ class FinalCheckRulesTest {
 
         assertEquals(3, FinalCheckRules.menuCount(pages))
         val guinness = pages[0].others.first { it.first == FinalCheckSection.OTHER_DRINKS }.second.single()
+        assertEquals(listOf("glass", "bottle"), guinness.itemIds)  // a tap opens both cards
         assertEquals("glass" to listOf("" to 11000.0, "Bottle" to 60000.0), guinness.itemId to guinness.prices)
         assertEquals(listOf("w1"), pages[1].whisky.map { it.itemId })
         assertTrue(pages[1].others.isEmpty())

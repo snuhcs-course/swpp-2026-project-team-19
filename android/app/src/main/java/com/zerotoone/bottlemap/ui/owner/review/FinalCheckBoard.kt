@@ -62,8 +62,10 @@ enum class FinalCheckSection(val title: String) {
 }
 
 data class FinalCheckLine(
-    /** The card a tap goes to: the first line of the menu in menu order. */
+    /** The first line of the menu in menu order: where it stands and what it is called. */
     val itemId: String,
+    /** Every review line published as this item, in menu order: a tap opens all of their cards. */
+    val itemIds: List<String>,
     val name: String,
     val mark: FinalCheckMark?,
     /** Price by column for a whisky; for another menu, (option name or "", price) in order. */
@@ -91,12 +93,27 @@ object FinalCheckRules {
     fun servingColumn(option: ReviewOption): String =
         if (option.bottle) BOTTLE else numberText(option.volume) + "ml"
 
-    /** What a non-whisky option is called: its own label, else its size, else nothing. */
+    /**
+     * What a non-whisky option is called once published, as the customer screens write a serving
+     * (`servingDisplayLabel`): Bottle, else its size, else its own label, else nothing. A size
+     * wins over a label because a sized serving is published without one (ownerFinalReviewOptions).
+     */
     fun optionName(option: ReviewOption): String = when {
         option.bottle -> BOTTLE
-        !option.label.isNullOrBlank() -> option.label.trim()
         validVolume(option.volume) && !option.volumeFromDefault -> numberText(option.volume) + "ml"
-        else -> ""
+        else -> option.label?.trim().orEmpty()
+    }
+
+    /** The servings the bar's menu has now for this line's item: of its product, or of its name. */
+    private fun existingServings(x: ReviewItem): List<ReviewPriceCandidate> =
+        x.linkedProductId?.let { x.existingServingPricesByProductId[it].orEmpty() }
+            ?: x.priceCandidates.filter { it.existing }
+
+    private fun existingName(candidate: ReviewPriceCandidate, whisky: Boolean): String = when {
+        candidate.bottle -> BOTTLE
+        candidate.volumeMl != null -> "${candidate.volumeMl}ml"
+        whisky -> ""
+        else -> candidate.label?.trim().orEmpty()
     }
 
     private fun offerKey(bottle: Boolean, price: Int, volume: Int?) = Triple(bottle, price, if (bottle) null else volume)
@@ -169,10 +186,22 @@ object FinalCheckRules {
                 val isWhisky = lines.any { it.type == ReviewItemType.WHISKY }
                 val marks = lines.map(::mark)
                 val options = lines.flatMap { PhotoReviewRules.optionSummary(it).filter { o -> validPrice(o.price) } }
+                // Servings the menu has and no line of the photo updates stay on the item
+                // (ownerFinalReviewOptions keeps them in the request), so they are on the board.
+                val reviewed = options.associate { PhotoReviewRules.servingKey(it) to it.price.toInt() }
+                val existing = lines.flatMap(::existingServings).distinctBy { it.servingKey }
+                val kept = existing.filter { it.servingKey !in reviewed }
+                // API spec 3.14.4: an item whose servings and prices are all as they are on the
+                // menu is not changed, so it keeps its current name unless the owner wrote one.
+                val unchanged = existing.isNotEmpty() && lines.none { it.name.trim() != it.recognizedName.trim() } &&
+                    reviewed.all { (key, price) -> existing.any { it.servingKey == key && it.priceKrw == price } }
+                val currentName = first.linkedProductId?.let(first.existingMenuNameByProductId::get)
                 val line = FinalCheckLine(
-                    itemId = first.id, name = first.name,
+                    itemId = first.id, itemIds = lines.map { it.id },
+                    name = currentName?.takeIf { unchanged } ?: first.name,
                     mark = if (FinalCheckMark.EDITED in marks) FinalCheckMark.EDITED else marks.first(),
-                    prices = options.map { (if (isWhisky) servingColumn(it) else optionName(it)) to it.price }.distinct(),
+                    prices = (options.map { (if (isWhisky) servingColumn(it) else optionName(it)) to it.price } +
+                        kept.map { existingName(it, isWhisky) to it.priceKrw.toDouble() }).distinct(),
                 )
                 if (isWhisky) whisky += line
                 else {
@@ -212,7 +241,7 @@ internal fun FinalCheckLayer(
     publishing: Boolean,
     canPublish: Boolean,
     onBack: () -> Unit,
-    onEdit: (String) -> Unit,
+    onEdit: (List<String>) -> Unit,
     onPublish: () -> Unit,
 ) {
     val pages = FinalCheckRules.pages(state)
@@ -233,7 +262,9 @@ internal fun FinalCheckLayer(
             if (pages.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 val current = pages[pager.currentPage.coerceIn(0, pages.lastIndex)]
-                Text("메뉴판 ${current.photoIndex}번째 장 / ${pages.size}장", style = uxText(12f, 700),
+                // The photo's own number, then the place among the boards: a photo with no menu
+                // to publish has no board, so the two can differ.
+                Text("메뉴판 사진 ${current.photoIndex} · ${pager.currentPage + 1} / ${pages.size}", style = uxText(12f, 700),
                     modifier = Modifier.testTag("final-check-page"))
                 if (pages.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
                     pages.indices.forEach { index ->
@@ -266,7 +297,7 @@ internal fun FinalCheckLayer(
 }
 
 @Composable
-private fun FinalCheckBoard(page: FinalCheckPage, enabled: Boolean, onEdit: (String) -> Unit) {
+private fun FinalCheckBoard(page: FinalCheckPage, enabled: Boolean, onEdit: (List<String>) -> Unit) {
     Column(Modifier.fillMaxWidth()
         .background(UxColor.surface, RoundedCornerShape(12.dp))
         .border(1.dp, UxColor.line, RoundedCornerShape(12.dp))
@@ -336,11 +367,11 @@ private fun BoardTitle(title: String) {
 /** One menu: its name and mark at the left, its prices at the right. The whole line goes to its card. */
 @Composable
 private fun BoardRow(
-    line: FinalCheckLine, enabled: Boolean, onEdit: (String) -> Unit, prices: @Composable () -> Unit,
+    line: FinalCheckLine, enabled: Boolean, onEdit: (List<String>) -> Unit, prices: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .quietClick(enabled = enabled) { onEdit(line.itemId) }
+            .quietClick(enabled = enabled) { onEdit(line.itemIds) }
             .semantics { contentDescription = "${line.name} 고치기" }
             .testTag("final-check-line-${line.itemId}"),
             verticalAlignment = Alignment.CenterVertically) {

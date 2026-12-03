@@ -167,6 +167,8 @@ data class ReviewItem(
     val existingPriceByProductId: Map<String, Double> = emptyMap(),
     /** Every saved serving of each catalog product, not just the first OCR ml. */
     val existingServingPricesByProductId: Map<String, List<ReviewPriceCandidate>> = emptyMap(),
+    /** The name each catalog product has on the bar's menu now, for the products that are on it. */
+    val existingMenuNameByProductId: Map<String, String> = emptyMap(),
     /** When multiple OCR rows refer to one product, only the master card
      * is shown; child rows are submitted as reject, never silently published.
      */

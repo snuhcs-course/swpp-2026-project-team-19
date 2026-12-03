@@ -200,7 +200,7 @@ class UxV18ComposeTest {
         review(repo = repo)
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
         rule.onNodeWithTag("review-publish").performClick()
-        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 1번째 장", substring = true)
+        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1 · 1 / ", substring = true)
         rule.onNodeWithTag("final-check-legend").assertTextContains("자동 매칭", substring = true)
         rule.onNodeWithTag("review-publish-sheet-confirm").assertTextContains("게시하기", substring = true)
 

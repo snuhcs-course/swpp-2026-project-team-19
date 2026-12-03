@@ -138,6 +138,10 @@ private fun mapServerReviewItem(
             }
         }
     }
+    val catalogNames = snapshot.products.associate { it.productId to it.displayName }
+    val existingMenuNames = snapshot.menuItems.filter { it.barId == bar.barId && it.productId.isNotBlank() }
+        .mapNotNull { row -> (row.displayNameOverride ?: catalogNames[row.productId])?.let { row.productId to it } }
+        .toMap()
     val options = recognized.map { option ->
         val bottle = isBottle(option.extractedOptionLabel)
         ReviewOption(
@@ -209,6 +213,7 @@ private fun mapServerReviewItem(
         primaryOptionLabel = first?.label,
         existingPriceByProductId = existingPrices,
         existingServingPricesByProductId = existingServingPrices,
+        existingMenuNameByProductId = existingMenuNames,
         priceCandidates = unlinkedCandidates,
         options = options.drop(1),
         oldPrice = oldPrice,

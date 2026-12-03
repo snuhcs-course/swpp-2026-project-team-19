@@ -245,10 +245,10 @@ fun PhotoReviewScreen(
                         }
                     }
                 }
-                ReviewModalLayer(s, vm, publishing) { itemId ->
-                    // From the final check to the card of the tapped menu, opened for editing.
-                    vm.editFromFinalCheck(itemId)
-                    editTarget = itemId
+                ReviewModalLayer(s, vm, publishing) { itemIds ->
+                    // From the final check to the cards of the tapped menu, opened for editing.
+                    vm.editFromFinalCheck(itemIds)
+                    editTarget = itemIds.firstOrNull()
                 }
             }
         }
@@ -465,7 +465,7 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
 
 @Composable
 private fun ReviewModalLayer(
-    s: PhotoReviewState, vm: PhotoReviewViewModel, publishing: Boolean, onEdit: (String) -> Unit,
+    s: PhotoReviewState, vm: PhotoReviewViewModel, publishing: Boolean, onEdit: (List<String>) -> Unit,
 ) {
     val modal = s.modal ?: return
     when (modal.type) {

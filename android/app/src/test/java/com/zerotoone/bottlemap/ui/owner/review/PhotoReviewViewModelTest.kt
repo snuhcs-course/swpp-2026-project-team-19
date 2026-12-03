@@ -384,11 +384,30 @@ class PhotoReviewViewModelTest {
         vm.requestPublish()
         assertEquals(ReviewModalType.PUBLISH, vm.state.modal?.type)
 
-        vm.editFromFinalCheck(id)
+        vm.editFromFinalCheck(listOf(id))
 
         assertNull(vm.state.modal)
         assertTrue(vm.item(id).expanded)
         assertTrue(vm.state.show[vm.group(id)])
+    }
+
+    @Test fun aBoardLineOfSeveralReviewLinesOpensEveryOneOfThem() = runTest(dispatcher) {
+        val vm = vm(MockPhotoReviewScenario.READY)
+        val stats = PhotoReviewRules.stats(vm.state)
+        val ids = listOf(stats.ready.first().id, stats.other.first().id, "not-a-line")
+        vm.toggleGroup(ReviewGroup.READY)
+        vm.toggleGroup(ReviewGroup.OTHER)
+        vm.requestPublish()
+
+        vm.editFromFinalCheck(ids)
+
+        assertNull(vm.state.modal)
+        assertTrue(ids.take(2).all { vm.item(it).expanded })
+        assertTrue(vm.state.show[ReviewGroup.READY] && vm.state.show[ReviewGroup.OTHER])
+        // Nothing to open leaves the board as it is.
+        vm.requestPublish()
+        vm.editFromFinalCheck(listOf("not-a-line"))
+        assertEquals(ReviewModalType.PUBLISH, vm.state.modal?.type)
     }
 
     @Test fun publishOnlyWhenReadyAndShowsSuccessBeforeLeaving() = runTest(dispatcher) {

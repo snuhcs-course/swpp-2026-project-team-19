@@ -82,6 +82,17 @@ class LivePhotoReviewMappingTest {
             page.others.map { (section,lines) -> section to lines.map { it.itemId } })
     }
 
+    @Test fun aLineKnowsTheNameItsProductHasOnTheMenuNow() {
+        val named=fixture().copy(menuItems=listOf(MockBarMenuItem("row-1","bar-1","product-1",
+            listOf(MockMenuOption("saved-30",pourMl=30,priceKrw=15000)),displayNameOverride="우리집 위스키 12")))
+        val card=mapServerPhotoReview(response(item()),named).items.single()
+
+        assertEquals(mapOf("product-1" to "우리집 위스키 12"),card.existingMenuNameByProductId)
+        // Same serving and price as the menu: the final check shows the name the menu keeps.
+        assertEquals("우리집 위스키 12",FinalCheckRules.pages(mapServerPhotoReview(response(item()),named))
+            .single().whisky.single().name)
+    }
+
     @Test fun mapsRealExtractedIdsAndExistingPriceConflictWithoutDemoProducts() {
         val dto=item()
         val state=mapServerPhotoReview(response(dto),fixture())
