@@ -137,16 +137,16 @@ internal fun P18MenuTypeChips(
     }
 }
 
-/** List | back bar, for the two bottle tabs. */
+/** Shelf | list, for the two bottle tabs. */
 @Composable
 internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
     // Each half is drawn 40 x 36dp inside a 48 x 48dp node that takes the tap (DESIGN.md 4).
     Row {
-        listOf(false,true).forEach { shelf ->
+        listOf(true,false).forEach { shelf ->
             val on=shelf==shelfMode
             val tint=if(on)BottleMapColors.onPrimary else P18Text
-            val corner=if(shelf)RoundedCornerShape(topEnd=8.dp,bottomEnd=8.dp)
-                else RoundedCornerShape(topStart=8.dp,bottomStart=8.dp)
+            val corner=if(shelf)RoundedCornerShape(topStart=8.dp,bottomStart=8.dp)
+                else RoundedCornerShape(topEnd=8.dp,bottomEnd=8.dp)
             Box(Modifier.size(48.dp)
                 .clickable { onSelect(shelf) }
                 .semantics {
@@ -154,7 +154,7 @@ internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
                     role=Role.RadioButton; selected=on
                 }
                 .testTag(if(shelf)"customer-menu-mode-shelf" else "customer-menu-mode-list"),
-                contentAlignment=if(shelf)Alignment.CenterStart else Alignment.CenterEnd) {
+                contentAlignment=if(shelf)Alignment.CenterEnd else Alignment.CenterStart) {
                 Box(Modifier.size(width=40.dp,height=36.dp)
                     .background(if(on)P18Gold else Color.Transparent,corner)
                     .border(1.dp,if(on)P18Gold else P18Line,corner),

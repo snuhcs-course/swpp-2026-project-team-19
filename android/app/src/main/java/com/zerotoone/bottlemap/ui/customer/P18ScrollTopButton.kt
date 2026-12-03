@@ -28,12 +28,14 @@ import kotlinx.coroutines.launch
 internal fun P18ScrollTopButton(
     scroll: ScrollState,
     modifier: Modifier=Modifier,
+    emphasized: Boolean = false,
 ) {
     if(scroll.value<=0) return
     val scope=rememberCoroutineScope()
     Box(modifier.size(48.dp)
         .background(BottleMapColors.legacyScrollTopButtonBg,CircleShape)
-        .border(1.dp,BottleMapColors.scrollTopButtonBorder,CircleShape)
+        .border(if (emphasized) 2.dp else 1.dp,
+            if (emphasized) P18Gold else BottleMapColors.scrollTopButtonBorder, CircleShape)
         .clickable { scope.launch { scroll.animateScrollTo(0) } }
         .semantics { contentDescription="페이지 맨 위로 이동" }
         .testTag("customer-preview-scroll-top"),

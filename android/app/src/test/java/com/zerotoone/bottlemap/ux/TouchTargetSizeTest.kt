@@ -102,7 +102,7 @@ class TouchTargetSizeTest {
     }
 
     @Test fun welcome() {
-        rule.setContent { BottleMapTheme { WelcomeScreen({}, {}, {}) } }
+        rule.setContent { BottleMapTheme { WelcomeScreen({}, {}, {}, ageConfirmed = true, onAgeConfirmed = { true }, onCloseApp = {}) } }
         rule.waitForIdle()
         assertNoSmallTargets("welcome")
     }

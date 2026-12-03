@@ -283,11 +283,10 @@ internal fun CustomerP18Home(
                                 P18Bottle(product.displayName)
                                 Column(horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                    // Stage 5 (revisits #246): two lines, so "셰리 오크" or "21년" at the end
-                                    // of a name is not cut off; the exact bottle comes first.
-                                    Text(product.displayName,style=KoreanWordWrap,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
-                                        lineHeight=BottleMapTypeScale.cardTitleLineHeight,fontWeight=FontWeight.SemiBold,
-                                        textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                    Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,
+                                        lineHeight=20.sp,fontWeight=FontWeight.SemiBold,
+                                        maxLines=1,overflow=TextOverflow.Ellipsis,
+                                        textAlign=TextAlign.Center)
                                     Text("매장 ${product.barCount}곳",color=P18Muted,
                                         fontSize=BottleMapTextSize.caption,lineHeight=18.sp,
                                         textAlign=TextAlign.Center)

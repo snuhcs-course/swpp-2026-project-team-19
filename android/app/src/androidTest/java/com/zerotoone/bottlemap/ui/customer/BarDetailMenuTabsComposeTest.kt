@@ -83,10 +83,34 @@ class BarDetailMenuTabsComposeTest {
         compose.onNodeWithText("하프").assertIsDisplayed()
     }
 
-    @Test fun aProductSearchOpensTheListOnTheFoundRow() {
+    @Test fun aProductSearchOpensTheShelfAndTheListStillMarksTheFoundRow() {
         show(highlightProductId = "p-glenfiddich-12")
+        compose.onNodeWithTag("customer-back-bar").assertIsDisplayed()
+        val shelf = compose.onNodeWithTag("customer-menu-mode-shelf")
+        val list = compose.onNodeWithTag("customer-menu-mode-list")
+        shelf.assertIsSelected()
+        org.junit.Assert.assertTrue(shelf.fetchSemanticsNode().boundsInRoot.left < list.fetchSemanticsNode().boundsInRoot.left)
+        list.performClick()
         compose.onNodeWithTag("customer-menu-list").assertIsDisplayed()
         compose.onNodeWithText("찾은 메뉴").assertIsDisplayed()
+    }
+
+    @Test fun scrollToTopAppearsInTheScrolledListButNotOnTheShelf() {
+        show(bar = sampleBar().let { bar ->
+            val whiskies = bar.items.filter { it.menuCategory == "whisky" }
+            bar.copy(items = (1..3).flatMap { index ->
+                whiskies.map { it.copy(menuBoardEntryId = "${it.menuBoardEntryId}-$index", menuDisplayName = "${it.menuDisplayName} $index") }
+            })
+        })
+        val scrollTop = compose.onNodeWithTag("customer-preview-scroll-top")
+        scrollTop.assertDoesNotExist()
+        compose.onNodeWithTag("customer-menu-mode-list").performClick()
+        compose.onNodeWithText("글렌피딕 12 3").performScrollTo()
+        scrollTop.assertIsDisplayed().performClick()
+        scrollTop.assertDoesNotExist()
+        compose.onNodeWithTag("customer-menu-mode-shelf").performClick()
+        compose.onNodeWithTag("customer-back-bar").assertIsDisplayed()
+        scrollTop.assertDoesNotExist()
     }
 
     @Test fun aTypeWithoutAMenuSaysSo() {
