@@ -102,3 +102,5 @@ signing.properties
 /ai/runs/2026-12-02_i5_category_experiments/**/*.txt
 # Except the regression check's replay records of the two alpha photos (answer and OCR lines only).
 !/ai/runs/2026-12-02_i5_category_experiments/alpha_v2_2/*.json
+# k6 load test summaries (backend/loadtest/search.js)
+loadtest-summary*.json
