@@ -23,7 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,11 +37,12 @@ class OwnerManualMenuSaveComposeTest {
 
     @Test fun acknowledgedAddKeepsSaveDisabledWithoutShowingDuplicateAction() {
         val api = OwnerApiFixture()
-        val published = api.menu
+        val productId = "11111111-1111-4111-8111-111111111111"
+        val published = api.menu.copy(items = listOf(api.menu.items.single().copy(productId = productId)))
         api.menu = published.copy(items = emptyList())
         api.handlers["searchOwnerCatalogProducts"] = {
             OwnerCatalogProductsDto(listOf(
-                OwnerCatalogProductDto("product", "Whisky", "brand", "Brand", "whisky"),
+                OwnerCatalogProductDto(productId, "Whisky", "brand", "Brand", "whisky"),
             ))
         }
         api.handlers["searchOwnerCatalogBrands"] = { OwnerCatalogBrandsDto() }
@@ -84,10 +84,12 @@ class OwnerManualMenuSaveComposeTest {
             val save = compose.onNodeWithTag("manual-menu-save").performScrollTo()
             save.performClick()
 
+            compose.waitUntil(10_000) {
+                val state = repository.state.value as? MockOwnerLoadState.Ready
+                state?.snapshot?.menuItems?.any { it.productId == productId } == true
+            }
             save.assertTextEquals("저장 중…").assertIsNotEnabled()
             compose.onNodeWithText("기존 메뉴에서 용량·가격 수정").assertDoesNotExist()
-            val snapshot = (repository.state.value as MockOwnerLoadState.Ready).snapshot
-            assertTrue(snapshot.menuItems.any { it.productId == "product" })
             assertEquals(1, api.callsTo("addOwnedMenuItem").size)
 
             allowRefresh.complete(Unit)
