@@ -26,10 +26,11 @@ class ThemePreferenceTest {
         }
     }
 
-    @Test fun defaultIsDarkEvenOnALightDevice() {
+    @Test fun defaultFollowsTheSystemSetting() {
         val mode = ThemePreference(prefs()).mode.value
-        assertEquals(ThemeMode.DARK, mode)
-        assertTrue(ThemeRules.isDark(mode, systemDark = false))
+        assertEquals(ThemeMode.SYSTEM, mode)
+        assertTrue(ThemeRules.isDark(mode, systemDark = true))
+        assertFalse(ThemeRules.isDark(mode, systemDark = false))
     }
 
     @Test fun choiceIsWrittenAndANewInstanceReadsItBack() {
@@ -50,11 +51,10 @@ class ThemePreferenceTest {
         assertEquals(ThemeMode.DARK, preference.mode.value)
     }
 
-    @Test fun unknownStoredValueFallsBackToDark() {
+    @Test fun unknownStoredValueFallsBackToSystem() {
         prefs().edit().putString(ThemePreference.KEY, "SEPIA").commit()
-        assertEquals(ThemeMode.DARK, ThemePreference(prefs()).mode.value)
-        assertEquals(ThemeMode.DARK, ThemeRules.parse(null))
-        assertEquals(ThemeMode.SYSTEM, ThemeRules.parse("SYSTEM"))
+        assertEquals(ThemeMode.SYSTEM, ThemePreference(prefs()).mode.value)
+        assertEquals(ThemeMode.SYSTEM, ThemeRules.parse(null))
         assertEquals(ThemeMode.DARK, ThemeRules.parse("DARK"))
     }
 
@@ -71,7 +71,7 @@ class ThemePreferenceTest {
         assertEquals(ThemeMode.LIGHT, ThemeRules.toggled(showingDark = true))
         assertEquals(ThemeMode.DARK, ThemeRules.toggled(showingDark = false))
 
-        // The default dark theme is shown, so one tap stores LIGHT.
+        // SYSTEM on a dark device: the dark theme is shown, so one tap stores LIGHT.
         val preference = ThemePreference(prefs())
         assertEquals(ThemeMode.LIGHT, preference.toggle(showingDark = ThemeRules.isDark(preference.mode.value, true)))
         assertEquals(ThemeMode.LIGHT, preference.mode.value)
