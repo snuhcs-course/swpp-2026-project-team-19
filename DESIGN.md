@@ -60,7 +60,7 @@ The following HEX values were **USER-APPROVED in the interactive HTML review**. 
 - Don't add new accent colors per card, drink or tag. Feature tags should look like neutral metadata, not a colored badge wall.
 - The marker on a bright map needs sufficient contrast and a visible silhouette; don't apply a dark tint to the actual map tiles.
 - Check **WCAG AA** text contrast (normal 4.5:1, large 3:1), including text on marker and selected chips. Decorative images are not substitutes for alt/semantics.
-- Dark-first is approved; full light palette, dynamic colors and system theme switching are deferred. Use `MaterialTheme.colorScheme` so these can be added without changing feature screens.
+- Dark-first is approved and stays the default. A light palette is available only as an opt-in from the 내 정보 theme button; dynamic colors and following the system theme by default are deferred. Use `MaterialTheme.colorScheme` so these can be added without changing feature screens.
 
 ## 3. Typography — mixed families, approved reviewed sizes
 
@@ -331,7 +331,7 @@ Illustration style is **USER-APPROVED concept direction**, but the mapping from 
 - Conditional product-selection step and exact-product bypass vs current team requirements/wireframe must be approved and documented.
 - Public bar image/tag contracts and source/moderation policy remain **team/backend decisions**; this guide specifies only optional visual behavior, not endpoint shapes or tag vocabulary. Current reviewed API draft does not supply these fields.
 - Real font resources and license verification; Android project tree/Gradle compilation; accessible on-device screenshots.
-- Full light theme, future broader alcohol categories and any accessory recommendation features are outside this v1.0 baseline.
+- Light theme as the default, future broader alcohol categories and any accessory recommendation features are outside this v1.0 baseline.
 
 ## 14. Agent implementation workflow
 

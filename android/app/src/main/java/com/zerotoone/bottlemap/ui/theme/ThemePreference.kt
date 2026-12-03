@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Which theme the user chose. [SYSTEM] (the default) follows the device's dark-mode setting. */
+/**
+ * Which theme the user chose. Dark is the approved default (DESIGN.md); light is shown only after
+ * the user picks it. [SYSTEM] follows the device setting and is never chosen by default.
+ */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** Pure theme rules, kept outside composables so they are unit-tested. */
@@ -21,8 +24,8 @@ object ThemeRules {
     /** The one theme button always switches to the opposite of what is shown, stored explicitly. */
     fun toggled(showingDark: Boolean): ThemeMode = if (showingDark) ThemeMode.LIGHT else ThemeMode.DARK
 
-    /** Stored value -> mode; anything unknown (a removed mode, a corrupt file) falls back to SYSTEM. */
-    fun parse(stored: String?): ThemeMode = ThemeMode.entries.firstOrNull { it.name == stored } ?: ThemeMode.SYSTEM
+    /** Stored value -> mode; nothing stored or anything unknown (a corrupt file) is the dark default. */
+    fun parse(stored: String?): ThemeMode = ThemeMode.entries.firstOrNull { it.name == stored } ?: ThemeMode.DARK
 }
 
 /**
