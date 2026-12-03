@@ -122,9 +122,10 @@ class UxV18ComposeTest {
             override suspend fun searchProduct(query: String?, productId: String?, source: String): SearchBarsResponseDto =
                 error("Home must not search by itself")
         }
+        val popularViewModel = P18PopularViewModel(source)
         rule.setContent { BottleMapTheme {
             CustomerP18Home(onSearch = { _, _ -> }, onPopular = {}, onAccount = null,
-                onMap = {}, popularViewModel = P18PopularViewModel(source))
+                onMap = {}, popularViewModel = popularViewModel)
         } }
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText(name, useUnmergedTree = true)
