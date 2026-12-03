@@ -105,7 +105,6 @@ PROMPTS = {
 }
 B2_PROMPT = REPO_ROOT / "ai" / "eval" / "i5_prompt_b2_classify.md"
 
-_lock = threading.Lock()
 
 
 def read_lf(path: Path) -> str:
