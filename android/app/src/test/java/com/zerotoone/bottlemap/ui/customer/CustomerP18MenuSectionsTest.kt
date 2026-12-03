@@ -109,4 +109,15 @@ class CustomerP18MenuSectionsTest {
         assertFalse(p18DiscountActive(discounted.copy(discount = discount.copy(startsAt = "soon")),
             java.time.Instant.parse("2026-12-03T00:00:00Z")))
     }
+
+    @Test fun theShelvesOpenOnTheShelfOfTheFoundMenu() {
+        val first = P18Shelf("a", null, listOf(item("A", "whisky").copy(productId = "p-a")))
+        val second = P18Shelf("b", null, listOf(item("B", "whisky").copy(productId = "p-b"), item("C", "whisky")))
+        assertEquals(1, p18FoundShelfIndex(listOf(first, second), "p-b"))
+        assertEquals(0, p18FoundShelfIndex(listOf(first, second), null))
+        assertEquals(0, p18FoundShelfIndex(listOf(first, second), "p-none"))
+        assertTrue(p18IsFoundMenu(second.items[0], "p-b"))
+        // A product-less row is never the found menu, even for a null search target.
+        assertFalse(p18IsFoundMenu(second.items[1], null))
+    }
 }

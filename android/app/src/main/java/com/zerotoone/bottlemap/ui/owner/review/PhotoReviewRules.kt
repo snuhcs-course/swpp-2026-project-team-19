@@ -279,6 +279,15 @@ object PhotoReviewRules {
         else -> ReviewGroup.READY
     }
 
+    /**
+     * A whisky the system matched and nobody changed (FinalCheckRules.mark AUTO) has no card in
+     * the review list: the list shows what needs the owner, and the final check board shows the
+     * whole menu. An opened card (from the final check's edit) stays until it is closed.
+     */
+    fun hiddenAutoMatch(state: PhotoReviewState, x: ReviewItem): Boolean =
+        displayGroup(state, x) == ReviewGroup.READY && !x.expanded &&
+            FinalCheckRules.mark(state.typingSnapshots[x.id] ?: x) == FinalCheckMark.AUTO
+
     /** The group a card is drawn in: frozen while one of its fields is being typed in. */
     fun displayGroup(state: PhotoReviewState, x: ReviewItem): ReviewGroup =
         itemGroup(state.typingSnapshots[x.id] ?: x, state)
