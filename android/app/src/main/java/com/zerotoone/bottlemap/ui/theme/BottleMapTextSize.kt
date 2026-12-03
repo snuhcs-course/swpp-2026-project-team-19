@@ -39,21 +39,21 @@ object BottleMapTextSize {
      * Used in CustomerP18DetailShared, OwnerSharedMenuRow. Stage 2: featureTag (12) or a badge
      * role.
      */
-    val legacyBadge8: TextUnit = 8.sp
+    val legacyBadge8: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 8.sp
     /**
      * Used in CustomerUnifiedSearch, OwnerSharedMenuRow. Stage 2: featureTag (12) or a badge role.
      */
-    val legacyBadge9: TextUnit = 9.sp
+    val legacyBadge9: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 9.sp
     /** Used in PhotoReviewCard. Stage 2: featureTag (12) or a badge role. */
-    val legacyBadge9Half: TextUnit = 9.5.sp
+    val legacyBadge9Half: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 9.5.sp
     /**
      * Used in OwnerManualMenuScreen, PhotoReviewCard ×2. Stage 2: featureTag (12) or a badge role.
      */
-    val legacyBadge10: TextUnit = 10.sp
+    val legacyBadge10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /** Used in CustomerP18DetailShared. Stage 2: featureTag (12) or a badge role. */
-    val legacyBadge10Half: TextUnit = 10.5.sp
+    val legacyBadge10Half: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.5.sp
     /** Used in OwnerPhotoStage8Screen ×2. Stage 2: featureTag (12) or a badge role. */
-    val legacyBadge11: TextUnit = 11.sp
+    val legacyBadge11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /**
      * Used in OwnerRegistrationDashboard, OwnerRegistrationReviewV4,
      * OwnerRegistrationV4Components. Stage 2: featureTag (12) or a badge role.
@@ -62,7 +62,7 @@ object BottleMapTextSize {
 
     // body: body copy
     /** Used in CustomerP18Detail, OwnerPreviewHtmlV4Screen. Stage 2: body (16) / label (14). */
-    val legacyBody11: TextUnit = 11.sp
+    val legacyBody11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /**
      * Used in OwnerManagementHomeScreen, OwnerPreviewHtmlV4Screen, PhotoReviewCard. Stage 2: body
      * (16) / label (14).
@@ -85,12 +85,12 @@ object BottleMapTextSize {
 
     // button: button or text-link label
     /** Used in OwnerPhotoStage8Screen, OwnerSharedMenuRow, PhotoReviewCard. Stage 2: label (14). */
-    val legacyButton10: TextUnit = 10.sp
+    val legacyButton10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /**
      * Used 13x in 6 files (e.g. OwnerManualMenuScreen, PhotoReviewCard; full list in token-
      * map.md). Stage 2: label (14).
      */
-    val legacyButton11: TextUnit = 11.sp
+    val legacyButton11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /**
      * Used 22x in 8 files (e.g. PhotoReviewCard, OwnerPhotoHtmlV4Screen; full list in token-
      * map.md). Stage 2: label (14).
@@ -117,26 +117,26 @@ object BottleMapTextSize {
      * Used 7x in 4 files (e.g. OwnerPhotoStage8Screen, PhotoReviewCard; full list in token-
      * map.md). Stage 2: cardTitle (16).
      */
-    val legacyCardTitle12: TextUnit = 12.sp
+    val legacyCardTitle12: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 12.sp
     /** Used in PhotoReviewCard. Stage 2: cardTitle (16). */
-    val legacyCardTitle12Half: TextUnit = 12.5.sp
+    val legacyCardTitle12Half: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 12.5.sp
     /** Used in OwnerManualMenuScreen, OwnerPhotoStage8Screen. Stage 2: cardTitle (16). */
-    val legacyCardTitle13: TextUnit = 13.sp
+    val legacyCardTitle13: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 13.sp
     /** Used in PhotoReviewCard. Stage 2: cardTitle (16). */
-    val legacyCardTitle13Half: TextUnit = 13.5.sp
+    val legacyCardTitle13Half: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 13.5.sp
     /**
      * Used 4x in 4 files (e.g. CustomerP18Explore, CustomerP18Home; full list in token-map.md).
      * Stage 2: cardTitle (16).
      */
-    val legacyCardTitle14: TextUnit = 14.sp
+    val legacyCardTitle14: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 14.sp
     /** Used in CustomerP18Results, OwnerPhotoStage8Screen ×3. Stage 2: cardTitle (16). */
-    val legacyCardTitle15: TextUnit = 15.sp
+    val legacyCardTitle15: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 15.sp
     /** Used in AccountScreens, OwnerPhotoStage8Screen ×3. Stage 2: cardTitle (16). */
-    val legacyCardTitle17: TextUnit = 17.sp
+    val legacyCardTitle17: TextUnit get() = BottleMapTypeScale.cardTitle // stage 2: was 17.sp
 
     // checkLabel: checkbox label
     /** Used in WelcomeScreens. Stage 2: label (14). */
-    val legacyCheckLabel11: TextUnit = 11.sp
+    val legacyCheckLabel11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /** Used in PhotoReviewCard, WelcomeScreens. Stage 2: label (14). */
     val legacyCheckLabel12: TextUnit = 12.sp
 
@@ -148,12 +148,12 @@ object BottleMapTextSize {
 
     // fieldLabel: form field / row label
     /** Used in PhotoReviewCard. Stage 2: label (14) or caption (12). */
-    val legacyFieldLabel10Half: TextUnit = 10.5.sp
+    val legacyFieldLabel10Half: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.5.sp
     /**
      * Used 7x in 4 files (e.g. PhotoReviewCard, CustomerP18Detail; full list in token-map.md).
      * Stage 2: label (14) or caption (12).
      */
-    val legacyFieldLabel11: TextUnit = 11.sp
+    val legacyFieldLabel11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /**
      * Used 10x in 4 files (e.g. PhotoReviewCard, OwnerPhotoStage8Screen; full list in token-
      * map.md). Stage 2: label (14) or caption (12).
@@ -172,9 +172,9 @@ object BottleMapTextSize {
 
     // fieldMessage: field validation or hint message
     /** Used in PhotoReviewCard. Stage 2: caption (12). */
-    val legacyFieldMessage10: TextUnit = 10.sp
+    val legacyFieldMessage10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /** Used in OwnerRegistrationV4Components. Stage 2: caption (12). */
-    val legacyFieldMessage11: TextUnit = 11.sp
+    val legacyFieldMessage11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
 
     // glyph: text glyph used as an icon (›, ×, ⌕, ←, +, !)
     /** Used in OwnerInfoHtmlV4Screen. Stage 2: a BmIcon sized in dp (text glyph). */
@@ -264,23 +264,23 @@ object BottleMapTextSize {
 
     // mapMarkerLabel: Kakao map marker Paint text (Float, multiplied by density)
     /** Used in NearbyKakaoMap ×4. Stage 2: markerLabel (12). */
-    val legacyMapMarkerLabel10: TextUnit = 10.sp
+    val legacyMapMarkerLabel10: TextUnit get() = BottleMapTypeScale.markerLabel // stage 2: was 10.sp
 
     // menuRowOption: pour and price text in compact menu rows (and their measuring TextStyle)
     /**
      * Used in CustomerP18DetailShared ×5, OwnerSharedMenuRow ×5. Stage 2: pourAmount (13) / price
      * / unitRate (12).
      */
-    val legacyMenuRowOption10: TextUnit = 10.sp
+    val legacyMenuRowOption10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
 
     // meta: secondary info (counts, dates, guidance)
     /** Used in PhotoReviewScreen. Stage 2: caption (12). */
-    val legacyMeta10: TextUnit = 10.sp
+    val legacyMeta10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /**
      * Used 40x in 12 files (e.g. OwnerPhotoStage8Screen, PhotoReviewCard; full list in token-
      * map.md). Stage 2: caption (12).
      */
-    val legacyMeta11: TextUnit = 11.sp
+    val legacyMeta11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
     /**
      * Used 17x in 10 files (e.g. CustomerP18Results, OwnerPhotoStage8Screen; full list in token-
      * map.md). Stage 2: caption (12).
@@ -289,7 +289,7 @@ object BottleMapTextSize {
 
     // notice: inline notice
     /** Used in PhotoReviewCard ×3. Stage 2: caption (12). */
-    val legacyNotice10Half: TextUnit = 10.5.sp
+    val legacyNotice10Half: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.5.sp
 
     // noticeTitle: notice card title
     /** Used in PhotoReviewScreen. Stage 2: label (14). */
@@ -327,17 +327,17 @@ object BottleMapTextSize {
 
     // photoOverlay: text drawn over a photo tile
     /** Used in OwnerMenuPhotoStage7Screen ×2, OwnerOnboardingScreen. Stage 2: caption (12). */
-    val legacyPhotoOverlay10: TextUnit = 10.sp
+    val legacyPhotoOverlay10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /** Used in CustomerP18Detail. Stage 2: caption (12). */
-    val legacyPhotoOverlay11: TextUnit = 11.sp
+    val legacyPhotoOverlay11: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 11.sp
 
     // price: price
     /** Used in PhotoReviewCard. Stage 2: price (16). */
-    val legacyPrice11Half: TextUnit = 11.5.sp
+    val legacyPrice11Half: TextUnit get() = BottleMapTypeScale.price // stage 2: was 11.5.sp
     /** Used in OwnerPhotoStage8Screen ×3, PhotoReviewCard. Stage 2: price (16). */
-    val legacyPrice13: TextUnit = 13.sp
+    val legacyPrice13: TextUnit get() = BottleMapTypeScale.price // stage 2: was 13.sp
     /** Used in OwnerPhotoStage8Screen. Stage 2: price (16). */
-    val legacyPrice14: TextUnit = 14.sp
+    val legacyPrice14: TextUnit get() = BottleMapTypeScale.price // stage 2: was 14.sp
 
     // sectionLabel: small section / group header
     /** Used in OwnerPhotoStage8Screen ×3. Stage 2: label (14). */
@@ -383,7 +383,7 @@ object BottleMapTextSize {
 
     // stepLabel: step indicator label
     /** Used in OwnerMenuPhotoStage7Screen, OwnerPhotoStage8Screen ×2. Stage 2: caption (12). */
-    val legacyStepLabel10: TextUnit = 10.sp
+    val legacyStepLabel10: TextUnit get() = BottleMapTypeScale.caption // stage 2: was 10.sp
     /** Used in OwnerRegistrationV4Components. Stage 2: caption (12). */
     val legacyStepLabel12: TextUnit = 12.sp
     /** Used in OwnerPhotoStage8Screen, OwnerRegistrationV4Components. Stage 2: caption (12). */
@@ -394,7 +394,7 @@ object BottleMapTextSize {
      * Used 7x in 6 files (e.g. OwnerPreviewHtmlV4Screen, CustomerP18Detail; full list in token-
      * map.md). Stage 2: featureTag (12).
      */
-    val legacyTag11: TextUnit = 11.sp
+    val legacyTag11: TextUnit get() = BottleMapTypeScale.featureTag // stage 2: was 11.sp
 
     // topBarTitle: top bar / modal header title
     /** Used in OwnerPhotoStage8Screen. Stage 2: sectionTitle (20). */
