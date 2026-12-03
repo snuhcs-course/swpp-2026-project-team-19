@@ -92,6 +92,23 @@ class FinalCheckRulesTest {
             FinalCheckRules.mark(PhotoReviewRules.reclassify(PhotoReviewRules.reclassify(base, 30.0), 30.0)))
     }
 
+    @Test fun theReviewListLeavesOutOnlyUntouchedAutoMatchedWhiskies() {
+        val auto = whisky("auto")
+        val edited = whisky("edited", line = 2).copy(name = "edited!")
+        val drink = other("drink", line = 3)
+        val missing = whisky("missing", line = 4, linked = false)
+        val state = PhotoReviewState(items = listOf(auto, edited, drink, missing))
+        assertTrue(PhotoReviewRules.hiddenAutoMatch(state, auto))
+        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, edited))
+        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, drink))
+        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, missing))
+        // Opened from the final check's edit: the card is shown until it is closed.
+        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, auto.copy(expanded = true)))
+        // The board still lists the hidden whisky.
+        assertEquals(listOf("auto", "edited", "missing"),
+            FinalCheckRules.pages(state).flatMap { it.whisky }.map { it.itemId }.filter { it != "drink" })
+    }
+
     @Test fun marksAreCountedPerPublishedItem() {
         val pages = pages(whisky("a"), whisky("b", line = 2), whisky("c", line = 3).copy(name = "c!"),
             other("d", line = 4))

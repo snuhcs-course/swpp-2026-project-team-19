@@ -86,6 +86,8 @@ private sealed interface ReviewRow {
     }
     data class AllDone(val bottom: Int) : ReviewRow { override val key = "all-done" }
     data class Empty(val group: ReviewGroup, val bottom: Int) : ReviewRow { override val key = "empty-$group" }
+    /** The auto-matched whiskies left out of the list (PhotoReviewRules.hiddenAutoMatch). */
+    data class AutoHidden(val count: Int, val bottom: Int) : ReviewRow { override val key = "auto-hidden" }
     data object Footer : ReviewRow { override val key = "publish-end" }
 }
 
@@ -238,6 +240,12 @@ fun PhotoReviewScreen(
                                     AllDoneRow { vm.jumpToPublish() }
                                 }
                             }
+                            is ReviewRow.AutoHidden -> item(row.key) {
+                                Text("자동 매칭된 위스키 ${row.count}개는 게시 전 최종 확인 메뉴판에서 모두 볼 수 있어요.",
+                                    style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
+                                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp).testTag("review-auto-hidden"))
+                            }
                             is ReviewRow.Empty -> item(row.key) {
                                 Text("항목이 없어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
                                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)
@@ -269,11 +277,14 @@ private fun buildRows(s: PhotoReviewState): List<ReviewRow> {
         ReviewGroup.EXCLUDED to stats.excluded,
     )
     val rows = mutableListOf<ReviewRow>(ReviewRow.AppBar, ReviewRow.Head)
-    groups.forEachIndexed { gi, (group, items) ->
+    groups.forEachIndexed { gi, (group, all) ->
         // .review-list-group margin-bottom 25; the last one meets the footer's margin-top 26.
         val after = if (gi == groups.lastIndex) 26 else 25
         val top = if (gi == 0) 18 else 0
         val open = s.show[group]
+        // Auto-matched whiskies are seen on the final check board, not as cards here.
+        val items = all.filterNot { PhotoReviewRules.hiddenAutoMatch(s, it) }
+        val hidden = all.size - items.size
         if (!open) {
             rows += ReviewRow.Heading(group, items.size, false, after, top)
             return@forEachIndexed
@@ -281,9 +292,13 @@ private fun buildRows(s: PhotoReviewState): List<ReviewRow> {
         rows += ReviewRow.Heading(group, items.size, true, 0, top)
         when {
             group == ReviewGroup.PENDING && items.isEmpty() -> rows += ReviewRow.AllDone(after)
+            items.isEmpty() && hidden > 0 -> rows += ReviewRow.AutoHidden(hidden, after)
             items.isEmpty() -> rows += ReviewRow.Empty(group, after)
-            else -> items.forEachIndexed { i, x ->
-                rows += ReviewRow.Card(x.id, group, if (i == items.lastIndex) after else 7)
+            else -> {
+                items.forEachIndexed { i, x ->
+                    rows += ReviewRow.Card(x.id, group, if (i == items.lastIndex && hidden == 0) after else 7)
+                }
+                if (hidden > 0) rows += ReviewRow.AutoHidden(hidden, after)
             }
         }
     }

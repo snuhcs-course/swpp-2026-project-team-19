@@ -181,19 +181,29 @@ internal fun P18MenuModeToggle(shelfMode:Boolean,onSelect:(Boolean)->Unit) {
 
 // ---- back bar ----
 
-/** The shelves as pages swiped left and right, the next shelf showing at the right edge. */
+/**
+ * The shelves as pages swiped left and right, the next shelf showing at the right edge. A menu
+ * found by product search ([highlightProductId]) is marked on its bottle, and the shelves open
+ * on the shelf that holds it.
+ */
 @Composable
-internal fun P18BackBar(shelves:List<P18Shelf>,onOpen:(BarMenuItemUiModel)->Unit) {
+internal fun P18BackBar(
+    shelves:List<P18Shelf>,
+    highlightProductId:String?=null,
+    onOpen:(BarMenuItemUiModel)->Unit,
+) {
     if(shelves.isEmpty()) return
-    // A new set of shelves (another tab) starts on its first shelf.
+    // A new set of shelves (another tab) starts on the found menu's shelf, else on its first.
     key(shelves.map(P18Shelf::key)) {
-        val pager=rememberPagerState { shelves.size }
+        val pager=rememberPagerState(initialPage=p18FoundShelfIndex(shelves,highlightProductId)) {
+            shelves.size
+        }
         Column(Modifier.fillMaxWidth().testTag("customer-back-bar"),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             HorizontalPager(pager,
                 contentPadding=PaddingValues(end=if(shelves.size>1)22.dp else 0.dp),
                 pageSpacing=8.dp,verticalAlignment=Alignment.Top) { page ->
-                P18ShelfPage(shelves[page],onOpen)
+                P18ShelfPage(shelves[page],highlightProductId,onOpen)
             }
             if(shelves.size>1) Row(Modifier.fillMaxWidth()
                 .semantics { contentDescription=p18ShelfPosition(pager.currentPage,shelves.size) }
@@ -212,7 +222,7 @@ internal fun P18BackBar(shelves:List<P18Shelf>,onOpen:(BarMenuItemUiModel)->Unit
 }
 
 @Composable
-private fun P18ShelfPage(shelf:P18Shelf,onOpen:(BarMenuItemUiModel)->Unit) {
+private fun P18ShelfPage(shelf:P18Shelf,highlightProductId:String?,onOpen:(BarMenuItemUiModel)->Unit) {
     Column(Modifier.fillMaxWidth().heightIn(min=380.dp)
         .clip(RoundedCornerShape(10.dp))
         .background(P18Surface)
@@ -227,15 +237,27 @@ private fun P18ShelfPage(shelf:P18Shelf,onOpen:(BarMenuItemUiModel)->Unit) {
             Row(Modifier.fillMaxWidth().padding(horizontal=6.dp),
                 verticalAlignment=Alignment.Bottom) {
                 row.forEach { item ->
+                    val found=p18IsFoundMenu(item,highlightProductId)
                     Box(Modifier.weight(1f).height(84.dp)
                         .clickable(onClickLabel="가격 보기") { onOpen(item) }
                         // The drawing says nothing; the name is a separate row under the shelf.
                         .semantics {
-                            contentDescription=item.menuDisplayName+if(item.soldOut)", 품절" else ""
+                            contentDescription=item.menuDisplayName+
+                                (if(item.soldOut)", 품절" else "")+(if(found)", 찾은 메뉴" else "")
                         }
-                        .testTag("customer-shelf-bottle"),
+                        .testTag(if(found)"customer-shelf-found-bottle" else "customer-shelf-bottle"),
                         contentAlignment=Alignment.BottomCenter) {
+                        if(found) Box(Modifier.matchParentSize().padding(horizontal=4.dp)
+                            .border(1.5.dp,P18Gold,RoundedCornerShape(8.dp)))
                         P18BottleArt(item,Modifier.size(width=40.dp,height=64.dp),shelf.key)
+                        // The same gold "찾은 메뉴" mark as the list row (P18OwnerParityMenuRow).
+                        if(found) Box(Modifier.align(Alignment.TopCenter)
+                            .background(P18Gold,RoundedCornerShape(20.dp))
+                            .padding(horizontal=5.dp,vertical=1.dp)
+                            .testTag("customer-shelf-found")) {
+                            Text("찾은 메뉴",color=BottleMapColors.onPrimary,fontSize=9.sp,lineHeight=12.sp,
+                                fontWeight=FontWeight.Bold,maxLines=1)
+                        }
                         if(item.soldOut) Box(Modifier.align(Alignment.Center)
                             .rotate(-14f)
                             .background(P18Text,RoundedCornerShape(3.dp))
@@ -261,6 +283,15 @@ private fun P18ShelfPage(shelf:P18Shelf,onOpen:(BarMenuItemUiModel)->Unit) {
         }
     }
 }
+
+/** Whether [item] is the menu a product search opened this bar for (never a product-less row). */
+internal fun p18IsFoundMenu(item:BarMenuItemUiModel,highlightProductId:String?):Boolean =
+    highlightProductId!=null && item.productId==highlightProductId
+
+/** The shelf that holds the found menu, so the shelves open on it; else the first shelf. */
+internal fun p18FoundShelfIndex(shelves:List<P18Shelf>,highlightProductId:String?):Int =
+    shelves.indexOfFirst { shelf -> shelf.items.any { p18IsFoundMenu(it,highlightProductId) } }
+        .coerceAtLeast(0)
 
 /** Bottle colours of the 기타 주류 shelves: glass, then cap. Decoration only. */
 private fun bottleColors(shelfKey:String):Pair<Color,Color> = when(shelfKey) {

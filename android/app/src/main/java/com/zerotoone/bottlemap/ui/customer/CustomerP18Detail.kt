@@ -416,7 +416,7 @@ internal fun CustomerP18BarDetail(
                 filtered.isEmpty() -> Unit
                 menuTab==P18MenuTab.COCKTAIL -> P18CocktailBlocks(filtered,at)
                 menuTab==P18MenuTab.FOOD -> P18FoodBoard(filtered,at)
-                !listShown -> P18BackBar(p18Shelves(menuTab,filtered)) { opened=it }
+                !listShown -> P18BackBar(p18Shelves(menuTab,filtered),highlightProductId) { opened=it }
                 else -> P18MenuList(menuTab,filtered,highlightProductId,at) { y ->
                     if(highlightTarget<0)
                         highlightTarget=(scroll.value+y-anchorPx).coerceAtLeast(0)
