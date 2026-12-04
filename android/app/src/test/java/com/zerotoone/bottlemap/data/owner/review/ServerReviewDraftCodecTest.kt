@@ -122,19 +122,24 @@ class ServerReviewDraftCodecTest {
     }
 
     @Test fun serverDraftRoundTripPreservesSeveralDifferentReviewedItemDecisions() {
-        val state = PhotoReviewState(items = listOf(
-            ReviewItem(id = "linked", name = "수정한 상품", linkedProductId = "p1",
-                price = 13000.0, volume = 30.0, matchConfirmed = true),
-            ReviewItem(id = "excluded", name = "잡음", excluded = true),
-            ReviewItem(id = "manual", name = "직접 입력", priceChoice = PriceChoice.MANUAL,
-                price = 14000.0, volume = 60.0, draftPriceText = "15000"),
-        ))
+        val state = PhotoReviewState(
+            items = listOf(
+                ReviewItem(id = "linked", name = "수정한 상품", linkedProductId = "p1",
+                    selectedCandidateId = "p1", price = 13000.0, volume = 30.0, matchConfirmed = true),
+                ReviewItem(id = "excluded", name = "잡음", excluded = true),
+                ReviewItem(id = "manual", name = "직접 입력", priceChoice = PriceChoice.MANUAL,
+                    price = 14000.0, volume = 60.0, draftPriceText = "15000"),
+            ),
+            reviewedItemIds = setOf("linked", "excluded"),
+        )
         val restored = requireNotNull(ServerReviewDraftCodec.decode(ReviewDraftDto(
             3, 7, "2026-11-16T00:00:00Z", ServerReviewDraftCodec.encode(state),
         )))
         assertEquals(listOf("linked", "excluded", "manual"),
             restored.items.map { it.id })
         assertEquals("수정한 상품", restored.items[0].name)
+        assertEquals("p1", restored.items[0].selectedCandidateId)
+        assertEquals(setOf("linked", "excluded"), restored.reviewedItemIds)
         assertTrue(restored.items[1].excluded)
         assertEquals(PriceChoice.MANUAL, restored.items[2].priceChoice)
         assertEquals("15000", restored.items[2].draftPriceText)

@@ -35,7 +35,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,29 +65,16 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-private val groupTitles = mapOf(
-    ReviewGroup.PENDING to "확인이 필요해요",
-    ReviewGroup.READY to "바로 등록할 수 있어요",
-    ReviewGroup.OTHER to "그 외 메뉴도 등록돼요",
-    ReviewGroup.EXCLUDED to "게시에서 제외했어요",
-)
 
 private sealed interface ReviewRow {
     val key: String
     data object AppBar : ReviewRow { override val key = "appbar" }
     data object Head : ReviewRow { override val key = "head" }
-    data class Heading(val group: ReviewGroup, val count: Int, val open: Boolean, val bottom: Int, val top: Int) : ReviewRow {
-        override val key = "heading-$group"
-    }
-    data class Card(val itemId: String, val group: ReviewGroup, val bottom: Int) : ReviewRow {
+    data object Heading : ReviewRow { override val key = "heading" }
+    data class Card(val itemId: String, val bottom: Int) : ReviewRow {
         override val key = "item-$itemId"
     }
-    data class AllDone(val bottom: Int) : ReviewRow { override val key = "all-done" }
-    data class Empty(val group: ReviewGroup, val bottom: Int) : ReviewRow { override val key = "empty-$group" }
-    /** The auto-matched whiskies left out of the list (PhotoReviewRules.hiddenAutoMatch). */
-    data class AutoHidden(val count: Int, val bottom: Int) : ReviewRow { override val key = "auto-hidden" }
+    data object AllDone : ReviewRow { override val key = "all-done" }
     data object Footer : ReviewRow { override val key = "publish-end" }
 }
 
@@ -110,7 +96,6 @@ fun PhotoReviewScreen(
     val publishOutcome by vm.publishOutcome.collectAsStateWithLifecycle()
     var toast by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val reviewNameFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     val detailNameFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     val focus = remember {
@@ -133,8 +118,6 @@ fun PhotoReviewScreen(
             when (event) {
                 is PhotoReviewEvent.Toast -> toast = System.nanoTime() to event.message
                 PhotoReviewEvent.Leave -> onLeave()
-                PhotoReviewEvent.ScrollToPublish -> listState.animateScrollToItem(
-                    (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
                 is PhotoReviewEvent.FocusReviewName -> {
                     delay(50)
                     runCatching { focus.reviewName(event.itemId).requestFocus() }
@@ -225,32 +208,25 @@ fun PhotoReviewScreen(
                         when (row) {
                             ReviewRow.AppBar -> item(row.key) { ReviewAppBar(vm::leave) }
                             ReviewRow.Head -> stickyHeader(row.key) { ReviewHead(s, stats, vm) }
-                            is ReviewRow.Heading -> item(row.key) {
-                                Box(Modifier.padding(start = 20.dp, end = 20.dp, top = row.top.dp, bottom = row.bottom.dp)) {
-                                    GroupHeading(row.group, row.count, row.open) { vm.toggleGroup(row.group) }
+                            ReviewRow.Heading -> item(row.key) {
+                                Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp,
+                                    bottom = if (s.reviewListExpanded) 0.dp else 26.dp)) {
+                                    ReviewHeading(stats.pending.size, s.reviewListExpanded, vm::toggleReviewList)
                                 }
                             }
                             is ReviewRow.Card -> item(row.key) {
                                 val x = s.items.firstOrNull { it.id == row.itemId }
                                 if (x != null) Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)) {
-                                    ReviewCard(s, x, row.group, vm, focus)
+                                    val group = PhotoReviewRules.displayGroup(s, x)
+                                    if (group == ReviewGroup.PENDING || x.expanded && !x.excluded) {
+                                        ReviewCard(s, x, group, vm, focus)
+                                    } else {
+                                        ResolvedReviewCard(x, group) { vm.editReviewedItem(x.id) }
+                                    }
                                 }
                             }
-                            is ReviewRow.AllDone -> item(row.key) {
-                                Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)) {
-                                    AllDoneRow { vm.jumpToPublish() }
-                                }
-                            }
-                            is ReviewRow.AutoHidden -> item(row.key) {
-                                Text("자동 매칭된 위스키 ${row.count}개는 게시 전 최종 확인 메뉴판에서 모두 볼 수 있어요.",
-                                    style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
-                                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)
-                                        .padding(horizontal = 12.dp, vertical = 8.dp).testTag("review-auto-hidden"))
-                            }
-                            is ReviewRow.Empty -> item(row.key) {
-                                Text("항목이 없어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.muted),
-                                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = row.bottom.dp)
-                                        .padding(horizontal = 12.dp, vertical = 8.dp))
+                            ReviewRow.AllDone -> item(row.key) {
+                                AllDoneRow(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 26.dp))
                             }
                             ReviewRow.Footer -> item(row.key) { PublishFooter(stats, vm) }
                         }
@@ -270,45 +246,22 @@ fun PhotoReviewScreen(
 }
 
 private fun buildRows(s: PhotoReviewState): List<ReviewRow> {
-    val stats = PhotoReviewRules.stats(s)
-    val groups = listOf(
-        ReviewGroup.PENDING to stats.pending,
-        ReviewGroup.READY to stats.ready,
-        ReviewGroup.OTHER to stats.other,
-        ReviewGroup.EXCLUDED to stats.excluded,
-    )
-    val rows = mutableListOf<ReviewRow>(ReviewRow.AppBar, ReviewRow.Head)
-    groups.forEachIndexed { gi, (group, all) ->
-        // .review-list-group margin-bottom 25; the last one meets the footer's margin-top 26.
-        val after = if (gi == groups.lastIndex) 26 else 25
-        val top = if (gi == 0) 18 else 0
-        val open = s.show[group]
-        // Auto-matched whiskies are seen on the final check board, not as cards here.
-        val items = all.filterNot { PhotoReviewRules.hiddenAutoMatch(s, it) }
-        val hidden = all.size - items.size
-        if (!open) {
-            rows += ReviewRow.Heading(group, items.size, false, after, top)
-            return@forEachIndexed
+    val rows = mutableListOf<ReviewRow>(ReviewRow.AppBar, ReviewRow.Head, ReviewRow.Heading)
+    if (s.reviewListExpanded) {
+        val cards = PhotoReviewRules.reviewCards(s)
+        val allDone = PhotoReviewRules.stats(s).pending.isEmpty()
+        cards.forEachIndexed { index, item ->
+            val bottom = if (!allDone && index == cards.lastIndex) 26 else 7
+            rows += ReviewRow.Card(item.id, bottom)
         }
-        rows += ReviewRow.Heading(group, items.size, true, 0, top)
-        when {
-            group == ReviewGroup.PENDING && items.isEmpty() -> rows += ReviewRow.AllDone(after)
-            items.isEmpty() && hidden > 0 -> rows += ReviewRow.AutoHidden(hidden, after)
-            items.isEmpty() -> rows += ReviewRow.Empty(group, after)
-            else -> {
-                items.forEachIndexed { i, x ->
-                    rows += ReviewRow.Card(x.id, group, if (i == items.lastIndex && hidden == 0) after else 7)
-                }
-                if (hidden > 0) rows += ReviewRow.AutoHidden(hidden, after)
-            }
-        }
+        if (allDone) rows += ReviewRow.AllDone
     }
     rows += ReviewRow.Footer
     return rows
 }
 
 /** Exact same toolbar, spacing, rules and typography as Photo Upload and Read.
- * Only the highlighted step changes to "확인" (step 2).
+ * The review screen highlights "검수" (step 2).
  */
 @Composable
 private fun ReviewAppBar(onBack: () -> Unit, step: Int = 2) {
@@ -391,19 +344,20 @@ private fun DefaultPourPanel(s: PhotoReviewState, vm: PhotoReviewViewModel) {
 }
 
 @Composable
-private fun GroupHeading(group: ReviewGroup, count: Int, open: Boolean, onToggle: () -> Unit) {
+private fun ReviewHeading(count: Int, open: Boolean, onToggle: () -> Unit) {
+    val title = "확인이 필요해요"
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).quietClick(onClick = onToggle)
             .padding(top = 7.dp, bottom = 12.dp)
-            .semantics { contentDescription = "${groupTitles.getValue(group)} $count, ${if (open) "펼쳐짐" else "접힘"}" }
-            .testTag("review-group-${group.name.lowercase()}"),
+            .semantics { contentDescription = "$title $count, ${if (open) "펼쳐짐" else "접힘"}" }
+            .testTag("review-group-pending"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box(Modifier.size(width = 30.dp, height = 43.dp), contentAlignment = Alignment.Center) {
             BmLineIcon(if (open) BmLineIconId.DOWN else BmLineIconId.ARROW, 17.dp, UxColor.sub)
         }
-        Text(groupTitles.getValue(group), style = uxText(BottleMapTextSize.legacySectionLabel15.value, 750))
+        Text(title, style = uxText(BottleMapTextSize.legacySectionLabel15.value, 750))
         Box(Modifier.background(UxColor.elevated, RoundedCornerShape(20.dp)).padding(horizontal = 8.dp, vertical = 1.dp)) {
             Text(count.toString(), style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
         }
@@ -411,21 +365,14 @@ private fun GroupHeading(group: ReviewGroup, count: Int, open: Boolean, onToggle
 }
 
 @Composable
-private fun AllDoneRow(onJump: () -> Unit) {
+private fun AllDoneRow(modifier: Modifier = Modifier) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 55.dp).padding(start = 9.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+        modifier.fillMaxWidth().heightIn(min = 55.dp).padding(start = 9.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BmLineIcon(BmLineIconId.CHECK_CIRCLE, 17.dp, UxColor.success)
-            Text("모두 확인했어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.sub), maxLines = 1)
-        }
-        Row(Modifier.heightIn(min = 48.dp).quietClick(onClick = onJump).padding(vertical = 4.dp).testTag("review-jump-publish"),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("게시하기로 이동", style = uxText(BottleMapTextSize.legacyButton12.value, 700, UxColor.gold), maxLines = 1)
-            BmLineIcon(BmLineIconId.DOWN, 16.dp, UxColor.gold)
-        }
+        BmLineIcon(BmLineIconId.CHECK_CIRCLE, 17.dp, UxColor.success)
+        Text("모두 확인했어요.", style = uxText(BottleMapTextSize.caption.value, 400, UxColor.sub))
     }
 }
 
@@ -444,7 +391,7 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
             .padding(top = 18.dp)
             .testTag("review-publish-end"),
     ) {
-        Text("게시하기", style = uxText(BottleMapTextSize.legacySectionLabel15.value, 700), modifier = Modifier.padding(bottom = 9.dp))
+        Text("검수 결과", style = uxText(BottleMapTextSize.legacySectionLabel15.value, 700), modifier = Modifier.padding(bottom = 9.dp))
         Text("위스키 ${stats.ready.size} · 그 외 메뉴 ${stats.other.size} · 제외 ${stats.excluded.size}",
             style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
         // CSS margins collapse: micro 9 / publish 18 -> 18; publish 14 / blocker 6 or 9 -> 14.
@@ -454,14 +401,14 @@ private fun PublishFooter(stats: ReviewStats, vm: PhotoReviewViewModel) {
                 .background(if (canSubmit) UxColor.gold else ReviewColor.publishBg, shape)
                 .border(1.dp, if (canSubmit) UxColor.gold else ReviewColor.publishBorder, shape)
                 .quietClick(enabled = canSubmit, onClick = vm::requestPublish)
-                .semantics { contentDescription = if (canSubmit) "게시하기" else "검수 ${stats.done}/${stats.total} 완료" }
+                .semantics { contentDescription = if (canSubmit) "확인 완료" else "검수 ${stats.done}/${stats.total} 완료" }
                 .testTag("review-publish"),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.align(Alignment.CenterStart).fillMaxHeight()
                 .width(maxWidth * (stats.percent / 100f))
                 .background(if (canSubmit) UxColor.gold else ReviewColor.publishProgress))
-            Text(if (canSubmit) "게시하기" else if (savingPour) "용량 저장 중" else "검수 ${stats.done}/${stats.total} 완료",
+            Text(if (canSubmit) "확인 완료" else if (savingPour) "용량 저장 중" else "검수 ${stats.done}/${stats.total} 완료",
                 style = uxText(BottleMapTextSize.legacyButton15.value, 750, if (canSubmit) UxColor.goldOn else UxColor.text))
         }
         when {
@@ -644,7 +591,7 @@ private fun PublicationResultScreen(
         else -> BottleMapColors.legacyReviewResultErrorBorder
     }
     Column(Modifier.fillMaxSize().testTag("review-publish-result")) {
-        ReviewAppBar(if (busy) ({}) else onBack, step = 3)
+        ReviewAppBar(if (busy) ({}) else onBack, step = 4)
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween,

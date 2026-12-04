@@ -309,7 +309,7 @@ class PhotoReviewViewModelTest {
         vm.commitOptionField()
         assertEquals(ReviewGroup.READY, vm.group("glen15"))
         assertFalse("A card that moved starts folded", vm.item("glen15").expanded)
-        assertTrue(vm.state.show.ready)
+        assertTrue("The resolved card stays in the list", "glen15" in vm.state.reviewedItemIds)
     }
 
     @Test fun ownerCanEnter1000MlServingButNot1000MlBarDefault() = runTest(dispatcher) {
@@ -369,7 +369,7 @@ class PhotoReviewViewModelTest {
         vm.requestExclude("ardbeg")
         vm.confirmExclude("ardbeg")
         assertEquals(ReviewGroup.EXCLUDED, vm.group("ardbeg"))
-        vm.unexclude("ardbeg")
+        vm.editReviewedItem("ardbeg")
         assertEquals(ReviewGroup.READY, vm.group("ardbeg"))
     }
 
@@ -391,7 +391,7 @@ class PhotoReviewViewModelTest {
     @Test fun editingFromTheFinalCheckClosesItAndOpensThatCard() = runTest(dispatcher) {
         val vm = vm(MockPhotoReviewScenario.READY)
         val id = PhotoReviewRules.stats(vm.state).ready.first().id
-        vm.toggleGroup(vm.group(id))
+        vm.toggleReviewList()
         vm.requestPublish()
         assertEquals(ReviewModalType.PUBLISH, vm.state.modal?.type)
 
@@ -399,22 +399,21 @@ class PhotoReviewViewModelTest {
 
         assertNull(vm.state.modal)
         assertTrue(vm.item(id).expanded)
-        assertTrue(vm.state.show[vm.group(id)])
+        assertTrue(vm.state.reviewListExpanded)
     }
 
     @Test fun aBoardLineOfSeveralReviewLinesOpensEveryOneOfThem() = runTest(dispatcher) {
         val vm = vm(MockPhotoReviewScenario.READY)
         val stats = PhotoReviewRules.stats(vm.state)
         val ids = listOf(stats.ready.first().id, stats.other.first().id, "not-a-line")
-        vm.toggleGroup(ReviewGroup.READY)
-        vm.toggleGroup(ReviewGroup.OTHER)
+        vm.toggleReviewList()
         vm.requestPublish()
 
         vm.editFromFinalCheck(ids)
 
         assertNull(vm.state.modal)
         assertTrue(ids.take(2).all { vm.item(it).expanded })
-        assertTrue(vm.state.show[ReviewGroup.READY] && vm.state.show[ReviewGroup.OTHER])
+        assertTrue(vm.state.reviewListExpanded)
         // Nothing to open leaves the board as it is.
         vm.requestPublish()
         vm.editFromFinalCheck(listOf("not-a-line"))

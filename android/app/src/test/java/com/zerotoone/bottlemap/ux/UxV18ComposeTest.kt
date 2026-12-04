@@ -2,8 +2,11 @@ package com.zerotoone.bottlemap.ux
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.assertTextContains
@@ -161,12 +164,13 @@ class UxV18ComposeTest {
     @Test fun v20ReviewHasBackOnlyToolbarStepperAndHeader() {
         review()
         rule.onNodeWithTag("review-steps").assertIsDisplayed()
-        rule.onNodeWithText("사진 올리기").assertIsDisplayed()
-        rule.onNodeWithText("읽기").assertIsDisplayed()
-        rule.onNode(
-            hasText("확인") and hasAnyAncestor(hasTestTag("review-steps"))
-        ).assertIsDisplayed()
-        rule.onNodeWithText("더하기").assertIsDisplayed()
+        val inStepper = hasAnyAncestor(hasTestTag("review-steps"))
+        listOf("사진 올리기", "읽기", "검수", "최종 확인", "더하기").forEach { label ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            rule.onNode(hasText(label) and inStepper).assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(TextAlign.Center, layouts.single().layoutInput.style.textAlign)
+        }
         rule.onNodeWithText("메뉴 검수").assertIsDisplayed()
     }
 
@@ -178,22 +182,41 @@ class UxV18ComposeTest {
         rule.onNodeWithText("접기").assertIsDisplayed()
     }
 
-    @Test fun choosingPriceMovesTheCardToReady() {
+    @Test fun choosingPriceKeepsTheCardInTheReviewList() {
         val vm = review()
         rule.onNodeWithTag("review-price-photo-glendronach").performClick()
         rule.waitForIdle()
         assertEquals(ReviewGroup.READY, vm.group("glendronach"))
-        rule.onNodeWithText("확인 완료").assertIsDisplayed()
+        rule.onNodeWithTag("review-status-glendronach").assertTextContains("확인 완료")
     }
 
     @Test fun candidateConfirmNeedsASelection() {
         val vm = review()
-        rule.onNodeWithTag("review-candidate-confirm-arran").performClick()
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertIsNotEnabled()
         assertEquals(ReviewGroup.PENDING, vm.group("arran"))
-        rule.onNodeWithTag("review-candidate-arran-arran-sherry").performClick()
+        rule.onNodeWithTag("review-candidate-arran-arran-port").performClick()
         rule.onNodeWithTag("review-candidate-confirm-arran").performClick()
         rule.waitForIdle()
         assertEquals(ReviewGroup.READY, vm.group("arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("확인 완료 · 아란 포트 캐스크")
+        rule.onNodeWithTag("review-edit-arran").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
+        rule.onNodeWithTag("review-candidate-arran-arran-port")
+            .assertContentDescriptionContains("선택됨", substring = true)
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertIsEnabled().performClick()
+        rule.onNodeWithTag("review-status-arran").assertExists()
+    }
+
+    @Test fun newMenuCanBeConfirmedAndReopened() {
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-new-bookers-first"))
+        rule.onNodeWithTag("review-new-bookers-first").performClick()
+        assertEquals(ReviewGroup.READY, vm.group("bookers"))
+        list.performScrollToNode(hasTestTag("review-edit-bookers"))
+        rule.onNodeWithTag("review-edit-bookers").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("bookers"))
+        rule.onNodeWithTag("review-new-bookers-first").assertExists()
     }
 
     @Test fun catalogSearchAndRegisterNew() {
@@ -224,17 +247,39 @@ class UxV18ComposeTest {
     }
 
     @Test fun excludeAsksFirstAndCanBeUndone() {
-        val vm = review(MockPhotoReviewScenario.BASIC)
-        rule.onNodeWithTag("review-expand-ardbeg").performClick()
-        rule.onNodeWithTag("review-exclude-ardbeg").performClick()
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-toggle-arran"))
+        rule.onNodeWithTag("review-toggle-arran").performClick()
+        list.performScrollToNode(hasTestTag("review-exclude-arran"))
+        rule.onNodeWithTag("review-exclude-arran").performClick()
         rule.onNodeWithText("기존에 등록된 메뉴는 삭제하지 않아요.").assertIsDisplayed()
         rule.onNodeWithTag("review-exclude-sheet-confirm").performClick()
         rule.waitForIdle()
-        assertEquals(ReviewGroup.EXCLUDED, vm.group("ardbeg"))
-        rule.onNodeWithTag("review-group-excluded").performClick()
-        rule.onNodeWithTag("review-unexclude-ardbeg").performClick()
+        assertEquals(ReviewGroup.EXCLUDED, vm.group("arran"))
+        list.performScrollToNode(hasTestTag("review-edit-arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("게시 제외")
+        rule.onNodeWithTag("review-edit-arran").performClick()
         rule.waitForIdle()
-        assertEquals(ReviewGroup.READY, vm.group("ardbeg"))
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertExists()
+    }
+
+    @Test fun reclassifiedCardStaysInPlaceAndOtherMenusUseTheFinalCheck() {
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-toggle-arran"))
+        rule.onNodeWithTag("review-toggle-arran").performClick()
+        list.performScrollToNode(hasTestTag("review-reclassify-arran"))
+        rule.onNodeWithTag("review-reclassify-arran").performClick()
+        assertEquals(ReviewGroup.OTHER, vm.group("arran"))
+        list.performScrollToNode(hasTestTag("review-edit-arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("그 외 메뉴 · 게시 예정")
+        rule.onNodeWithTag("review-group-ready").assertDoesNotExist()
+        rule.onNodeWithTag("review-group-other").assertDoesNotExist()
+        rule.onNodeWithTag("review-item-gin").assertDoesNotExist()
+        rule.onNodeWithTag("review-edit-arran").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
     }
 
     @Test fun publishIsBlockedUntilEverythingIsChecked() {
@@ -259,9 +304,12 @@ class UxV18ComposeTest {
         val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
         review(repo = repo)
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
-        rule.onNodeWithTag("review-publish").performClick()
-        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1 · 1 / ", substring = true)
-        rule.onNodeWithTag("final-check-legend").assertTextContains("자동 매칭", substring = true)
+        rule.onNodeWithText("모두 확인했어요.").assertExists()
+        rule.onNodeWithTag("review-jump-publish").assertDoesNotExist()
+        rule.onNodeWithTag("review-publish").assertTextContains("확인 완료").performClick()
+        rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1")
+        rule.onNodeWithText("메뉴를 누르면 수정할 수 있어요.").assertIsDisplayed()
+        rule.onNodeWithTag("final-check-legend").assertDoesNotExist()
         rule.onNodeWithTag("review-publish-sheet-confirm").assertTextContains("게시하기", substring = true)
 
         rule.onNodeWithTag("final-check-line-gin").performClick()
@@ -282,11 +330,9 @@ class UxV18ComposeTest {
         // The publish step is the final check board (시안 12), not a count-only sheet.
         rule.onNodeWithTag("final-check-title").assertIsDisplayed()
         rule.onNodeWithTag("final-check-page").assertIsDisplayed()
-        // UAT 4.5 adds a factual breakdown to the publication step.
-        // Confirming remains a separate step: these counts do not publish.
-        rule.onNodeWithText("연결 없이 등록할 메뉴", substring = true).assertExists()
+        rule.onNodeWithText("연결 없이 등록할 메뉴", substring = true).assertDoesNotExist()
         rule.onNodeWithText("게시 후 운영자 확인", substring = true).assertDoesNotExist()
-        rule.onNodeWithText("기존 가격 변경", substring = true).assertExists()
+        rule.onNodeWithText("기존 가격 변경", substring = true).assertDoesNotExist()
         rule.onNodeWithText("여러 줄을 합친 위스키", substring = true).assertDoesNotExist()
         rule.onNodeWithTag("review-publish-sheet-confirm").performClick()
         rule.waitForIdle()

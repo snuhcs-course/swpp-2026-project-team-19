@@ -189,33 +189,14 @@ enum class ReviewModalType { SOURCE_PHOTO, PUBLISH, EXCLUDE }
 
 data class ReviewModal(val type: ReviewModalType, val itemId: String? = null, val mergeIndex: Int? = null)
 
-data class GroupVisibility(
-    val pending: Boolean = true,
-    val ready: Boolean = true,
-    val other: Boolean = true,
-    val excluded: Boolean = false,
-) {
-    operator fun get(group: ReviewGroup) = when (group) {
-        ReviewGroup.PENDING -> pending
-        ReviewGroup.READY -> ready
-        ReviewGroup.OTHER -> other
-        ReviewGroup.EXCLUDED -> excluded
-    }
-
-    fun with(group: ReviewGroup, open: Boolean) = when (group) {
-        ReviewGroup.PENDING -> copy(pending = open)
-        ReviewGroup.READY -> copy(ready = open)
-        ReviewGroup.OTHER -> copy(other = open)
-        ReviewGroup.EXCLUDED -> copy(excluded = open)
-    }
-}
-
 data class PhotoReviewState(
     val items: List<ReviewItem> = emptyList(),
     /** The bar's default glass size. 0 means not set (decision 6 makes it required). */
     val defaultPour: Double = 30.0,
     val draftDefaultPourText: String = "",
-    val show: GroupVisibility = GroupVisibility(),
+    val reviewListExpanded: Boolean = true,
+    /** Keeps resolved cards in the review list across edits and draft recovery. */
+    val reviewedItemIds: Set<String> = emptySet(),
     val modal: ReviewModal? = null,
     /**
      * Cards whose detail fields are being typed in keep their header, issues and group as

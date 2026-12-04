@@ -126,18 +126,15 @@ internal fun stage7CurrentJob(state: MockOwnerLoadState): MockMenuImport? =
         MockImportStatus.APPLIED, MockImportStatus.CANCELED) }
 
 @Composable
-internal fun MenuPhotoSteps(
-    step: Int, failed: Boolean = false,
-    // The final check (시안 12) shows its own step between 확인 and 더하기.
-    labels: List<String> = listOf("사진 올리기", "읽기", "확인", "더하기"),
-) {
+internal fun MenuPhotoSteps(step: Int, failed: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        labels.forEachIndexed { i, label ->
+        listOf("사진 올리기", "읽기", "검수", "최종 확인", "더하기").forEachIndexed { i, label ->
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(Modifier.fillMaxWidth().height(2.dp)
                     .background(if (failed && i == step) BottleMapColors.error else if (i <= step) V4Color.primary else V4Color.line))
-                Text(label, color = if (failed && i == step) BottleMapColors.error else if (i <= step) V4Color.primary else V4Color.sub,
-                    fontSize = BottleMapTextSize.legacyStepLabel10, maxLines = 1)
+                Text(label, modifier = Modifier.fillMaxWidth(),
+                    color = if (failed && i == step) BottleMapColors.error else if (i <= step) V4Color.primary else V4Color.sub,
+                    fontSize = BottleMapTextSize.legacyStepLabel10, textAlign = TextAlign.Center, maxLines = 1)
             }
         }
     }
