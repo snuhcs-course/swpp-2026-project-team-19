@@ -1,0 +1,111 @@
+name: Owner web E2E
+
+# The browser test of the owner flow (e2e/, I5-P44): owner web sign-in, application, /admin approval, bar setup,
+# menu review and publish, and the public menu API. Everything runs on the runner: the API on its own database,
+# a local Supabase stub for sign-in, and the mock menu extractor. No secret is used and nothing is deployed.
+#
+# Not a required check, so the workflow-level path filter is fine: a PR that touches none of these paths simply
+# has no run. If it ever becomes required, move the filter into a job as owner-web-ci-cd.yml does.
+on:
+  pull_request:
+    paths:
+      - "e2e/**"
+      - "owner-web/**"
+      - "backend/app/**"
+      - "backend/alembic/**"
+      - "backend/scripts/seed_catalog.py"
+      - "backend/pyproject.toml"
+      - "backend/uv.lock"
+      - "ai/catalog/**"
+      - ".github/workflows/owner-web-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owner-web-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Owner web / browser E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bottlemap
+          POSTGRES_PASSWORD: ci-only-password
+          # The E2E scripts only touch a database whose name ends with _e2e.
+          POSTGRES_DB: bottlemap_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bottlemap"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Read by e2e/backend/e2e_env.py in place of backend/.env, which CI does not have.
+      E2E_POSTGRES_HOST: localhost
+      E2E_POSTGRES_PORT: "5432"
+      E2E_POSTGRES_USER: bottlemap
+      E2E_POSTGRES_PASSWORD: ci-only-password
+      E2E_POSTGRES_DATABASE: bottlemap_e2e
+      UV_PYTHON: "3.12"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.2.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --frozen
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: e2e/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            owner-web/package-lock.json
+            e2e/package-lock.json
+
+      - name: Install owner web and E2E packages
+        run: |
+          npm ci --prefix owner-web
+          npm ci --prefix e2e
+
+      - name: Install Chromium and its system libraries
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check the E2E code
+        working-directory: e2e
+        run: npm run typecheck
+
+      - name: Build the owner web, prepare the database, run the browser tests
+        working-directory: e2e
+        run: npm run e2e
+
+      - name: Upload the report and the traces of failed tests
+        # Test data only: made-up accounts, a made-up business, and pictures drawn by the test.
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: owner-web-e2e-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+            e2e/.run/api-requests.log
+          retention-days: 7
+          # The request log is under e2e/.run/, which upload-artifact skips unless asked.
+          include-hidden-files: true
+          if-no-files-found: ignore

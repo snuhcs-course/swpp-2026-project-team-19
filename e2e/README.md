@@ -50,6 +50,14 @@ To use another server or role, set `E2E_POSTGRES_HOST`, `E2E_POSTGRES_PORT`, `E2
 Ports: the API runs on 18000 (`E2E_API_PORT`) and the Supabase stub on 54399 (`E2E_STUB_PORT`). If something
 already listens there, the run stops instead of using it.
 
+### On GitHub Actions
+
+[.github/workflows/owner-web-e2e.yml](../.github/workflows/owner-web-e2e.yml) runs `npm run e2e` on a pull request
+that changes `e2e/`, `owner-web/`, the backend app, migrations, or catalogue, and on demand (Run workflow). The
+database is a Postgres 18 service container named `bottlemap_e2e`, given to the scripts with `E2E_POSTGRES_*`. It
+uses no secret. When a test fails, the HTML report, the traces, and the API request log are uploaded as the
+`owner-web-e2e-report` artifact for 7 days. It is not a required check.
+
 ## What is real and what is replaced
 
 | Part | In the E2E run |

@@ -12,7 +12,8 @@ export default defineConfig({
   retries: 0,
   timeout: 120_000,
   expect: { timeout: 15_000 },
-  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
+  // On GitHub Actions a failure is also annotated on the line of the test.
+  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }], ...(process.env.GITHUB_ACTIONS ? [["github"] as const] : [])],
   outputDir: "test-results",
   use: {
     ...devices["Desktop Chrome"],
