@@ -363,7 +363,7 @@ val LocalBottleMapColors = staticCompositionLocalOf { BottleMapDarkColors }
  * it is used and the role it should probably become.
  *
  * Illustration and third-party brand colours are not theme roles and live in the static objects
- * below ([P18BottleIllustrationColors], [MenuThumbnailIllustrationColors],
+ * below ([MenuThumbnailIllustrationColors],
  * [PublishBottleIllustrationColors], [ReviewPaperIllustrationColors], [GoogleBrandColors]).
  * The mapping from each literal to its token is in docs/ui-review/1-tokens/token-map.md.
  */
@@ -703,35 +703,6 @@ object BottleMapColors {
     /** Stage 2 (#241): ring around the scroll-to-top disk so it stands out from the page (>= 3:1). */
     val scrollTopButtonBorder: Color
         @Composable @ReadOnlyComposable get() = LocalBottleMapColors.current.scrollTopButtonBorder
-}
-
-/**
- * Fill colours of the four P18 bottle silhouettes in CustomerP18BottleSvg.kt, transcribed from the
- * P18 HTML SVG. bottle1..bottle4 are P18BottleShapes[0..3]. Illustration values, not theme roles.
- */
-object P18BottleIllustrationColors {
-    val bottle1Neck: Color = Color(0xFF6F9079)
-    val bottle1Body: Color = Color(0xFF1F4A2E)
-    val bottle1Label: Color = Color(0xFFF0E6CC)
-    val bottle1LabelStripe: Color = Color(0xFFB06A35)
-    val bottle1NeckBand: Color = Color(0xFFD69458)
-    val bottle1Cap: Color = Color(0xFFD69458)
-    val bottle2Neck: Color = Color(0xFF9CC294)
-    val bottle2Body: Color = Color(0xFF4F7A2A)
-    val bottle2Label: Color = Color(0xFFF6F7F2)
-    val bottle2LabelStripe: Color = Color(0xFF2F7A3E)
-    val bottle2Cap: Color = Color(0xFF2F6A3A)
-    val bottle3Shoulder: Color = Color(0xFFD2C6B2)
-    val bottle3Body: Color = Color(0xFFB0702A)
-    val bottle3Label: Color = Color(0xFFF4EDDC)
-    val bottle3LabelStripe: Color = Color(0xFFB06A3A)
-    val bottle3Cap: Color = Color(0xFFC77A48)
-    val bottle3CapBand: Color = Color(0xFFC77A48)
-    val bottle4Neck: Color = Color(0xFFCFC4BB)
-    val bottle4Body: Color = Color(0xFF933C1C)
-    val bottle4Label: Color = Color(0xFFF6F3EE)
-    val bottle4LabelTopStripe: Color = Color(0xFF3A332E)
-    val bottle4Cap: Color = Color(0xFF3A3532)
 }
 
 /**

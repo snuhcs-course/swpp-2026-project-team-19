@@ -206,7 +206,7 @@ internal fun P18SortTick() {
 internal fun P18FailureBody(
     title:String, description:String, button:String, icon:BmIconId,
     onAction:()->Unit, modifier:Modifier=Modifier,
-    productName:String?=null, primary:Boolean=false, topInset:Int=112,
+    productName:String?=null, primary:Boolean=false, topInset:Int=112, productBrandName:String?=null,
 ) {
     Column(modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth()
@@ -214,7 +214,7 @@ internal fun P18FailureBody(
             horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(productName!=null) {
-                P18Bottle(productName)
+                P18Bottle(productBrandName)
                 Text(productName,color=P18Muted,fontSize=BottleMapTextSize.legacyBody14,
                     fontWeight=FontWeight.SemiBold)
             } else if(icon == BmIconId.SEARCH) {

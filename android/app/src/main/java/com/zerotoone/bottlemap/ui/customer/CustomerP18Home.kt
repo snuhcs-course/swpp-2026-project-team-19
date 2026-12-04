@@ -280,7 +280,7 @@ internal fun CustomerP18Home(
                                 .padding(start=12.dp,end=12.dp,top=14.dp,bottom=12.dp),
                                 horizontalAlignment=Alignment.CenterHorizontally,
                                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                                P18Bottle(product.displayName)
+                                P18Bottle(product.brandName)
                                 Column(horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                     Text(product.displayName,color=P18Text,fontSize=BottleMapTextSize.legacyCardTitle14,

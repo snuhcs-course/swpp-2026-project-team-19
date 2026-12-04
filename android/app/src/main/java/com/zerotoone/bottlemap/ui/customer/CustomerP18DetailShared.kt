@@ -233,7 +233,9 @@ internal fun P18OwnerParityMenuRow(
                 .background(if(item.soldOut) MenuThumbnailIllustrationColors.soldOutBackground else MenuThumbnailIllustrationColors.background,RoundedCornerShape(6.dp))
                 .border(1.dp,if(item.soldOut) BottleMapColors.legacySoldOutThumbnailBorder else P18Line,RoundedCornerShape(6.dp)),
                 contentAlignment=Alignment.Center) {
-                Canvas(Modifier.size(width=27.dp,height=40.dp)) {
+                if(p18TabHasShelves(p18MenuTab(item))) {
+                    P18BottleArt(item,Modifier.size(width=25.dp,height=40.dp))
+                } else Canvas(Modifier.size(width=27.dp,height=40.dp)) {
                     val u=size.width/27f
                     drawRect(if(item.soldOut) MenuThumbnailIllustrationColors.soldOutCap else MenuThumbnailIllustrationColors.cap,Offset(10*u,0f),
                         Size(7*u,7*u))
