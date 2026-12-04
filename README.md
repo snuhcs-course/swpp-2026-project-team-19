@@ -102,7 +102,7 @@ Demo order:
 - **Backend CI/CD:** tests on PostgreSQL; fails below 98% line + branch coverage, below the minimum test count, or on an unlisted skip. `main` is deployed to the server after the tests pass
 - **Android CI:** lint, JVM unit tests with a JaCoCo coverage report, and the debug APK build; instrumentation tests, including Compose UI tests, with coverage on an API 35 emulator. A merge to `main` builds `bottlemap-prod-debug-apk` against the deployed server
 - **AI CI:** AI unit tests with per-module coverage, offline photo/name-case regressions, and minimum-count and approved-skip checks
-- **Owner web CI/CD:** typecheck, Vitest tests, build, and generated OpenAPI type drift checks; the tested web build is deployed after the required backend changes are available
+- **Owner web CI/CD:** typecheck, Vitest tests with coverage (fails below 80% statements, lines and functions, or 70% branches), build, and generated OpenAPI type drift checks; the tested web build is deployed after the required backend changes are available
 
 ## Tech Stack
 
@@ -234,6 +234,7 @@ cd owner-web
 npm ci
 npm run typecheck
 npm test
+npm run coverage   # fails below 80% statements, lines, functions and 70% branches
 npm run build
 ```
 

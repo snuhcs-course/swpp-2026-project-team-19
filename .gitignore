@@ -23,6 +23,7 @@
 /backend/.deploy.lock
 /owner-web/node_modules/
 /owner-web/dist/
+/owner-web/coverage/
 /_ref/
 
 # Secrets: never commit any .env (only .env.example)

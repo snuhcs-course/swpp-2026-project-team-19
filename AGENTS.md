@@ -64,6 +64,7 @@ npm ci
 npm run dev          # http://localhost:5173/owner/, forwards /api to http://localhost:8000
 npm run typecheck
 npm test
+npm run coverage     # tests with coverage; fails below 80% statements, lines, functions and 70% branches
 npm run build        # owner-web/dist, which the local API serves at /owner/
 npm run gen:api      # regenerate src/api/schema.d.ts from the backend's OpenAPI document
 ```
