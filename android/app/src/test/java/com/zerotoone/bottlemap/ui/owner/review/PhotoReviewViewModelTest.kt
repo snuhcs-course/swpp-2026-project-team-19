@@ -160,7 +160,7 @@ class PhotoReviewViewModelTest {
         val vm = vm(MockPhotoReviewScenario.CATALOG_EMPTY)
         val events = vm.collectEvents(backgroundScope)
         vm.startCatalogSearch("hakushu")
-        vm.typeCatalogQuery("hakushu", "하쿠슈 DR / Hakushu Special")
+        vm.typeCatalogQuery("hakushu", "하쿠슈 XX 시음 / Hakushu Special")
         vm.searchCatalog("hakushu")
         runCurrent()
         assertEquals(emptyList<CatalogProduct>(), vm.item("hakushu").searchResults)
