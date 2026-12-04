@@ -183,7 +183,8 @@ class OwnerMenuStage5Test {
     @Test fun fullResetStillAsksForConfirmation() {
         val vm = fixture()
         show(vm)
-        rule.onNodeWithTag("manual-menu-reset").performScrollTo().performClick()
+        rule.onNodeWithTag("manual-menu-list").performScrollToIndex(1)
+        rule.onNodeWithTag("manual-menu-reset").performClick()
         rule.onNodeWithText("전체 메뉴를 초기화할까요?").assertIsDisplayed()
         assertEquals(1, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.size)
     }

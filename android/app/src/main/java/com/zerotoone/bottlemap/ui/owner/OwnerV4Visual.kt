@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -201,9 +200,10 @@ internal fun V4SearchField(
             textStyle = TextStyle(fontSize = BottleMapTextSize.legacyInput13, color = V4Color.text,
                 lineHeight = 19.sp),
             decorationBox = { inner ->
-                // Center BOTH the placeholder and actual editable inner text field.
-                // With an empty value Compose otherwise anchors its caret at Box top.
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                // Reserve the caret's minimum height without expanding the pinned search
+                // row to the full height available to the menu screen.
+                Box(Modifier.fillMaxWidth().heightIn(min = 26.dp),
+                    contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) Text(hint, fontSize = BottleMapTextSize.legacyHint13,
                         lineHeight = 19.sp, color = BottleMapColors.legacyInputHint)
                     inner()
