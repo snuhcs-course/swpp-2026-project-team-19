@@ -3,7 +3,8 @@ package com.zerotoone.bottlemap.telemetry
 /** Mapping is internal: callers cannot provide an arbitrary name, key or value. */
 internal data class TelemetryPayload(val name: String, val parameters: Map<String, Any> = emptyMap())
 internal fun TelemetryEvent.payload(): TelemetryPayload = when (this) {
-    is TelemetryEvent.SearchCompleted -> TelemetryPayload("search_completed", mapOf("kind" to kind.name.lowercase(), "has_results" to hasResults.toString()))
+    is TelemetryEvent.SearchCompleted -> TelemetryPayload("search_completed", mapOf(
+        "kind" to kind.name.lowercase(), "result" to result.name.lowercase(), "starts_episode" to startsEpisode.toString()))
     is TelemetryEvent.BarDetailOpened -> TelemetryPayload("bar_detail_opened", buildMap {
         put("source", source.name.lowercase())
         if (source == DetailSource.SEARCH && secondsSinceSearch != null) put("seconds_since_search", when (secondsSinceSearch) {

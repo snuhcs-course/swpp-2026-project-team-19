@@ -79,8 +79,7 @@ class SearchResultsViewModel(
                     _state.value = response.toUiState()
                     telemetry.log(TelemetryEvent.SearchCompleted(
                         if (response.matchType == "brand") SearchKind.BRAND else SearchKind.PRODUCT,
-                        response.items.isNotEmpty()))
-                    journey.searched(startedAt = startedAt)
+                        SearchResult.of(response), journey.searched(startedAt)))
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled

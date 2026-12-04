@@ -183,13 +183,8 @@ internal class P18SearchViewModel(
                     if (measuredSearch != measurementKey) {
                         // Brand selection is a continuation, not a second search denominator.
                         val brandFollowUp = query == null && productId != null && _suggestions.value != null
-                        if (!brandFollowUp && source != "popular") {
-                            telemetry.log(TelemetryEvent.SearchCompleted(
-                                if (result.matchType == "brand") SearchKind.BRAND else SearchKind.PRODUCT,
-                                result.items.isNotEmpty() || !bars.isNullOrEmpty() || (result.matchType == "brand" && result.matchedProducts.any { it.resultCount > 0 })))
-                        }
+                        if (!brandFollowUp && source != "popular") telemetry.log(searchCompleted(result, bars))
                         measuredSearch = measurementKey
-                        if (!brandFollowUp) journey.searched(source == "popular", searchStartedAt)
                     }
                     mutable.value=P18SearchState.Ready(result)
                 }
@@ -206,7 +201,26 @@ internal class P18SearchViewModel(
             }
         }
     }
-    fun openingBar(source: String) { journey.searched(source == "popular", searchStartedAt) }
+    /**
+     * A whisky the catalogue does not know but a registered bar name matches is a bar-name search
+     * that found a bar. Bar-name searches do not start a search episode (beta plan 4.2).
+     */
+    private fun searchCompleted(result: SearchBarsResponseDto,
+                                bars: List<com.zerotoone.bottlemap.network.BarNameItemDto>?): TelemetryEvent.SearchCompleted {
+        val found = SearchResult.of(result)
+        if (found == SearchResult.NO_PRODUCT && !bars.isNullOrEmpty())
+            return TelemetryEvent.SearchCompleted(SearchKind.BAR_NAME, SearchResult.FOUND, startsEpisode = false)
+        return TelemetryEvent.SearchCompleted(
+            if (result.matchType == "brand") SearchKind.BRAND else SearchKind.PRODUCT,
+            found, journey.searched(searchStartedAt))
+    }
+    fun openingBar(source: String, barName: Boolean = false) {
+        when {
+            barName -> journey.openingBarNameResult()
+            source == "popular" -> journey.openingPopular()
+            else -> journey.openingSearchResult()
+        }
+    }
     fun retry() { lastKey=null }
 }
 
@@ -484,7 +498,7 @@ internal fun CustomerP18Results(
     LaunchedEffect(exactBar?.barId,state) {
         if(state is P18SearchState.Ready && chosenId==null && !openedExactBar && exactBar!=null) {
             openedExactBar=true
-            viewModel.openingBar(source)
+            viewModel.openingBar(source, barName = true)
             onOpenBar(exactBar.barId,null)
         }
     }
@@ -575,7 +589,7 @@ internal fun CustomerP18Results(
                     if(barMatches.isNotEmpty()) {
                         if(choices.isNotEmpty()) item { P18SearchSectionTitle("매장",barMatches.size) }
                         items(barMatches,key={"bar:"+it.barId}) { bar ->
-                            P18BarChoiceRow(bar) { viewModel.openingBar(source);onOpenBar(bar.barId,null) }
+                            P18BarChoiceRow(bar) { viewModel.openingBar(source, barName = true);onOpenBar(bar.barId,null) }
                         }
                         if(choices.isNotEmpty()) item { P18SearchSectionTitle("위스키",choices.size) }
                     }
