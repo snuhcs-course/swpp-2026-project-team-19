@@ -156,7 +156,7 @@ class PhotoReviewViewModelTest {
         assertEquals(ReviewGroup.READY, vm.group("hakushu"))
     }
 
-    @Test fun emptySearchOffersTheOriginalMenuNameInsteadOfTheCatalogQuery() = runTest(dispatcher) {
+    @Test fun emptySearchKeepsTheOriginalMenuNameAndLinksItsExactMatch() = runTest(dispatcher) {
         val vm = vm(MockPhotoReviewScenario.CATALOG_EMPTY)
         val events = vm.collectEvents(backgroundScope)
         vm.startCatalogSearch("hakushu")
@@ -174,7 +174,8 @@ class PhotoReviewViewModelTest {
         runCurrent()
         assertEquals("하쿠슈 DR", vm.item("hakushu").name)
         assertTrue(vm.item("hakushu").nameSaved)
-        assertNull(vm.item("hakushu").linkedProductId)
+        assertEquals("hakushu-dr", vm.item("hakushu").linkedProductId)
+        assertFalse(vm.item("hakushu").operatorPending)
         assertNull(vm.item("hakushu").reviewNameDraft)
     }
 

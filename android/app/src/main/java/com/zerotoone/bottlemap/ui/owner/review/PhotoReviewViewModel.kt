@@ -988,13 +988,9 @@ class PhotoReviewViewModel(
         }
         val sequence = (latestRematchRequest[id] ?: 0) + 1
         latestRematchRequest[id] = sequence
-        val keepUnlinked = x.operatorReason == OperatorReason.NEW && x.linkedProductId == null &&
-            name == x.name.trim()
         viewModelScope.launch {
             val matches = try {
-                // Confirming the existing name after choosing "찾는 위스키가 없어요"
-                // keeps the owner’s choice to publish without a catalog link.
-                if (keepUnlinked) emptyList() else repository.exactMatches(name)
+                repository.exactMatches(name)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
