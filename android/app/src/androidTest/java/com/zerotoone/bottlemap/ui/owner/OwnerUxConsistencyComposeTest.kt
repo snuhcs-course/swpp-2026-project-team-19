@@ -176,9 +176,9 @@ class OwnerUxConsistencyComposeTest {
         compose.onNodeWithText("메뉴판 사진 등록 작업 중에는 메뉴를 수정할 수 없어요.")
             .assertDoesNotExist()
         compose.onNodeWithTag("manual-menu-edit-guidance").assertIsDisplayed()
-        compose.onNodeWithText("사진 등록 중 · 편집 불가")
+        compose.onNodeWithText("사진 등록 중 · 편집 불가", substring = true)
             .assertIsDisplayed()
-        compose.onNodeWithText("상태를 누르면 품절 전환").assertDoesNotExist()
+        compose.onNodeWithText("행을 누르면 수정", substring = true).assertDoesNotExist()
     }
 
     @Test fun destructiveConfirmUsesBottomSheetAndNeverMutatesWithoutConfirmation() {
@@ -208,8 +208,8 @@ class OwnerUxConsistencyComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-edit-guidance").assertIsDisplayed()
-        compose.onNodeWithText("상태를 누르면 품절 전환").assertIsDisplayed()
-        compose.onNodeWithText("사진 등록 중 · 편집 불가")
+        compose.onNodeWithText("행을 누르면 수정", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("사진 등록 중 · 편집 불가", substring = true)
             .assertDoesNotExist()
     }
 
