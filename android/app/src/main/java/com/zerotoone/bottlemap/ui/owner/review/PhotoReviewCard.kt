@@ -63,6 +63,11 @@ internal fun ReviewCard(
     // While a detail field is typed in, the header and issues stay as they were (v18 renders on change).
     val x = state.typingSnapshots[live.id]?.copy(expanded = live.expanded) ?: live
     val issues = PhotoReviewRules.problems(x, state)
+    val needsWhiskyOptionInput = x.type == ReviewItemType.WHISKY &&
+        (ReviewIssue.PRICE in issues || ReviewIssue.VOLUME in issues)
+    val otherIssues = if (needsWhiskyOptionInput) {
+        issues.filterNot { it == ReviewIssue.PRICE || it == ReviewIssue.VOLUME }
+    } else issues
     val showSource = group == ReviewGroup.PENDING && issues.isNotEmpty() && !x.excluded
     val shape = RoundedCornerShape(13.dp)
     Column(
@@ -103,8 +108,16 @@ internal fun ReviewCard(
                 )
             }
         }
-        if (issues.isNotEmpty()) {
-            IssueList { issues.forEach { IssueRowFor(live, it, vm, focus) } }
+        if (otherIssues.isNotEmpty() || needsWhiskyOptionInput && !live.expanded) {
+            IssueList {
+                if (needsWhiskyOptionInput && !live.expanded) {
+                    IssueRow("용량·가격을 확인해 주세요") {
+                        ReviewChoice("옵션 수정", { vm.toggleExpanded(live.id) },
+                            testTag = "review-serving-edit-${live.id}")
+                    }
+                }
+                otherIssues.forEach { IssueRowFor(live, it, vm, focus) }
+            }
         }
         if (live.expanded) ReviewDetails(state, live, vm, focus)
     }
@@ -587,14 +600,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
                 onImeAction = { vm.commitInlinePrice(id) })
             SaveButton({ vm.commitInlinePrice(id) }, "review-price-save-$id")
         }
-        ReviewIssue.VOLUME -> IssueRow("용량을 입력해 주세요") {
-            ReviewField(x.draftVolumeText, { vm.typeInlineVolume(id, it) },
-                Modifier.widthIn(min = 80.dp, max = 126.dp).testTag("review-volume-input-$id"),
-                placeholder = "ml", fontSize = BottleMapTextSize.legacyInput12.value, radius = 9.dp,
-                paddingStart = 9.dp, paddingEnd = 9.dp, keyboardType = KeyboardType.Decimal,
-                onImeAction = { vm.commitInlineVolume(id) })
-            SaveButton({ vm.commitInlineVolume(id) }, "review-volume-save-$id")
-        }
+        ReviewIssue.VOLUME -> Unit // Whisky volume is edited only in the expanded option cards.
         ReviewIssue.OPTION -> if (!x.volumeChoicesConfirmed && x.volumeChoices.isNotEmpty())
             ReviewVolumeSelection(x, vm)
         else IssueRow(
@@ -609,7 +615,7 @@ private fun IssueRowFor(x: ReviewItem, issue: ReviewIssue, vm: PhotoReviewViewMo
         }
         ReviewIssue.DUPLICATE_PRICE -> IssueRow(
             if (x.type == ReviewItemType.OTHER) "같은 메뉴·옵션의 사진별 가격이 달라요"
-            else "같은 위스키·용량의 사진별 가격이 달라요"
+            else "같은 위스키의 동일 용량에 가격이 두 개 있어요"
         ) {
             ReviewChoice("가격 수정", { vm.toggleExpanded(id) },
                 testTag = "review-duplicate-price-edit-$id")
@@ -811,7 +817,7 @@ private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReview
         if (x.primaryHasOption) OptionCard(x, null, 1, vm)
         x.options.forEachIndexed { i, _ -> OptionCard(x, i, if (x.primaryHasOption) i + 2 else i + 1, vm) }
         if (options.isEmpty()) {
-            Text("인식된 옵션이 없어요. 가격을 입력하거나 아래에서 추가할 수 있어요.",
+            Text("인식된 옵션이 없어요. 아래에서 용량과 가격을 추가해 주세요.",
                 style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted), modifier = Modifier.padding(vertical = 9.dp))
         }
         if (options.size < PhotoReviewRules.MAX_PICKED_VOLUMES) {

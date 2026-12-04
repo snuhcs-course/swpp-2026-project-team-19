@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
@@ -229,12 +230,38 @@ class UxV18ComposeTest {
         assertEquals(ReviewGroup.READY, vm.group("hakushu"))
     }
 
-    @Test fun inlinePriceEntry() {
+    @Test fun missingWhiskyPriceIsEnteredInTheExpandedOption() {
         val vm = review()
-        rule.onNodeWithTag("review-price-input-glen15").performTextReplacement("16,000")
-        rule.onNodeWithTag("review-price-save-glen15").performClick()
+        rule.onNodeWithTag("review-serving-edit-glen15").performClick()
+        rule.onNodeWithTag("review-price-glen15-main").performTextReplacement("16,000")
+        rule.onNodeWithTag("review-price-glen15-main").performImeAction()
         rule.waitForIdle()
         assertEquals(ReviewGroup.READY, vm.group("glen15"))
+    }
+
+    @Test fun newWhiskyOptionStaysOpenForEntryAndBothPricesReachFinalCheck() {
+        review(MockPhotoReviewScenario.READY)
+        val list = rule.onNodeWithTag("photo-review-list")
+        val finalCheck = rule.onNodeWithTag("review-publish")
+        list.performScrollToNode(hasTestTag("review-publish"))
+        finalCheck.performClick()
+        rule.onNodeWithTag("final-check-line-glendronach").performClick()
+        val addOption = "review-add-option-glendronach"
+        list.performScrollToNode(hasTestTag(addOption))
+        rule.onNodeWithTag(addOption).performClick()
+
+        val newVolume = rule.onNodeWithTag("review-volume-glendronach-0")
+        val newPrice = rule.onNodeWithTag("review-price-glendronach-0")
+        newVolume.performTextReplacement("60")
+        newPrice.performTextReplacement("22000")
+        rule.onNodeWithTag("review-price-save-glendronach").assertDoesNotExist()
+        rule.onNodeWithTag("review-volume-save-glendronach").assertDoesNotExist()
+
+        list.performScrollToNode(hasTestTag("review-publish"))
+        finalCheck.assertTextContains("확인 완료").performClick()
+        val menuLine = hasAnyAncestor(hasTestTag("final-check-line-glendronach"))
+        rule.onNode(hasText("15,000") and menuLine, useUnmergedTree = true).assertExists()
+        rule.onNode(hasText("22,000") and menuLine, useUnmergedTree = true).assertExists()
     }
 
     @Test fun photoModalClosesWithX() {

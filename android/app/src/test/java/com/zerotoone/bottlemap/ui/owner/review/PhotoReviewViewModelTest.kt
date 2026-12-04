@@ -326,6 +326,24 @@ class PhotoReviewViewModelTest {
         assertTrue("The resolved card stays in the list", "glen15" in vm.state.reviewedItemIds)
     }
 
+    @Test fun finalCheckUsesCurrentOptionValuesWhileInputIsFocused() = runTest(dispatcher) {
+        val vm = vm(MockPhotoReviewScenario.READY)
+        vm.addOption("glen12")
+        assertTrue(vm.item("glen12").expanded)
+
+        vm.typeOptionField("glen12", PhotoReviewRules.OptionField.VOLUME, 0, "60")
+        vm.requestPublish()
+        assertNull(vm.state.modal)
+
+        vm.typeOptionField("glen12", PhotoReviewRules.OptionField.PRICE, 0, "22000")
+        assertEquals(ReviewGroup.PENDING, vm.group("glen12"))
+        vm.requestPublish()
+
+        assertEquals(ReviewModalType.PUBLISH, vm.state.modal?.type)
+        val line = FinalCheckRules.pages(vm.state).flatMap { it.whisky }.single { it.itemId == "glen12" }
+        assertEquals(listOf("30ml" to 12000.0, "60ml" to 22000.0), line.prices)
+    }
+
     @Test fun ownerCanEnter1000MlServingButNot1000MlBarDefault() = runTest(dispatcher) {
         val vm = vm(MockPhotoReviewScenario.READY)
         val events = vm.collectEvents(backgroundScope)
