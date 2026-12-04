@@ -740,10 +740,17 @@ internal fun OwnerManualMenuScreen(
                         stockFilter = it.tag
                     }
                     val visible = searched.filter { (item, _, _) -> filter.accepts(item) }
-                    if (visible.isEmpty()) Text(when {
+                    if (visible.isEmpty()) {
+                        // No section header to carry the guidance, so it stands on its own.
+                        Text(if (activePhotoImport) "사진 등록 중 · 편집 불가" else "행을 누르면 수정",
+                            color = if (activePhotoImport) V4Color.primary else V4Color.sub,
+                            fontSize = BottleMapTextSize.caption,
+                            modifier = Modifier.padding(top = 10.dp).testTag("manual-menu-edit-guidance"))
+                        Text(when {
                             query.isNotEmpty() && searched.isEmpty() -> "검색 결과가 없어요."
                             else -> filter.emptyText
                         }, color = V4Color.sub, modifier = Modifier.padding(vertical = 12.dp))
+                    }
                     val shownCategories = MANUAL_MENU_CATEGORIES + visible.mapNotNull { (_, p, _) ->
                         p?.let(::ownerV4Category)
                     }.distinct().filterNot { it in MANUAL_MENU_CATEGORIES }

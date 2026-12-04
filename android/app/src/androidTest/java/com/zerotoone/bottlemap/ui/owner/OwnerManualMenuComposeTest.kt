@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -67,7 +68,8 @@ class OwnerManualMenuComposeTest {
             assertEquals("맥주", ownerV4Category(snapshot.products.single()))
             assertEquals(9000, snapshot.menuItems.single().options.single().priceKrw)
         }
-        compose.onNodeWithText("맥주", substring = false).performScrollTo().assertIsDisplayed()
+        // 시안 9: the typed kind is its own section, "맥주 1 · 행을 누르면 수정".
+        compose.onNodeWithText("맥주 1", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test fun rowTapOpensEditorAndSaveReturnsToList() {
@@ -133,7 +135,9 @@ class OwnerManualMenuComposeTest {
         }
     }
 
-    @Test fun discountedAndRegularOptionsKeepPriceRightEdgeAligned() {
+    // 시안 9 puts every option on one price line under the name, so there is no price column
+    // left to align; the line keeps the sale price and the regular price side by side.
+    @Test fun discountedAndRegularOptionsShareOnePriceLine() {
         val repo = LocalOwnerMockRepository(
             InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
         val now = System.currentTimeMillis()
@@ -149,9 +153,7 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        val discounted = compose.onNodeWithText("5,000원").fetchSemanticsNode().boundsInRoot.right
-        val normal = compose.onNodeWithText("20,000원").fetchSemanticsNode().boundsInRoot.right
-        assertEquals(normal, discounted, 1f)
+        compose.onNodeWithText("할인 30ml 5,000원 · 45ml 20,000원").assertIsDisplayed()
     }
 
     @Test fun activeDiscountShownInOwnerPriceAndEditorOptionHeader() {
@@ -169,8 +171,7 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithText("할인").assertExists()
-        compose.onNodeWithText("5,000원").assertExists()
+        compose.onNodeWithText("할인 30ml 5,000원").assertExists()
         compose.onNodeWithTag("manual-menu-row-discounted").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("할인 · 5000원").assertExists()
     }
@@ -347,8 +348,8 @@ class OwnerManualMenuComposeTest {
             assertEquals(1, state.snapshot.menuItems.size)
             assertEquals(true, state.snapshot.menuItems.single().soldOut)
         }
-        // The chip itself now reads exactly "품절" (the guidance and snackbar also mention it).
-        compose.onNodeWithText("품절").assertExists()
+        // 시안 9: the row's sale switch is off.
+        compose.onNodeWithTag("manual-menu-row-stock").assertIsOff()
     }
 
     @Test fun soldOutUndoRestoresSale() {
@@ -419,8 +420,9 @@ class OwnerManualMenuComposeTest {
         } }
         for ((cat,label) in listOf("gin" to "진", "brandy" to "브랜디",
             "rum" to "럼", "wine" to "와인")) {
-            compose.onNodeWithText(label, substring = false).performScrollTo().performClick()
-            compose.onNodeWithTag("manual-menu-row-menu-$cat").assertExists()
+            // 시안 9: each kind is an open section, "진 1", with its rows under it.
+            compose.onNodeWithText("$label 1", substring = true).performScrollTo()
+            compose.onNodeWithTag("manual-menu-row-menu-$cat").performScrollTo().assertIsDisplayed()
         }
         compose.runOnIdle { assertEquals(4, vm.preview("fixture-bar", 0)!!.visibleMenu.size) }
     }
@@ -505,7 +507,8 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithText("기타 주류", substring = false).performScrollTo().performClick()
+        // 시안 9: every category is listed open; there is no group to unfold first.
+        compose.onNodeWithTag("manual-menu-row-menu-other").performScrollTo()
         compose.onNodeWithTag("manual-menu-row-menu-other").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("수제 주류 수정")
         compose.onNodeWithTag("manual-menu-price-0").performScrollTo()
@@ -646,14 +649,13 @@ class OwnerManualMenuComposeTest {
                 nowEpochMs = clock.longValue)
         } }
         compose.onNodeWithTag("manual-menu-row-timed-row").assertExists()
-        compose.onNodeWithText("10,000원").assertExists()
-        compose.onNodeWithText("5,000원").assertDoesNotExist()
+        compose.onNodeWithText("30ml 10,000원").assertExists()
+        compose.onNodeWithText("할인 30ml 5,000원").assertDoesNotExist()
         compose.runOnIdle { clock.longValue = 1_000L }
-        compose.onNodeWithText("5,000원").assertExists()
-        compose.onNodeWithText("할인").assertExists()
+        compose.onNodeWithText("할인 30ml 5,000원").assertExists()
         compose.runOnIdle { clock.longValue = 2_000L }
-        compose.onNodeWithText("10,000원").assertExists()
-        compose.onNodeWithText("5,000원").assertDoesNotExist()
+        compose.onNodeWithText("30ml 10,000원").assertExists()
+        compose.onNodeWithText("할인 30ml 5,000원").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(1, vm.preview("fixture-bar", 1_000L)!!.visibleMenu.size)
         }
@@ -791,7 +793,7 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithText("리큐르", substring = false).performScrollTo().performClick()
+        compose.onNodeWithTag("manual-menu-row-catalog-kind-row").performScrollTo()
         compose.onNodeWithTag("manual-menu-row-catalog-kind-row").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-alcohol-kind").performTextReplacement("맥주")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()

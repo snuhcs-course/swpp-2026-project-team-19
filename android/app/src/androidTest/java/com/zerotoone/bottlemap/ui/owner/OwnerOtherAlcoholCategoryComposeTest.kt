@@ -39,9 +39,10 @@ class OwnerOtherAlcoholCategoryComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        compose.onNodeWithText("맥주", substring = false).assertExists()
-        compose.onNodeWithText("사케", substring = false).assertExists()
-        compose.onNodeWithText("기타 주류", substring = false).assertDoesNotExist()
+        // 시안 9 section headers read "맥주 2 · 행을 누르면 수정" and "사케 1".
+        compose.onNodeWithText("맥주 2", substring = true).assertExists()
+        compose.onNodeWithText("사케 1", substring = true).assertExists()
+        compose.onNodeWithText("기타 주류", substring = true).assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(3, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.size)
         }
