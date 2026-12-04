@@ -78,6 +78,7 @@ class OwnerManualMenuSaveComposeTest {
                 compose.onAllNodesWithTag("manual-menu-add").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("manual-menu-add").performClick()
+            compose.onNodeWithTag("manual-menu-add-direct").performClick()
             compose.onNodeWithTag("manual-menu-name").performTextReplacement("Whisky")
             compose.waitUntil(10_000) {
                 compose.onAllNodesWithText("맞아요").fetchSemanticsNodes().isNotEmpty()

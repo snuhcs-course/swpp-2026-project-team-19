@@ -343,7 +343,8 @@ class UxV18ScreenshotTest {
             OwnerManualMenuScreen(menu.state.collectAsState().value, menu, onBack = {}, onNewPhoto = {},
                 onExistingJob = {}, nowEpochMs = UxBaseline.NOW_EPOCH_MS)
         }
-        captureBase("owner-menu-add", 1100, steps = listOf(click("manual-menu-add"))) {
+        captureBase("owner-menu-add", 1100,
+            steps = listOf(click("manual-menu-add"), click("manual-menu-add-direct"))) {
             OwnerManualMenuScreen(menu.state.collectAsState().value, menu, onBack = {}, onNewPhoto = {},
                 onExistingJob = {}, nowEpochMs = UxBaseline.NOW_EPOCH_MS)
         }

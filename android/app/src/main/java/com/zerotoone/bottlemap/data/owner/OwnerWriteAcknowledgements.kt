@@ -19,6 +19,7 @@ internal fun ownerMenuRows(barId: String, menu: BarMenuResponseDto): List<MockBa
                 barMenuItemId = entry.barMenuItemId, barId = barId,
                 productId = entry.productId ?: ackUnlinkedUiId(entry.barMenuItemId), soldOut = entry.soldOut,
                 displayNameOverride = entry.displayName,
+                menuCategory = entry.menuCategory,
                 options = entry.options.map { option ->
                     MockMenuOption(
                         optionId = option.menuEntryOptionId,

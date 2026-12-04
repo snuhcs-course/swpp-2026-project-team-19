@@ -41,8 +41,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.Canvas
@@ -262,14 +260,14 @@ internal fun CustomerP18BarDetail(
     dial:((String)->Boolean)?=null,
 ) {
     val context=LocalContext.current
-    val scroll=rememberScrollState()
-    val anchorPx=with(LocalDensity.current){190.dp.roundToPx()}
+    val listScroll=rememberScrollState()
+    val shelfScroll=rememberScrollState()
     var highlightTarget by remember(bar.barId,highlightProductId) {
         mutableIntStateOf(-1)
     }
     LaunchedEffect(highlightTarget) {
         if(highlightProductId!=null && highlightTarget>=0)
-            scroll.animateScrollTo(highlightTarget)
+            listScroll.animateScrollTo(highlightTarget)
     }
     var infoTab by rememberSaveable(bar.barId) {mutableStateOf(false)}
     // Open the matching menu type on its shelf. Switching to the list reveals the marked row.
@@ -340,9 +338,9 @@ internal fun CustomerP18BarDetail(
         }
         P18DetailTabs(menuCount=bar.items.size,infoSelected=infoTab) { infoTab=it }
         if(infoTab) P18StoreInfoTab(bar,open,dial ?: { number -> p18OpenDialer(context,number) })
-        else Column(Modifier.fillMaxSize().verticalScroll(scroll)
-            // Audit P1: keep the last menu row clear of the scroll-to-top button (18dp + 48dp + gap).
-            .padding(start=16.dp,end=16.dp,top=12.dp,bottom=84.dp)
+        else Column(Modifier.fillMaxSize()
+            .then(if(listShown) Modifier else Modifier.verticalScroll(shelfScroll))
+            .padding(start=16.dp,end=16.dp,top=12.dp)
             .testTag("customer-menu-tab"),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             P18MenuTypeChips(p18TabCounts(bar.items),menuTab) { menuTab=it }
@@ -356,81 +354,88 @@ internal fun CustomerP18BarDetail(
             if(bottleListShown) P18SearchField(menuQuery,{menuQuery=it},{},
                 placeholder="메뉴 검색",modifier=Modifier.fillMaxWidth().height(48.dp),
                 focused=false)
-            // Only render outcomes for the current query. Local invalid text
-            // is detected immediately (no debounced request or stale flicker).
-            val queryScopedAlias = queryScopedBarAlias(aliasLookup, activeQuery)
-            val validationText = barAliasLocalValidation(activeQuery)
-                ?: queryScopedAlias?.validationMessage
-            if (queryScopedAlias?.loading == true && validationText == null) {
-                Row(Modifier.fillMaxWidth().testTag("customer-bar-alias-loading"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator(Modifier.size(16.dp),
-                        strokeWidth = 2.dp, color = P18Gold)
-                    Spacer(Modifier.width(8.dp))
-                    Text("메뉴를 검색하고 있어요.", color = P18Muted, fontSize = 12.sp)
-                }
-            }
-            if (validationText != null) {
-                Text(validationText, color = P18Muted, fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                        .testTag("customer-bar-alias-validation"))
-            }
-            if (queryScopedAlias?.failed == true && validationText == null) {
-                Column(Modifier.fillMaxWidth().testTag("customer-bar-alias-error"),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("검색 결과를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",
-                        color = P18Muted, fontSize = 12.sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth())
-                    OutlinedButton(onClick = { aliasRetryNonce++ },
-                        border = BorderStroke(1.dp, P18Gold),
-                        shape = RoundedCornerShape(9.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = P18Gold),
-                        modifier = Modifier.heightIn(min = 44.dp)
-                            .testTag("customer-bar-alias-retry")) {
-                        Text("다시 시도", fontSize = 13.sp)
+            // Only the results scroll in list mode. The shelf retains its original scrolling.
+            Column(
+                (if(listShown) Modifier.weight(1f).verticalScroll(listScroll) else Modifier)
+                    .fillMaxWidth().padding(bottom=84.dp).testTag("customer-menu-results"),
+                verticalArrangement=Arrangement.spacedBy(10.dp),
+            ) {
+                // Only render outcomes for the current query. Local invalid text
+                // is detected immediately (no debounced request or stale flicker).
+                val queryScopedAlias = queryScopedBarAlias(aliasLookup, activeQuery)
+                val validationText = barAliasLocalValidation(activeQuery)
+                    ?: queryScopedAlias?.validationMessage
+                if (queryScopedAlias?.loading == true && validationText == null) {
+                    Row(Modifier.fillMaxWidth().testTag("customer-bar-alias-loading"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center) {
+                        CircularProgressIndicator(Modifier.size(16.dp),
+                            strokeWidth = 2.dp, color = P18Gold)
+                        Spacer(Modifier.width(8.dp))
+                        Text("메뉴를 검색하고 있어요.", color = P18Muted, fontSize = 12.sp)
                     }
                 }
-            }
-            if(empty!=null) Text(if(empty==EmptyMenuReason.NO_PUBLISHED_MENU)
-                "등록된 메뉴가 없습니다" else "현재 판매 중인 메뉴가 없습니다",
-                modifier=Modifier.fillMaxWidth().padding(16.dp),
-                color=P18Muted,textAlign=TextAlign.Center)
-            else if(tabItems.isEmpty()) Text("${menuTab.title} 메뉴가 없어요",
-                modifier=Modifier.fillMaxWidth().padding(16.dp)
-                    .testTag("customer-menu-tab-empty"),
-                color=P18Muted,fontSize=13.sp,textAlign=TextAlign.Center)
-            val filtered=tabItems.filter {
-                validationText == null && (
-                barMenuMatchesQuery(it.menuDisplayName,it.brandName,activeQuery) ||
-                    (activeQuery.isNotBlank() &&
-                        queryScopedAlias != null && !queryScopedAlias.failed &&
-                        !queryScopedAlias.loading &&
-                        it.productId != null && it.productId in queryScopedAlias.productIds))
-            }
-            if (barMenuSearchHasNoResults(
-                    activeQuery, empty == null && tabItems.isNotEmpty(),
-                    filtered.isNotEmpty(), validationText, queryScopedAlias)) {
-                Text("검색 결과가 없어요.",
-                    color = P18Muted, fontSize = 12.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                        .testTag("customer-bar-menu-no-results"))
-            }
-            when {
-                filtered.isEmpty() -> Unit
-                menuTab==P18MenuTab.COCKTAIL -> P18CocktailBlocks(filtered,at)
-                menuTab==P18MenuTab.FOOD -> P18FoodBoard(filtered,at)
-                !listShown -> P18BackBar(p18Shelves(menuTab,filtered),highlightProductId) { opened=it }
-                else -> P18MenuList(menuTab,filtered,highlightProductId,at) { y ->
-                    if(highlightTarget<0)
-                        highlightTarget=(scroll.value+y-anchorPx).coerceAtLeast(0)
+                if (validationText != null) {
+                    Text(validationText, color = P18Muted, fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                            .testTag("customer-bar-alias-validation"))
+                }
+                if (queryScopedAlias?.failed == true && validationText == null) {
+                    Column(Modifier.fillMaxWidth().testTag("customer-bar-alias-error"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("검색 결과를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",
+                            color = P18Muted, fontSize = 12.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth())
+                        OutlinedButton(onClick = { aliasRetryNonce++ },
+                            border = BorderStroke(1.dp, P18Gold),
+                            shape = RoundedCornerShape(9.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = P18Gold),
+                            modifier = Modifier.heightIn(min = 44.dp)
+                                .testTag("customer-bar-alias-retry")) {
+                            Text("다시 시도", fontSize = 13.sp)
+                        }
+                    }
+                }
+                if(empty!=null) Text(if(empty==EmptyMenuReason.NO_PUBLISHED_MENU)
+                    "등록된 메뉴가 없습니다" else "현재 판매 중인 메뉴가 없습니다",
+                    modifier=Modifier.fillMaxWidth().padding(16.dp),
+                    color=P18Muted,textAlign=TextAlign.Center)
+                else if(tabItems.isEmpty()) Text("${menuTab.title} 메뉴가 없어요",
+                    modifier=Modifier.fillMaxWidth().padding(16.dp)
+                        .testTag("customer-menu-tab-empty"),
+                    color=P18Muted,fontSize=13.sp,textAlign=TextAlign.Center)
+                val filtered=tabItems.filter {
+                    validationText == null && (
+                    barMenuMatchesQuery(it.menuDisplayName,it.brandName,activeQuery) ||
+                        (activeQuery.isNotBlank() &&
+                            queryScopedAlias != null && !queryScopedAlias.failed &&
+                            !queryScopedAlias.loading &&
+                            it.productId != null && it.productId in queryScopedAlias.productIds))
+                }
+                if (barMenuSearchHasNoResults(
+                        activeQuery, empty == null && tabItems.isNotEmpty(),
+                        filtered.isNotEmpty(), validationText, queryScopedAlias)) {
+                    Text("검색 결과가 없어요.",
+                        color = P18Muted, fontSize = 12.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                            .testTag("customer-bar-menu-no-results"))
+                }
+                when {
+                    filtered.isEmpty() -> Unit
+                    menuTab==P18MenuTab.COCKTAIL -> P18CocktailBlocks(filtered,at)
+                    menuTab==P18MenuTab.FOOD -> P18FoodBoard(filtered,at)
+                    !listShown -> P18BackBar(p18Shelves(menuTab,filtered),highlightProductId) { opened=it }
+                    else -> P18MenuList(menuTab,filtered,highlightProductId,at) { y ->
+                        if(highlightTarget<0)
+                            highlightTarget=y.coerceAtLeast(0)
+                    }
                 }
             }
         }
       }
-      if(!infoTab && bottleListShown) P18ScrollTopButton(scroll,Modifier.align(Alignment.BottomEnd)
+      if(!infoTab && bottleListShown) P18ScrollTopButton(listScroll,Modifier.align(Alignment.BottomEnd)
           .padding(end=16.dp,bottom=18.dp), emphasized = true)
     }
 }

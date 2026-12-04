@@ -183,8 +183,11 @@ internal fun V4Toolbar(title: String?, onBack: () -> Unit, trailing: (@Composabl
 }
 
 @Composable
-internal fun V4SearchField(value: String, onChange: (String) -> Unit, tag: String, hint: String) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+internal fun V4SearchField(
+    value: String, onChange: (String) -> Unit, tag: String, hint: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth().heightIn(min = 52.dp)
         .background(V4Color.elevated, RoundedCornerShape(9.dp))
         .border(1.dp, V4Color.line, RoundedCornerShape(9.dp))
         .padding(horizontal = 13.dp, vertical = 13.dp),

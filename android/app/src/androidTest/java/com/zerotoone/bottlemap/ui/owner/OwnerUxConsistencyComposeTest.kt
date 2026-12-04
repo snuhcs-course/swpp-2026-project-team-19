@@ -157,7 +157,7 @@ class OwnerUxConsistencyComposeTest {
                 vm, {}, {}, { opened = it })
         } }
         compose.onNodeWithText("메뉴 검수 이어서 하기").assertIsDisplayed()
-        compose.onNodeWithText("메뉴판 분석 중 · 작업 확인하기").assertDoesNotExist()
+        compose.onNodeWithText("메뉴판 분석 중").assertDoesNotExist()
         compose.onNodeWithText("메뉴 검수 이어서 하기").performClick()
         compose.runOnIdle { assertEquals(MockImportStatus.READY_FOR_REVIEW, opened) }
     }
@@ -169,7 +169,10 @@ class OwnerUxConsistencyComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value,
                 vm, {}, {}, {}, onNotice = { notice = it })
         } }
+        compose.onNodeWithText("메뉴판 분석 중").assertIsDisplayed()
+        compose.onNodeWithText("작업 확인하기", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.runOnIdle {
             assertEquals("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.", notice)
         }
@@ -178,7 +181,7 @@ class OwnerUxConsistencyComposeTest {
         compose.onNodeWithTag("manual-menu-edit-guidance").assertIsDisplayed()
         compose.onNodeWithText("사진 등록 중 · 편집 불가", substring = true)
             .assertIsDisplayed()
-        compose.onNodeWithText("행을 누르면 수정", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("메뉴를 눌러 수정").assertDoesNotExist()
     }
 
     @Test fun destructiveConfirmUsesBottomSheetAndNeverMutatesWithoutConfirmation() {
@@ -208,7 +211,7 @@ class OwnerUxConsistencyComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-edit-guidance").assertIsDisplayed()
-        compose.onNodeWithText("행을 누르면 수정", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("메뉴를 눌러 수정").assertIsDisplayed()
         compose.onNodeWithText("사진 등록 중 · 편집 불가", substring = true)
             .assertDoesNotExist()
     }

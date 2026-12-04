@@ -12,6 +12,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,9 +31,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import com.zerotoone.bottlemap.ui.customer.P18DetailCategoryChevron
+import com.zerotoone.bottlemap.ui.customer.P18MenuTab
+import com.zerotoone.bottlemap.ui.customer.P18MenuTypeChips
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
@@ -247,8 +253,9 @@ internal fun OwnerManualMenuScreen(
     var screen by rememberSaveable(bar?.barId) { mutableStateOf("list") }
     var cancelPhotoConfirm by rememberSaveable(bar?.barId) { mutableStateOf(false) }
     var query by rememberSaveable(bar?.barId) { mutableStateOf("") }
-    // 시안 9: 전체 / 판매 중 / 품절 (OwnerMenuStockFilter.tag).
     var stockFilter by rememberSaveable(bar?.barId) { mutableStateOf(OwnerMenuStockFilter.ALL.tag) }
+    var listCategory by rememberSaveable(bar?.barId) { mutableStateOf<P18MenuTab?>(null) }
+    val menuListState = key(bar?.barId) { rememberLazyListState() }
     var editId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     var linkedId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
     var rejectedId by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
@@ -674,7 +681,128 @@ internal fun OwnerManualMenuScreen(
             })
         }) {
         V4Toolbar(null, ::back)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        if (screen == "list" && bar != null) {
+            val productsById = products.associateBy { it.productId }
+            val brandsById = brands.associateBy { it.brandId }
+            val entries = items.map { item ->
+                val product = productsById[item.productId]
+                Triple(item, product, brandsById[product?.brandId]?.name.orEmpty())
+            }
+            val selectedCategory = listCategory ?: P18MenuTab.entries.firstOrNull { tab ->
+                entries.any { (item, product) -> ownerMenuTab(item, product) == tab }
+            } ?: P18MenuTab.WHISKY
+            val searched = entries.filter { (item, product, brand) ->
+                manualMenuMatches(item, product, brand, query)
+            }
+            val filter = OwnerMenuStockFilter.fromTag(stockFilter)
+            val byCategory = searched.filter { filter.accepts(it.first) }
+                .groupBy { (item, product) -> ownerMenuTab(item, product) }
+            val visible = byCategory[selectedCategory].orEmpty()
+            // Keep whiskies from one brand together, even when the source rows are interleaved.
+            val ordered = if (selectedCategory == P18MenuTab.WHISKY) {
+                visible.groupBy { it.third }.values.flatten()
+            } else visible
+            Column(Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("메뉴 관리", color=V4Color.text,fontWeight=FontWeight.Bold,
+                        fontFamily=MaterialTheme.typography.headlineSmall.fontFamily,fontSize=BottleMapTextSize.screenTitle)
+                    Text("최근 갱신 "+ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
+                        color=V4Color.sub,fontSize=BottleMapTextSize.caption,
+                        modifier=Modifier.testTag("manual-menu-updated"))
+                }
+                if (activeJob != null) Row(Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget)
+                    .background(V4Color.surface,
+                    RoundedCornerShape(11.dp)).manualTap {
+                        onExistingJob(activeJob.status)
+                    }.padding(horizontal=12.dp,vertical=12.dp),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    BmIcon(BmIconId.REVIEW,null,Modifier.size(24.dp),tint=V4Color.primary)
+                    Text(when(activeJob.status) {
+                        MockImportStatus.PROCESSING,MockImportStatus.UPLOADED ->
+                            "메뉴판 분석 중"
+                        MockImportStatus.READY_FOR_REVIEW ->
+                            "메뉴 검수 이어서 하기"
+                        MockImportStatus.FAILED -> "메뉴판 분석 실패 · 다시 확인하기"
+                        else -> error("Only jobs that can be opened appear in this card")
+                    },color=V4Color.text,
+                        fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyCardTitle13,
+                        modifier=Modifier.weight(1f))
+                    ManualTouchTarget({ cancelPhotoConfirm=true }) {
+                        Box(Modifier
+                            .background(BottleMapColors.legacyDangerButtonBg,RoundedCornerShape(7.dp))
+                            .border(1.dp,BottleMapColors.legacyDangerButtonBorder,RoundedCornerShape(7.dp))
+                            .padding(horizontal=11.dp,vertical=5.dp)) {
+                            Text("취소하기",color=BottleMapColors.legacyDangerButtonText,fontSize=BottleMapTextSize.legacyButton11,
+                                fontWeight=FontWeight.SemiBold)
+                        }
+                    }
+                    Text("›",color=V4Color.sub,fontSize=BottleMapTextSize.legacyGlyph20)
+                }
+                error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption) }
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    V4SearchField(query, {
+                        query = it
+                        menuListState.requestScrollToItem(0)
+                    }, "manual-menu-search", "메뉴명·브랜드 검색", Modifier.weight(1f))
+                    OwnerMenuStockDropdown(filter) {
+                        stockFilter = it.tag
+                        menuListState.requestScrollToItem(0)
+                    }
+                }
+                P18MenuTypeChips(byCategory.mapValues { it.value.size }, selectedCategory,
+                    tagPrefix = "manual-menu-type") {
+                    listCategory = it
+                    menuListState.requestScrollToItem(0)
+                }
+                Column {
+                    OwnerMenuSwitchSectionHeader(editingLocked = activePhotoImport)
+                    HorizontalDivider(color = V4Color.line, thickness = 1.dp)
+                }
+                LazyColumn(
+                    Modifier.weight(1f).fillMaxWidth().testTag("manual-menu-list"),
+                    state = menuListState,
+                    contentPadding = PaddingValues(bottom = 94.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (ordered.isEmpty()) item {
+                        Text(when {
+                            query.isNotBlank() && searched.isEmpty() -> "검색 결과가 없어요."
+                            else -> filter.emptyText
+                        }, color = V4Color.sub, modifier = Modifier.padding(vertical = 12.dp))
+                    }
+                    items(ordered, key = { it.first.barMenuItemId }) { (item, product) ->
+                        OwnerMenuSwitchRow(item, product, nowEpochMs,
+                            onEdit = {
+                                if (activePhotoImport)
+                                    onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
+                                else edit(item)
+                            },
+                            onStock = { toggleSoldOut(item) })
+                        HorizontalDivider(color = V4Color.line, thickness = 1.dp)
+                    }
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(top = 16.dp)
+                            .height(BottleMapSizes.minTouchTarget)
+                            .manualTap {
+                                if (activePhotoImport) onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
+                                else confirm = "reset"
+                            }
+                            .testTag("manual-menu-reset"), contentAlignment = Alignment.Center) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(9.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                BmIcon(BmIconId.ERROR, null, Modifier.size(17.dp),
+                                    tint = BottleMapColors.error)
+                                Text("전체 메뉴 초기화", color = BottleMapColors.error,
+                                    fontSize = BottleMapTextSize.label,fontWeight=FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 state == MockOwnerLoadState.Loading ->
@@ -684,126 +812,6 @@ internal fun OwnerManualMenuScreen(
                     ManualButton("다시 시도", viewModel::retry)
                 }
                 bar == null -> Text("관리할 매장이 없어요.", color = V4Color.sub)
-                screen == "list" -> {
-                    // 시안 9: title with the last publish date, the photo entry, search, then the
-                    // 전체 / 판매 중 / 품절 chips over one list whose rows carry the sale switch.
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("메뉴 관리", color=V4Color.text,fontWeight=FontWeight.Bold,
-                            fontFamily=MaterialTheme.typography.headlineSmall.fontFamily,fontSize=BottleMapTextSize.screenTitle)
-                        Text("최근 갱신 "+ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
-                            color=V4Color.sub,fontSize=BottleMapTextSize.caption,
-                            modifier=Modifier.testTag("manual-menu-updated"))
-                    }
-                    Row(Modifier.fillMaxWidth().heightIn(min = BottleMapSizes.minTouchTarget)
-                        .background(V4Color.surface,
-                        RoundedCornerShape(11.dp)).manualTap {
-                            val status=activeJob?.status
-                            if(status!=null) onExistingJob(status) else onNewPhoto()
-                        }.padding(horizontal=12.dp,vertical=12.dp),
-                        verticalAlignment=Alignment.CenterVertically,
-                        horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        BmIcon(BmIconId.REVIEW,null,Modifier.size(24.dp),tint=V4Color.primary)
-                        Text(when(activeJob?.status) {
-                            MockImportStatus.PROCESSING,MockImportStatus.UPLOADED ->
-                                "메뉴판 분석 중 · 작업 확인하기"
-                            MockImportStatus.READY_FOR_REVIEW ->
-                                "메뉴 검수 이어서 하기"
-                            MockImportStatus.FAILED -> "메뉴판 분석 실패 · 다시 확인하기"
-                            else -> "메뉴판 사진으로 추가하기"
-                        },color=V4Color.text,
-                            fontWeight=FontWeight.Bold,fontSize=BottleMapTextSize.legacyCardTitle13,
-                            modifier=Modifier.weight(1f))
-                        if(activeJob!=null) {
-                            ManualTouchTarget({ cancelPhotoConfirm=true }) {
-                                Box(Modifier
-                                    .background(BottleMapColors.legacyDangerButtonBg,RoundedCornerShape(7.dp))
-                                    .border(1.dp,BottleMapColors.legacyDangerButtonBorder,RoundedCornerShape(7.dp))
-                                    .padding(horizontal=11.dp,vertical=5.dp)) {
-                                    Text("취소하기",color=BottleMapColors.legacyDangerButtonText,fontSize=BottleMapTextSize.legacyButton11,
-                                        fontWeight=FontWeight.SemiBold)
-                                }
-                            }
-                        }
-                        Text("›",color=V4Color.sub,fontSize=BottleMapTextSize.legacyGlyph20)
-                    }
-                    error?.let { Text(it, color = BottleMapColors.error, fontSize = BottleMapTextSize.caption) }
-                    V4SearchField(query, { query = it }, "manual-menu-search", "메뉴명·브랜드 검색")
-                    val entries = items.map { item ->
-                        val p = products.firstOrNull { it.productId == item.productId }
-                        Triple(item, p, brands.firstOrNull { it.brandId == p?.brandId }?.name.orEmpty())
-                    }
-                    val searched = entries.filter { (item, p, brand) ->
-                        manualMenuMatches(item, p, brand, query)
-                    }
-                    val filter = OwnerMenuStockFilter.fromTag(stockFilter)
-                    OwnerMenuStockChips(filter, ownerMenuStockCounts(searched.map { it.first })) {
-                        stockFilter = it.tag
-                    }
-                    val visible = searched.filter { (item, _, _) -> filter.accepts(item) }
-                    if (visible.isEmpty()) {
-                        // No section header to carry the guidance, so it stands on its own.
-                        Text(if (activePhotoImport) "사진 등록 중 · 편집 불가" else "행을 누르면 수정",
-                            color = if (activePhotoImport) V4Color.primary else V4Color.sub,
-                            fontSize = BottleMapTextSize.caption,
-                            modifier = Modifier.padding(top = 10.dp).testTag("manual-menu-edit-guidance"))
-                        Text(when {
-                            query.isNotEmpty() && searched.isEmpty() -> "검색 결과가 없어요."
-                            else -> filter.emptyText
-                        }, color = V4Color.sub, modifier = Modifier.padding(vertical = 12.dp))
-                    }
-                    val shownCategories = MANUAL_MENU_CATEGORIES + visible.mapNotNull { (_, p, _) ->
-                        p?.let(::ownerV4Category)
-                    }.distinct().filterNot { it in MANUAL_MENU_CATEGORIES }
-                    var guidanceShown = false
-                    shownCategories.forEach { cat ->
-                        val rows = visible.filter { (_, p, _) ->
-                            p != null && ownerV4Category(p) == cat
-                        }
-                        if (rows.isNotEmpty()) {
-                            // Whiskies stay together by brand, as before, without the brand headings.
-                            val ordered = if (cat == "위스키") rows.groupBy { it.third }.values.flatten()
-                                else rows
-                            val guidance = when {
-                                guidanceShown -> null
-                                activePhotoImport -> "사진 등록 중 · 편집 불가"
-                                else -> "행을 누르면 수정"
-                            }
-                            guidanceShown = true
-                            OwnerMenuSwitchSectionHeader(cat, rows.size, guidance, activePhotoImport)
-                            HorizontalDivider(color = V4Color.line, thickness = 1.dp)
-                            ordered.forEach { (item, product) ->
-                                OwnerMenuSwitchRow(item, product, nowEpochMs,
-                                    onEdit = {
-                                        if (activePhotoImport)
-                                            onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
-                                        else edit(item)
-                                    },
-                                    onStock = { toggleSoldOut(item) })
-                                HorizontalDivider(color = V4Color.line, thickness = 1.dp)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
-                    // Stage 5: rare and irreversible, so a quiet text action instead of the
-                    // heaviest block on the screen. The confirmation sheet stays.
-                    Spacer(Modifier.height(16.dp))
-                    Box(Modifier.fillMaxWidth().height(BottleMapSizes.minTouchTarget)
-                        .manualTap {
-                            if (activePhotoImport) onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
-                            else confirm = "reset"
-                        }
-                        .testTag("manual-menu-reset"), contentAlignment = Alignment.Center) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            BmIcon(BmIconId.ERROR, null, Modifier.size(17.dp),
-                                tint = BottleMapColors.error)
-                            Text("전체 메뉴 초기화", color = BottleMapColors.error,
-                                fontSize = BottleMapTextSize.label,fontWeight=FontWeight.Medium)
-                        }
-                    }
-                    // Room under the last row for the "+ 메뉴 추가" button.
-                    Spacer(Modifier.height(72.dp))
-                }
                 screen == "item" -> {
                     Row(Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1138,9 +1146,12 @@ internal fun OwnerManualMenuScreen(
     }
     val addShown = screen == "list" && bar != null &&
         (state is MockOwnerLoadState.Ready || state is MockOwnerLoadState.Empty)
-    if (addShown) OwnerMenuAddFab(onClick = {
+    if (addShown) OwnerMenuAddFab(onDirectAdd = {
             if (activePhotoImport) onNotice("사진으로 메뉴 등록 작업 중에는 메뉴를 수정할 수 없어요.")
             else edit(null)
+        }, onPhotoAdd = {
+            if (activePhotoImport && activeJob != null) onExistingJob(activeJob.status)
+            else onNewPhoto()
         }, modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding()
             .padding(end = 20.dp, bottom = 20.dp))
     // Above the "+ 메뉴 추가" button while it shows, so "되돌리기" never hides under it.

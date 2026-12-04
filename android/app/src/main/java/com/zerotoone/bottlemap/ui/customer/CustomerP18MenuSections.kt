@@ -33,7 +33,9 @@ internal fun p18MenuCategory(kind: String, menuCategory: String?): String {
     }
 }
 
-internal fun p18MenuTab(item: BarMenuItemUiModel): P18MenuTab = when (item.menuCategory) {
+internal fun p18MenuTab(item: BarMenuItemUiModel): P18MenuTab = p18MenuTab(item.menuCategory)
+
+internal fun p18MenuTab(menuCategory: String): P18MenuTab = when (menuCategory) {
     "whisky" -> P18MenuTab.WHISKY
     "cocktail" -> P18MenuTab.COCKTAIL
     "food" -> P18MenuTab.FOOD

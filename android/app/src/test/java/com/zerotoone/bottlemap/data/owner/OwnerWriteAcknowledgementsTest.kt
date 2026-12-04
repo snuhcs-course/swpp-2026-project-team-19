@@ -45,6 +45,7 @@ class OwnerWriteAcknowledgementsTest {
         val response = menu(listOf(BarMenuItemDto(
             menuBoardEntryId = "entry", barMenuItemId = "server-row", productId = null,
             displayName = "서버 이름", sortOrder = 0, soldOut = true, kind = "other",
+            menuCategory = "cocktail",
             options = listOf(BarMenuOptionDto("server-option", null, 45, 15000, 0)),
         )))
         val state = ownerSnapshotAfterMenuCommit(MockOwnerSnapshot(bars = listOf(a), menuItems = listOf(old)), "a", response)
@@ -55,6 +56,7 @@ class OwnerWriteAcknowledgementsTest {
         assertEquals(15000, row.options.single().priceKrw)
         assertTrue(row.soldOut)
         assertEquals("서버 이름", row.displayNameOverride)
+        assertEquals("cocktail", row.menuCategory)
         assertEquals("unlinked:server-row", row.productId)
         assertEquals("otherAlcohol", state.products.single().category)
     }
