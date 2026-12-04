@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,7 +86,9 @@ class OwnerRegistrationV4ComposeTest {
         compose.onNodeWithTag("registration-opening-date")
             .performTextInput("20190514")
         compose.onNodeWithText("2019-05-14".replace("-",".")).assertExists()
-        compose.onNodeWithText("다음").performClick()
+        // The number IME can move the button during a coordinate-based tap.
+        compose.onNodeWithText("다음").assertIsEnabled()
+            .performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("이 정보로\n확인할게요").assertExists()
         compose.runOnIdle {
             val draft=(vm.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
