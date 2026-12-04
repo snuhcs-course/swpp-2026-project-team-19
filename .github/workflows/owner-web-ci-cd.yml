@@ -69,8 +69,17 @@ jobs:
         run: npm ci
       - name: Type check
         run: npm run typecheck
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests with coverage
+        # Fails below the thresholds in vite.config.ts (80% statements, lines and functions; 70% branches).
+        run: npm run coverage
+      - name: Upload the coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: owner-web-coverage
+          path: owner-web/coverage
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Build
         run: npm run build
       - name: Upload the build

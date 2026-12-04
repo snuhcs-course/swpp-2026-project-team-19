@@ -27,5 +27,20 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    // `npm run coverage` (I5-P67). The thresholds were set before the first measurement, so they say what the
+    // tests should reach, not what they happened to reach; CI fails below them.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**", // MSW server, fake gateway and render helpers used only by the tests
+        "src/**/*.d.ts", // types only (the generated src/api/schema.d.ts)
+        "src/main.tsx", // the entry point: mounts the app into index.html
+      ],
+      reporter: ["text-summary", "text", "html", "json-summary"],
+      reportsDirectory: "coverage",
+      thresholds: { statements: 80, lines: 80, functions: 80, branches: 70 },
+    },
   },
 });
