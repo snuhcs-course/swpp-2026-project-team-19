@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -155,14 +156,27 @@ class PhotoReviewViewModelTest {
         assertEquals(ReviewGroup.READY, vm.group("hakushu"))
     }
 
-    @Test fun emptySearchOffersRegisteringAsNew() = runTest(dispatcher) {
+    @Test fun emptySearchKeepsTheOriginalMenuNameAndLinksItsExactMatch() = runTest(dispatcher) {
         val vm = vm(MockPhotoReviewScenario.CATALOG_EMPTY)
         val events = vm.collectEvents(backgroundScope)
+        vm.startCatalogSearch("hakushu")
+        vm.typeCatalogQuery("hakushu", "하쿠슈 XX 시음 / Hakushu Special")
+        vm.searchCatalog("hakushu")
+        runCurrent()
+        assertEquals(emptyList<CatalogProduct>(), vm.item("hakushu").searchResults)
         vm.registerAsNew("hakushu")
         val x = vm.item("hakushu")
         assertEquals(ReviewMatch.NEW, x.match)
-        assertEquals("하쿠슈 XX 시음", x.newProductName)
+        assertEquals("하쿠슈 DR", x.newProductName)
+        assertEquals("하쿠슈 DR", x.reviewNameDraft)
         assertTrue(PhotoReviewEvent.FocusReviewName("hakushu") in events)
+        vm.saveReviewName("hakushu")
+        runCurrent()
+        assertEquals("하쿠슈 DR", vm.item("hakushu").name)
+        assertTrue(vm.item("hakushu").nameSaved)
+        assertEquals("hakushu-dr", vm.item("hakushu").linkedProductId)
+        assertFalse(vm.item("hakushu").operatorPending)
+        assertNull(vm.item("hakushu").reviewNameDraft)
     }
 
     @Test fun candidateNeedsSelectionThenConfirm() = runTest(dispatcher) {

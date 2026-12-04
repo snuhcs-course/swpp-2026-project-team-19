@@ -473,9 +473,8 @@ object PhotoReviewRules {
         )
     }
 
-    /** "찾는 위스키가 없어요": publish without a product; an operator links it later. */
-    fun markAsNewForOperator(x: ReviewItem, typed: String): ReviewItem {
-        val name = typed.trim().ifBlank { x.newProductName ?: x.name }
+    /** "찾는 위스키가 없어요": offer the current menu name for confirmation. */
+    fun markAsNewForOperator(x: ReviewItem): ReviewItem {
         return x.copy(
             linkedProductId = null,
             linkedProductName = null,
@@ -485,14 +484,14 @@ object PhotoReviewRules {
             matchConfirmed = false,
             operatorPending = true,
             operatorReason = OperatorReason.NEW,
-            newProductName = name,
+            newProductName = x.name,
             searchMode = false,
             searchResults = null,
             searchDraft = "",
             selectedCandidateId = null,
             selectedSearchId = null,
             nameEditMode = true,
-            reviewNameDraft = name,
+            reviewNameDraft = x.name,
         )
     }
 

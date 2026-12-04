@@ -49,7 +49,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -110,7 +110,8 @@ internal fun P18DetailTabs(menuCount:Int,infoSelected:Boolean,onSelect:(Boolean)
 /** 위스키 42 · 기타 주류 23 · 칵테일 8 · 안주 6. Every type is listed, also one without a menu. */
 @Composable
 internal fun P18MenuTypeChips(
-    counts:Map<P18MenuTab,Int>,selected:P18MenuTab,onSelect:(P18MenuTab)->Unit,
+    counts:Map<P18MenuTab,Int>,selected:P18MenuTab,tagPrefix:String="customer-menu-type",
+    onSelect:(P18MenuTab)->Unit,
 ) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -121,7 +122,7 @@ internal fun P18MenuTypeChips(
                 .clip(RoundedCornerShape(50))
                 .clickable { onSelect(tab) }
                 .semantics { role=Role.Tab; this.selected=on }
-                .testTag("customer-menu-type-${tab.name}"),
+                .testTag("$tagPrefix-${tab.name}"),
                 contentAlignment=Alignment.Center) {
                 Box(Modifier.heightIn(min=36.dp)
                     .background(if(on)P18Gold else Color.Transparent,RoundedCornerShape(50))
@@ -389,7 +390,7 @@ internal fun P18MenuList(
             rows.forEachIndexed { index,item ->
                 val highlighted=highlightProductId!=null && highlightProductId==item.productId
                 Box(Modifier.fillMaxWidth().onGloballyPositioned { coords ->
-                    if(highlighted) onHighlightPositioned(coords.positionInRoot().y.toInt())
+                    if(highlighted) onHighlightPositioned(coords.positionInParent().y.toInt())
                 }) { P18OwnerParityMenuRow(item,highlighted,now) }
                 if(index<rows.lastIndex)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(P18Line))

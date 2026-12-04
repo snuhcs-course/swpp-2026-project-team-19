@@ -54,6 +54,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-brand").assertDoesNotExist()
         compose.onNodeWithText("위스키", substring = false).performClick()
         compose.onNodeWithText("기타 주류", substring = false).performClick()
@@ -68,8 +69,7 @@ class OwnerManualMenuComposeTest {
             assertEquals("맥주", ownerV4Category(snapshot.products.single()))
             assertEquals(9000, snapshot.menuItems.single().options.single().priceKrw)
         }
-        // 시안 9: the typed kind is its own section, "맥주 1 · 행을 누르면 수정".
-        compose.onNodeWithText("맥주 1", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("기타 주류 1").assertIsDisplayed()
     }
 
     @Test fun rowTapOpensEditorAndSaveReturnsToList() {
@@ -98,6 +98,7 @@ class OwnerManualMenuComposeTest {
             }
         }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput("라가불린 10년")
         compose.onNodeWithText("맞아요").performClick()
         compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
@@ -121,6 +122,7 @@ class OwnerManualMenuComposeTest {
             }
         }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput("라가불린 10년")
         compose.onNodeWithText("아니에요").performClick()
         compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
@@ -135,9 +137,7 @@ class OwnerManualMenuComposeTest {
         }
     }
 
-    // 시안 9 puts every option on one price line under the name, so there is no price column
-    // left to align; the line keeps the sale price and the regular price side by side.
-    @Test fun discountedAndRegularOptionsShareOnePriceLine() {
+    @Test fun discountedAndRegularOptionsUseSeparateAlignedPriceLines() {
         val repo = LocalOwnerMockRepository(
             InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
         val now = System.currentTimeMillis()
@@ -153,7 +153,15 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithText("할인 30ml 5,000원 · 45ml 20,000원").assertIsDisplayed()
+        val discounted = compose.onNodeWithText("5,000원", useUnmergedTree = true)
+            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val regular = compose.onNodeWithText("20,000원", useUnmergedTree = true)
+            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val badge = compose.onNodeWithText("할인", useUnmergedTree = true)
+            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertEquals(discounted.right, regular.right, 1f)
+        assertEquals(discounted.center.y, badge.center.y, 1f)
+        org.junit.Assert.assertTrue(discounted.bottom < regular.bottom)
     }
 
     @Test fun activeDiscountShownInOwnerPriceAndEditorOptionHeader() {
@@ -171,7 +179,8 @@ class OwnerManualMenuComposeTest {
                 OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
             }
         }
-        compose.onNodeWithText("할인 30ml 5,000원").assertExists()
+        compose.onNodeWithText("5,000원", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("할인", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("manual-menu-row-discounted").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithText("할인 · 5000원").assertExists()
     }
@@ -236,6 +245,7 @@ class OwnerManualMenuComposeTest {
             }
         }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-price-0").performClick()
         compose.onNodeWithTag("manual-menu-price-0").assertIsFocused()
         compose.onNodeWithText("용량별 가격").performTouchInput { click() }
@@ -253,6 +263,7 @@ class OwnerManualMenuComposeTest {
             }
         }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("123456789")
         compose.onNodeWithTag("manual-menu-price-0").assertTextEquals("12345678")
         compose.onNodeWithTag("manual-menu-promo-0").performScrollTo().performClick()
@@ -418,10 +429,10 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        for ((cat,label) in listOf("gin" to "진", "brandy" to "브랜디",
-            "rum" to "럼", "wine" to "와인")) {
-            // 시안 9: each kind is an open section, "진 1", with its rows under it.
-            compose.onNodeWithText("$label 1", substring = true).performScrollTo()
+        compose.onNodeWithText("기타 주류 4").assertIsDisplayed()
+        for (cat in listOf("gin", "brandy", "rum", "wine")) {
+            compose.onNodeWithTag("manual-menu-search").performTextReplacement(cat)
+            compose.onNodeWithText("기타 주류 1").assertIsDisplayed()
             compose.onNodeWithTag("manual-menu-row-menu-$cat").performScrollTo().assertIsDisplayed()
         }
         compose.runOnIdle { assertEquals(4, vm.preview("fixture-bar", 0)!!.visibleMenu.size) }
@@ -507,7 +518,6 @@ class OwnerManualMenuComposeTest {
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        // 시안 9: every category is listed open; there is no group to unfold first.
         compose.onNodeWithTag("manual-menu-row-menu-other").performScrollTo()
         compose.onNodeWithTag("manual-menu-row-menu-other").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("수제 주류 수정")
@@ -580,6 +590,7 @@ class OwnerManualMenuComposeTest {
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("칵테일",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("진토닉")
@@ -649,13 +660,14 @@ class OwnerManualMenuComposeTest {
                 nowEpochMs = clock.longValue)
         } }
         compose.onNodeWithTag("manual-menu-row-timed-row").assertExists()
-        compose.onNodeWithText("30ml 10,000원").assertExists()
-        compose.onNodeWithText("할인 30ml 5,000원").assertDoesNotExist()
+        compose.onNodeWithText("10,000원", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("할인", useUnmergedTree = true).assertDoesNotExist()
         compose.runOnIdle { clock.longValue = 1_000L }
-        compose.onNodeWithText("할인 30ml 5,000원").assertExists()
+        compose.onNodeWithText("5,000원", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("할인", useUnmergedTree = true).assertExists()
         compose.runOnIdle { clock.longValue = 2_000L }
-        compose.onNodeWithText("30ml 10,000원").assertExists()
-        compose.onNodeWithText("할인 30ml 5,000원").assertDoesNotExist()
+        compose.onNodeWithText("10,000원", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("할인", useUnmergedTree = true).assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(1, vm.preview("fixture-bar", 1_000L)!!.visibleMenu.size)
         }
@@ -676,6 +688,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput(menuName)
         compose.onNodeWithText("“$catalogName”이 맞나요?").assertExists()
         compose.onNodeWithText("맞아요").performClick()
@@ -708,6 +721,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput("동네 수제 위스키 17년")
         compose.onNodeWithText("“동네 수제 위스키 17년”이 맞나요?").assertExists()
         compose.onNodeWithText("맞아요").performClick()
@@ -763,6 +777,7 @@ class OwnerManualMenuComposeTest {
         for ((name, price) in listOf("작은 수제 위스키 21년" to "13000",
                                    "또 다른 수제 위스키 22년" to "15000")) {
             compose.onNodeWithTag("manual-menu-add").performClick()
+            compose.onNodeWithTag("manual-menu-add-direct").performClick()
             compose.onNodeWithTag("manual-menu-name").performTextReplacement(name)
             compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
             compose.onNodeWithTag("manual-menu-price-0").performTextInput(price)
@@ -857,6 +872,7 @@ class OwnerManualMenuComposeTest {
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("기타 주류",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("공식 리큐르")
@@ -962,6 +978,7 @@ class OwnerManualMenuComposeTest {
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("칵테일",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("진저 하이볼")
@@ -993,6 +1010,7 @@ class OwnerManualMenuComposeTest {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name")
             .performTextReplacement("소규모 위스키 17년")
         compose.onNodeWithText("“소규모 위스키 17년”이 맞나요?").assertExists()
@@ -1032,6 +1050,7 @@ class OwnerManualMenuComposeTest {
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("기타 주류",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("직접 등록한 리큐르")
@@ -1064,6 +1083,7 @@ class OwnerManualMenuComposeTest {
         val vm=OwnerMockViewModel(r)
         compose.setContent { MaterialTheme { OwnerManualMenuScreen(vm.state.collectAsState().value,vm,{},{},{}) } }
         compose.onNodeWithTag("manual-menu-add").performClick()
+        compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithText("위스키",substring=false).performClick()
         compose.onNodeWithText("기타 주류",substring=false).performClick()
         compose.onNodeWithTag("manual-menu-name").performTextReplacement("공유 수제 리큐르")

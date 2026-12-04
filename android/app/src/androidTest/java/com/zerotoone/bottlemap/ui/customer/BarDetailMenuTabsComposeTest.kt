@@ -105,7 +105,13 @@ class BarDetailMenuTabsComposeTest {
         val scrollTop = compose.onNodeWithTag("customer-preview-scroll-top")
         scrollTop.assertDoesNotExist()
         compose.onNodeWithTag("customer-menu-mode-list").performClick()
+        val search = compose.onNodeWithTag("customer-search-field")
+        val types = compose.onNodeWithTag("customer-menu-type-WHISKY")
+        val searchBounds = search.fetchSemanticsNode().boundsInRoot
+        val typeBounds = types.fetchSemanticsNode().boundsInRoot
         compose.onNodeWithText("글렌피딕 12 3").performScrollTo()
+        org.junit.Assert.assertEquals(searchBounds, search.fetchSemanticsNode().boundsInRoot)
+        org.junit.Assert.assertEquals(typeBounds, types.fetchSemanticsNode().boundsInRoot)
         scrollTop.assertIsDisplayed().performClick()
         scrollTop.assertDoesNotExist()
         compose.onNodeWithTag("customer-menu-mode-shelf").performClick()

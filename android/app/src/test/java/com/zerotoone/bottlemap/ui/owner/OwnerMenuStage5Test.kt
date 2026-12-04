@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
@@ -38,19 +39,30 @@ import org.robolectric.annotation.GraphicsMode
 class OwnerMenuStage5Test {
     @get:Rule val rule = createComposeRule()
 
-    private fun fixture(): OwnerMockViewModel {
+    private fun fixture(extraWhiskies: Int = 0, includeCocktail: Boolean = false): OwnerMockViewModel {
         val repo = LocalOwnerMockRepository(
             InMemoryMockOwnerStateStore(OwnerMockFixtures.registeredBar()))
         repo.saveBrand(MockBrand("brand-lagavulin", "라가불린"))
         repo.saveCatalogProduct(MockCatalogProduct("prod-10", "brand-lagavulin", "라가불린 10년"))
         repo.saveMenuItem(MockBarMenuItem("bar-10", "fixture-bar", "prod-10",
             listOf(MockMenuOption("opt30", pourMl = 30, priceKrw = 13000))))
+        repeat(extraWhiskies) { index ->
+            repo.saveCatalogProduct(MockCatalogProduct("prod-extra-$index", "brand-lagavulin", "위스키 $index"))
+            repo.saveMenuItem(MockBarMenuItem("menu-$index", "fixture-bar", "prod-extra-$index",
+                listOf(MockMenuOption("opt-$index", pourMl = 30, priceKrw = 13000))))
+        }
+        if (includeCocktail) {
+            repo.saveCatalogProduct(MockCatalogProduct("prod-cocktail", "brand-lagavulin", "네그로니",
+                category = "cocktail"))
+            repo.saveMenuItem(MockBarMenuItem("menu-cocktail", "fixture-bar", "prod-cocktail",
+                listOf(MockMenuOption("opt-cocktail", priceKrw = 13000))))
+        }
         return OwnerMockViewModel(repo)
     }
 
-    private fun show(vm: OwnerMockViewModel) = rule.setContent {
+    private fun show(vm: OwnerMockViewModel, onPhoto: () -> Unit = {}) = rule.setContent {
         BottleMapTheme {
-            OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
+            OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, onPhoto, {})
         }
     }
 
@@ -75,30 +87,54 @@ class OwnerMenuStage5Test {
         rule.onNodeWithTag("manual-menu-row-stock").assertIsOn()
     }
 
-    @Test fun stockChipsCountAndFilterTheList() {
+    @Test fun stockDropdownFiltersTheListWithoutResizingSearch() {
         val vm = fixture()
         show(vm)
-        rule.onNodeWithText("전체 1").assertIsDisplayed()
-        rule.onNodeWithText("판매 중 1").assertIsDisplayed()
-        rule.onNodeWithText("품절 0").assertIsDisplayed()
-        rule.onNodeWithTag("manual-menu-filter-sold-out").performClick()
+        val search = rule.onNodeWithTag("manual-menu-search")
+        val initialBounds = search.fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithText("전체").assertIsDisplayed()
+        rule.onNodeWithText("위스키 1").assertIsDisplayed()
+        selectStock("sold-out")
+        assertEquals(initialBounds, search.fetchSemanticsNode().boundsInRoot)
         rule.onNodeWithTag("manual-menu-row-bar-10").assertDoesNotExist()
         rule.onNodeWithText("품절인 메뉴가 없어요.").assertIsDisplayed()
-        rule.onNodeWithTag("manual-menu-filter-all").performClick()
+        selectStock("all")
         rule.onNodeWithTag("manual-menu-row-stock").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("품절 1").assertIsDisplayed()
-        rule.onNodeWithTag("manual-menu-filter-sold-out").performClick()
+        selectStock("sold-out")
+        rule.onNodeWithText("위스키 1").assertIsDisplayed()
         rule.onNodeWithTag("manual-menu-row-bar-10").assertIsDisplayed()
-        rule.onNodeWithTag("manual-menu-filter-on-sale").performClick()
+        selectStock("on-sale")
+        assertEquals(initialBounds, search.fetchSemanticsNode().boundsInRoot)
+        rule.onNodeWithTag("manual-menu-row-bar-10").assertDoesNotExist()
+    }
+
+    private fun selectStock(tag: String) {
+        rule.onNodeWithTag("manual-menu-stock-dropdown").performClick()
+        rule.onNodeWithTag("manual-menu-filter-$tag").performClick()
+    }
+
+    @Test fun categoriesAndSearchStayFixedWhileOnlyMenuRowsScroll() {
+        show(fixture(extraWhiskies = 14, includeCocktail = true))
+        val search = rule.onNodeWithTag("manual-menu-search")
+        val whisky = rule.onNodeWithTag("manual-menu-type-WHISKY")
+        val searchBounds = search.fetchSemanticsNode().boundsInRoot
+        val chipBounds = whisky.fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithTag("manual-menu-list").performScrollToIndex(14)
+        rule.onNodeWithTag("manual-menu-row-menu-13").assertIsDisplayed()
+        assertEquals(searchBounds, search.fetchSemanticsNode().boundsInRoot)
+        assertEquals(chipBounds, whisky.fetchSemanticsNode().boundsInRoot)
+        rule.onNodeWithText("칵테일 1").performClick()
+        rule.onNodeWithTag("manual-menu-row-menu-cocktail").assertIsDisplayed()
         rule.onNodeWithTag("manual-menu-row-bar-10").assertDoesNotExist()
     }
 
     @Test fun listShowsTheSectionGuidanceAndTheAddButton() {
         val vm = fixture()
         show(vm)
-        rule.onNodeWithText("위스키 1 · 행을 누르면 수정").assertIsDisplayed()
-        rule.onNodeWithText("30ml 13,000원").assertIsDisplayed()
+        rule.onNodeWithText("메뉴를 눌러 수정").assertIsDisplayed()
+        rule.onNodeWithText("판매/품절").assertIsDisplayed()
+        rule.onNodeWithText("13,000원", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithText("메뉴 추가").assertIsDisplayed()
         rule.onNodeWithText("+ 직접 추가").assertDoesNotExist()
     }
@@ -130,14 +166,25 @@ class OwnerMenuStage5Test {
         val vm = fixture()
         show(vm)
         rule.onNodeWithTag("manual-menu-add").performClick()
+        rule.onNodeWithTag("manual-menu-add-direct").performClick()
         rule.onNodeWithText("최대 3개 중 1개").assertIsDisplayed()
         rule.onNodeWithText("할인 설정").assertExists()
+    }
+
+    @Test fun photoIntakeStartsFromTheAddMenuInsteadOfAnIdleStatusCard() {
+        var opened = false
+        show(fixture(), onPhoto = { opened = true })
+        rule.onNodeWithText("메뉴판 사진으로 추가하기").assertDoesNotExist()
+        rule.onNodeWithTag("manual-menu-add").performClick()
+        rule.onNodeWithTag("manual-menu-add-photo").performClick()
+        rule.runOnIdle { assertEquals(true, opened) }
     }
 
     @Test fun fullResetStillAsksForConfirmation() {
         val vm = fixture()
         show(vm)
-        rule.onNodeWithTag("manual-menu-reset").performScrollTo().performClick()
+        rule.onNodeWithTag("manual-menu-list").performScrollToIndex(1)
+        rule.onNodeWithTag("manual-menu-reset").performClick()
         rule.onNodeWithText("전체 메뉴를 초기화할까요?").assertIsDisplayed()
         assertEquals(1, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.size)
     }

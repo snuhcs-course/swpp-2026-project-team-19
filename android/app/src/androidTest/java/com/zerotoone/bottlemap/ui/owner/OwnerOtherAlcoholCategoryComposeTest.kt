@@ -33,16 +33,16 @@ class OwnerOtherAlcoholCategoryComposeTest {
         return r
     }
 
-    @Test fun ownerGroupsBeerTogetherAndSakeSeparately() {
+    @Test fun ownerListsBeerAndSakeInTheOtherDrinksTab() {
         val r = fixture()
         val vm = OwnerMockViewModel(r)
         compose.setContent { MaterialTheme {
             OwnerManualMenuScreen(vm.state.collectAsState().value, vm, {}, {}, {})
         } }
-        // 시안 9 section headers read "맥주 2 · 행을 누르면 수정" and "사케 1".
-        compose.onNodeWithText("맥주 2", substring = true).assertExists()
-        compose.onNodeWithText("사케 1", substring = true).assertExists()
-        compose.onNodeWithText("기타 주류", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("기타 주류 3").assertExists()
+        compose.onNodeWithText("수제 에일").assertExists()
+        compose.onNodeWithText("수제 라거").assertExists()
+        compose.onNodeWithText("준마이 사케").assertExists()
         compose.runOnIdle {
             assertEquals(3, (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.size)
         }

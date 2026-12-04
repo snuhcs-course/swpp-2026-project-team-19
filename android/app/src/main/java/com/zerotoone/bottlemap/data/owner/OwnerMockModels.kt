@@ -155,6 +155,8 @@ data class MockBarMenuItem(
     val soldOut: Boolean = false, // C09 unagreed
     // Local-only bar-facing label. Canonical catalog displayName remains unchanged.
     val displayNameOverride: String? = null,
+    // Published per-menu classification (API §3.9), independent of the catalog product.
+    val menuCategory: String? = null,
 )
 
 data class MockWeeklyHours(
