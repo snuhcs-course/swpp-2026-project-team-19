@@ -709,6 +709,34 @@ object PhotoReviewRules {
                 volumeSource = VolumeSource.DEFAULT, price = 0.0, expanded = true)
         } else x.copy(options = x.options + ReviewOption(), expanded = true)
 
+    /**
+     * The card's "가격을 입력해 주세요" row: the price goes to the first option still missing
+     * one, so an option added with "＋ 용량 옵션 추가" is filled instead of the extracted one.
+     */
+    fun fillMissingPrice(x: ReviewItem, price: Double): ReviewItem {
+        val index = x.options.indexOfFirst { !validPrice(it.price) }
+        if (index >= 0 && (!x.primaryHasOption || validPrice(x.price))) return x.copy(
+            options = x.options.toMutableList().also { it[index] = it[index].copy(price = price) },
+            rawOptionEdits = x.rawOptionEdits - rawKey(OptionField.PRICE, index),
+        )
+        return x.copy(price = price, priceChoice = PriceChoice.MANUAL,
+            rawOptionEdits = x.rawOptionEdits - rawKey(OptionField.PRICE, null))
+    }
+
+    /** The "용량을 입력해 주세요" row: like [fillMissingPrice], for the first glass without a pour. */
+    fun fillMissingVolume(x: ReviewItem, volume: Double): ReviewItem {
+        val index = x.options.indexOfFirst { !it.bottle && !validVolume(it.volume) }
+        val primaryDone = !x.primaryHasOption || x.bottle || validVolume(x.volume)
+        if (index >= 0 && primaryDone) return x.copy(
+            options = x.options.toMutableList().also {
+                it[index] = it[index].copy(volume = volume, volumeFromDefault = false)
+            },
+            rawOptionEdits = x.rawOptionEdits - rawKey(OptionField.VOLUME, index),
+        )
+        return x.copy(volume = volume, volumeSource = VolumeSource.MANUAL,
+            rawOptionEdits = x.rawOptionEdits - rawKey(OptionField.VOLUME, null))
+    }
+
     fun removeOption(x: ReviewItem, index: Int?): ReviewItem =
         if (index == null) x.copy(primaryHasOption = false, primarySourceOptionId = null,
             primaryOptionLabel = null, expanded = true)

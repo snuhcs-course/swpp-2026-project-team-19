@@ -1124,7 +1124,7 @@ class PhotoReviewViewModel(
                     bottle = false, volume = pour, volumeSource = VolumeSource.DEFAULT)
                 else it.copy(primaryHasOption = true, bottle = false, volume = Double.NaN)
             } else it
-            base.copy(price = n, priceChoice = PriceChoice.MANUAL, draftPriceText = "")
+            PhotoReviewRules.fillMissingPrice(base, n).copy(draftPriceText = "")
         }
     }
 
@@ -1136,10 +1136,11 @@ class PhotoReviewViewModel(
             return
         }
         mutateItem(id) {
-            val base = if (it.type == ReviewItemType.WHISKY && !it.primaryHasOption) {
+            val base = if (it.type == ReviewItemType.WHISKY && !it.primaryHasOption &&
+                it.options.none { o -> !o.bottle && !validVolume(o.volume) }) {
                 it.copy(primaryHasOption = true, price = 0.0)
             } else it
-            base.copy(volume = n, volumeSource = VolumeSource.MANUAL, draftVolumeText = "")
+            PhotoReviewRules.fillMissingVolume(base, n).copy(draftVolumeText = "")
         }
     }
 

@@ -286,6 +286,44 @@ class PhotoReviewViewModelTest {
         assertEquals(ReviewGroup.READY, vm.group("glen12"))
     }
 
+    @Test fun inlineRowsAfterAddingAnOptionFillTheNewOptionNotTheExtractedOne() = runTest(dispatcher) {
+        val vm = vm(MockPhotoReviewScenario.READY)
+        val extracted = PhotoReviewRules.optionSummary(vm.item("glen12"))
+        assertTrue(PhotoReviewRules.problems(vm.item("glen12")).isEmpty())
+        assertTrue(extracted.isNotEmpty() && extracted.size < PhotoReviewRules.MAX_PICKED_VOLUMES)
+        vm.addOption("glen12")
+        // The new empty option leaves the card with "용량/가격을 입력해 주세요" rows.
+        val issues = PhotoReviewRules.problems(vm.item("glen12"))
+        assertTrue(ReviewIssue.VOLUME in issues && ReviewIssue.PRICE in issues)
+        vm.typeInlineVolume("glen12", "45")
+        vm.commitInlineVolume("glen12")
+        vm.typeInlinePrice("glen12", "21000")
+        vm.commitInlinePrice("glen12")
+        val after = PhotoReviewRules.optionSummary(vm.item("glen12"))
+        assertEquals(extracted, after.dropLast(1))
+        assertEquals(45.0, after.last().volume, 0.0)
+        assertEquals(21000.0, after.last().price, 0.0)
+        assertEquals(ReviewGroup.READY, vm.group("glen12"))
+    }
+
+    @Test fun inlineRowsFillTheOnlyOptionLeftAfterTheFirstIsRemoved() = runTest(dispatcher) {
+        val vm = vm(MockPhotoReviewScenario.WHISKY_OPTIONS)
+        vm.removeOption("glen12", null)
+        vm.removeOption("glen12", 1)
+        vm.typeOptionField("glen12", PhotoReviewRules.OptionField.VOLUME, 0, "")
+        vm.typeOptionField("glen12", PhotoReviewRules.OptionField.PRICE, 0, "")
+        vm.commitOptionField()
+        vm.typeInlineVolume("glen12", "60")
+        vm.commitInlineVolume("glen12")
+        vm.typeInlinePrice("glen12", "24000")
+        vm.commitInlinePrice("glen12")
+        val x = vm.item("glen12")
+        assertFalse(x.primaryHasOption)
+        assertEquals(listOf(60.0 to 24000.0),
+            PhotoReviewRules.optionSummary(x).map { it.volume to it.price })
+        assertEquals(ReviewGroup.READY, vm.group("glen12"))
+    }
+
     @Test fun defaultPourIsRequiredAndFillsDefaultGlasses() = runTest(dispatcher) {
         val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.NO_DEFAULT)
         val vm = vm(repository = repo)
