@@ -19,7 +19,6 @@
     "com/zerotoone/bottlemap/ui/common/ReducedMotion.kt",
     "com/zerotoone/bottlemap/ui/customer/BarDetailScreen.kt",
     "com/zerotoone/bottlemap/ui/customer/BarLocationMapScreen.kt",
-    "com/zerotoone/bottlemap/ui/customer/CustomerP18BottleSvg.kt",
     "com/zerotoone/bottlemap/ui/customer/CustomerP18Chrome.kt",
     "com/zerotoone/bottlemap/ui/customer/CustomerP18Components.kt",
     "com/zerotoone/bottlemap/ui/customer/CustomerP18Detail.kt",

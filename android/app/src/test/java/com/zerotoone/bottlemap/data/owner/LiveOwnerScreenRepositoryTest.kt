@@ -37,7 +37,6 @@ class LiveOwnerScreenRepositoryTest {
         f.bars = f.bars.map { it.copy(defaultPourMl = null,
             weeklyHours = listOf(BarWeeklyHoursDto(1, false, "18:00", "02:00")),
             activeMenuImport = OwnedMenuImportDto("active", "processing")) }
-        f.handlers["updateOwnedBar"] = { f.bars.single().copy(defaultPourMl = 30) }
         f.history = listOf("new", "old").map { MenuImportListItemDto(it, "partial_update", "failed", 2, 1, createdAt = "2026-11-01T00:00:00Z") }
         f.applications = listOf(OwnerApplicationDto("application", "new_bar", "rejected",
             proposedBar = OwnerApplicationProposedBarDto("Proposed", "Other address", "02-1234-5678"),
@@ -45,7 +44,8 @@ class LiveOwnerScreenRepositoryTest {
             menuPhotos = listOf(OwnerApplicationMenuPhotoDto(0, "https://example.invalid/page.jpg"))))
         val s = repository(f).snapshot()
         assertEquals("bar", s.selectedBarId)
-        assertEquals(30, s.bars.single().defaultPourMl)
+        assertNull(s.bars.single().defaultPourMl)
+        assertTrue(f.callsTo("updateOwnedBar").isEmpty())
         assertTrue(s.bars.single().weeklyHours.single().closesNextDay)
         assertEquals(listOf("old", "new", "active"), s.imports.map { it.menuImportId })
         assertEquals("row", s.menuItems.single().barMenuItemId)

@@ -252,7 +252,11 @@ class PhotoReviewViewModel(
     }
 
     /** Keep decided cards in place and fold them after the owner resolves them. */
-    private fun mutate(reopenId: String? = null, change: (PhotoReviewState) -> PhotoReviewState) {
+    private fun mutate(
+        reopenId: String? = null,
+        keepExpandedId: String? = null,
+        change: (PhotoReviewState) -> PhotoReviewState,
+    ) {
         if (_draftResolving.value || blockDisconnectedReview()) return
         val before = review ?: return
         val pendingBefore = PhotoReviewRules.stats(before).pending.size
@@ -264,7 +268,8 @@ class PhotoReviewViewModel(
             val previous = oldGroups[x.id]
             if (x.mergedInto == null && previous != null && previous != group) {
                 reviewedIds += x.id
-                x.copy(expanded = x.id == reopenId && group != ReviewGroup.PENDING)
+                x.copy(expanded = x.id == keepExpandedId ||
+                    (x.id == reopenId && group != ReviewGroup.PENDING))
             } else x
         }
         val next = changed.copy(items = items, reviewedItemIds = reviewedIds, typingSnapshots = emptyMap())
@@ -273,7 +278,11 @@ class PhotoReviewViewModel(
             toast("확인 완료")
     }
 
-    private fun mutateItem(id: String, change: (ReviewItem) -> ReviewItem) = mutate { s ->
+    private fun mutateItem(
+        id: String,
+        keepExpanded: Boolean = false,
+        change: (ReviewItem) -> ReviewItem,
+    ) = mutate(keepExpandedId = id.takeIf { keepExpanded }) { s ->
         s.copy(items = s.items.map { if (it.id == id) change(it) else it })
     }
 
@@ -609,6 +618,8 @@ class PhotoReviewViewModel(
             toast("서버 검수 초안 상태를 확인해 주세요. 최신 내용을 다시 불러와 주세요.")
             return
         }
+        if (review?.let { PhotoReviewRules.stats(it).canPublish } != true) return
+        commitOptionField()
         val s = review ?: return
         if (PhotoReviewRules.stats(s).canPublish) set(s.copy(modal = ReviewModal(ReviewModalType.PUBLISH)))
     }
@@ -1062,7 +1073,7 @@ class PhotoReviewViewModel(
     }
 
     fun registerAsNew(id: String) {
-        mutateItem(id, PhotoReviewRules::markAsNewForOperator)
+        mutateItem(id, change = PhotoReviewRules::markAsNewForOperator)
         _events.trySend(PhotoReviewEvent.FocusReviewName(id))
     }
 
@@ -1095,7 +1106,7 @@ class PhotoReviewViewModel(
             toast("등록할 용량을 선택해 주세요.")
             return
         }
-        mutateItem(id, PhotoReviewRules::confirmVolumeChoices)
+        mutateItem(id, change = PhotoReviewRules::confirmVolumeChoices)
     }
 
     fun choosePrice(id: String, choice: PriceChoice) = mutateItem(id) {
@@ -1231,18 +1242,19 @@ class PhotoReviewViewModel(
         }))
     }
 
-    fun addOption(id: String) {
-        val x = item(id) ?: return
-        val pour = review?.defaultPour ?: return
-        when {
-            PhotoReviewRules.countOptions(x) >=
-                (if (x.type == ReviewItemType.WHISKY)
-                    PhotoReviewRules.MAX_PICKED_VOLUMES else PhotoReviewRules.MAX_OPTIONS) ->
-                toast(if (x.type == ReviewItemType.WHISKY)
-                    "용량은 최대 3가지까지 설정 가능해요."
+    fun addOption(id: String): Boolean {
+        val x = item(id) ?: return false
+        val pour = review?.defaultPour ?: return false
+        val whisky = x.type == ReviewItemType.WHISKY
+        val count = PhotoReviewRules.countOptions(x)
+        val limit = if (whisky) PhotoReviewRules.MAX_PICKED_VOLUMES else PhotoReviewRules.MAX_OPTIONS
+        if (count >= limit) {
+            toast(if (whisky) "용량은 최대 3가지까지 설정 가능해요."
                 else "검수 옵션은 최대 3개까지 등록할 수 있어요.")
-            else -> mutateItem(id) { PhotoReviewRules.addOption(it, pour) }
+            return false
         }
+        mutateItem(id, keepExpanded = true) { PhotoReviewRules.addOption(it, pour) }
+        return item(id)?.let(PhotoReviewRules::countOptions) == count + 1
     }
 
     fun removeOption(id: String, index: Int?) = mutateItem(id) { PhotoReviewRules.removeOption(it, index) }

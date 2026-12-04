@@ -662,14 +662,15 @@ class LivePhotoReviewRepository(
         chosen: PhotoReviewState, state: PhotoReviewState,
     ): PhotoReviewState {
         val currentItems = state.items.associateBy { it.id }
-        val restored = chosen.copy(items = chosen.items.map { old ->
+        val defaultChanged = chosen.defaultPour != state.defaultPour
+        val restored = chosen.copy(defaultPour = state.defaultPour, items = chosen.items.map { old ->
             val fresh = currentItems.getValue(old.id)
             // The live OCR proposal may be A while the saved selection
             // is B. Only compare B with B when retaining a price approval.
             val savedPrices = currentExistingPricesForRestoredChoice(
                 old, fresh, ::existingUnlinkedServingPrices,
             )
-            old.copy(sourcePhotoUrl = fresh.sourcePhotoUrl, sourceBox = fresh.sourceBox,
+            val rebound = old.copy(sourcePhotoUrl = fresh.sourcePhotoUrl, sourceBox = fresh.sourceBox,
                 raw = fresh.raw, recognizedOffers = fresh.recognizedOffers,
                 // Candidate prices and OCR identities always come from the current
                 // server snapshot; a saved draft must not mask a price conflict.
@@ -684,7 +685,9 @@ class LivePhotoReviewRepository(
                     else fresh.mergeSources,
                 // Existing prices are refreshed from the server; the OCR
                 // candidates are retained even after a late product relink.
-                priceCandidates = old.priceCandidates.filterNot { it.existing } + savedPrices,
+                priceCandidates = (if (defaultChanged && !old.manuallySplitGroup &&
+                    old.mergedInto == fresh.mergedInto) fresh.priceCandidates else old.priceCandidates)
+                    .filterNot { it.existing } + savedPrices,
                 // The persisted client snapshot intentionally strips the
                 // old existingServingPricesByProductId map. Check real price
                 // candidates by serving instead of comparing with emptyMap.
@@ -694,6 +697,7 @@ class LivePhotoReviewRepository(
                 // A removed OCR primary must not regain its extractedOptionId
                 // when an owner later adds a manual replacement with null ID.
                 primarySourceOptionId = old.primarySourceOptionId)
+            if (defaultChanged) PhotoReviewRules.applyDefaultPour(rebound, state.defaultPour) else rebound
         }, modal = null, typingSnapshots = emptyMap())
         return restored
     }

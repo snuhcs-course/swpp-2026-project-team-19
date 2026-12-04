@@ -599,7 +599,7 @@ internal fun CustomerP18Results(
                             .testTag("customer-choice-${product.productId}"),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                            P18Bottle(product.displayName,24.dp,38.dp)
+                            P18Bottle(product.brandName,24.dp,38.dp)
                             Text(product.displayName,Modifier.weight(1f),fontSize=BottleMapTextSize.cardTitle,
                                 fontWeight=FontWeight.SemiBold,color=P18Text)
                             Text(if(product.resultCount==0)"파는 매장 없음"
@@ -617,13 +617,14 @@ internal fun CustomerP18Results(
             result!=null && result.items.isEmpty() -> {
                 P18SearchTopBar(::navigateBack,chooseQuery,{queryEdited=true;chooseQuery=it},
                     {if(chooseQuery.isNotBlank())onSearchAgain(chooseQuery.trim())},editable=true,resultStyle=true)
-                val productName = result.matchedProducts.firstOrNull()?.displayName
-                    ?: choices.firstOrNull{it.productId==chosenId}?.displayName.orEmpty()
+                val product = result.matchedProducts.firstOrNull()
+                    ?: choices.firstOrNull{it.productId==chosenId}
                 P18FailureBody("아직 파는 매장이 없어요",
                     "등록된 매장 메뉴판에서\n이 위스키를 찾지 못했어요.",
                     if(initialQuery!=null)"다른 ${initialQuery} 보기" else "다른 위스키 보기",
                     icon=BmIconId.EMPTY,onAction=::navigateBack,
-                    modifier=Modifier.weight(1f),productName=productName,topInset=96)
+                    modifier=Modifier.weight(1f),productName=product?.displayName.orEmpty(),
+                    topInset=96,productBrandName=product?.brandName)
             }
             result!=null -> {
                 val selectedProductId = chosenId ?: initialProductId
@@ -642,7 +643,7 @@ internal fun CustomerP18Results(
                     LaunchedEffect(focusedBarId) {
                         if(focusedBarId!=null)viewModel.loadBarTags(focusedBarId)
                     }
-                    P18ResultsMap(result,items,product?.displayName.orEmpty(),
+                    P18ResultsMap(result,items,product?.displayName.orEmpty(),product?.brandName,
                         ::navigateBack, {mapMode=false},selectedBarId,userLocation,
                         knownTags[focusedBarId].orEmpty(),mapCamera,{mapCamera=it},
                         onSelect={id->if(selectedBarId==id) { viewModel.openingBar(source); onOpenBar(id,product?.productId) }
@@ -654,7 +655,7 @@ internal fun CustomerP18Results(
                     Row(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,top=4.dp),
                         horizontalArrangement=Arrangement.spacedBy(12.dp),
                         verticalAlignment=Alignment.CenterVertically) {
-                        P18Bottle(product?.displayName.orEmpty())
+                        P18Bottle(product?.brandName)
                         Column {
                             Text(product?.displayName.orEmpty(),color=P18Gold,
                                 fontWeight=FontWeight.SemiBold,fontSize=BottleMapTextSize.legacyCardTitle14)
@@ -693,7 +694,7 @@ internal fun CustomerP18Results(
 
 @Composable
 private fun P18ResultsMap(
-    response:SearchBarsResponseDto, items:List<SearchResultDto>,name:String,
+    response:SearchBarsResponseDto, items:List<SearchResultDto>,name:String,brandName:String?,
     onBack:()->Unit,onList:()->Unit,selected:String?,userLocation:NearbyCoordinate?,
     selectedTags:List<String>,initialCamera:DiscoveryCamera?,onCamera:(DiscoveryCamera)->Unit,
     onSelect:(String)->Unit,onOpenBar:(String)->Unit,at:Instant,
@@ -742,7 +743,7 @@ private fun P18ResultsMap(
                 .padding(horizontal=12.dp),
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                P18Bottle(name,16.dp,26.dp)
+                P18Bottle(brandName,16.dp,26.dp)
                 Text(name,Modifier.weight(1f),color=P18Text,
                     fontSize=BottleMapTextSize.legacyCardTitle15,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text("${items.size}곳",color=P18Muted,fontSize=BottleMapTextSize.legacyMeta13)

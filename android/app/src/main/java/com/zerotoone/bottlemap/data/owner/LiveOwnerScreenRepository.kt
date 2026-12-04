@@ -274,7 +274,7 @@ class LiveOwnerScreenRepository(
         isPublic = bar.status == "active",
         latitude = bar.latitude, longitude = bar.longitude,
         description = bar.description, tags = bar.tags,
-        defaultPourMl = bar.defaultPourMl ?: 30,
+        defaultPourMl = bar.defaultPourMl,
         gallery = bar.photos.map {
             MockPhoto(it.photoId, it.imageUrl, MockPhotoKind.BAR_GALLERY)
         },
@@ -404,12 +404,6 @@ class LiveOwnerScreenRepository(
             barsRequest.await() to applicationRequest.await()
         }
         val accountReadsDone = SystemClock.elapsedRealtime()
-        val bars = ownedBars.items.map { bar ->
-            // Existing unconfigured bars follow the Android decision: persist 30 ml.
-            if(bar.defaultPourMl == null) runCatching {
-                remote.updateBar(bar.barId, mapOf("defaultPourMl" to 30))
-            }.getOrDefault(bar) else bar
-        }
         // A freshly approved application now has barId, but its selected cover
         // was not accepted by POST /api/owner-applications. Upload to the first
         // available photo slot using the existing bar photo API, once.
@@ -426,7 +420,7 @@ class LiveOwnerScreenRepository(
             }
         }
         var coverWarning: String? = null
-        val barsWithCovers = bars.map { bar ->
+        val barsWithCovers = ownedBars.items.map { bar ->
             val approvedApplication = coverApplications.firstOrNull {
                 it.status == "approved" && it.bar?.barId == bar.barId
             }
@@ -1161,7 +1155,7 @@ class LiveOwnerScreenRepository(
                                 ?: if(option.extractedOptionLabel?.lowercase() in
                                     listOf("bottle", "병")) null else
                                     before.bars.firstOrNull { it.barId == (old?.barId ?: dto.barId) }
-                                        ?.defaultPourMl ?: 30,
+                                        ?.defaultPourMl,
                             priceKrw = option.extractedPriceKrw ?: 0,
                         )
                     }
@@ -1238,8 +1232,7 @@ class LiveOwnerScreenRepository(
             "같은 메뉴·용량에 다른 가격을 입력했어요. 가격을 하나로 맞춘 후 게시해 주세요."
         }
         val decisions = job.images.flatMap { it.lines }.associateBy { it.extractedItemId }
-        val defaultPour = current.bars.firstOrNull { it.barId == job.barId }
-            ?.defaultPourMl ?: 30
+        val defaultPour = current.bars.firstOrNull { it.barId == job.barId }?.defaultPourMl
         // Server §8.12 merges all lines targeting the same catalog product or
         // normalized bar-local name. Compute serving ownership for that group
         // before retaining any of the existing menu tuples.

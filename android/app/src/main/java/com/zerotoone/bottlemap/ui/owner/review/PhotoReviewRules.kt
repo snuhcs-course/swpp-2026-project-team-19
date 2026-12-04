@@ -87,6 +87,7 @@ object PhotoReviewRules {
         return x.copy(
             primaryHasOption = true,
             bottle = first.bottle, volume = first.volume, price = first.price,
+            volumeSource = if (first.volumeFromDefault) VolumeSource.DEFAULT else VolumeSource.PHOTO,
             primarySourceOptionId = first.sourceOptionId,
             primaryOptionLabel = first.label,
             options = picked.drop(1),
@@ -95,15 +96,47 @@ object PhotoReviewRules {
         )
     }
 
-    /** Rebind every OCR/default-derived glass, including already valid volumes. */
-    fun applyDefaultPour(x: ReviewItem, defaultPour: Double): ReviewItem = x.copy(
-        volume = if (x.primaryHasOption && !x.bottle &&
-            x.volumeSource == VolumeSource.DEFAULT) defaultPour else x.volume,
-        options = x.options.map { option ->
-            if (option.volumeFromDefault && !option.bottle)
-                option.copy(volume = defaultPour) else option
-        },
-    )
+    /** Rebind default-derived glasses and their price candidates after the bar setting changes. */
+    fun applyDefaultPour(x: ReviewItem, defaultPour: Double): ReviewItem {
+        val volume = defaultPour.takeIf(::validDefaultPour) ?: Double.NaN
+        val ml = volume.takeIf(::validVolume)?.toInt()
+        fun rebind(option: ReviewOption): ReviewOption =
+            if (option.volumeFromDefault && !option.bottle) option.copy(volume = volume) else option
+
+        val changedKeys = mutableSetOf<String>()
+        optionSummary(x).filter { it.volumeFromDefault && !it.bottle }.forEach { option ->
+            val previous = servingKey(option)
+            val updated = servingKey(rebind(option))
+            if (previous != updated) changedKeys += listOf(previous, updated)
+        }
+        val priceCandidates = x.priceCandidates.map { candidate ->
+            if (candidate.existing || !candidate.volumeFromDefault || candidate.bottle) candidate
+            else {
+                val key = servingIdentityKey(ml, candidate.label)
+                if (key != candidate.servingKey) changedKeys += listOf(candidate.servingKey, key)
+                candidate.copy(servingKey = key, volumeMl = ml)
+            }
+        }
+        return x.copy(
+            volume = if (x.primaryHasOption && !x.bottle && x.volumeSource == VolumeSource.DEFAULT)
+                volume else x.volume,
+            options = x.options.map(::rebind),
+            preMergeOptions = x.preMergeOptions.map(::rebind),
+            volumeChoices = x.volumeChoices.map(::rebind).distinctBy(::servingKey),
+            chosenVolumeKeys = x.volumeChoices
+                .filter { servingKey(it) in x.chosenVolumeKeys }
+                .map { servingKey(rebind(it)) }.toSet(),
+            priceCandidates = priceCandidates,
+            chosenServingPrices = x.chosenServingPrices - changedKeys,
+            classificationSnapshot = x.classificationSnapshot?.let { snapshot ->
+                snapshot.copy(
+                    volume = if (snapshot.primaryHasOption && !snapshot.bottle &&
+                        snapshot.volumeSource == VolumeSource.DEFAULT) volume else snapshot.volume,
+                    options = snapshot.options.map(::rebind),
+                )
+            },
+        )
+    }
 
     /**
      * The Backend #164 post-review preflight disallows two selected catalog
@@ -139,29 +172,23 @@ object PhotoReviewRules {
             .replace(Regex("""(?<!\d)\.|\.(?!\d)"""), "")
             .replace(Regex("""\s+"""), "")
 
-    // §8.12 merges all product-less same-name final lines, including
-    // whisky+other groups. Their original OCR IDs remain independent.
-    /** §8.12: the server merges same-name OTHER lines, but a conflict on
-     * the exact option label + pour tuple returns 422. Check such conflicts
-     * before publishing, while allowing different sizes/labels to merge.
+    /** §8.12 merges product-less rows with the same name. When the final
+     * group is already known, require the reviewer to resolve conflicting
+     * prices before the final check can hide one of them.
      */
-    fun duplicateOtherPrices(state: PhotoReviewState): Set<String> {
+    fun duplicateUnlinkedPrices(state: PhotoReviewState): Set<String> {
         val collisions = mutableSetOf<String>()
         val sameName = state.items.filter { item ->
             !item.excluded && item.mergedInto == null &&
-                item.type == ReviewItemType.OTHER && item.linkedProductId == null &&
+                item.linkedProductId == null && !FinalCheckRules.rematched(item) &&
                 normalizedUnlinkedMenuName(item.name).isNotEmpty()
         }.groupBy { normalizedUnlinkedMenuName(it.name) }
         sameName.values.filter { it.size > 1 }.forEach { group ->
             val options = group.flatMap { item ->
-                optionSummary(item).filter { validPrice(it.price) }.map { opt ->
-                    val bottle = opt.bottle || isBottleServingLabel(opt.label)
-                    val pour = if (bottle) null
-                        else opt.volume.takeIf(::validVolume)?.toInt()
-                    // Keep the owner's one-serving-per-ml policy: 잔 == 샷.
-                    // The wire serializer also emits a null label for new glasses.
-                    val key = servingIdentityKey(pour, if (bottle) "Bottle" else opt.label)
-                    Triple(item.id, key, opt.price)
+                optionSummary(item).filter { validPrice(it.price) &&
+                    (item.type == ReviewItemType.OTHER || it.bottle || validVolume(it.volume))
+                }.map { option ->
+                    Triple(item.id, servingKey(option), option.price)
                 }
             }
             options.groupBy { it.second }.values.forEach { candidates ->
@@ -175,18 +202,19 @@ object PhotoReviewRules {
 
     fun duplicatePhotoPriceConflicts(state: PhotoReviewState): Map<String, Set<String>> {
         data class Entry(val itemId: String, val price: Double, val servingLabel: String)
-        val buckets = mutableMapOf<String, MutableList<Entry>>()
+        val buckets = mutableMapOf<Pair<String, String>, MutableList<Entry>>()
         state.items.filter { !it.excluded &&
-            it.type == ReviewItemType.WHISKY && it.linkedProductId != null
+            it.mergedInto == null && it.type == ReviewItemType.WHISKY && it.linkedProductId != null
         }.forEach { item ->
+            val productId = requireNotNull(item.linkedProductId)
             optionSummary(item).forEach { option ->
                 val bottle = option.bottle || isBottleServingLabel(option.label)
                 if (!validPrice(option.price) ||
                     (!bottle && !validVolume(option.volume))) return@forEach
                 val serving = if (bottle) "Bottle" else "${option.volume.toInt()}ml"
-                val key = "${item.linkedProductId}|" +
+                val key = productId to
                     servingIdentityKey(if (bottle) null else option.volume.toInt(),
-                        option.label ?: if (bottle) "Bottle" else null)
+                        if (bottle) "Bottle" else option.label)
                 buckets.getOrPut(key) { mutableListOf() }
                     .add(Entry(item.id, option.price, serving))
             }
@@ -233,12 +261,7 @@ object PhotoReviewRules {
                 if (entries.size > MAX_PICKED_VOLUMES) p += ReviewIssue.OPTION
                 // Owner defines a serving by pour size only:
                 // '잔 30ml' and '샷 30ml' are duplicate options.
-                val keys = entries.map {
-                    servingIdentityKey(
-                        if (it.bottle) null else it.volume.toInt(),
-                        it.label ?: if (it.bottle) "Bottle" else null
-                    )
-                }
+                val keys = entries.map(::servingKey)
                 if (keys.size != keys.toSet().size) p += ReviewIssue.OPTION
             }
         } else {
@@ -266,7 +289,7 @@ object PhotoReviewRules {
             ReviewIssue.NAME !in p) p += ReviewIssue.NAME
         if (state != null) {
             if (x.id in duplicatePhotoPriceConflicts(state) ||
-                x.id in duplicateOtherPrices(state))
+                x.id in duplicateUnlinkedPrices(state))
                 p += ReviewIssue.DUPLICATE_PRICE
         }
         return p.distinct()
@@ -344,7 +367,9 @@ object PhotoReviewRules {
             total = total,
             done = done,
             percent = if (total > 0) Math.round(done.toDouble() / total * 100).toInt() else 100,
-            canPublish = pending.isEmpty() && (ready.size + other.size) > 0 && !noDefault,
+            // Display grouping can stay frozen while a field is focused. Gate publishing
+            // on the current values so the footer reflects the edited option immediately.
+            canPublish = done == total && all.any { !it.excluded } && !noDefault,
             noDefault = noDefault,
         )
     }
@@ -673,7 +698,7 @@ object PhotoReviewRules {
             field == OptionField.PRICE -> x.options.getOrNull(index)?.price ?: Double.NaN
             else -> x.options.getOrNull(index)?.volume ?: Double.NaN
         }
-        return numberText(value)
+        return if (value == 0.0) "" else numberText(value)
     }
 
     fun toggleBottle(x: ReviewItem, index: Int?, defaultPour: Double): ReviewItem {

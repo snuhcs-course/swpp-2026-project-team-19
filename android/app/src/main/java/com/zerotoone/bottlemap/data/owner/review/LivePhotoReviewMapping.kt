@@ -41,7 +41,7 @@ internal fun mapServerPhotoReview(
     }
     val bar = snapshot.bars.firstOrNull { it.barId == response.barId }
         ?: error("검수할 매장 정보를 불러오지 못했어요.")
-    val defaultPour = bar.defaultPourMl ?: 30
+    val defaultPour = bar.defaultPourMl
     val extracted = response.images.sortedBy { it.imageOrder }.flatMap { image ->
         image.items.sortedBy { it.itemOrder }.map { dto ->
             // Server itemOrder may be non-contiguous; do not synthesize a
@@ -56,7 +56,7 @@ internal fun mapServerPhotoReview(
     }
     return PhotoReviewState(
         items = groupLiveWhiskyReview(extracted, snapshot, bar.barId),
-        defaultPour = defaultPour.toDouble(),
+        defaultPour = defaultPour?.toDouble() ?: 0.0,
     )
 }
 
@@ -71,7 +71,7 @@ private fun isGlass(label: String?): Boolean {
 
 private fun mapServerReviewItem(
     dto: ReviewItemDto, photoOrder: Int, sourceLine: Int, photoUrl: String, bar: MockBar,
-    snapshot: MockOwnerSnapshot, defaultPour: Int,
+    snapshot: MockOwnerSnapshot, defaultPour: Int?,
 ): ReviewItem {
     val recognized = dto.options.sortedBy { it.optionOrder }
     // Keep ALL OCR options visible for owner review, including 4+.
@@ -180,6 +180,7 @@ private fun mapServerReviewItem(
                 label = option.label,
                 priceKrw = price,
                 sourceItemId = dto.extractedItemId,
+                volumeFromDefault = option.volumeFromDefault,
             )
         } + oldUnlinked.map { saved ->
             ReviewPriceCandidate(
@@ -202,7 +203,7 @@ private fun mapServerReviewItem(
         linkedProductName = selectedCandidate?.displayName.takeIf { linkedId != null },
         newProductName = dto.newProductDraft?.displayName ?: displayName,
         price = first?.price ?: 0.0,
-        volume = first?.volume ?: defaultPour.toDouble(),
+        volume = first?.volume ?: defaultPour?.toDouble() ?: Double.NaN,
         bottle = first?.bottle ?: false,
         volumeSource = if (first?.volumeFromDefault == true)
             VolumeSource.DEFAULT else VolumeSource.PHOTO,

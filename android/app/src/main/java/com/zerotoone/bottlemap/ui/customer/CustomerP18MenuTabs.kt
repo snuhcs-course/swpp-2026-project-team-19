@@ -248,7 +248,7 @@ private fun P18ShelfPage(shelf:P18Shelf,highlightProductId:String?,onOpen:(BarMe
                         }
                         .testTag(if(found)"customer-shelf-found-bottle" else "customer-shelf-bottle"),
                         contentAlignment=Alignment.BottomCenter) {
-                        P18BottleArt(item,Modifier.size(width=40.dp,height=64.dp),shelf.key)
+                        P18BottleArt(item,Modifier.size(width=40.dp,height=64.dp))
                         // The same gold "찾은 메뉴" mark as the list row (P18OwnerParityMenuRow).
                         if(found) Box(Modifier.align(Alignment.TopCenter)
                             .background(P18Gold,RoundedCornerShape(20.dp))
@@ -311,19 +311,31 @@ private fun bottleColors(shelfKey:String):Pair<Color,Color> = when(shelfKey) {
  * bottle of unknown type carries a question mark. A sold-out bottle is drawn without colour.
  */
 @Composable
-internal fun P18BottleArt(item:BarMenuItemUiModel,modifier:Modifier=Modifier,shelfKey:String="") {
-    val drawable=if(item.menuCategory=="whisky") brandBottleDrawable(item.brandId) else null
+internal fun P18BottleArt(item:BarMenuItemUiModel,modifier:Modifier=Modifier) {
+    P18BottleArt(modifier, whisky=item.menuCategory=="whisky", brandId=item.brandId,
+        brandName=item.brandName, soldOut=item.soldOut, shelfKey=p18OtherShelfKey(item))
+}
+
+@Composable
+internal fun P18BottleArt(
+    modifier: Modifier,
+    whisky: Boolean,
+    brandId: String? = null,
+    brandName: String? = null,
+    soldOut: Boolean = false,
+    shelfKey: String = "",
+) {
+    val drawable=if(whisky) brandBottleDrawable(brandId,brandName) else null
     if(drawable!=null) {
         Image(painterResource(drawable),contentDescription=null,
-            modifier=if(item.soldOut) modifier.alpha(.7f) else modifier,
-            colorFilter=if(item.soldOut)
+            modifier=if(soldOut) modifier.alpha(.7f) else modifier,
+            colorFilter=if(soldOut)
                 ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null)
         return
     }
-    val whisky=item.menuCategory=="whisky"
     val unknown=!whisky && shelfKey==P18_SHELF_UNKNOWN
     val (glass,cap)=when {
-        item.soldOut -> SoldOutGlass to SoldOutDark
+        soldOut -> SoldOutGlass to SoldOutDark
         whisky -> Color(0xFF658C7A) to Color(0xFF967F58)
         else -> bottleColors(shelfKey)
     }
@@ -343,10 +355,10 @@ internal fun P18BottleArt(item:BarMenuItemUiModel,modifier:Modifier=Modifier,she
             }
             drawPath(body,glass)
             drawRoundRect(cap,Offset(17*u,2.2f*u),Size(6*u,7.8f*u),CornerRadius(1*u))
-            drawRect(if(item.soldOut) Color(0xFFBDBDBD) else LabelCream,
+            drawRect(if(soldOut) Color(0xFFBDBDBD) else LabelCream,
                 Offset(11.8f*u,34*u),Size(16.4f*u,18*u))
             if(!unknown) {
-                val line=if(item.soldOut) SoldOutDark else cap
+                val line=if(soldOut) SoldOutDark else cap
                 drawRect(line,Offset(14*u,38.5f*u),Size(12*u,1.3f*u))
                 drawRect(line,Offset(14*u,42.5f*u),Size(8*u,1.3f*u))
             }

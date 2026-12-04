@@ -350,7 +350,7 @@ class PhotoReviewRulesTest {
             type=ReviewItemType.OTHER,linkedProductId=null,
             primaryOptionLabel="병",bottle=true,volume=0.0,price=25000.0)
         val review=PhotoReviewState(items=listOf(first,second))
-        assertTrue(PhotoReviewRules.duplicateOtherPrices(review).isEmpty())
+        assertTrue(PhotoReviewRules.duplicateUnlinkedPrices(review).isEmpty())
         assertTrue(PhotoReviewRules.stats(review).canPublish)
     }
 
@@ -362,11 +362,11 @@ class PhotoReviewRulesTest {
             type=ReviewItemType.OTHER,linkedProductId=null,
             primaryOptionLabel="잔",volume=30.0,price=10000.0)
         val review=PhotoReviewState(items=listOf(first,second))
-        assertEquals(setOf("other-a","other-b"),PhotoReviewRules.duplicateOtherPrices(review))
+        assertEquals(setOf("other-a","other-b"),PhotoReviewRules.duplicateUnlinkedPrices(review))
         assertTrue(ReviewIssue.DUPLICATE_PRICE in PhotoReviewRules.problems(first,review))
         assertFalse(PhotoReviewRules.stats(review).canPublish)
         val fixed=review.copy(items=listOf(first,second.copy(price=8000.0)))
-        assertTrue(PhotoReviewRules.duplicateOtherPrices(fixed).isEmpty())
+        assertTrue(PhotoReviewRules.duplicateUnlinkedPrices(fixed).isEmpty())
         assertTrue(PhotoReviewRules.stats(fixed).canPublish)
     }
 
@@ -482,10 +482,10 @@ class PhotoReviewRulesTest {
             linkedProductId = null, volume = 30.0, price = 11000.0,
             primaryOptionLabel = "샷")
         val review = PhotoReviewState(items = listOf(a, b))
-        assertEquals(setOf("a", "b"), PhotoReviewRules.duplicateOtherPrices(review))
+        assertEquals(setOf("a", "b"), PhotoReviewRules.duplicateUnlinkedPrices(review))
         assertFalse(PhotoReviewRules.stats(review).canPublish)
         val corrected = review.copy(items = listOf(a, b.copy(price = 9000.0)))
-        assertTrue(PhotoReviewRules.duplicateOtherPrices(corrected).isEmpty())
+        assertTrue(PhotoReviewRules.duplicateUnlinkedPrices(corrected).isEmpty())
         assertTrue(PhotoReviewRules.stats(corrected).canPublish)
     }
 

@@ -164,10 +164,9 @@ internal fun P18SearchField(
     }
 }
 
-/** Exact P18 40×64 SVG geometry for the four source bottle variants. */
 @Composable
-internal fun P18Bottle(name: String, width: Dp = 40.dp, height: Dp = 64.dp) {
-    P18ExactBottle(name,width,height)
+internal fun P18Bottle(brandName: String?, width: Dp = 40.dp, height: Dp = 64.dp) {
+    P18BottleArt(Modifier.size(width,height).testTag("customer-bottle"), whisky=true, brandName=brandName)
 }
 
 internal fun p18Price(price: Int): String =

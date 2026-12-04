@@ -60,6 +60,7 @@ data class ReviewPriceCandidate(
     val priceKrw: Int,
     val existing: Boolean = false,
     val sourceItemId: String? = null,
+    val volumeFromDefault: Boolean = false,
 )
 
 /** One serving option the owner will publish. */

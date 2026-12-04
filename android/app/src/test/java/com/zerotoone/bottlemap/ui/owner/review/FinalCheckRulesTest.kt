@@ -219,14 +219,25 @@ class FinalCheckRulesTest {
         assertEquals(2, FinalCheckRules.rematchCount(pages))
     }
 
-    @Test fun linesOfOneItemThatDisagreeOnAPriceShowTheEarlierLinesPrice() {
-        // API spec 8.12: the earlier line's price is published; the other goes to the operator.
-        fun house(id: String, line: Int, price: Double) = whisky(id, line = line, linked = false, price = price)
-            .copy(name = "하우스 블렌드", recognizedName = "하우스 블렌드")
-        val item = pages(house("a", 1, 9000.0), house("b", 2, 9500.0)).single().whisky.single()
+    @Test fun aManualServingCannotHideAnotherLinesOcrPriceInFinalCheck() {
+        val first = whisky("a", line = 1, linked = false, price = 8000.0)
+            .copy(name = "하우스 12년", recognizedName = "하우스 12년", volume = 15.0)
+        val second = whisky("b", line = 2, linked = false, price = 9500.0)
+            .copy(name = "하우스 12", recognizedName = "하우스 12", primarySourceOptionId = "ocr-30")
+        val added = PhotoReviewRules.addOption(first, defaultPour = 30.0)
+        val sized = PhotoReviewRules.editOption(added, PhotoReviewRules.OptionField.VOLUME, 0, "30")
+        val priced = PhotoReviewRules.editOption(sized, PhotoReviewRules.OptionField.PRICE, 0, "9000")
+        val conflicted = PhotoReviewState(items = listOf(priced, second))
+        assertEquals(setOf("a", "b"), PhotoReviewRules.duplicateUnlinkedPrices(conflicted))
+        assertFalse(PhotoReviewRules.stats(conflicted).canPublish)
+        val other = second.copy(type = ReviewItemType.OTHER)
+        assertFalse(PhotoReviewRules.stats(conflicted.copy(items = listOf(priced, other))).canPublish)
 
+        val resolved = PhotoReviewRules.editOption(priced, PhotoReviewRules.OptionField.VOLUME, 0, "60")
+        assertTrue(PhotoReviewRules.stats(conflicted.copy(items = listOf(resolved, second))).canPublish)
+        val item = pages(resolved, second).single().whisky.single()
         assertEquals(listOf("a", "b"), item.itemIds)
-        assertEquals(listOf("30ml" to 9000.0), item.prices)
+        assertEquals(listOf("15ml" to 8000.0, "60ml" to 9000.0, "30ml" to 9500.0), item.prices)
     }
 
     @Test fun aServingTheMenuKeepsWithoutASizeKeepsItsLabel() {
