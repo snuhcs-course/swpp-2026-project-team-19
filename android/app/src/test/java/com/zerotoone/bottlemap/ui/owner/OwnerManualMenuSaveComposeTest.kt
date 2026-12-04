@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -74,7 +75,7 @@ class OwnerManualMenuSaveComposeTest {
                 }
             }
             compose.waitUntil(10_000) {
-                compose.onAllNodesWithText("+ 직접 추가").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithTag("manual-menu-add").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("manual-menu-add").performClick()
             compose.onNodeWithTag("manual-menu-name").performTextReplacement("Whisky")

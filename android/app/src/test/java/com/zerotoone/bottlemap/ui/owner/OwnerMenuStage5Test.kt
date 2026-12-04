@@ -1,6 +1,8 @@
 package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,22 +57,50 @@ class OwnerMenuStage5Test {
     private fun soldOut(vm: OwnerMockViewModel) =
         (vm.state.value as MockOwnerLoadState.Ready).snapshot.menuItems.single().soldOut
 
-    @Test fun statusChipMarksSoldOutInOneTapAndOffersUndo() {
+    @Test fun saleSwitchMarksSoldOutInOneTapAndOffersUndo() {
         val vm = fixture()
         show(vm)
-        rule.onNodeWithText("판매 중").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-row-stock").assertIsOn()
         rule.onNodeWithTag("manual-menu-row-stock").performClick()
         rule.waitForIdle()
         assertEquals(true, soldOut(vm))
         rule.onNodeWithText("품절로 표시했어요.").assertIsDisplayed()
-        rule.onNodeWithText("품절").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-row-stock").assertIsOff()
         // No confirmation sheet any more.
         rule.onNodeWithTag("owner-menu-action-sheet").assertDoesNotExist()
 
         rule.onNodeWithText("되돌리기").performClick()
         rule.waitForIdle()
         assertEquals(false, soldOut(vm))
-        rule.onNodeWithText("판매 중").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-row-stock").assertIsOn()
+    }
+
+    @Test fun stockChipsCountAndFilterTheList() {
+        val vm = fixture()
+        show(vm)
+        rule.onNodeWithText("전체 1").assertIsDisplayed()
+        rule.onNodeWithText("판매 중 1").assertIsDisplayed()
+        rule.onNodeWithText("품절 0").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-filter-sold-out").performClick()
+        rule.onNodeWithTag("manual-menu-row-bar-10").assertDoesNotExist()
+        rule.onNodeWithText("품절인 메뉴가 없어요.").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-filter-all").performClick()
+        rule.onNodeWithTag("manual-menu-row-stock").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("품절 1").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-filter-sold-out").performClick()
+        rule.onNodeWithTag("manual-menu-row-bar-10").assertIsDisplayed()
+        rule.onNodeWithTag("manual-menu-filter-on-sale").performClick()
+        rule.onNodeWithTag("manual-menu-row-bar-10").assertDoesNotExist()
+    }
+
+    @Test fun listShowsTheSectionGuidanceAndTheAddButton() {
+        val vm = fixture()
+        show(vm)
+        rule.onNodeWithText("위스키 1 · 행을 누르면 수정").assertIsDisplayed()
+        rule.onNodeWithText("30ml 13,000원").assertIsDisplayed()
+        rule.onNodeWithText("메뉴 추가").assertIsDisplayed()
+        rule.onNodeWithText("+ 직접 추가").assertDoesNotExist()
     }
 
     @Test fun soldOutChipTurnsSaleBackOn() {
@@ -87,7 +117,7 @@ class OwnerMenuStage5Test {
     @Test fun rowTapOpensTheEditorWithItsDiscountEntry() {
         val vm = fixture()
         show(vm)
-        // The leading edge (bottle and name); the status chip in the middle is the sold-out switch.
+        // The leading edge (the name); the sale switch sits at the right edge.
         rule.onNodeWithTag("manual-menu-row-bar-10").performTouchInput { click(percentOffset(0.05f, 0.5f)) }
         rule.onNodeWithText("메뉴 수정").assertIsDisplayed()
         assertEquals(false, soldOut(vm))
