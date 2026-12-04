@@ -178,11 +178,15 @@ class PhotoReviewRulesTest {
     }
 
     @Test fun notFoundWhiskyBecomesANewMenuWithoutCatalogFields() {
-        val x = PhotoReviewRules.markAsNewForOperator(item(MockPhotoReviewScenario.BASIC, "arran"), "")
+        val original = item(MockPhotoReviewScenario.BASIC, "arran")
+            .copy(name = "", newProductName = "몽키숄더 / Monkey Shoulder")
+        val x = PhotoReviewRules.markAsNewForOperator(original)
         assertEquals(ReviewMatch.NEW, x.match)
         assertTrue(x.nameEditMode)
         assertEquals(OperatorReason.NEW, x.operatorReason)
-        assertEquals(listOf(ReviewIssue.NEW), PhotoReviewRules.problems(x))
+        assertEquals("", x.reviewNameDraft)
+        assertEquals("", x.newProductName)
+        assertEquals(listOf(ReviewIssue.NEW, ReviewIssue.NAME), PhotoReviewRules.problems(x))
     }
 
     @Test fun switchingCatalogWhiskyToOtherNeverLeavesAProductLink() {

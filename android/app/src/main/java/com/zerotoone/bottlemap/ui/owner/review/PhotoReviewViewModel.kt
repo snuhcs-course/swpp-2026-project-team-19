@@ -1062,7 +1062,7 @@ class PhotoReviewViewModel(
     }
 
     fun registerAsNew(id: String) {
-        mutateItem(id) { PhotoReviewRules.markAsNewForOperator(it, it.searchDraft.ifEmpty { it.name }) }
+        mutateItem(id, PhotoReviewRules::markAsNewForOperator)
         _events.trySend(PhotoReviewEvent.FocusReviewName(id))
     }
 
