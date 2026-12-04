@@ -94,11 +94,11 @@ enum class MockPhotoReviewScenario(val id: String, val title: String, val focusI
                         RecognizedOffer(bottle = true, priceKrw = 210000)),
                 )
             }
-            OTHER -> base.copy(show = base.show.copy(other = true))
+            OTHER -> base.edit("gin") { it.copy(expanded = true) }
             OTHER_TYPO -> base.edit("gin") { it.copy(typo = true, nameConfirmed = false, nameSaved = false) }
-                .let { it.copy(show = it.show.copy(other = true)) }
             OTHER_PRICE -> base.edit("gin") { it.copy(price = 0.0) }
             EXCLUDE -> base.edit("ardbeg") { it.copy(excluded = true) }
+                .copy(reviewedItemIds = setOf("ardbeg"))
             READY -> base.copy(items = base.items.map { resolveAll(it, base.defaultPour) })
         }
     }

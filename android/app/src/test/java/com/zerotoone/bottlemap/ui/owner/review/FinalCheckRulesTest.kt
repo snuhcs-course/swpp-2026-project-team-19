@@ -92,21 +92,20 @@ class FinalCheckRulesTest {
             FinalCheckRules.mark(PhotoReviewRules.reclassify(PhotoReviewRules.reclassify(base, 30.0), 30.0)))
     }
 
-    @Test fun theReviewListLeavesOutOnlyUntouchedAutoMatchedWhiskies() {
+    @Test fun theReviewListKeepsResolvedCardsInOrderAndHidesUntouchedMenus() {
         val auto = whisky("auto")
         val edited = whisky("edited", line = 2).copy(name = "edited!")
         val drink = other("drink", line = 3)
         val missing = whisky("missing", line = 4, linked = false)
-        val state = PhotoReviewState(items = listOf(auto, edited, drink, missing))
-        assertTrue(PhotoReviewRules.hiddenAutoMatch(state, auto))
-        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, edited))
-        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, drink))
-        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, missing))
-        // Opened from the final check's edit: the card is shown until it is closed.
-        assertFalse(PhotoReviewRules.hiddenAutoMatch(state, auto.copy(expanded = true)))
-        // The board still lists the hidden whisky.
+        val pending = whisky("pending", line = 5).copy(price = 0.0)
+        val state = PhotoReviewState(
+            items = listOf(auto, edited, drink, missing, pending), reviewedItemIds = setOf("edited"),
+        )
+        assertEquals(listOf("edited", "pending"), PhotoReviewRules.reviewCards(state).map { it.id })
+        val open = state.copy(items = listOf(auto.copy(expanded = true), edited, drink, missing, pending))
+        assertEquals(listOf("auto", "edited", "pending"), PhotoReviewRules.reviewCards(open).map { it.id })
         assertEquals(listOf("auto", "edited", "missing"),
-            FinalCheckRules.pages(state).flatMap { it.whisky }.map { it.itemId }.filter { it != "drink" })
+            FinalCheckRules.pages(state).flatMap { it.whisky }.map { it.itemId })
     }
 
     @Test fun marksAreCountedPerPublishedItem() {

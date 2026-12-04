@@ -375,7 +375,7 @@ class UxV18ScreenshotTest {
             it.editDetailName("glen12")
             it.toggleExpanded("glen12")
         }
-        review("excluded-open", MockPhotoReviewScenario.EXCLUDE) { it.toggleGroup(com.zerotoone.bottlemap.ui.owner.review.ReviewGroup.EXCLUDED) }
+        review("excluded", MockPhotoReviewScenario.EXCLUDE)
         review("publish-sheet", MockPhotoReviewScenario.READY, 744) { it.requestPublish() }
         review("exclude-sheet", MockPhotoReviewScenario.BASIC, 744) { it.requestExclude("ardbeg") }
         review("photo-modal", MockPhotoReviewScenario.BASIC, 744) { it.openSourcePhoto("glen15") }

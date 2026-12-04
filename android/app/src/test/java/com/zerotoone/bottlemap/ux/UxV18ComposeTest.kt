@@ -2,6 +2,8 @@ package com.zerotoone.bottlemap.ux
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
@@ -179,22 +181,41 @@ class UxV18ComposeTest {
         rule.onNodeWithText("접기").assertIsDisplayed()
     }
 
-    @Test fun choosingPriceMovesTheCardToReady() {
+    @Test fun choosingPriceKeepsTheCardInTheReviewList() {
         val vm = review()
         rule.onNodeWithTag("review-price-photo-glendronach").performClick()
         rule.waitForIdle()
         assertEquals(ReviewGroup.READY, vm.group("glendronach"))
-        rule.onNodeWithText("확인 완료").assertIsDisplayed()
+        rule.onNodeWithTag("review-status-glendronach").assertTextContains("확인 완료")
     }
 
     @Test fun candidateConfirmNeedsASelection() {
         val vm = review()
-        rule.onNodeWithTag("review-candidate-confirm-arran").performClick()
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertIsNotEnabled()
         assertEquals(ReviewGroup.PENDING, vm.group("arran"))
-        rule.onNodeWithTag("review-candidate-arran-arran-sherry").performClick()
+        rule.onNodeWithTag("review-candidate-arran-arran-port").performClick()
         rule.onNodeWithTag("review-candidate-confirm-arran").performClick()
         rule.waitForIdle()
         assertEquals(ReviewGroup.READY, vm.group("arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("확인 완료 · 아란 포트 캐스크")
+        rule.onNodeWithTag("review-edit-arran").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
+        rule.onNodeWithTag("review-candidate-arran-arran-port")
+            .assertContentDescriptionContains("선택됨", substring = true)
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertIsEnabled().performClick()
+        rule.onNodeWithTag("review-status-arran").assertExists()
+    }
+
+    @Test fun newMenuCanBeConfirmedAndReopened() {
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-new-bookers-first"))
+        rule.onNodeWithTag("review-new-bookers-first").performClick()
+        assertEquals(ReviewGroup.READY, vm.group("bookers"))
+        list.performScrollToNode(hasTestTag("review-edit-bookers"))
+        rule.onNodeWithTag("review-edit-bookers").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("bookers"))
+        rule.onNodeWithTag("review-new-bookers-first").assertExists()
     }
 
     @Test fun catalogSearchAndRegisterNew() {
@@ -225,17 +246,39 @@ class UxV18ComposeTest {
     }
 
     @Test fun excludeAsksFirstAndCanBeUndone() {
-        val vm = review(MockPhotoReviewScenario.BASIC)
-        rule.onNodeWithTag("review-expand-ardbeg").performClick()
-        rule.onNodeWithTag("review-exclude-ardbeg").performClick()
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-toggle-arran"))
+        rule.onNodeWithTag("review-toggle-arran").performClick()
+        list.performScrollToNode(hasTestTag("review-exclude-arran"))
+        rule.onNodeWithTag("review-exclude-arran").performClick()
         rule.onNodeWithText("기존에 등록된 메뉴는 삭제하지 않아요.").assertIsDisplayed()
         rule.onNodeWithTag("review-exclude-sheet-confirm").performClick()
         rule.waitForIdle()
-        assertEquals(ReviewGroup.EXCLUDED, vm.group("ardbeg"))
-        rule.onNodeWithTag("review-group-excluded").performClick()
-        rule.onNodeWithTag("review-unexclude-ardbeg").performClick()
+        assertEquals(ReviewGroup.EXCLUDED, vm.group("arran"))
+        list.performScrollToNode(hasTestTag("review-edit-arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("게시 제외")
+        rule.onNodeWithTag("review-edit-arran").performClick()
         rule.waitForIdle()
-        assertEquals(ReviewGroup.READY, vm.group("ardbeg"))
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
+        rule.onNodeWithTag("review-candidate-confirm-arran").assertExists()
+    }
+
+    @Test fun reclassifiedCardStaysInPlaceAndOtherMenusUseTheFinalCheck() {
+        val vm = review()
+        val list = rule.onNodeWithTag("photo-review-list")
+        list.performScrollToNode(hasTestTag("review-toggle-arran"))
+        rule.onNodeWithTag("review-toggle-arran").performClick()
+        list.performScrollToNode(hasTestTag("review-reclassify-arran"))
+        rule.onNodeWithTag("review-reclassify-arran").performClick()
+        assertEquals(ReviewGroup.OTHER, vm.group("arran"))
+        list.performScrollToNode(hasTestTag("review-edit-arran"))
+        rule.onNodeWithTag("review-status-arran").assertTextContains("그 외 메뉴 · 게시 예정")
+        rule.onNodeWithTag("review-group-ready").assertDoesNotExist()
+        rule.onNodeWithTag("review-group-other").assertDoesNotExist()
+        rule.onNodeWithTag("review-item-gin").assertDoesNotExist()
+        rule.onNodeWithTag("review-edit-arran").performClick()
+        assertEquals(ReviewGroup.PENDING, vm.group("arran"))
     }
 
     @Test fun publishIsBlockedUntilEverythingIsChecked() {
@@ -260,6 +303,8 @@ class UxV18ComposeTest {
         val repo = MockPhotoReviewRepository(MockPhotoReviewScenario.READY)
         review(repo = repo)
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
+        rule.onNodeWithText("모두 확인했어요.").assertExists()
+        rule.onNodeWithTag("review-jump-publish").assertDoesNotExist()
         rule.onNodeWithTag("review-publish").assertTextContains("확인 완료").performClick()
         rule.onNodeWithTag("final-check-page").assertTextContains("메뉴판 사진 1")
         rule.onNodeWithText("메뉴를 누르면 수정할 수 있어요.").assertIsDisplayed()

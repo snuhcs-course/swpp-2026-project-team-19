@@ -87,7 +87,6 @@ sealed interface PhotoReviewEvent {
     data object Leave : PhotoReviewEvent
     data class FocusReviewName(val itemId: String) : PhotoReviewEvent
     data class FocusDetailName(val itemId: String) : PhotoReviewEvent
-    data object ScrollToPublish : PhotoReviewEvent
 }
 
 /**
@@ -252,26 +251,23 @@ class PhotoReviewViewModel(
         saveDraft(state)
     }
 
-    /**
-     * The prototype's mutate(): apply a change, fold every card that moved to another
-     * group, open that group, save the draft and say "확인 완료" when a card left the
-     * "확인이 필요해요" group.
-     */
-    private fun mutate(change: (PhotoReviewState) -> PhotoReviewState) {
+    /** Keep decided cards in place and fold them after the owner resolves them. */
+    private fun mutate(reopenId: String? = null, change: (PhotoReviewState) -> PhotoReviewState) {
         if (_draftResolving.value || blockDisconnectedReview()) return
         val before = review ?: return
         val pendingBefore = PhotoReviewRules.stats(before).pending.size
         val oldGroups = before.items.associate { it.id to PhotoReviewRules.displayGroup(before, it) }
         val changed = change(before)
-        var show = changed.show
+        val reviewedIds = changed.reviewedItemIds.toMutableSet()
         val items = changed.items.map { x ->
             val group = PhotoReviewRules.itemGroup(x, changed)
-            if (oldGroups[x.id] != null && oldGroups[x.id] != group) {
-                if (group != ReviewGroup.EXCLUDED) show = show.with(group, true)
-                x.copy(expanded = false)
+            val previous = oldGroups[x.id]
+            if (x.mergedInto == null && previous != null && previous != group) {
+                reviewedIds += x.id
+                x.copy(expanded = x.id == reopenId && group != ReviewGroup.PENDING)
             } else x
         }
-        val next = changed.copy(items = items, show = show, typingSnapshots = emptyMap())
+        val next = changed.copy(items = items, reviewedItemIds = reviewedIds, typingSnapshots = emptyMap())
         set(next)
         if (review === next && PhotoReviewRules.stats(next).pending.size < pendingBefore)
             toast("확인 완료")
@@ -566,13 +562,9 @@ class PhotoReviewViewModel(
         }
     }
 
-    fun toggleGroup(group: ReviewGroup) {
+    fun toggleReviewList() {
         val s = review ?: return
-        set(s.copy(show = s.show.with(group, !s.show[group])))
-    }
-
-    fun jumpToPublish() {
-        _events.trySend(PhotoReviewEvent.ScrollToPublish)
+        set(s.copy(reviewListExpanded = !s.reviewListExpanded))
     }
 
     fun typeDefaultPour(text: String) {
@@ -741,7 +733,7 @@ class PhotoReviewViewModel(
 
     /**
      * 최종 확인 (시안 12): the owner tapped a menu on the board. Close the board and show that
-     * menu's cards opened, with their groups unfolded, so the name or the price can be corrected.
+     * menu's cards opened so the name or the price can be corrected.
      */
     fun editFromFinalCheck(ids: List<String>) {
         if (_publishing.value) return
@@ -750,12 +742,10 @@ class PhotoReviewViewModel(
         // every one of them is opened, since the wrong value can be on any.
         val cards = ids.mapNotNull(::item)
         if (cards.isEmpty()) return
-        val shown = cards.map { PhotoReviewRules.displayGroup(s, it) }.distinct()
-            .fold(s.show) { show, group -> show.with(group, true) }
         val opened = cards.mapTo(mutableSetOf()) { it.id }
         set(s.copy(
             modal = null,
-            show = shown,
+            reviewListExpanded = true,
             items = s.items.map { if (it.id in opened) it.copy(expanded = true) else it },
         ))
     }
@@ -800,7 +790,7 @@ class PhotoReviewViewModel(
         val original = master.preMergeOptions
         val first = original.firstOrNull()
         state.copy(
-            show = state.show.copy(pending = true, ready = true),
+            reviewListExpanded = true,
             items = state.items.map { item ->
                 when {
                     item.id == id -> {
@@ -858,7 +848,7 @@ class PhotoReviewViewModel(
             toast("후보를 다시 선택해 주세요.")
             return
         }
-        linkChosen(x, product)
+        confirmCandidate(id, product)
     }
 
     fun chooseCandidate(id: String, productId: String) {
@@ -870,7 +860,20 @@ class PhotoReviewViewModel(
     fun confirmSelectedCandidate(id: String) {
         val x = item(id) ?: return
         val product = x.candidates.firstOrNull { it.productId == x.selectedCandidateId }
-        if (product == null) toast("위스키를 먼저 선택해 주세요.") else linkChosen(x, product)
+        if (product == null) {
+            toast("위스키를 먼저 선택해 주세요.")
+            return
+        }
+        confirmCandidate(id, product)
+    }
+
+    private fun confirmCandidate(id: String, product: CatalogProduct) {
+        mutateItem(id) {
+            val linked = if (it.linkedProductId == product.productId)
+                it.copy(match = ReviewMatch.EXACT, matchConfirmed = true, nameSaved = true)
+            else PhotoReviewRules.linkChosenProduct(it, product, false)
+            linked.copy(selectedCandidateId = product.productId)
+        }
     }
 
     fun selectSearchResult(id: String, productId: String) {
@@ -1158,7 +1161,9 @@ class PhotoReviewViewModel(
         mutate { it }
     }
 
-    fun reclassify(id: String) {
+    fun reclassify(id: String) = changeClassification(id)
+
+    private fun changeClassification(id: String, reopen: Boolean = false) {
         val pour = review?.defaultPour ?: return
         val original = item(id) ?: return
         val revised = PhotoReviewRules.reclassify(original, pour)
@@ -1180,11 +1185,8 @@ class PhotoReviewViewModel(
                 chosenServingPrices = emptyMap(),
             )
         }
-        mutate { s ->
-            val group = if (original.type == ReviewItemType.WHISKY)
-                ReviewGroup.OTHER else ReviewGroup.PENDING
-            s.copy(items = s.items.map { if (it.id == id) update else it },
-                show = s.show.with(group, true))
+        mutate(reopenId = id.takeIf { reopen }) { s ->
+            s.copy(items = s.items.map { if (it.id == id) update else it })
         }
     }
 
@@ -1197,8 +1199,36 @@ class PhotoReviewViewModel(
         s.copy(modal = null, items = s.items.map { if (it.id == id) it.copy(excluded = true) else it })
     }
 
-    fun unexclude(id: String) = mutate { s ->
-        s.copy(show = s.show.copy(pending = true), items = s.items.map { if (it.id == id) it.copy(excluded = false) else it })
+    fun editReviewedItem(id: String) {
+        val s = review ?: return
+        val x = item(id) ?: return
+        val candidate = x.linkedProductId?.takeIf { productId ->
+            productId == x.selectedCandidateId ||
+                (productId != x.recognizedProductId &&
+                    x.candidates.any { it.productId == productId })
+        }
+        val edited = when {
+            x.excluded -> x.copy(excluded = false)
+            x.type == ReviewItemType.OTHER && x.classificationSnapshot?.type == ReviewItemType.WHISKY -> {
+                changeClassification(id, reopen = true)
+                return
+            }
+            candidate != null -> {
+                val multiple = x.candidates.size > 1
+                x.copy(
+                    match = if (multiple) ReviewMatch.CANDIDATE else ReviewMatch.AMBIGUOUS,
+                    matchConfirmed = false, nameSaved = multiple, selectedCandidateId = candidate,
+                )
+            }
+            x.type == ReviewItemType.WHISKY && x.match == ReviewMatch.NEW && x.operatorReason == OperatorReason.NEW ->
+                x.copy(nameSaved = false, newConfirmed = false, matchConfirmed = false)
+            else -> x.copy(expanded = true)
+        }
+        set(s.copy(items = s.items.map {
+            if (it.id != id) it else edited.copy(
+                expanded = edited.expanded || x.excluded && PhotoReviewRules.problems(edited, s).isEmpty(),
+            )
+        }))
     }
 
     fun addOption(id: String) {

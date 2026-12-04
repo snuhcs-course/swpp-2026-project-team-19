@@ -25,7 +25,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -98,16 +103,65 @@ internal fun ReviewCard(
                 )
             }
         }
-        if (x.excluded) {
-            IssueList {
-                IssueRow(label = "게시 제외") {
-                    ReviewChoice("제외 해제", { vm.unexclude(x.id) }, testTag = "review-unexclude-${x.id}")
-                }
-            }
-        } else if (issues.isNotEmpty()) {
+        if (issues.isNotEmpty()) {
             IssueList { issues.forEach { IssueRowFor(live, it, vm, focus) } }
         }
         if (live.expanded) ReviewDetails(state, live, vm, focus)
+    }
+}
+
+@Composable
+internal fun ResolvedReviewCard(item: ReviewItem, group: ReviewGroup, onEdit: () -> Unit) {
+    val excluded = group == ReviewGroup.EXCLUDED
+    val name = item.name.ifBlank { "이름 입력 필요" }
+    val status = when (group) {
+        ReviewGroup.EXCLUDED -> "게시 제외"
+        ReviewGroup.OTHER -> "그 외 메뉴 · 게시 예정"
+        else -> {
+            val candidate = item.linkedProductName?.takeIf {
+                item.selectedCandidateId != null && it != item.name
+            }
+            if (candidate == null) "확인 완료" else "확인 완료 · $candidate"
+        }
+    }
+    val shape = RoundedCornerShape(13.dp)
+    val line = UxColor.line
+    val border = if (excluded) Modifier.drawBehind {
+        val stroke = 1.dp.toPx()
+        drawRoundRect(
+            color = line,
+            topLeft = Offset(stroke / 2, stroke / 2),
+            size = Size(size.width - stroke, size.height - stroke),
+            cornerRadius = CornerRadius(13.dp.toPx() - stroke / 2),
+            style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(
+                floatArrayOf(4.dp.toPx(), 3.dp.toPx()),
+            )),
+        )
+    } else Modifier.border(1.dp, line, shape)
+    val background = if (excluded) UxColor.bg else lerp(UxColor.bg, UxColor.surface, 0.57f)
+    Row(
+        Modifier.fillMaxWidth().background(background, shape).then(border)
+            .padding(horizontal = 15.dp, vertical = 11.dp).testTag("review-item-${item.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(name, style = uxText(BottleMapTextSize.legacyCardTitle13Half.value, 720, UxColor.sub))
+            Text(status, style = uxText(BottleMapTextSize.legacyMeta11.value, 400,
+                if (excluded) UxColor.sub else UxColor.gold),
+                modifier = Modifier.testTag("review-status-${item.id}"))
+        }
+        val editShape = RoundedCornerShape(8.dp)
+        Box(
+            Modifier.sizeIn(minWidth = BottleMapSizes.minTouchTarget, minHeight = BottleMapSizes.minTouchTarget)
+                .clip(editShape)
+                .background(UxColor.surface).border(1.dp, line, editShape)
+                .quietClick(onClick = onEdit).padding(horizontal = 13.dp, vertical = 6.dp)
+                .semantics { contentDescription = "$name 수정" }.testTag("review-edit-${item.id}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("수정", style = uxText(BottleMapTextSize.legacyButton12.value, 400, UxColor.gold))
+        }
     }
 }
 

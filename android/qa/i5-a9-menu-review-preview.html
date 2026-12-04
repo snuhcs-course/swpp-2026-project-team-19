@@ -37,6 +37,7 @@
     button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
     .sticky-head { position: sticky; top: 0; z-index: 1; }
     .review-card + .review-card { margin-top: 1.795cqw; }
+    .all-done img { clip-path: inset(0 50% 0 0); }
     .footer { margin-top: 6.41cqw; }
     .resolved {
       display: grid;
@@ -110,6 +111,10 @@ git pull --ff-only
     <div id="checks">
       <label><input type="checkbox"> 위스키 검색 결과에서 매장 상세의 선반을 열면 해당 병에 ‘찾은 메뉴’ 배지만 보이고, 병을 누르면 가격이 열린다.</label>
       <label><input type="checkbox"> 사진 선택, 읽기, 검수, 최종 확인, 게시 결과에서 다섯 단계가 보이고 진행 위치가 맞다.</label>
+      <label><input type="checkbox"> 검수 목록에는 확인이 필요한 카드만 먼저 보인다. 후보 선택 후 확인하거나 새 메뉴를 확인하면 카드 순서가 유지되고 ‘확인 완료’와 금색 ‘수정’이 보인다. 수정하면 선택한 후보가 유지된다.</label>
+      <label><input type="checkbox"> ‘그 외 메뉴로 분류’ 또는 ‘이번 게시에서 제외’하면 카드가 같은 순서에 남고 ‘그 외 메뉴 · 게시 예정’ 또는 ‘게시 제외’로 표시된다. ‘수정’으로 결정을 되돌릴 수 있다.</label>
+      <label><input type="checkbox"> 일부 항목을 처리한 뒤 나갔다가 같은 검수 작업에 들어오면 결정과 카드 순서가 유지된다.</label>
+      <label><input type="checkbox"> 모두 확인하면 ‘모두 확인했어요.’가 보이고 검수 결과의 ‘확인 완료’ 버튼으로 최종 확인을 연다.</label>
       <label><input type="checkbox"> 검수의 ‘확인 완료’를 누르면 최종 확인이 열리고, 최종 확인의 게시 버튼에서만 실제로 게시된다.</label>
       <label><input type="checkbox"> 사진 두 장으로 테스트하면 최종 확인에서 ‘메뉴판 사진 1’, ‘메뉴판 사진 2’가 보이고, 하단에는 게시 버튼이 보인다.</label>
       <label><input type="checkbox"> 최종 확인에서 자동 매칭된 메뉴와 수정한 메뉴에 각각 ‘자동 매칭’, ‘수정 완료’가 보이고, 메뉴를 누르면 검수 카드가 열린다.</label>
@@ -1051,14 +1056,7 @@ git pull --ff-only
   "all-done": {
     "width": 780,
     "height": 112,
-    "controls": {
-      "review-jump-publish": [
-        528,
-        8,
-        208,
-        96
-      ]
-    },
+    "controls": {},
     "src": "data:image/webp;base64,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"
   },
   "exclude": {
@@ -1177,9 +1175,7 @@ git pull --ff-only
       '<div class="sticky-head">' + asset('head-' + state, '메뉴 검수 요약') + '</div>' +
       asset('pending-' + state, '확인이 필요해요') +
       examples.map(item => '<div class="review-card" data-card="' + item.id + '" tabindex="-1">' + card(item) + '</div>').join('') +
-      (decisions.size === examples.length ? asset('all-done', '모두 확인했어요', {
-        'review-jump-publish': { intent: 'jump', label: '확인 완료로 이동' }
-      }) : '') +
+      (decisions.size === examples.length ? '<div class="all-done">' + asset('all-done', '모두 확인했어요') + '</div>' : '') +
       '<div class="footer">' + asset('footer-' + state, decisions.size === examples.length ? '검수 결과' : '검수 진행 상태', confirm) + '</div>';
   }
 
@@ -1235,9 +1231,6 @@ git pull --ff-only
       proposal.inert = true;
       excludeSheet.hidden = false;
       excludeSheet.querySelector('button').focus();
-    } else if (intent === 'jump') {
-      proposal.querySelector('.footer').scrollIntoView({ block: 'end' });
-      proposal.querySelector('[data-intent="final"]').focus({ preventScroll: true });
     } else if (intent === 'final' || intent === 'back') {
       finalCheck = intent === 'final';
       render();
