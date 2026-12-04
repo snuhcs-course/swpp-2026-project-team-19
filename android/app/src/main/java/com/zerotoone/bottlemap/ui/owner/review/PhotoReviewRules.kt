@@ -87,6 +87,7 @@ object PhotoReviewRules {
         return x.copy(
             primaryHasOption = true,
             bottle = first.bottle, volume = first.volume, price = first.price,
+            volumeSource = if (first.volumeFromDefault) VolumeSource.DEFAULT else VolumeSource.PHOTO,
             primarySourceOptionId = first.sourceOptionId,
             primaryOptionLabel = first.label,
             options = picked.drop(1),
@@ -95,15 +96,47 @@ object PhotoReviewRules {
         )
     }
 
-    /** Rebind every OCR/default-derived glass, including already valid volumes. */
-    fun applyDefaultPour(x: ReviewItem, defaultPour: Double): ReviewItem = x.copy(
-        volume = if (x.primaryHasOption && !x.bottle &&
-            x.volumeSource == VolumeSource.DEFAULT) defaultPour else x.volume,
-        options = x.options.map { option ->
-            if (option.volumeFromDefault && !option.bottle)
-                option.copy(volume = defaultPour) else option
-        },
-    )
+    /** Rebind default-derived glasses and their price candidates after the bar setting changes. */
+    fun applyDefaultPour(x: ReviewItem, defaultPour: Double): ReviewItem {
+        val volume = defaultPour.takeIf(::validDefaultPour) ?: Double.NaN
+        val ml = volume.takeIf(::validVolume)?.toInt()
+        fun rebind(option: ReviewOption): ReviewOption =
+            if (option.volumeFromDefault && !option.bottle) option.copy(volume = volume) else option
+
+        val changedKeys = mutableSetOf<String>()
+        optionSummary(x).filter { it.volumeFromDefault && !it.bottle }.forEach { option ->
+            val previous = servingKey(option)
+            val updated = servingKey(rebind(option))
+            if (previous != updated) changedKeys += listOf(previous, updated)
+        }
+        val priceCandidates = x.priceCandidates.map { candidate ->
+            if (candidate.existing || !candidate.volumeFromDefault || candidate.bottle) candidate
+            else {
+                val key = servingIdentityKey(ml, candidate.label)
+                if (key != candidate.servingKey) changedKeys += listOf(candidate.servingKey, key)
+                candidate.copy(servingKey = key, volumeMl = ml)
+            }
+        }
+        return x.copy(
+            volume = if (x.primaryHasOption && !x.bottle && x.volumeSource == VolumeSource.DEFAULT)
+                volume else x.volume,
+            options = x.options.map(::rebind),
+            preMergeOptions = x.preMergeOptions.map(::rebind),
+            volumeChoices = x.volumeChoices.map(::rebind).distinctBy(::servingKey),
+            chosenVolumeKeys = x.volumeChoices
+                .filter { servingKey(it) in x.chosenVolumeKeys }
+                .map { servingKey(rebind(it)) }.toSet(),
+            priceCandidates = priceCandidates,
+            chosenServingPrices = x.chosenServingPrices - changedKeys,
+            classificationSnapshot = x.classificationSnapshot?.let { snapshot ->
+                snapshot.copy(
+                    volume = if (snapshot.primaryHasOption && !snapshot.bottle &&
+                        snapshot.volumeSource == VolumeSource.DEFAULT) volume else snapshot.volume,
+                    options = snapshot.options.map(::rebind),
+                )
+            },
+        )
+    }
 
     /**
      * The Backend #164 post-review preflight disallows two selected catalog
@@ -665,7 +698,7 @@ object PhotoReviewRules {
             field == OptionField.PRICE -> x.options.getOrNull(index)?.price ?: Double.NaN
             else -> x.options.getOrNull(index)?.volume ?: Double.NaN
         }
-        return numberText(value)
+        return if (value == 0.0) "" else numberText(value)
     }
 
     fun toggleBottle(x: ReviewItem, index: Int?, defaultPour: Double): ReviewItem {

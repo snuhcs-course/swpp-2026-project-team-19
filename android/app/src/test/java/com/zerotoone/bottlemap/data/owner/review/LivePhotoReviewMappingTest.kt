@@ -284,6 +284,27 @@ class LivePhotoReviewMappingTest {
             PhotoReviewRules.OptionField.VOLUME,null))
     }
 
+    @Test fun missingBarDefaultLeavesOcrGlassBlankUntilTheOwnerSetsIt() {
+        val snapshot = fixture().let { it.copy(bars = it.bars.map { bar -> bar.copy(defaultPourMl = null) }) }
+        val options = listOf(
+            option("no-volume-a", null, 18000),
+            option("no-volume-b", null, 22000).copy(optionOrder = 2),
+            option("printed-volume", 60, 25000).copy(optionOrder = 3),
+        )
+        val state = mapServerPhotoReview(response(item(options = options)), snapshot)
+        val card = state.items.single()
+        assertTrue(PhotoReviewRules.stats(state).noDefault)
+        assertEquals("", PhotoReviewRules.optionFieldText(card, PhotoReviewRules.OptionField.VOLUME, null))
+        assertEquals(60.0, card.options.single().volume, 0.0)
+
+        val updated = PhotoReviewRules.applyDefaultPour(card, 45.0)
+        assertEquals(45.0, updated.volume, 0.0)
+        assertEquals(60.0, updated.options.single().volume, 0.0)
+        assertEquals(setOf(18000, 22000), PhotoReviewRules.priceCandidatesForServing(updated, "ml:45")
+            .map { it.priceKrw }.toSet())
+        assertTrue("ml:45" in PhotoReviewRules.pendingPriceServings(updated))
+    }
+
     @Test fun newWhiskyIsPublishedUnlinkedEvenWhenBrandIsMissing() {
         val dto=item(status="unmatched",proposedId=null)
         val card=mapServerPhotoReview(response(dto),fixture()).items.single()

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import com.zerotoone.bottlemap.data.CustomerDiscoverySource
@@ -239,7 +240,9 @@ class UxV18ComposeTest {
         assertEquals(ReviewGroup.READY, vm.group("glen15"))
     }
 
-    @Test fun newWhiskyOptionStaysOpenForEntryAndBothPricesReachFinalCheck() {
+    @Test
+    @Config(qualifiers = "w390dp-h650dp-xhdpi")
+    fun newWhiskyOptionScrollsIntoViewAndBothPricesReachFinalCheck() {
         review(MockPhotoReviewScenario.READY)
         val list = rule.onNodeWithTag("photo-review-list")
         val finalCheck = rule.onNodeWithTag("review-publish")
@@ -252,6 +255,9 @@ class UxV18ComposeTest {
 
         val newVolume = rule.onNodeWithTag("review-volume-glendronach-0")
         val newPrice = rule.onNodeWithTag("review-price-glendronach-0")
+        newVolume.assertIsDisplayed()
+        newPrice.assertIsDisplayed()
+        assertTrue(newPrice.getUnclippedBoundsInRoot().bottom <= list.getUnclippedBoundsInRoot().bottom)
         newVolume.performTextReplacement("60")
         newPrice.performTextReplacement("22000")
         rule.onNodeWithTag("review-price-save-glendronach").assertDoesNotExist()
@@ -321,10 +327,15 @@ class UxV18ComposeTest {
     }
 
     @Test fun missingDefaultPourExplainsWhyPublishIsBlocked() {
-        review(MockPhotoReviewScenario.NO_DEFAULT)
+        val vm = review(MockPhotoReviewScenario.NO_DEFAULT)
         rule.onNodeWithTag("review-default-pour-panel").assertIsDisplayed()
         rule.onNodeWithTag("photo-review-list").performScrollToNode(hasTestTag("review-publish"))
         rule.onNodeWithText("매장 기본 잔 용량을 입력해주세요.").assertIsDisplayed()
+        rule.onNodeWithTag("review-default-pour-input").performTextReplacement("45")
+        rule.onNodeWithTag("review-default-pour-save").performClick()
+        rule.onNodeWithTag("review-default-pour-panel").assertDoesNotExist()
+        val state = (vm.load.value as PhotoReviewLoad.Ready).review
+        assertEquals(45.0, state.items.single { it.id == "glen12" }.volume, 0.0)
     }
 
     @Test fun finalCheckShowsTheMenuBoardAndALineGoesBackToItsCard() {

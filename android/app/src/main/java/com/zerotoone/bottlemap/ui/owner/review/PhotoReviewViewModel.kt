@@ -1242,18 +1242,19 @@ class PhotoReviewViewModel(
         }))
     }
 
-    fun addOption(id: String) {
-        val x = item(id) ?: return
-        val pour = review?.defaultPour ?: return
-        when {
-            PhotoReviewRules.countOptions(x) >=
-                (if (x.type == ReviewItemType.WHISKY)
-                    PhotoReviewRules.MAX_PICKED_VOLUMES else PhotoReviewRules.MAX_OPTIONS) ->
-                toast(if (x.type == ReviewItemType.WHISKY)
-                    "용량은 최대 3가지까지 설정 가능해요."
+    fun addOption(id: String): Boolean {
+        val x = item(id) ?: return false
+        val pour = review?.defaultPour ?: return false
+        val whisky = x.type == ReviewItemType.WHISKY
+        val count = PhotoReviewRules.countOptions(x)
+        val limit = if (whisky) PhotoReviewRules.MAX_PICKED_VOLUMES else PhotoReviewRules.MAX_OPTIONS
+        if (count >= limit) {
+            toast(if (whisky) "용량은 최대 3가지까지 설정 가능해요."
                 else "검수 옵션은 최대 3개까지 등록할 수 있어요.")
-            else -> mutateItem(id, keepExpanded = true) { PhotoReviewRules.addOption(it, pour) }
+            return false
         }
+        mutateItem(id, keepExpanded = true) { PhotoReviewRules.addOption(it, pour) }
+        return item(id)?.let(PhotoReviewRules::countOptions) == count + 1
     }
 
     fun removeOption(id: String, index: Int?) = mutateItem(id) { PhotoReviewRules.removeOption(it, index) }

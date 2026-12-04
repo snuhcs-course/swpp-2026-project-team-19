@@ -9,7 +9,7 @@ import com.zerotoone.bottlemap.network.ReviewItemDto
 internal fun ownerFinalReviewOptions(
     item: ReviewItemDto,
     decision: MockReviewDecision,
-    defaultPourMl: Int,
+    defaultPourMl: Int?,
     whisky: Boolean,
     existingOptions: List<MockMenuOption> = emptyList(),
 ): List<Map<String, Any?>> {
@@ -33,8 +33,12 @@ internal fun ownerFinalReviewOptions(
     val finalOptions = selected.map { option ->
         require(option.priceKrw in 1..99_999_999) { "가격을 확인해 주세요." }
         val bottle = isBottleServingLabel(option.label)
-        val pour = if (bottle) null
-            else option.pourMl ?: if (whisky) defaultPourMl else null
+        val pour = when {
+            bottle -> null
+            option.pourMl != null -> option.pourMl
+            whisky -> requireNotNull(defaultPourMl) { "매장 기본 잔 용량을 입력해 주세요." }
+            else -> null
+        }
         require(pour == null || pour in 1..32767) { "용량을 확인해 주세요." }
         // Backend #164 still uses (label,pour) literally. For an ALREADY
         // published serving, reuse its literal label so a 30ml "샷" does not

@@ -6,7 +6,9 @@ import com.zerotoone.bottlemap.data.OwnerApiFixture
 import com.zerotoone.bottlemap.data.owner.*
 import com.zerotoone.bottlemap.network.*
 import com.zerotoone.bottlemap.ui.owner.OwnerMockViewModel
+import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewState
+import com.zerotoone.bottlemap.ui.owner.review.ReviewOption
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
@@ -53,6 +55,40 @@ class LivePhotoReviewRepositoryTest {
         f.job = f.job.copy(reviewVersion = 3)
         assertTrue(runCatching { repo.refreshSourcePhotoUrl("line") }.isFailure)
         assertNull(repo.checkPublishedStatus())
+    }
+
+    @Test fun savedDraftCannotRestoreThirtyMlWhenTheServerHasNoDefaultPour() = runTest {
+        val f = OwnerApiFixture()
+        f.job = f.job.copy(images = f.job.images.map { image ->
+            image.copy(items = image.items.map { item ->
+                item.copy(options = item.options.map { it.copy(extractedPourMl = null) })
+            })
+        })
+        val initial = setup(f).loadReview()
+        val draft = initial.copy(items = initial.items.map {
+            it.copy(options = it.options + ReviewOption(volume = 60.0, price = 24000.0))
+        })
+        f.job = f.job.copy(reviewDraft = ReviewDraftDto(1, 2, "2026-11-29T00:00:00Z",
+            ServerReviewDraftCodec.encode(draft)))
+        f.bars = f.bars.map { it.copy(defaultPourMl = null) }
+
+        val repo = setup(f)
+        val restored = repo.loadReview()
+        assertTrue(PhotoReviewRules.stats(restored).noDefault)
+        assertTrue(restored.items.single().volume.isNaN())
+        assertEquals(60.0, restored.items.single().options.single().volume, 0.0)
+        assertTrue(f.callsTo("updateOwnedBar").isEmpty())
+
+        f.handlers["updateOwnedBar"] = {
+            f.bars = f.bars.map { it.copy(defaultPourMl = 45) }
+            f.bars.single()
+        }
+        repo.saveDefaultPour(45)
+        assertEquals(mapOf("defaultPourMl" to 45), f.callsTo("updateOwnedBar").single().args.last())
+        val configured = repo.loadReview()
+        assertFalse(PhotoReviewRules.stats(configured).noDefault)
+        assertEquals(45.0, configured.items.single().volume, 0.0)
+        assertEquals(60.0, configured.items.single().options.single().volume, 0.0)
     }
 
     @Test fun savedDraftIsRestoredAndRepeatedUnchangedSaveDoesNotPutAgain() = runTest {

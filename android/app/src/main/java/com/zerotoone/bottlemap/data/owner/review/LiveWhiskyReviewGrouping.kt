@@ -11,6 +11,7 @@ import com.zerotoone.bottlemap.ui.owner.review.ReviewItemType
 import com.zerotoone.bottlemap.ui.owner.review.ReviewOption
 import com.zerotoone.bottlemap.ui.owner.review.ReviewPriceCandidate
 import com.zerotoone.bottlemap.ui.owner.review.PriceChoice
+import com.zerotoone.bottlemap.ui.owner.review.VolumeSource
 import com.zerotoone.bottlemap.ui.owner.review.validVolume
 import java.text.Normalizer
 import java.util.Locale
@@ -80,6 +81,7 @@ internal fun groupLiveWhiskyReview(
                 label = option.label,
                 priceKrw = price,
                 sourceItemId = lineId,
+                volumeFromDefault = option.volumeFromDefault,
             )
         } + existing.map { option ->
             ReviewPriceCandidate(
@@ -104,6 +106,7 @@ internal fun groupLiveWhiskyReview(
         val master = head.copy(
             primaryHasOption = !tooMany,
             volume = first.volume,
+            volumeSource = if (first.volumeFromDefault) VolumeSource.DEFAULT else VolumeSource.PHOTO,
             price = first.price,
             bottle = first.bottle,
             primarySourceOptionId = if (tooMany) null else first.sourceOptionId,

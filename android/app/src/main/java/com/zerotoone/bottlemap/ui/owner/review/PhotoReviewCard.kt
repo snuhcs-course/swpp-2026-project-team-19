@@ -16,9 +16,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,6 +38,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -119,7 +127,7 @@ internal fun ReviewCard(
                 otherIssues.forEach { IssueRowFor(live, it, vm, focus) }
             }
         }
-        if (live.expanded) ReviewDetails(state, live, vm, focus)
+        if (live.expanded) ReviewDetails(live, vm, focus)
     }
 }
 
@@ -507,8 +515,11 @@ private fun ReviewVolumeSelection(x: ReviewItem, vm: PhotoReviewViewModel) {
             "review-volume-confirm-${x.id}")
         x.volumeChoices.forEachIndexed { i, option ->
             val key = PhotoReviewRules.servingKey(option)
-            val label = if (option.bottle) "Bottle"
-                else "${option.volume.toInt()}ml"
+            val label = when {
+                option.bottle -> "Bottle"
+                validVolume(option.volume) -> "${option.volume.toInt()}ml"
+                else -> "기본 잔 용량"
+            }
             SelectableRow(
                 won(option.price),
                 key in x.chosenVolumeKeys,
@@ -691,9 +702,17 @@ private fun CatalogSearch(x: ReviewItem, vm: PhotoReviewViewModel) {
 // ---- Details (`.details`) ----
 
 @Composable
-private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewViewModel, focus: ReviewFocus) {
+private fun ReviewDetails(x: ReviewItem, vm: PhotoReviewViewModel, focus: ReviewFocus) {
     val uxLine = UxColor.line
     val other = x.type == ReviewItemType.OTHER
+    var scrollRequest by remember(x.id) { mutableStateOf<OptionScrollRequest?>(null) }
+    fun addOption() {
+        val index = if (x.primaryHasOption) x.options.size else null
+        if (vm.addOption(x.id)) scrollRequest = OptionScrollRequest(index)
+    }
+    val onOptionShown: (OptionScrollRequest) -> Unit = { request ->
+        if (scrollRequest === request) scrollRequest = null
+    }
     Column(
         Modifier.fillMaxWidth().background(ReviewColor.detailsBg)
             .drawBehind { drawLine(uxLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
@@ -740,7 +759,8 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
                 }
                 // Show a primary price input even for a zero-option OCR line.
                 if (x.primaryHasOption || entries.isEmpty()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Row(Modifier.fillMaxWidth().scrollToAddedOption(scrollRequest, null, onOptionShown),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         ReviewField(PhotoReviewRules.optionFieldText(x, OptionField.PRICE, null),
                             { vm.typeOptionField(x.id, OptionField.PRICE, null, it) },
@@ -754,7 +774,8 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
                     }
                 }
                 x.options.forEachIndexed { index, _ ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Row(Modifier.fillMaxWidth().scrollToAddedOption(scrollRequest, index, onOptionShown),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         ReviewField(PhotoReviewRules.optionFieldText(x, OptionField.PRICE, index),
                             { vm.typeOptionField(x.id, OptionField.PRICE, index, it) },
@@ -768,12 +789,12 @@ private fun ReviewDetails(state: PhotoReviewState, x: ReviewItem, vm: PhotoRevie
                     }
                 }
                 if (entries.size < PhotoReviewRules.MAX_OPTIONS) ReviewChoice(
-                    "＋ 가격 옵션 추가", { vm.addOption(x.id) },
+                    "＋ 가격 옵션 추가", ::addOption,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "review-other-add-option-${x.id}")
             }
         } else {
-            OptionEditor(state, x, vm)
+            OptionEditor(x, vm, ::addOption, scrollRequest, onOptionShown)
         }
         if (x.mergeSources.isNotEmpty()) {
             ReviewChoice("서로 다른 위스키예요 · 원본 줄 분리",
@@ -806,7 +827,10 @@ private fun DetailAction(label: String, icon: BmLineIconId, modifier: Modifier, 
 }
 
 @Composable
-private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReviewViewModel) {
+private fun OptionEditor(
+    x: ReviewItem, vm: PhotoReviewViewModel, onAdd: () -> Unit,
+    scrollRequest: OptionScrollRequest?, onOptionShown: (OptionScrollRequest) -> Unit,
+) {
     val options = PhotoReviewRules.optionSummary(x)
     Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween,
@@ -814,8 +838,10 @@ private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReview
             Text("용량별 가격", style = uxText(BottleMapTextSize.legacyFieldLabel13.value, 750))
             Text("${options.size}/${PhotoReviewRules.MAX_PICKED_VOLUMES}", style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.sub))
         }
-        if (x.primaryHasOption) OptionCard(x, null, 1, vm)
-        x.options.forEachIndexed { i, _ -> OptionCard(x, i, if (x.primaryHasOption) i + 2 else i + 1, vm) }
+        if (x.primaryHasOption) OptionCard(x, null, 1, vm, scrollRequest, onOptionShown)
+        x.options.forEachIndexed { i, _ ->
+            OptionCard(x, i, if (x.primaryHasOption) i + 2 else i + 1, vm, scrollRequest, onOptionShown)
+        }
         if (options.isEmpty()) {
             Text("인식된 옵션이 없어요. 아래에서 용량과 가격을 추가해 주세요.",
                 style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted), modifier = Modifier.padding(vertical = 9.dp))
@@ -825,19 +851,22 @@ private fun OptionEditor(state: PhotoReviewState, x: ReviewItem, vm: PhotoReview
                 Modifier.fillMaxWidth().heightIn(min = 49.dp)
                     .background(UxColor.elevated, RoundedCornerShape(10.dp))
                     .border(1.dp, UxColor.line, RoundedCornerShape(10.dp))
-                    .quietClick { vm.addOption(x.id) }.padding(10.dp).testTag("review-add-option-${x.id}"),
+                    .quietClick(onClick = onAdd).padding(10.dp).testTag("review-add-option-${x.id}"),
                 contentAlignment = Alignment.Center,
             ) { Text("＋ 용량 옵션 추가", style = uxText(BottleMapTextSize.legacyButton11.value, 680)) }
         }
-        if (x.volumeSource == VolumeSource.DEFAULT && !x.bottle) {
-            Text("매장 기본 용량 ${numberText(if (x.volume > 0) x.volume else 0.0).ifEmpty { "0" }}ml 적용",
+        if (x.primaryHasOption && x.volumeSource == VolumeSource.DEFAULT && !x.bottle && validVolume(x.volume)) {
+            Text("매장 기본 용량 ${numberText(x.volume)}ml 적용",
                 style = uxText(BottleMapTextSize.legacyMeta11.value, 400, UxColor.muted))
         }
     }
 }
 
 @Composable
-private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewViewModel) {
+private fun OptionCard(
+    x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewViewModel,
+    scrollRequest: OptionScrollRequest?, onOptionShown: (OptionScrollRequest) -> Unit,
+) {
     val bottle = if (index == null) x.bottle else x.options[index].bottle
     val volumeText = if (bottle) "" else PhotoReviewRules.optionFieldText(x, OptionField.VOLUME, index)
     val priceText = PhotoReviewRules.optionFieldText(x, OptionField.PRICE, index)
@@ -874,9 +903,10 @@ private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewView
                 Text("Bottle 판매", style = uxText(BottleMapTextSize.legacyCheckLabel12.value, 400))
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().scrollToAddedOption(scrollRequest, index, onOptionShown),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!bottle) {
-                OptionInput("용량 (ml)", volumeText, "30", volumeInvalid, "1 ~ 32767 사이의 숫자를 입력해주세요.",
+                OptionInput("용량 (ml)", volumeText, "예: 30", volumeInvalid, "1 ~ 32767 사이의 숫자를 입력해주세요.",
                     Modifier.weight(1f), "review-volume-${x.id}-${index ?: "main"}", vm::commitOptionField) {
                     vm.typeOptionField(x.id, OptionField.VOLUME, index, it)
                 }
@@ -888,6 +918,25 @@ private fun OptionCard(x: ReviewItem, index: Int?, seq: Int, vm: PhotoReviewView
             }
         }
     }
+}
+
+private class OptionScrollRequest(val index: Int?) {
+    val requester = BringIntoViewRequester()
+}
+
+@Composable
+private fun Modifier.scrollToAddedOption(
+    request: OptionScrollRequest?, index: Int?, onShown: (OptionScrollRequest) -> Unit,
+): Modifier {
+    if (request == null || request.index != index) return this
+    var placed by remember(request) { mutableStateOf(false) }
+    LaunchedEffect(request, placed) {
+        if (placed) {
+            request.requester.bringIntoView()
+            onShown(request)
+        }
+    }
+    return bringIntoViewRequester(request.requester).onGloballyPositioned { placed = true }
 }
 
 @Composable
