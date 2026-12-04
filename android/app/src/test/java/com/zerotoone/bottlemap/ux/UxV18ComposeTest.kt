@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.assertTextContains
@@ -163,13 +164,13 @@ class UxV18ComposeTest {
     @Test fun v20ReviewHasBackOnlyToolbarStepperAndHeader() {
         review()
         rule.onNodeWithTag("review-steps").assertIsDisplayed()
-        rule.onNodeWithText("사진 올리기").assertIsDisplayed()
-        rule.onNodeWithText("읽기").assertIsDisplayed()
-        rule.onNode(
-            hasText("확인") and hasAnyAncestor(hasTestTag("review-steps"))
-        ).assertIsDisplayed()
-        rule.onNodeWithText("최종 확인").assertIsDisplayed()
-        rule.onNodeWithText("더하기").assertIsDisplayed()
+        val inStepper = hasAnyAncestor(hasTestTag("review-steps"))
+        listOf("사진 올리기", "읽기", "검수", "최종 확인", "더하기").forEach { label ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            rule.onNode(hasText(label) and inStepper).assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals(TextAlign.Center, layouts.single().layoutInput.style.textAlign)
+        }
         rule.onNodeWithText("메뉴 검수").assertIsDisplayed()
     }
 

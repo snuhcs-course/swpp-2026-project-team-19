@@ -104,13 +104,14 @@
   </div>
   <details class="qa">
     <summary>Galaxy S23 실기기 검증</summary>
-    <pre>git fetch origin
-git switch feature/i5-a9-android-menu-flow
+    <p>저장소에서 <code>git worktree list</code>를 실행하세요. <code>feature/i5-a9-android-menu-flow</code>가 표시된 폴더를 PowerShell에서 열고 아래 명령을 실행하세요.</p>
+    <pre>git branch --show-current
+git fetch origin
 git pull --ff-only
 .\gradlew.bat :app:installDebug "-PBOTTLEMAP_API_BASE_URL=https://bottlemap.o-r.kr/"</pre>
     <div id="checks">
       <label><input type="checkbox"> 위스키 검색 결과에서 매장 상세의 선반을 열면 해당 병에 ‘찾은 메뉴’ 배지만 보이고, 병을 누르면 가격이 열린다.</label>
-      <label><input type="checkbox"> 사진 선택, 읽기, 검수, 최종 확인, 게시 결과에서 다섯 단계가 보이고 진행 위치가 맞다.</label>
+      <label><input type="checkbox"> 사진 선택부터 게시 결과까지 ‘사진 올리기’, ‘읽기’, ‘검수’, ‘최종 확인’, ‘더하기’가 각 단계 바 중앙에 보이고 진행 위치가 맞다.</label>
       <label><input type="checkbox"> 검수 목록에는 확인이 필요한 카드만 먼저 보인다. 후보 선택 후 확인하거나 새 메뉴를 확인하면 카드 순서가 유지되고 ‘확인 완료’와 금색 ‘수정’이 보인다. 수정하면 선택한 후보가 유지된다.</label>
       <label><input type="checkbox"> ‘그 외 메뉴로 분류’ 또는 ‘이번 게시에서 제외’하면 카드가 같은 순서에 남고 ‘그 외 메뉴 · 게시 예정’ 또는 ‘게시 제외’로 표시된다. ‘수정’으로 결정을 되돌릴 수 있다.</label>
       <label><input type="checkbox"> 일부 항목을 처리한 뒤 나갔다가 같은 검수 작업에 들어오면 결정과 카드 순서가 유지된다.</label>

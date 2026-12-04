@@ -261,7 +261,7 @@ private fun buildRows(s: PhotoReviewState): List<ReviewRow> {
 }
 
 /** Exact same toolbar, spacing, rules and typography as Photo Upload and Read.
- * Only the highlighted step changes to "확인" (step 2).
+ * The review screen highlights "검수" (step 2).
  */
 @Composable
 private fun ReviewAppBar(onBack: () -> Unit, step: Int = 2) {
