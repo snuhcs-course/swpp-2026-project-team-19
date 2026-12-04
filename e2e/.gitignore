@@ -1,0 +1,5 @@
+node_modules/
+# Images, request log and the empty bars file of a run (e2e/backend)
+.run/
+test-results/
+playwright-report/
