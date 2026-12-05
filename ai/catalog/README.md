@@ -255,3 +255,13 @@ main에는 적재 대상인 `catalog_v2_service.json`과 `bars_v2.json`만 있�
 
 - **key, id, 별칭은 그대로입니다.** 정답 파일과 메뉴 seed가 key·id로 가리키므로 바꾸지 않았습니다. 옛 이름 `Glenmorangie Nectar D'Or`(표준 별칭), `Nectar d'Or`, `글렌모렌지 넥타도르` 등은 별칭으로 남아 옛 병 메뉴 줄도 그대로 확정됩니다. `Glenmorangie The Nectar` 별칭은 원래 있었습니다.
 - 매칭 결과(dev, I3 규칙만·M3a 재평가)는 v2.6과 줄 단위로 같습니다. "글렌모렌지 더 넥타 16Y"는 여전히 후보 1개 + 확인 권장이고, 이유가 에디션 `D'Or`(`editionOnlyInProduct`)에서 일반어 "더"를 빼고 고른 경우(`ignoredWords`, 확정하지 않는 I4 규칙)로 바뀌었습니다.
+
+## 19. v2.8 아드벡 앤솔로지 13 (2026-12-05, I5)
+
+I3 테일오브테일즈 메뉴의 "Ardbeg Anthology"(연수 없음, 정답 unknown)가 카탈로그에 앤솔로지가 14 하나뿐이라 `ardbeg-anthology-14`로 확정되고 있었습니다(I3 FM 1). 박진우 결정(2026-12-05)으로 시리즈 첫 병 `ardbeg-anthology-13`을 넣었습니다. `version`은 `catalog_v2_8_service`입니다.
+
+- **상품:** `Ardbeg Anthology 13` (The Harpy's Tale, 2023, ex-bourbon + 소테른 캐스크, 브랜드 `ardbeg`, edition `Anthology`, `age_years` 13, `abv` null). 상품 530 → 531, 상품 별칭 7개 추가. 14는 The Unicorn's Tale(2024, 마데이라 캐스크)로 그대로입니다. 15 The Beithir's Tale(2025)은 메뉴에 나온 적이 없어 넣지 않았습니다.
+- **별칭 7개:** 표준 영문명 1(`standard`), 출처 `manual:2026-12-05` 6개(`Ardbeg Anthology The Harpy's Tale`, `Ardbeg Anthology 13 The Harpy's Tale`, `아드벡 앤솔로지 13년`, `아드벡 13년 앤솔로지`, `아드벡 앤쏠로지 13년`, `아드벡 13년 앤쏠로지`). 한국어 표기는 14의 것과 같은 꼴입니다.
+- **id:** 8장 규칙(`product:ardbeg-anthology-13`, `palias:ardbeg-anthology-13:<표기>`). 다른 상품·브랜드 별칭과 정규화 충돌 0, id 중복 0.
+- **매칭(규칙 + 서버 단계, M3a는 12/02 A0 캐시 재채점, 새 LLM 호출 0):** 바뀐 줄은 "Ardbeg Anthology" 하나로, 확정(14, 틀림) → 고르기(후보 13·14)입니다. I3 full·ops FM 1 → 0, Top-1·틀린 확인 권장은 그대로(dev 630/804·3, I3 full 502/646·2, I3 ops 513/646·2). dev는 줄 단위로 같고, 미라보 "아드벡(Ardbeg) 14년 앤쏠로지"도 전과 같습니다. 그 사진(`014_테일오브테일즈_07`)은 LLM 대상 줄이 하나 늘어 캐시에 없으므로 이 줄의 M3a 결과는 재지 못했습니다.
+- 평가 스냅샷(`catalog_v2_eval_5bars*.json`)과 운영 DB는 고치지 않았습니다. 운영에는 배포 후 Seed catalog `dry-run` → `apply`가 필요합니다.
