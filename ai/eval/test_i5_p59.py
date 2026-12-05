@@ -17,7 +17,7 @@ from test_i3_match_eval import be, files  # noqa: F401 (fixtures)
 def test_catalog_v2_7_has_the_current_glenmorangie_ages_and_names():
     seed = json.loads((h.REPO_ROOT / "ai" / "catalog" / "catalog_v2_service.json").read_text(encoding="utf-8"))
     ages = {p["key"]: p["age_years"] for p in seed["products"] if p["key"].startswith("glenmorangie")}
-    assert seed["version"] == "catalog_v2_7_service"
+    assert seed["version"] == "catalog_v2_8_service"
     # v2.6: Lasanta 12 -> 15 (the bottle changed in 2025)
     assert (ages["glenmorangie-original"], ages["glenmorangie-quinta-ruban"], ages["glenmorangie-lasanta"],
             ages["glenmorangie-nectar-dor"]) == (12, 14, 15, 16)
@@ -245,3 +245,13 @@ def test_kind_table_takes_the_rules_only_server_row_only_where_the_llm_kept_the_
     md = kt.md_report("x", result, [kept, changed])
     assert "**changed** | gold `g` | llm `missing` | rule: unmatched 0; after embedding: not known" in md
     assert "after embedding: ambiguous 2 [E1 || E2]" in md
+
+
+def test_catalog_v2_8_has_ardbeg_anthology_13_next_to_the_14():
+    seed = json.loads((h.REPO_ROOT / "ai" / "catalog" / "catalog_v2_service.json").read_text(encoding="utf-8"))
+    anthology = {p["key"]: p for p in seed["products"] if p["key"].startswith("ardbeg-anthology")}
+    assert set(anthology) == {"ardbeg-anthology-13", "ardbeg-anthology-14"}
+    a13 = anthology["ardbeg-anthology-13"]
+    assert (a13["age_years"], a13["edition_name"], a13["abv"]) == (13, "Anthology", None)
+    assert a13["id"] == str(uuid.uuid5(uuid.UUID("6b1a1f4e-19b0-4c7a-9a7e-b0771e3a0019"), "product:ardbeg-anthology-13"))
+    assert "Ardbeg Anthology The Harpy's Tale" in {a["alias_text"] for a in a13["aliases"]}
