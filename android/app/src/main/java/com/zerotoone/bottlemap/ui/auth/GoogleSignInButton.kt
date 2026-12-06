@@ -30,13 +30,21 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.zerotoone.bottlemap.BuildConfig
 import java.security.MessageDigest
 import java.security.SecureRandom
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+internal fun googleSignInRequest(webClientId: String, hashedNonce: String): GetCredentialRequest =
+    GetCredentialRequest.Builder()
+        // The explicit button flow can add an account even when the device has none.
+        .addCredentialOption(
+            GetSignInWithGoogleOption.Builder(webClientId).setNonce(hashedNonce).build()
+        )
+        .build()
 
 /**
  * Starts Google account selection with Credential Manager. Returns a function that opens
@@ -75,17 +83,8 @@ internal fun rememberGoogleSignInLauncher(viewModel: AuthViewModel, entry: SignI
                 .digest(rawNonce.toByteArray(Charsets.UTF_8))
                 .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
 
-            val googleOption = GetGoogleIdOption.Builder()
-                .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-                .setNonce(hashedNonce)
-                .setFilterByAuthorizedAccounts(false)
-                .setAutoSelectEnabled(false)
-                .build()
-
             try {
-                val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(googleOption)
-                    .build()
+                val request = googleSignInRequest(BuildConfig.GOOGLE_WEB_CLIENT_ID, hashedNonce)
                 val credential = CredentialManager.create(context)
                     .getCredential(context = context, request = request).credential
                 if (credential is CustomCredential &&

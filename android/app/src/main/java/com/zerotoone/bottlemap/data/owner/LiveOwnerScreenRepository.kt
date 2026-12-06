@@ -639,54 +639,10 @@ class LiveOwnerScreenRepository(
 
     override fun selectBar(barId: String) = local.selectBar(barId)
 
-    /** Server limits gallery to a 2048 px JPEG under 2 MB, not menu's 10 MB. */
-    private suspend fun prepareGalleryPhoto(uri: String):
-        com.zerotoone.bottlemap.data.PreparedMenuImage {
-        val prepared = ImageUploadPreparer(app.contentResolver).prepare(Uri.parse(uri))
-        // A compressed 8K photo can still allocate >150 MB when decoded at full size.
-        val bounds = android.graphics.BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        android.graphics.BitmapFactory.decodeByteArray(
-            prepared.bytes, 0, prepared.bytes.size, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
-            "매장 사진을 읽을 수 없어요."
-        }
-        val sample = sampledBitmapSize(bounds.outWidth, bounds.outHeight)
-        val decoded = android.graphics.BitmapFactory.decodeByteArray(
-            prepared.bytes, 0, prepared.bytes.size,
-            android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
-            ?: error("매장 사진을 읽을 수 없어요.")
-        val maxEdge = maxOf(decoded.width, decoded.height)
-        val finalBitmap = if(maxEdge > 2048) {
-            val ratio = 2048f / maxEdge
-            android.graphics.Bitmap.createScaledBitmap(decoded,
-                maxOf(1,(decoded.width * ratio).toInt()),
-                maxOf(1,(decoded.height * ratio).toInt()), true)
-        } else decoded
-        try {
-            for(quality in listOf(85, 75, 65, 55, 45)) {
-                val output = java.io.ByteArrayOutputStream()
-                if(finalBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,
-                    quality, output)) {
-                    val result = output.toByteArray()
-                    if(result.size in 1..(2*1024*1024)) {
-                        return com.zerotoone.bottlemap.data.PreparedMenuImage(
-                            filename = "owner-bar-photo.jpg", mimeType = "image/jpeg", bytes = result)
-                    }
-                }
-            }
-        } finally {
-            if(finalBitmap !== decoded) finalBitmap.recycle()
-            decoded.recycle()
-        }
-        error("매장 사진을 2MB 이하로 압축하지 못했어요.")
-    }
-
     private suspend fun syncGallery(barId: String, old: List<MockPhoto>, now: List<MockPhoto>) {
         replaceOwnerGallerySafely(
             old = old, now = now,
-            prepare = { prepareGalleryPhoto(it.uri) },
+            prepare = { prepareOwnerBarPhoto(app.contentResolver, Uri.parse(it.uri)) },
             upload = { prepared ->
                 val result = remote.addBarPhoto(barId, prepared)
                 acceptPhotos(barId, result)
@@ -977,7 +933,7 @@ class LiveOwnerScreenRepository(
             // Stage before POST: if Android is terminated after a server-side
             // success, GET /me/owner-applications can recover the association.
             withContext(Dispatchers.IO) {
-                val cover = prepareGalleryPhoto(coverUri)
+                val cover = prepareOwnerBarPhoto(app.contentResolver, Uri.parse(coverUri))
                 pendingCoverStore.stage(ownerSubject, draft.businessNumberDigits, cover.bytes)
             }
         }

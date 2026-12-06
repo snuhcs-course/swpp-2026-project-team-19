@@ -44,6 +44,7 @@ internal fun ownerPhoneCaretOffset(formatted:String, digitCount:Int):Int {
 internal fun ownerPhoneEdit(
     previous:TextFieldValue,incoming:TextFieldValue
 ):TextFieldValue {
+    if (incoming.text == previous.text) return incoming
     val before=ownerPhoneDigits(previous.text)
     var digits=ownerPhoneDigits(incoming.text)
     var position=incoming.text.take(incoming.selection.end).count(Char::isDigit)

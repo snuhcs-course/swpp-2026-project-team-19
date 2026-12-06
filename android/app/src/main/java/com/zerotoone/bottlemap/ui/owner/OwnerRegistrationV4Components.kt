@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -301,6 +302,7 @@ internal fun RegistrationInput(
     modifier:Modifier=Modifier,label:String?=null,
     keyboard:KeyboardType=KeyboardType.Text,readonly:Boolean=false,
     onClick:(()->Unit)?=null,tag:String?=null,highlight:Boolean=false,
+    visualTransformation:VisualTransformation=VisualTransformation.None,
 ) {
     var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -317,6 +319,7 @@ internal fun RegistrationInput(
         } else {
             BasicTextField(value=value,onValueChange=onChange,singleLine=true,
                 keyboardOptions=KeyboardOptions(keyboardType=keyboard),
+                visualTransformation=visualTransformation,
                 modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)
                     .then(if(tag!=null)Modifier.testTag(tag) else Modifier)
                     .background(RegistrationV4.surface,RoundedCornerShape(12.dp))
