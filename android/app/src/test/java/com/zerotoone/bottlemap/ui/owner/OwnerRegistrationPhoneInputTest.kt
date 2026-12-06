@@ -7,6 +7,12 @@ import org.junit.Test
 
 /** Prevents the cursor jumping to a stale offset as auto-hyphens appear. */
 class OwnerRegistrationPhoneInputTest {
+    @Test fun changingOnlyTheSelectionPreservesBothEndpoints() {
+        val previous=TextFieldValue("010-1234-5678",selection=TextRange(13))
+        val incoming=previous.copy(selection=TextRange(8,4))
+        assertEquals(incoming,ownerPhoneEdit(previous,incoming))
+    }
+
     @Test fun insertingInMiddlePreservesDigitRelativeCaret() {
         val previous=TextFieldValue("010-1234",selection=TextRange(4))
         val incoming=TextFieldValue("010-91234",selection=TextRange(5))

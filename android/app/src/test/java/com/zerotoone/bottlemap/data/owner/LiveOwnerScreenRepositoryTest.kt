@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -289,6 +290,7 @@ class LiveOwnerScreenRepositoryTest {
             assertEquals(draft.storePhone,repo.snapshot().applications.single().storePhone)
         } finally { file.delete() }
     }
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test fun declinedApplicationConsentIsSubmittedAndMappedBack() = runTest {
         val f=OwnerApiFixture()
         val repo=repository(f)
@@ -314,6 +316,7 @@ class LiveOwnerScreenRepositoryTest {
         file.delete()
     }
 
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test fun newApplicationSeparatesLinkedContactFromAnIndependentlyEnteredBarNumber() = runTest {
         val file = java.io.File(app.cacheDir, "linked-contact-cover.png")
         val bitmap = android.graphics.Bitmap.createBitmap(16,16,android.graphics.Bitmap.Config.ARGB_8888)

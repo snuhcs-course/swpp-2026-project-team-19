@@ -74,8 +74,8 @@ class OwnerRegistrationV4ComposeTest {
         compose.onNodeWithText("시작하기").performClick()
         compose.onNodeWithText("직접 입력하기").performClick()
         compose.onNodeWithText("사업자등록번호를\n알려주세요").assertExists()
-        compose.onNodeWithTag("registration-business-number")
-            .performTextInput("1234567891")
+        val businessNumber=compose.onNodeWithTag("registration-business-number")
+        "1234567891".forEach { businessNumber.performTextInput(it.toString()) }
         // No app-owned keypad; the system number IME is attached to the field.
         assertEquals(0, compose.onAllNodesWithText("⌫").fetchSemanticsNodes().size)
         compose.onNodeWithText("123-45-67891").assertExists()
@@ -83,8 +83,8 @@ class OwnerRegistrationV4ComposeTest {
         compose.onNodeWithTag("registration-representative").performTextInput("김민준")
         compose.onNodeWithText("다음").performClick()
         compose.onNodeWithText("개업일을\n알려주세요").assertExists()
-        compose.onNodeWithTag("registration-opening-date")
-            .performTextInput("20190514")
+        val openingDate=compose.onNodeWithTag("registration-opening-date")
+        "20190514".forEach { openingDate.performTextInput(it.toString()) }
         compose.onNodeWithText("2019-05-14".replace("-",".")).assertExists()
         // The number IME can move the button during a coordinate-based tap.
         compose.onNodeWithText("다음").assertIsEnabled()

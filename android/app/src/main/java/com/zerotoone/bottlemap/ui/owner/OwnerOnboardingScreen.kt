@@ -75,22 +75,10 @@ internal fun ownerBusinessVerificationIsCurrent(
     verifiedKey: String?, draft: MockRegistrationDraft,
 ): Boolean = verifiedKey != null && verifiedKey == ownerBusinessVerificationKey(draft)
 
-private fun bnFormat(s:String):String {
-    val n=ownerBusinessDigits(s)
-    return when {
-        n.length<=3 -> n
-        n.length<=5 -> n.take(3)+"-"+n.drop(3)
-        else -> n.take(3)+"-"+n.substring(3,5)+"-"+n.drop(5)
-    }
-}
-private fun dateInput(raw:String):String {
-    val n=raw.filter(Char::isDigit).take(8)
-    return when {
-        n.length<=4 -> n
-        n.length<=6 -> n.take(4)+"-"+n.drop(4)
-        else -> n.take(4)+"-"+n.substring(4,6)+"-"+n.drop(6)
-    }
-}
+private fun bnFormat(value: String): String =
+    RegistrationDigitFormat.BusinessNumber.format(ownerBusinessDigits(value))
+
+private fun openingDateDigits(value: String): String = value.filter(Char::isDigit).take(8)
 /** Only local fixture onboarding should bypass the Owner dashboard automatically. */
 internal fun shouldAutoOpenOwnerRegistrationIntro(
     usesProductionOwnerApi: Boolean,
@@ -833,10 +821,11 @@ fun OwnerOnboardingScreen(
                     RegPage.BN -> {
                         OwnerV4Question("사업자등록번호를\n알려주세요")
                         Spacer(Modifier.height(0.dp))
-                        RegistrationInput(bnFormat(draft.businessNumberDigits),{ entered ->
-                            save(draft.copy(businessNumberDigits=entered.filter(Char::isDigit).take(10)))
+                        RegistrationInput(ownerBusinessDigits(draft.businessNumberDigits),{ entered ->
+                            save(draft.copy(businessNumberDigits=ownerBusinessDigits(entered)))
                         },"000-00-00000",keyboard=KeyboardType.Number,
-                            tag="registration-business-number",highlight=true)
+                            tag="registration-business-number",highlight=true,
+                            visualTransformation=RegistrationDigitFormat.BusinessNumber)
                         Text("숫자 10자리. 하이픈은 자동으로 들어가요.",
                             fontSize=BottleMapTextSize.caption,color=RegistrationV4.secondary)
                         if(draft.businessNumberDigits.length==10 &&
@@ -856,16 +845,12 @@ fun OwnerOnboardingScreen(
                     RegPage.DATE -> {
                         OwnerV4Question("개업일을\n알려주세요","사업자등록증의 개업연월일이에요.")
                         Spacer(Modifier.height(0.dp))
-                        RegistrationInput(draft.openingDateIso.replace("-","."),{ entered ->
-                            val digits=entered.filter(Char::isDigit).take(8)
-                            val formatted=when {
-                                digits.length<=4 -> digits
-                                digits.length<=6 -> digits.take(4)+"-"+digits.drop(4)
-                                else -> digits.take(4)+"-"+digits.slice(4..5)+"-"+digits.drop(6)
-                            }
-                            save(draft.copy(openingDateIso=formatted))
+                        RegistrationInput(openingDateDigits(draft.openingDateIso),{ entered ->
+                            val iso = RegistrationDigitFormat.OpeningDate.format(openingDateDigits(entered), '-')
+                            save(draft.copy(openingDateIso=iso))
                         },"YYYY.MM.DD",keyboard=KeyboardType.Number,
-                            tag="registration-opening-date",highlight=true)
+                            tag="registration-opening-date",highlight=true,
+                            visualTransformation=RegistrationDigitFormat.OpeningDate)
                         if(draft.openingDateIso.length==10 && !validOpeningDate(draft.openingDateIso))
                             Text("날짜를 다시 확인해 주세요. 오늘 이후 날짜는 넣을 수 없어요.",
                                 fontSize=BottleMapTextSize.caption,color=RegistrationV4.error)
