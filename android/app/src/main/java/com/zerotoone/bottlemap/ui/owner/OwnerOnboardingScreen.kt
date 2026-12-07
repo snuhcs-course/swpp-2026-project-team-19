@@ -825,7 +825,7 @@ fun OwnerOnboardingScreen(
                             save(draft.copy(businessNumberDigits=ownerBusinessDigits(entered)))
                         },"000-00-00000",keyboard=KeyboardType.Number,
                             tag="registration-business-number",highlight=true,
-                            visualTransformation=RegistrationDigitFormat.BusinessNumber)
+                            format=RegistrationDigitFormat.BusinessNumber,normalize=::ownerBusinessDigits)
                         Text("숫자 10자리. 하이픈은 자동으로 들어가요.",
                             fontSize=BottleMapTextSize.caption,color=RegistrationV4.secondary)
                         if(draft.businessNumberDigits.length==10 &&
@@ -837,8 +837,9 @@ fun OwnerOnboardingScreen(
                         OwnerV4Question("대표자 성명을\n알려주세요","사업자등록증에 적힌 이름 그대로 입력해 주세요.")
                         Spacer(Modifier.height(0.dp))
                         RegistrationInput(draft.representativeName,{
-                            save(draft.copy(representativeName=it.take(100)))},
-                            "홍길동",tag="registration-representative",highlight=true)
+                            save(draft.copy(representativeName=it))},
+                            "홍길동",tag="registration-representative",highlight=true,
+                            normalize = { it.take(100) })
                         Spacer(Modifier.height(0.dp))
                         OwnerV4Previous("사업자등록번호",bnFormat(draft.businessNumberDigits)){go(RegPage.BN)}
                     }
@@ -850,7 +851,7 @@ fun OwnerOnboardingScreen(
                             save(draft.copy(openingDateIso=iso))
                         },"YYYY.MM.DD",keyboard=KeyboardType.Number,
                             tag="registration-opening-date",highlight=true,
-                            visualTransformation=RegistrationDigitFormat.OpeningDate)
+                            format=RegistrationDigitFormat.OpeningDate,normalize=::openingDateDigits)
                         if(draft.openingDateIso.length==10 && !validOpeningDate(draft.openingDateIso))
                             Text("날짜를 다시 확인해 주세요. 오늘 이후 날짜는 넣을 수 없어요.",
                                 fontSize=BottleMapTextSize.caption,color=RegistrationV4.error)
