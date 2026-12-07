@@ -23,10 +23,15 @@ internal enum class RegistrationDigitFormat(
         }
     }
 
-    /** Separators for a TextFieldState field; the caret maps over them automatically. */
+    /**
+     * Separators for a TextFieldState field. Each separator replaces the digit after it with
+     * "separator + digit" rather than being inserted on its own, so the separator and that digit
+     * form one mapped range: the caret has no stop between them, and one arrow press passes it.
+     */
     val output: OutputTransformation = OutputTransformation {
-        if (length > secondGroupEnd) insert(secondGroupEnd, displaySeparator.toString())
-        if (length > firstGroupEnd) insert(firstGroupEnd, displaySeparator.toString())
+        for (groupEnd in listOf(secondGroupEnd, firstGroupEnd)) {
+            if (length > groupEnd) replace(groupEnd, groupEnd + 1, "$displaySeparator${charAt(groupEnd)}")
+        }
     }
 
     override fun filter(text: AnnotatedString): TransformedText {
