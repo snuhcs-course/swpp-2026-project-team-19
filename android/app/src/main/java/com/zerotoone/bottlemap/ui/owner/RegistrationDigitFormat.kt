@@ -1,5 +1,7 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -19,6 +21,12 @@ internal enum class RegistrationDigitFormat(
             if (index == firstGroupEnd || index == secondGroupEnd) append(separator)
             append(digit)
         }
+    }
+
+    /** Separators for a TextFieldState field; the caret maps over them automatically. */
+    val output: OutputTransformation = OutputTransformation {
+        if (length > secondGroupEnd) insert(secondGroupEnd, displaySeparator.toString())
+        if (length > firstGroupEnd) insert(firstGroupEnd, displaySeparator.toString())
     }
 
     override fun filter(text: AnnotatedString): TransformedText {

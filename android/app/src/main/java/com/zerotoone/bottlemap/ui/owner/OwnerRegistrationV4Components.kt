@@ -16,6 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -302,7 +308,8 @@ internal fun RegistrationInput(
     modifier:Modifier=Modifier,label:String?=null,
     keyboard:KeyboardType=KeyboardType.Text,readonly:Boolean=false,
     onClick:(()->Unit)?=null,tag:String?=null,highlight:Boolean=false,
-    visualTransformation:VisualTransformation=VisualTransformation.None,
+    format:RegistrationDigitFormat?=null,
+    normalize:(String)->String={ it },
 ) {
     var focused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -317,9 +324,39 @@ internal fun RegistrationInput(
                     else RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp)
             }
         } else {
-            BasicTextField(value=value,onValueChange=onChange,singleLine=true,
+            // The field owns its text and caret (TextFieldState handles every key and IME
+            // edit synchronously). `value` only replaces it on an external change such as an
+            // OCR fill, never on a lagging StateFlow echo of text this field already sent.
+            val state=remember { TextFieldState(value) }
+            val echoes=remember { mutableSetOf<String>() }   // texts reported since the last sync
+            val reported=remember { arrayOf(value) }
+            val latestOnChange by rememberUpdatedState(onChange)
+            LaunchedEffect(value) {
+                val now=state.text.toString()
+                if(value==now) echoes.clear()
+                else if(value !in echoes) {
+                    echoes.clear(); reported[0]=value; state.setTextAndPlaceCursorAtEnd(value)
+                }
+            }
+            LaunchedEffect(state) {
+                snapshotFlow { state.text.toString() }.collect { text ->
+                    if(text!=reported[0]) { reported[0]=text; echoes+=text; latestOnChange(text) }
+                }
+            }
+            BasicTextField(state=state,
+                inputTransformation={
+                    val typed=asCharSequence().toString()
+                    val normalized=normalize(typed)
+                    if(normalized!=typed) {
+                        // An edit that normalizes back to the old text (an 11th digit, a letter)
+                        // is undone so the caret stays where it was.
+                        if(normalized==originalText.toString()) revertAllChanges()
+                        else replace(0,length,normalized)
+                    }
+                },
+                outputTransformation=format?.output,
+                lineLimits=TextFieldLineLimits.SingleLine,
                 keyboardOptions=KeyboardOptions(keyboardType=keyboard),
-                visualTransformation=visualTransformation,
                 modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)
                     .then(if(tag!=null)Modifier.testTag(tag) else Modifier)
                     .background(RegistrationV4.surface,RoundedCornerShape(12.dp))
@@ -328,9 +365,9 @@ internal fun RegistrationInput(
                     .onFocusChanged { focused=it.isFocused }
                     .padding(horizontal=16.dp),
                 textStyle=TextStyle(color=RegistrationV4.text,fontSize=BottleMapTextSize.body,lineHeight=24.sp),
-                decorationBox={inner->
+                decorator={inner->
                     Box(Modifier.fillMaxWidth().heightIn(min=56.dp),contentAlignment=Alignment.CenterStart) {
-                        if(value.isEmpty())Text(placeholder,color=RegistrationV4.muted,
+                        if(state.text.isEmpty())Text(placeholder,color=RegistrationV4.muted,
                             fontSize=BottleMapTextSize.body,lineHeight=24.sp)
                         inner()
                     }
