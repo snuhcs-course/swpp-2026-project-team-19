@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.zerotoone.bottlemap.data.owner.*
@@ -38,7 +41,37 @@ class OwnerRegistrationCaretRealKeyTest {
     private fun draft(vm:OwnerMockViewModel)=(vm.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
     private fun selection(tag:String):TextRange? =
         compose.onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.TextSelectionRange)
-    private fun focus(tag:String){ compose.onNodeWithTag(tag).performClick(); compose.waitForIdle() }
+    /**
+     * Taps a field and waits for the on-screen keyboard before any key is sent, as a person
+     * would. Gboard takes a hardware key that arrives while it is still starting its input view
+     * and sends it back later through InputConnection.sendKeyEvent, so the next key can overtake
+     * it (seen as 20190514 → 0219-05-14). Where no on-screen keyboard appears, stop after 2 s.
+     */
+    private fun focus(tag:String){
+        compose.onNodeWithTag(tag).performClick(); compose.waitForIdle()
+        val until=SystemClock.uptimeMillis()+2000
+        while(!keyboardShown() && SystemClock.uptimeMillis()<until) Thread.sleep(20)
+        compose.waitForIdle()
+    }
+    private fun keyboardShown():Boolean {
+        var shown=false
+        inst.runOnMainSync { shown=ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+            ?.isVisible(WindowInsetsCompat.Type.ime())==true }
+        return shown
+    }
+    /** The keyboard slides in and moves the bottom button; tap it once it has stopped moving. */
+    private fun clickNext() {
+        val next=compose.onNodeWithText("다음")
+        var last=next.fetchSemanticsNode().boundsInRoot
+        var still=0
+        val until=SystemClock.uptimeMillis()+3000
+        while(still<3 && SystemClock.uptimeMillis()<until) {
+            Thread.sleep(50); compose.waitForIdle()
+            val now=next.fetchSemanticsNode().boundsInRoot
+            if(now==last) still++ else { still=0; last=now }
+        }
+        next.performClick()
+    }
     private fun keys(s:String){ s.forEach { inst.sendKeyDownUpSync(KeyEvent.KEYCODE_0+(it-'0')) } }
     private fun press(code:Int,times:Int=1){ repeat(times){ inst.sendKeyDownUpSync(code) } }
 
@@ -166,9 +199,9 @@ class OwnerRegistrationCaretRealKeyTest {
 
     private fun toDate() {
         focus(bn); keys("1234567891"); compose.waitForIdle()
-        compose.onNodeWithText("다음").performClick()
+        clickNext()
         compose.onNodeWithTag("registration-representative").performTextInput("김민준")
-        compose.onNodeWithText("다음").performClick()
+        clickNext()
         focus(date)
     }
     private fun dateByString() {
