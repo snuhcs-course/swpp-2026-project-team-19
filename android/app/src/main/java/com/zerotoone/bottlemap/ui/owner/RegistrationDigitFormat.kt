@@ -1,7 +1,6 @@
 package com.zerotoone.bottlemap.ui.owner
 
 import androidx.compose.foundation.text.input.OutputTransformation
-import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
