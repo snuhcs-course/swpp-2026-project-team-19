@@ -347,9 +347,13 @@ internal fun RegistrationInput(
                 inputTransformation={
                     val typed=asCharSequence().toString()
                     val normalized=normalize(typed)
-                    if(normalized!=typed) {
-                        // An edit that normalizes back to the old text (an 11th digit, a letter)
-                        // is undone so the caret stays where it was.
+                    if(format!=null && typed.count(Char::isDigit)>format.maxDigits) {
+                        // Too many digits, wherever they were typed or pasted: undo the whole
+                        // edit so nothing changes and the caret stays where it was.
+                        revertAllChanges()
+                    } else if(normalized!=typed) {
+                        // An edit that normalizes back to the old text (a letter) is undone
+                        // so the caret stays where it was.
                         if(normalized==originalText.toString()) revertAllChanges()
                         else replace(0,length,normalized)
                     }

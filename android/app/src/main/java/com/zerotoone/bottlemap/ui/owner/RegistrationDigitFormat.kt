@@ -11,9 +11,11 @@ internal enum class RegistrationDigitFormat(
     private val firstGroupEnd: Int,
     private val secondGroupEnd: Int,
     private val displaySeparator: Char,
+    /** The field rejects any edit that would leave more digits than this. */
+    val maxDigits: Int,
 ) : VisualTransformation {
-    BusinessNumber(3, 5, '-'),
-    OpeningDate(4, 6, '.');
+    BusinessNumber(3, 5, '-', 10),
+    OpeningDate(4, 6, '.', 8);
 
     fun format(digits: String, separator: Char = displaySeparator): String = buildString {
         digits.forEachIndexed { index, digit ->
