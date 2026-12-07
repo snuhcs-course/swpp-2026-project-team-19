@@ -1,15 +1,19 @@
 package com.zerotoone.bottlemap.ui.owner
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
 import androidx.core.view.ViewCompat
@@ -126,6 +130,68 @@ class OwnerRegistrationCaretRealKeyTest {
             ic.commitText("55",1) }                  // one commit, as a paste would be
         compose.waitForIdle()
         assertEquals("123456789",draft(vm).businessNumberDigits)
+    }
+
+    private fun paste(tag: String, text: String) {
+        compose.runOnIdle {
+            val clipboard = requireNotNull(compose.activity.getSystemService(ClipboardManager::class.java))
+            clipboard.setPrimaryClip(ClipData.newPlainText("Registration test", text))
+        }
+        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.PasteText) { action ->
+            check(action())
+        }
+        compose.waitForIdle()
+    }
+
+    @Test fun bnPasteWithSeparatorKeepsCaretAfterInsertedDigit() {
+        val vm = show()
+        focus(bn)
+        keys("123456")
+        compose.waitForIdle()
+        press(KeyEvent.KEYCODE_DPAD_LEFT, 2)
+        assertEquals(TextRange(5), selection(bn)) // 123-4|5-6
+
+        paste(bn, "7-")
+
+        assertEquals("1234756", draft(vm).businessNumberDigits)
+        assertEquals(TextRange(6), selection(bn)) // 123-47|-56
+        keys("8")
+        compose.waitForIdle()
+        assertEquals("12347856", draft(vm).businessNumberDigits)
+    }
+
+    @Test fun datePasteWithSeparatorKeepsCaretAfterInsertedDigit() {
+        val vm = show()
+        toDate()
+        keys("2019514")
+        compose.waitForIdle()
+        press(KeyEvent.KEYCODE_DPAD_LEFT, 3)
+        assertEquals(TextRange(4), selection(date)) // 2019|.51.4
+
+        paste(date, ".0")
+
+        assertEquals("2019-05-14", draft(vm).openingDateIso)
+        assertEquals(TextRange(6), selection(date)) // 2019.0|5.14
+    }
+
+    @Test fun representativeNameStaysInSyncWithDraftAtLengthLimit() {
+        val vm = show()
+        focus(bn)
+        keys("1234567891")
+        clickNext()
+        val tag = "registration-representative"
+        focus(tag)
+        val name = compose.onNodeWithTag(tag)
+        val fullName = "가".repeat(100)
+        name.performTextInput(fullName)
+        compose.waitUntil(5_000) { draft(vm).representativeName == fullName }
+        assertEquals(fullName, name.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+
+        name.performTextInput("나")
+        compose.waitForIdle()
+
+        assertEquals(fullName, draft(vm).representativeName)
+        assertEquals(fullName, name.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
     // Editing in the middle with fast arrow presses.

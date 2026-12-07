@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -352,10 +353,18 @@ internal fun RegistrationInput(
                         // edit so nothing changes and the caret stays where it was.
                         revertAllChanges()
                     } else if(normalized!=typed) {
-                        // An edit that normalizes back to the old text (a letter) is undone
-                        // so the caret stays where it was.
-                        if(normalized==originalText.toString()) revertAllChanges()
-                        else replace(0,length,normalized)
+                        if (normalized == originalText.toString()) {
+                            revertAllChanges()
+                        } else {
+                            // The filters preserve character order. Measure each endpoint
+                            // after filtering the characters that precede it.
+                            val normalizedSelection = TextRange(
+                                normalize(typed.take(selection.start)).length,
+                                normalize(typed.take(selection.end)).length,
+                            )
+                            replace(0, length, normalized)
+                            selection = normalizedSelection
+                        }
                     }
                 },
                 outputTransformation=format?.output,

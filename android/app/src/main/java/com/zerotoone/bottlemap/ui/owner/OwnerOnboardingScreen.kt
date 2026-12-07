@@ -837,8 +837,9 @@ fun OwnerOnboardingScreen(
                         OwnerV4Question("대표자 성명을\n알려주세요","사업자등록증에 적힌 이름 그대로 입력해 주세요.")
                         Spacer(Modifier.height(0.dp))
                         RegistrationInput(draft.representativeName,{
-                            save(draft.copy(representativeName=it.take(100)))},
-                            "홍길동",tag="registration-representative",highlight=true)
+                            save(draft.copy(representativeName=it))},
+                            "홍길동",tag="registration-representative",highlight=true,
+                            normalize = { it.take(100) })
                         Spacer(Modifier.height(0.dp))
                         OwnerV4Previous("사업자등록번호",bnFormat(draft.businessNumberDigits)){go(RegPage.BN)}
                     }
