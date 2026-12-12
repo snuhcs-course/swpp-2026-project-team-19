@@ -38,6 +38,21 @@ class CustomerP18PinVisibilityTest {
         assertEquals(listOf(gwanak),p18BarsInArea(listOf(gwanak),edge))
     }
 
+    @Test fun recentMenusKeepTheirNamesFirstAndSelectionAlwaysWins() {
+        val recent=p18PinRank("2026-12-10T03:00:00Z")
+        val older=p18PinRank("2026-11-01T03:00:00Z")
+        assert(recent>older)
+        assertEquals(0L,p18PinRank(null))
+        assertEquals(0L,p18PinRank("not a time"))
+        assert(older>p18PinRank(null))
+        assertEquals(Long.MAX_VALUE,p18NameRank(selected=true,rank=older))
+        assertEquals(older,p18NameRank(selected=false,rank=older))
+    }
+
+    @Test fun dotsGiveWayToPinsBeforeNamesAppear() {
+        assert(P18_PIN_ZOOM<P18_NAME_ZOOM)
+    }
+
     @Test fun constructingTheModelDoesNotLoad() = runTest(dispatcher) {
         var calls=0
         val vm=P18ExploreViewModel({ calls++; listOf(gwanak) })

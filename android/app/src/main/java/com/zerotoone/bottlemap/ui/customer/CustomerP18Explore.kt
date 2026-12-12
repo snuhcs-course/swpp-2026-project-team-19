@@ -224,6 +224,8 @@ internal fun CustomerP18Explore(
     val allBars=(state as? P18ExploreState.Ready)?.bars.orEmpty()
     val area by viewModel.viewport.collectAsStateWithLifecycle()
     val bars=remember(allBars,area){p18BarsInArea(allBars,area)}
+    // Where names overlap when zoomed in, the more recently updated menu keeps its name.
+    val pinRanks=remember(allBars){allBars.associate{it.barId to p18PinRank(it.menuUpdatedAt)}}
     val ordered=p18BrowseOrdered(bars,sort,location)
     val chosen=bars.firstOrNull{it.barId==selectedId}
     val carouselState=rememberLazyListState()
@@ -378,6 +380,7 @@ internal fun CustomerP18Explore(
             onViewportChanged=viewModel::onViewport,
             recenterToken=recenterToken,onMapViewChanged={mapView=it},
             modifier=Modifier.fillMaxSize(),p18SimplePins=true,
+            p18PinRank={id->pinRanks[id]?:0L},
             showOriginMarker=location!=null,userLocation=location,focusZoomLevel=17,
             onMapTouch={
                 if(searchVisible){searchVisible=false;keyboard?.hide()
