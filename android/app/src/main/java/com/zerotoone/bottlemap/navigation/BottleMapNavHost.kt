@@ -395,6 +395,7 @@ private fun NavGraphBuilder.customerGraph(
                 // The 내 정보 bottom tab replaces the header account entry.
                 onAccount = null,
                 onMap = onOpenNearby,
+                onPrefetchMap = com.zerotoone.bottlemap.data.Repositories.allBars::prefetch,
             )
         }
         composable(Routes.CUSTOMER_NEARBY) {

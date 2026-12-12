@@ -1,27 +1,105 @@
 package com.zerotoone.bottlemap.ui.customer
 
 import com.zerotoone.bottlemap.data.MapBar
+import com.zerotoone.bottlemap.data.MapBounds
 import com.zerotoone.bottlemap.data.NearbyCoordinate
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
+/** The map pins every active bar once; moving the camera only filters the list. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class CustomerP18PinVisibilityTest {
-    private val saved=MapBar(
-        barId="bar1",
-        name="관악 위스키 바",
-        address="서울특별시 관악구 관악로 1",
-        location=NearbyCoordinate(37.478321,126.951234),
-    )
+    private val dispatcher=StandardTestDispatcher()
+    @Before fun setup() { Dispatchers.setMain(dispatcher) }
+    @After fun cleanup() { Dispatchers.resetMain() }
 
-    @Test fun zoomedOutStateClearsPreviouslyVisibleNativeMarkers() {
-        assertTrue(p18VisibleBars(P18ExploreState.TooWide,listOf(saved)).isEmpty())
+    private val gwanak=MapBar("bar1","관악 위스키 바","서울특별시 관악구 관악로 1",
+        NearbyCoordinate(37.478321,126.951234))
+    private val gangnam=MapBar("bar2","강남 몰트 바","서울특별시 강남구 테헤란로 1",
+        NearbyCoordinate(37.498,127.027))
+    private val gwanakArea=MapViewport(MapBounds(37.47,126.94,37.49,126.96))
+    // Wider than the old 0.2-degree map-bars limit: still filtered, never "zoom in".
+    private val seoulArea=MapViewport(MapBounds(37.3,126.7,37.7,127.2))
+
+    @Test fun areaFilterKeepsEdgesAndShowsEveryBarWhileTheAreaIsUnknown() {
+        assertEquals(listOf(gwanak,gangnam),p18BarsInArea(listOf(gwanak,gangnam),null))
+        assertEquals(listOf(gwanak),p18BarsInArea(listOf(gwanak,gangnam),gwanakArea.bounds))
+        val edge=MapBounds(37.478321,126.951234,37.49,126.96)
+        assertEquals(listOf(gwanak),p18BarsInArea(listOf(gwanak),edge))
     }
 
-    @Test fun aPendingViewportRequestCanPreservePinsWithoutContradictingTooWide() {
-        assertEquals(listOf(saved),
-            p18VisibleBars(P18ExploreState.Loading,listOf(saved)))
-        assertEquals(listOf(saved),
-            p18VisibleBars(P18ExploreState.Ready(listOf(saved)),emptyList()))
+    @Test fun constructingTheModelDoesNotLoad() = runTest(dispatcher) {
+        var calls=0
+        val vm=P18ExploreViewModel({ calls++; listOf(gwanak) })
+        advanceUntilIdle()
+        assertEquals(0,calls)
+        assertEquals(P18ExploreState.Initial,vm.state.value)
+    }
+
+    @Test fun startLoadsEveryBarOnceAndCameraMovesNeitherHideNorReload() = runTest(dispatcher) {
+        var calls=0
+        val vm=P18ExploreViewModel({ calls++; listOf(gwanak,gangnam,gwanak) })
+        vm.start()
+        assertEquals(P18ExploreState.Loading,vm.state.value)
+        advanceUntilIdle()
+        val ready=P18ExploreState.Ready(listOf(gwanak,gangnam))
+        assertEquals(ready,vm.state.value)
+        vm.onViewport(gwanakArea)
+        // Synchronous: no Loading in between, all pins stay, only the area changes.
+        assertEquals(ready,vm.state.value)
+        assertEquals(gwanakArea.bounds,vm.viewport.value)
+        advanceUntilIdle()
+        vm.onViewport(seoulArea)
+        advanceUntilIdle()
+        assertEquals(ready,vm.state.value)
+        assertEquals(seoulArea.bounds,vm.viewport.value)
+        // Each settled area asks the (cached) source again, so a TTL refresh can happen.
+        assertEquals(3,calls)
+        // Areas settling while a refresh is in flight share it.
+        vm.onViewport(gwanakArea);vm.onViewport(seoulArea)
+        advanceUntilIdle()
+        assertEquals(4,calls)
+    }
+
+    @Test fun firstLoadFailureShowsErrorAndRetryRecovers() = runTest(dispatcher) {
+        var fail=true
+        val vm=P18ExploreViewModel({ if(fail) error("offline") else listOf(gwanak) })
+        vm.start()
+        advanceUntilIdle()
+        assertEquals(P18ExploreState.Error,vm.state.value)
+        fail=false
+        vm.retry()
+        assertEquals(P18ExploreState.Loading,vm.state.value)
+        advanceUntilIdle()
+        assertEquals(P18ExploreState.Ready(listOf(gwanak)),vm.state.value)
+    }
+
+    @Test fun failedOrPendingRefreshKeepsThePins() = runTest(dispatcher) {
+        var reply:suspend ()->List<MapBar> = { listOf(gwanak) }
+        val vm=P18ExploreViewModel({ reply() })
+        vm.start()
+        advanceUntilIdle()
+        val pending=CompletableDeferred<List<MapBar>>()
+        reply={ pending.await() }
+        vm.onViewport(gwanakArea)
+        advanceUntilIdle()
+        assertEquals(P18ExploreState.Ready(listOf(gwanak)),vm.state.value)
+        pending.completeExceptionally(IllegalStateException("offline"))
+        advanceUntilIdle()
+        assertEquals(P18ExploreState.Ready(listOf(gwanak)),vm.state.value)
+        reply={ listOf(gwanak,gangnam) }
+        vm.onViewport(seoulArea)
+        advanceUntilIdle()
+        assertEquals(P18ExploreState.Ready(listOf(gwanak,gangnam)),vm.state.value)
     }
 }

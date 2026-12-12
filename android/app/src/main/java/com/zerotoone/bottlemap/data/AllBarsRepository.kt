@@ -2,8 +2,17 @@ package com.zerotoone.bottlemap.data
 
 import com.zerotoone.bottlemap.network.ApiClient
 import com.zerotoone.bottlemap.network.MapBarsResponseDto
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** Every active bar (spec 3.19); the map pins all of them and filters areas on the device. */
+fun interface AllBarsSource {
+    suspend fun listBars(): List<MapBar>
+}
 
 /**
  * Spec 3.19 has the same response as map-bars, with no location parameters.
@@ -16,12 +25,13 @@ class AllBarsRepository(
         ApiClient.call { ApiClient.api.getAllBars() }
     },
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
-) {
+    private val prefetchScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) : AllBarsSource {
     private val mutex = Mutex()
     private var cached: List<MapBar>? = null
     private var loadedAt = 0L
 
-    suspend fun listBars(): List<MapBar> = mutex.withLock {
+    override suspend fun listBars(): List<MapBar> = mutex.withLock {
         cached?.let { bars ->
             if (clock() - loadedAt < CACHE_TTL_MS) return@withLock bars
         }
@@ -31,6 +41,16 @@ class AllBarsRepository(
             cached = it
             loadedAt = clock()
         }
+    }
+
+    /**
+     * Warm the cache before the map opens (from Home), so its pins appear at once. Runs in the
+     * repository's own scope: leaving Home for the map must not cancel it, and the map's own
+     * [listBars] waits on the same lock instead of sending a second request. Failures are
+     * ignored here; the map shows its own error and retry.
+     */
+    fun prefetch() {
+        prefetchScope.launch { runCatching { listBars() } }
     }
 
     internal companion object {
