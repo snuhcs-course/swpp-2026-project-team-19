@@ -144,6 +144,8 @@ internal fun CustomerP18Home(
     popularViewModel: P18PopularViewModel = viewModel(),
     showSearchExamples: Boolean = true,
     onClearRecents: () -> Unit = {},
+    // Warms the active-bar list so 지도로 보기 shows its pins at once. No-op in tests.
+    onPrefetchMap: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var search by rememberSaveable { mutableStateOf("") }
@@ -166,6 +168,7 @@ internal fun CustomerP18Home(
     var recent by remember { mutableStateOf(readP18Recents(context)) }
     val popular by popularViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(popularViewModel) { popularViewModel.load() }
+    LaunchedEffect(Unit) { onPrefetchMap() }
     // Only a previously displayed popular product that became inactive forces
     // a refresh; ordinary Home re-entry must NOT blank or reload the cards.
     LaunchedEffect(refreshAfterMissingProduct) {

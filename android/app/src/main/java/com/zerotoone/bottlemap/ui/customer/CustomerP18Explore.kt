@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
 import com.zerotoone.bottlemap.data.AndroidNearbyLocationSource
+import com.zerotoone.bottlemap.data.AllBarsSource
 import com.zerotoone.bottlemap.data.MapBar
 import com.zerotoone.bottlemap.data.MapBounds
 import com.zerotoone.bottlemap.data.MapPlace
@@ -70,15 +71,16 @@ import com.zerotoone.bottlemap.ui.theme.BottleMapColors
 import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** The Kakao map's initial center is a public area, never an invented user location. */
 internal val P18DefaultMapCenter=NearbyCoordinate(37.478321,126.951234)
 
+/** Every active bar is loaded once (spec 3.19) and stays pinned; only the area list follows the camera. */
 internal sealed interface P18ExploreState {
     data object Initial:P18ExploreState
     data object Loading:P18ExploreState
@@ -87,14 +89,17 @@ internal sealed interface P18ExploreState {
 }
 
 internal class P18ExploreViewModel(
-    private val listBars: suspend () -> List<MapBar> = Repositories.allBars::listBars,
+    // Lambda, not Repositories.allBars itself: constructing the model must not touch the network.
+    private val source: AllBarsSource=AllBarsSource { Repositories.allBars.listBars() },
     private val telemetry: Telemetry = AppTelemetry.current,
     private val journey: DiscoveryJourney = AppDiscoveryJourney.current,
 ):ViewModel() {
     private val mutable=MutableStateFlow<P18ExploreState>(P18ExploreState.Initial)
     val state=mutable.asStateFlow()
-    private val viewportBounds = MutableStateFlow<MapBounds?>(null)
-    val bounds = viewportBounds.asStateFlow()
+    // The last settled camera area. Null until the map reports one; the list then shows every bar.
+    private val area=MutableStateFlow<MapBounds?>(null)
+    val viewport=area.asStateFlow()
+    private var job:Job?=null
     private var measuredPermission: Boolean? = null
     fun opened(allowed: Boolean) {
         if (measuredPermission != allowed) {
@@ -103,24 +108,32 @@ internal class P18ExploreViewModel(
         }
     }
     fun openingBar(nearby: Boolean = location.value != null) { journey.fromMap(nearby) }
-    fun load() {
-        if (mutable.value is P18ExploreState.Loading || mutable.value is P18ExploreState.Ready) return
-        mutable.value = P18ExploreState.Loading
-        viewModelScope.launch {
+    /**
+     * Load every active bar. The first load shows Loading and, on failure, Error with retry.
+     * Later calls return the repository's cache, or refresh it after its TTL in the background:
+     * the pins on screen stay, and a failed refresh keeps them.
+     */
+    fun start() {
+        if(job?.isActive==true)return
+        if(mutable.value !is P18ExploreState.Ready)mutable.value=P18ExploreState.Loading
+        job=viewModelScope.launch {
             try {
-                mutable.value = P18ExploreState.Ready(listBars())
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                mutable.value = P18ExploreState.Error
+                val bars=source.listBars().distinctBy{it.barId}
+                val current=mutable.value
+                if(current !is P18ExploreState.Ready || current.bars!=bars)
+                    mutable.value=P18ExploreState.Ready(bars)
+            }catch(cancelled:CancellationException){throw cancelled}
+            catch(_:Exception){
+                if(mutable.value !is P18ExploreState.Ready)mutable.value=P18ExploreState.Error
             }
         }
     }
-
-    fun updateViewport(viewport: MapViewport) {
-        viewportBounds.value = viewport.bounds
+    /** A settled camera area: filters the list on the device at once, no request or delay. */
+    fun onViewport(viewport:MapViewport) {
+        area.value=viewport.bounds
+        start()
     }
-
+    fun retry()=start()
     // Both location and camera survive a Bar Detail push/pop.
     private val _location=MutableStateFlow<NearbyCoordinate?>(null)
     val location=_location.asStateFlow()
@@ -148,11 +161,11 @@ internal class P18ExploreViewModel(
     }
 }
 
-/** The viewport limits the nearby list and cards. Kakao clips the full set of pins. */
-internal fun p18BarsInViewport(bars: List<MapBar>, bounds: MapBounds?): List<MapBar> =
-    if (bounds == null) emptyList() else bars.filter {
-        it.location.latitude in bounds.south..bounds.north &&
-            it.location.longitude in bounds.west..bounds.east
+/** The bars inside the camera area, edges included; every bar while the area is unknown. */
+internal fun p18BarsInArea(bars:List<MapBar>,area:MapBounds?):List<MapBar> =
+    if(area==null)bars else bars.filter {
+        it.location.latitude in area.south..area.north &&
+            it.location.longitude in area.west..area.east
     }
 
 private fun p18BrowseOrdered(bars:List<MapBar>,sort:P18Sort,origin:NearbyCoordinate?)
@@ -177,7 +190,6 @@ internal fun CustomerP18Explore(
     val lifecycleOwner=LocalLifecycleOwner.current
     val keyboard=LocalSoftwareKeyboardController.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val bounds by viewModel.bounds.collectAsStateWithLifecycle()
     val placeState by searchViewModel.state.collectAsStateWithLifecycle()
     val selectedPlace by searchViewModel.selected.collectAsStateWithLifecycle()
     val focusPlace by searchViewModel.focus.collectAsStateWithLifecycle()
@@ -207,27 +219,26 @@ internal fun CustomerP18Explore(
     var goToGwanak by remember {mutableStateOf(false)}
     var errorLocation by remember {mutableStateOf(false)}
     var mapView by remember {mutableStateOf<com.kakao.vectormap.MapView?>(null)}
-    val bars = (state as? P18ExploreState.Ready)?.bars.orEmpty()
-    val visibleBars = remember(bars, bounds) { p18BarsInViewport(bars, bounds) }
-    val ordered = remember(bars, visibleBars, bounds, sort, location) {
-        p18BrowseOrdered(if (bounds == null) bars else visibleBars, sort, location)
-    }
-    val chosen = bars.firstOrNull { it.barId == selectedId }
-    // A pin can be tapped while Kakao is still settling the new viewport.
-    val cardBars = if (chosen != null && chosen !in ordered) listOf(chosen) + ordered else ordered
+    // Pins: every active bar, placed once and kept while the camera moves.
+    // Cards and the list: the bars inside the settled camera area, filtered here.
+    val allBars=(state as? P18ExploreState.Ready)?.bars.orEmpty()
+    val area by viewModel.viewport.collectAsStateWithLifecycle()
+    val bars=remember(allBars,area){p18BarsInArea(allBars,area)}
+    // Where names overlap when zoomed in, the more recently updated menu keeps its name.
+    val pinRanks=remember(allBars){allBars.associate{it.barId to p18PinRank(it.menuUpdatedAt)}}
+    val ordered=p18BrowseOrdered(bars,sort,location)
+    val chosen=bars.firstOrNull{it.barId==selectedId}
     val carouselState=rememberLazyListState()
-    LaunchedEffect(selectedId,cardBars.map{it.barId}) {
-        val index=cardBars.indexOfFirst{it.barId==selectedId}
+    LaunchedEffect(selectedId,ordered.map{it.barId}) {
+        val index=ordered.indexOfFirst{it.barId==selectedId}
         if(index>=0 && index!=carouselState.firstVisibleItemIndex)
             carouselState.animateScrollToItem(index)
     }
-    LaunchedEffect(carouselState,cardBars.map{it.barId}) {
+    LaunchedEffect(carouselState,ordered.map{it.barId}) {
         snapshotFlow { carouselState.isScrollInProgress to carouselState.firstVisibleItemIndex }
-            // A viewport change reorders cards. Only a subsequent scroll should select one.
-            .drop(1)
             .collect { (scrolling,index) ->
                 if(!scrolling && selectedId!=null) {
-                    cardBars.getOrNull(index)?.barId?.let { id ->
+                    ordered.getOrNull(index)?.barId?.let { id ->
                         if(id!=selectedId) {
                             selectedId=id
                             viewModel.loadTags(listOf(id))
@@ -243,7 +254,7 @@ internal fun CustomerP18Explore(
     // A newly entered NavHost destination may already be RESUMED; an
     // ON_RESUME-only observer would then miss the first granted location.
     LaunchedEffect(viewModel) {
-        viewModel.load()
+        viewModel.start()
         val allowed=ContextCompat.checkSelfPermission(context,
             Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context,
@@ -352,21 +363,24 @@ internal fun CustomerP18Explore(
     Box(Modifier.fillMaxSize().background(P18Bg).testTag("customer-map-explore")) {
         NearbyKakaoMap(origin=if(goToGwanak)P18DefaultMapCenter else
             location?:P18DefaultMapCenter,
-            bars=bars,selectedBarId=selectedId,
+            bars=allBars,selectedBarId=selectedId,
             focusTarget=chosen,focusBarId=zoomTarget,initialCamera=viewModel.camera,
             listCovered=listVisible,
             searchedPlace=selectedPlace,focusSearchedPlace=focusPlace,
             onSearchedPlaceFocusApplied=searchViewModel::consumeFocus,
             onFocusApplied={zoomTarget=null},onCameraChanged=viewModel::rememberCamera,
+            // Moving the camera never hides pins or shows loading; a failed area reading
+            // keeps the last area for the list.
             onMapCameraMoving={},
             onMapViewportUnavailable={},viewportRetryToken=0,
             onSelectBar={id->
                 selectedId=p18ToggleSelectedBar(selectedId,id)
                 selectedId?.let{viewModel.loadTags(listOf(it))}
             },
-            onViewportChanged=viewModel::updateViewport,
+            onViewportChanged=viewModel::onViewport,
             recenterToken=recenterToken,onMapViewChanged={mapView=it},
             modifier=Modifier.fillMaxSize(),p18SimplePins=true,
+            p18PinRank={id->pinRanks[id]?:0L},
             showOriginMarker=location!=null,userLocation=location,focusZoomLevel=17,
             onMapTouch={
                 if(searchVisible){searchVisible=false;keyboard?.hide()
@@ -378,7 +392,7 @@ internal fun CustomerP18Explore(
                 Row(Modifier.fillMaxWidth().padding(start=20.dp,end=20.dp,top=16.dp,bottom=4.dp),
                     horizontalArrangement=Arrangement.SpaceBetween,
                     verticalAlignment=Alignment.CenterVertically) {
-                    Text(if (bounds == null) "등록된 매장 ${ordered.size}곳" else "이 지도 영역의 매장 ${ordered.size}곳",fontSize=BottleMapTextSize.legacySectionTitle18,
+                    Text("이 지도 영역의 매장 ${ordered.size}곳",fontSize=BottleMapTextSize.legacySectionTitle18,
                         fontWeight=FontWeight.SemiBold,color=P18Text)
                     P18SortTrigger(sort.label,
                         {showSort=true})
@@ -386,7 +400,7 @@ internal fun CustomerP18Explore(
                 when(state) {
                     P18ExploreState.Error->P18FailureBody("매장을 불러오지 못했어요",
                         "연결을 확인하고 다시 시도해 주세요.","다시 시도",
-                        BmIconId.ERROR,viewModel::load,Modifier.weight(1f),primary=true)
+                        BmIconId.ERROR,viewModel::retry,Modifier.weight(1f),primary=true)
                     is P18ExploreState.Ready -> {
                         if(ordered.isEmpty()) P18FailureBody("이 지역에는 아직 등록된 매장이 없어요",
                             "지금은 관악구 매장부터 모으고 있어요.",
@@ -412,10 +426,10 @@ internal fun CustomerP18Explore(
                 P18ExploreState.Error -> {
                     P18MapErrorCard("매장을 불러오지 못했어요",
                         "연결을 확인하고 다시 시도해 주세요.",
-                        "다시 시도",viewModel::load,
+                        "다시 시도",viewModel::retry,
                         Modifier.align(Alignment.BottomCenter).padding(16.dp))
                 }
-                is P18ExploreState.Ready -> if(bounds != null && visibleBars.isEmpty() && chosen == null) {
+                is P18ExploreState.Ready -> if(bars.isEmpty()) {
                     P18MapErrorCard("이 지역에는 아직 등록된 매장이 없어요",
                         "지금은 관악구 매장부터 모으고 있어요.",
                         "관악구로 이동",{goToGwanak=true;recenterToken++},
@@ -433,7 +447,7 @@ internal fun CustomerP18Explore(
                     LazyRow(Modifier.fillMaxWidth(),state=carouselState,
                         contentPadding=PaddingValues(horizontal=(maxWidth-cardWidth)/2),
                         horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        items(cardBars,key={it.barId}) { bar ->
+                        items(ordered,key={it.barId}) { bar ->
                             Row(Modifier.width(cardWidth).heightIn(min=80.dp)
                                 .background(P18Bg,RoundedCornerShape(14.dp))
                                 .border(1.dp,P18Line,RoundedCornerShape(14.dp))
