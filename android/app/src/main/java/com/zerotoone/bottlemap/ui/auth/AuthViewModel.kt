@@ -228,7 +228,13 @@ class AuthViewModel(
 
     private suspend fun loadProfile(operationGeneration: Long) {
         if (operationGeneration != generation || logoutInProgress) return
-        _state.value = AuthUiState.Initializing
+        // Supabase re-emits Authenticated each time the app returns to the foreground
+        // (ON_STOP sets Initializing, ON_START reloads the session from storage), for
+        // example after the system camera closes. Keep the signed-in identity while the
+        // profile is re-read: dropping to Initializing removes every Owner screen from
+        // composition, which unregisters its TakePicture callback and loses its state.
+        val refreshingSignedIn = _state.value is AuthUiState.SignedIn
+        if (!refreshingSignedIn) _state.value = AuthUiState.Initializing
         try {
             val user = gateway.fetchCurrentUser()
             if (operationGeneration == generation && !logoutInProgress) {
@@ -247,6 +253,8 @@ class AuthViewModel(
                     continueAsGuest()
                 }
                 "SERVICE_UNAVAILABLE", "NETWORK_ERROR" -> {
+                    // A temporary outage during a foreground re-read keeps the identity.
+                    if (refreshingSignedIn) return
                     _state.value = AuthUiState.SignInError(
                         if (error.code == "NETWORK_ERROR") {
                             "네트워크 연결을 확인해 주세요."
@@ -264,7 +272,7 @@ class AuthViewModel(
                 }
             }
         } catch (_: Exception) {
-            if (operationGeneration == generation && !logoutInProgress) {
+            if (operationGeneration == generation && !logoutInProgress && !refreshingSignedIn) {
                 signInResult(SignInStatus.ERROR)
                 _state.value = AuthUiState.SignInError(
                     "계정 정보를 확인하지 못했습니다.",

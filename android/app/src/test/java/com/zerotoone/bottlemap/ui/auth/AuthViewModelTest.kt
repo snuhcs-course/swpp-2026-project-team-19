@@ -308,6 +308,44 @@ class AuthViewModelTest {
         assertEquals(0, fake.meRequests)
     }
 
+    @Test
+    fun foregroundSessionReloadKeepsSignedInWhileProfileIsReread() = runTest(dispatcher) {
+        // Supabase on Android: ON_STOP (system camera opens) sets Initializing and
+        // ON_START reloads the session, emitting Authenticated again.
+        val fake = FakeAuthGateway()
+        fake.events.value = AuthSessionEvent.Authenticated
+        val vm = AuthViewModel(fake)
+        advanceUntilIdle()
+        val signedIn = vm.state.value as AuthUiState.SignedIn
+        val reread = CompletableDeferred<CurrentUserDto>()
+        fake.pendingProfile = reread
+        fake.events.value = AuthSessionEvent.Initializing
+        advanceUntilIdle()
+        assertEquals(signedIn, vm.state.value)
+        fake.events.value = AuthSessionEvent.Authenticated
+        advanceUntilIdle()
+        assertEquals(2, fake.meRequests)
+        assertEquals(signedIn, vm.state.value)
+        reread.complete(fake.user)
+        advanceUntilIdle()
+        assertEquals(signedIn, vm.state.value)
+    }
+
+    @Test
+    fun foregroundProfileNetworkErrorKeepsSignedIn() = runTest(dispatcher) {
+        val fake = FakeAuthGateway()
+        fake.events.value = AuthSessionEvent.Authenticated
+        val vm = AuthViewModel(fake)
+        advanceUntilIdle()
+        val signedIn = vm.state.value as AuthUiState.SignedIn
+        fake.meError = BottleMapApiException(code = "NETWORK_ERROR", message = "offline")
+        fake.events.value = AuthSessionEvent.Initializing
+        advanceUntilIdle()
+        fake.events.value = AuthSessionEvent.Authenticated
+        advanceUntilIdle()
+        assertEquals(signedIn, vm.state.value)
+    }
+
     private class FakeAuthGateway : AuthGateway {
         override val events = MutableStateFlow<AuthSessionEvent>(AuthSessionEvent.Initializing)
         val signIns = mutableListOf<Pair<String, String>>()
