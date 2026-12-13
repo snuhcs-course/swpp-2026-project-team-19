@@ -352,7 +352,9 @@ fun OwnerOnboardingScreen(
         val loaded = snapshot ?: return@LaunchedEffect
         initialDraftHandled = true
         val saved = loaded.registrationDraft ?: return@LaunchedEffect
-        if ((loaded.bars.isEmpty() || startRegistration) &&
+        // Only an empty dashboard gives way to the draft. An owner with a pending
+        // application must see it; its "new bar" action resumes the draft from there.
+        if ((startRegistration || loaded.registrationDashboardEntries().isEmpty) &&
             (screen == RegPage.HOME || (startRegistration && screen == RegPage.INTRO))) {
             // The draft keeps which fields passed, not the result screen's outcome, so a
             // server-backed draft resumes at the check rather than on a guessed result.

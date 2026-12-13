@@ -39,6 +39,9 @@ import com.zerotoone.bottlemap.data.MapPlaceSearchSource
 import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
 import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
 import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
+import com.zerotoone.bottlemap.data.owner.MockApplicationStatus
+import com.zerotoone.bottlemap.data.owner.MockApplicationKind
+import com.zerotoone.bottlemap.data.owner.MockOwnerApplication
 import com.zerotoone.bottlemap.data.owner.MockPhoto
 import com.zerotoone.bottlemap.data.owner.MockPhotoKind
 import com.zerotoone.bottlemap.data.owner.MockRegistrationDraft
@@ -220,6 +223,27 @@ class UxV18ComposeTest {
         answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it.copy(representativeName = "이전 이름")) })
         rule.onNodeWithText("이 정보로\n확인할게요").assertExists()
         rule.onNodeWithText("이렇게\n신청할게요").assertDoesNotExist()
+    }
+
+    @Test fun anAbandonedNewBarDraftLeavesThePendingApplicationOnTheDashboard() {
+        val pending = MockOwnerApplication("pending-1", MockApplicationKind.NEW_BAR,
+            MockApplicationStatus.PENDING, "심사 중인 매장")
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(
+                applications = listOf(pending),
+                registrationDraft = MockRegistrationDraft(resumePageKey = "METHOD"),
+            ))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme { OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}) }
+        }
+
+        rule.onNodeWithText("심사 중인 매장").assertExists()
+        rule.onNodeWithText("1/4 사업자 정보").assertDoesNotExist()
+        // The dashboard's new-bar action picks the draft up where it was left.
+        rule.onNodeWithTag("registration-dashboard-add").performScrollTo().performClick()
+        rule.onNodeWithText("1/4 사업자 정보").assertExists()
     }
 
     @Test fun welcomeButtonsReportEachChoice() {
