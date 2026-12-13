@@ -34,6 +34,8 @@ internal data class RegistrationReviewValues(
     val menuPhotoCount:Int,
     val contact:String,
     val contactFallbackPublic:Boolean=false,
+    /** Whether customers will see [phone]: the owner's answer to the phone consent. */
+    val phonePublic:Boolean=true,
 )
 
 @Composable
@@ -72,7 +74,8 @@ internal fun RegistrationReviewDetails(
             RegistrationRow("대표 사진","${values.representativePhotoCount}장",edit("barphoto"))
             RegistrationRow("주소",values.address.orEmpty(),edit("address"))
         }
-        if(!values.phone.isNullOrBlank()) RegistrationRow("전화번호",values.phone,edit("barphone"),hint="손님에게 보여요")
+        if(!values.phone.isNullOrBlank()) RegistrationRow("전화번호",values.phone,edit("barphone"),
+            hint=if(values.phonePublic) "손님에게 보여요" else "손님에게 보이지 않아요")
         // Menu and contact ARE rows, not another section/empty-label row. This
         // gives them the exact 48dp min height and vertical center of photo.
         RegistrationRow("메뉴판","${values.menuPhotoCount}장",edit("menus"))
@@ -80,8 +83,8 @@ internal fun RegistrationReviewDetails(
     Column(verticalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.fillMaxWidth()) {
         Text("신청자",color=RegistrationV4.secondary,fontSize=BottleMapTextSize.legacySectionLabel14)
         RegistrationRow("연락처",values.contact,edit("contact"),hint=
-            if(values.contactFallbackPublic ||
-                (!values.phone.isNullOrBlank() && ownerPhoneDigits(values.phone)==ownerPhoneDigits(values.contact)))
+            if(values.contactFallbackPublic || (values.phonePublic &&
+                !values.phone.isNullOrBlank() && ownerPhoneDigits(values.phone)==ownerPhoneDigits(values.contact)))
                 "운영팀 연락 · 손님에게도 공개" else "운영팀 연락용")
     }
     Row(Modifier.fillMaxWidth().heightIn(min=56.dp)

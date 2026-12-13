@@ -316,8 +316,17 @@ fun OwnerOnboardingScreen(
         if(screen==RegPage.READING){
             val current=latestDraft() ?: draft
             val uri=current.certificatePhoto?.uri
+            if(uri==null) {
+                // Restored here after the app was closed, with the in-memory draft and its
+                // photo gone: never fill in made-up values, ask for the photo again.
+                screen=RegPage.METHOD
+                history=historyFor(RegPage.METHOD.name,current.kind)
+                checkpoint(RegPage.METHOD)
+                error="사업자등록증 사진을 다시 골라 주세요. 직접 입력해도 돼요."
+                return@LaunchedEffect
+            }
             try {
-                val extracted=uri?.let { viewModel.readBusinessCertificateLive(it) }
+                val extracted=viewModel.readBusinessCertificateLive(uri)
                 if(extracted!=null) {
                     save(current.copy(
                         businessNumberDigits=extracted.businessRegistrationNumber
@@ -327,13 +336,8 @@ fun OwnerOnboardingScreen(
                         proposedBarName=extracted.businessName ?: current.proposedBarName,
                         proposedBarAddress=extracted.address ?: current.proposedBarAddress,
                     ))
-                } else {
-                    // Retain deterministic screenshots for direct MockRepository tests only.
-                    delay(1400)
-                    save(current.copy(businessNumberDigits="1234567891",
-                        representativeName="김민준",openingDateIso="2019-05-14",
-                        proposedBarName="몰트 앤 무드"))
                 }
+                // A local (Mock) repository reads nothing: the review then asks for each field.
                 go(RegPage.BIZCHECK)
             } catch(cancelled: CancellationException) {
                 // Leaving this page cancels its LaunchedEffect normally.
@@ -1159,7 +1163,9 @@ fun OwnerOnboardingScreen(
                                         .filter {it.isNotBlank()}.joinToString(" ") else null,
                                 phone=formatOwnerPhone(draft.storePhone),
                                 menuPhotoCount=draft.initialMenuPhotos.size,
-                                contact=formatOwnerPhone(draft.contactPhone)
+                                contact=formatOwnerPhone(draft.contactPhone),
+                                // "나중에" on the phone consent sends phonePublic=false (3.11.2).
+                                phonePublic=draft.phonePublic==true,
                             ),
                             readOnly=false,onEdit={ key ->
                                 if(!submitting) edit(when(key) {
@@ -1211,6 +1217,7 @@ fun OwnerOnboardingScreen(
                                     contactFallbackPublic=application.kind==MockApplicationKind.NEW_BAR &&
                                         application.storePhone.isNullOrBlank() &&
                                         !application.contactPhone.isNullOrBlank() && application.contactPhonePublic,
+                                    phonePublic=application.phonePublic,
                                 ),
                                 readOnly=true,onEdit={}
                             )

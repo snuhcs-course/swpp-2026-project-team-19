@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 
 // The owner photo-review flow uses 30 ml when a bar has no configured serving size.
-private const val DEFAULT_OWNER_POUR_ML = 30
+internal const val DEFAULT_OWNER_POUR_ML = 30
 
 /** Only save the owner-confirmed product draft, not inferred OCR data. */
 private fun encodeReviewDraft(draft: MockNewProductDraft): String = JSONObject().apply {

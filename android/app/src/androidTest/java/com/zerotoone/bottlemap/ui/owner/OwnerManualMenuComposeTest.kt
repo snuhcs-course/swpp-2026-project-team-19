@@ -101,7 +101,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput("라가불린 10년")
         compose.onNodeWithText("맞아요").performClick()
-        compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
+        compose.onNodeWithTag("manual-menu-ml-0").performTextReplacement("30")
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("15000")
         // Bottle checkbox and price option IDs are separate from the catalog ID.
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
@@ -125,7 +125,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-add-direct").performClick()
         compose.onNodeWithTag("manual-menu-name").performTextInput("라가불린 10년")
         compose.onNodeWithText("아니에요").performClick()
-        compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
+        compose.onNodeWithTag("manual-menu-ml-0").performTextReplacement("30")
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("12000")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -693,7 +693,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithText("“$catalogName”이 맞나요?").assertExists()
         compose.onNodeWithText("맞아요").performClick()
         compose.onNodeWithTag("manual-menu-name").assertTextEquals(menuName)
-        compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
+        compose.onNodeWithTag("manual-menu-ml-0").performTextReplacement("30")
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("29000")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.onNodeWithText(menuName).assertIsDisplayed()
@@ -725,7 +725,7 @@ class OwnerManualMenuComposeTest {
         compose.onNodeWithTag("manual-menu-name").performTextInput("동네 수제 위스키 17년")
         compose.onNodeWithText("“동네 수제 위스키 17년”이 맞나요?").assertExists()
         compose.onNodeWithText("맞아요").performClick()
-        compose.onNodeWithTag("manual-menu-ml-0").performTextInput("45")
+        compose.onNodeWithTag("manual-menu-ml-0").performTextReplacement("45")
         compose.onNodeWithTag("manual-menu-price-0").performTextInput("15000")
         compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -779,7 +779,7 @@ class OwnerManualMenuComposeTest {
             compose.onNodeWithTag("manual-menu-add").performClick()
             compose.onNodeWithTag("manual-menu-add-direct").performClick()
             compose.onNodeWithTag("manual-menu-name").performTextReplacement(name)
-            compose.onNodeWithTag("manual-menu-ml-0").performTextInput("30")
+            compose.onNodeWithTag("manual-menu-ml-0").performTextReplacement("30")
             compose.onNodeWithTag("manual-menu-price-0").performTextInput(price)
             compose.onNodeWithTag("manual-menu-save").performScrollTo().performClick()
         }

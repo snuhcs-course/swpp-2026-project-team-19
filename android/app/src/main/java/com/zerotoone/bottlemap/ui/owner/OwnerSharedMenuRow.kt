@@ -164,7 +164,12 @@ internal fun OwnerMenuFlatRow(
                 .background(imageBackground, RoundedCornerShape(6.dp))
                 .border(1.dp, if (soldOut) BottleMapColors.legacySoldOutThumbnailBorder else V4Color.line,
                     RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(width = 27.dp, height = 40.dp)) {
+                // A whisky shows its brand's bottle, as on the customer screens.
+                if (product != null && product.category.equals("whisky", ignoreCase = true))
+                    com.zerotoone.bottlemap.ui.customer.P18BottleArt(
+                        Modifier.size(width = 25.dp, height = 40.dp), whisky = true,
+                        brandId = product.brandId, soldOut = soldOut)
+                else Canvas(Modifier.size(width = 27.dp, height = 40.dp)) {
                     val u = size.width / 27f
                     drawRect(if (soldOut) MenuThumbnailIllustrationColors.soldOutCap else MenuThumbnailIllustrationColors.cap,
                         Offset(10 * u, 0f), Size(7 * u, 7 * u))
