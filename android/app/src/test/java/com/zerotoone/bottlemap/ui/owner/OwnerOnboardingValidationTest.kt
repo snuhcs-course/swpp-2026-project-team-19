@@ -155,4 +155,22 @@ class OwnerOnboardingValidationTest {
         assertFalse(validOwnerPhone("123"))
         assertFalse(validOwnerPhone("1234567890123"))
     }
+
+    @Test fun previewDecodeKeepsTheBoxFilledWithoutDecodingMoreThanNeeded() {
+        // A 12 MP photo in the full-width cover box (1080 px on a 3x screen): half size, not 1/8.
+        assertEquals(2, ownerPreviewSampleSize(4032, 3024, 1080))
+        assertEquals(4, ownerPreviewSampleSize(4032, 3024, 432)) // a 112 x 144 dp menu tile
+        assertEquals(16, ownerPreviewSampleSize(16320, 12240, 432)) // 200 MP
+        // A photo smaller than the box is decoded whole, never sampled below the box.
+        assertEquals(1, ownerPreviewSampleSize(800, 600, 1080))
+        assertEquals(1, ownerPreviewSampleSize(0, 0, 1080))
+        // Portrait or landscape, the short edge decides.
+        assertEquals(ownerPreviewSampleSize(4032, 3024, 1080), ownerPreviewSampleSize(3024, 4032, 1080))
+    }
+
+    @Test fun previewScaleShrinksTheShortEdgeToTheBoxAndNeverEnlarges() {
+        assertEquals(1080f / 1512f, ownerPreviewScale(2016, 1512, 1080), 1e-6f)
+        assertEquals(1f, ownerPreviewScale(800, 600, 1080), 0f)
+        assertEquals(1f, ownerPreviewScale(0, 0, 1080), 0f)
+    }
 }

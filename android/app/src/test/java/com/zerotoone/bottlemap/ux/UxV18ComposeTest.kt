@@ -39,6 +39,13 @@ import com.zerotoone.bottlemap.data.MapPlaceSearchSource
 import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
 import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
 import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
+import com.zerotoone.bottlemap.data.owner.MockApplicationStatus
+import com.zerotoone.bottlemap.data.owner.MockApplicationKind
+import com.zerotoone.bottlemap.data.owner.MockOwnerApplication
+import com.zerotoone.bottlemap.data.owner.MockPhoto
+import com.zerotoone.bottlemap.data.owner.MockPhotoKind
+import com.zerotoone.bottlemap.data.owner.MockRegistrationDraft
+import com.zerotoone.bottlemap.ui.owner.ownerBusinessVerificationKey
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewRepository
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewScenario
 import com.zerotoone.bottlemap.navigation.BottleMapNavHost
@@ -177,6 +184,86 @@ class UxV18ComposeTest {
         // The same bottom button must act for the step now on screen, not the first one.
         rule.onNodeWithText("다음").performClick()
         rule.onNodeWithTag("registration-opening-date").assertExists()
+    }
+
+    private fun resumedAtStorePhone(verifiedKey: (MockRegistrationDraft) -> String?): MockRegistrationDraft {
+        val draft = MockRegistrationDraft(
+            businessNumberDigits = "1234567891", representativeName = "김민준",
+            openingDateIso = "2019-05-14", proposedBarName = "이어 쓰는 매장",
+            proposedBarAddress = "서울특별시 관악구 봉천로12길 8", storePhone = "025551234",
+            contactPhone = "01012345678", resumePageKey = "BARPHONE",
+            applicantGallery = listOf(MockPhoto("cover", "content://mock/cover", MockPhotoKind.BAR_GALLERY)),
+            initialMenuPhotos = listOf(MockPhoto("menu", "content://mock/menu", MockPhotoKind.MENU_CAPTURE)),
+        )
+        return draft.copy(verifiedBusinessKey = verifiedKey(draft))
+    }
+
+    private fun answerPhoneLaterOn(draft: MockRegistrationDraft) {
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(registrationDraft = draft))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme {
+                OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}, startRegistration = true)
+            }
+        }
+        rule.onNodeWithText("매장 전화번호를", substring = true).assertExists()
+        rule.onNodeWithTag("registration-primary").performClick()
+        rule.onNodeWithTag("registration-phone-later").performClick()
+        rule.waitForIdle()
+    }
+
+    @Test fun aResumedDraftWithItsCheckedBusinessFieldsReachesReview() {
+        answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it) })
+        rule.onNodeWithText("이렇게\n신청할게요").assertExists()
+    }
+
+    @Test fun aResumedDraftWhoseBusinessFieldsChangedAfterTheCheckIsCheckedAgain() {
+        answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it.copy(representativeName = "이전 이름")) })
+        rule.onNodeWithText("이 정보로\n확인할게요").assertExists()
+        rule.onNodeWithText("이렇게\n신청할게요").assertDoesNotExist()
+    }
+
+    @Test fun anAbandonedNewBarDraftLeavesThePendingApplicationOnTheDashboard() {
+        val pending = MockOwnerApplication("pending-1", MockApplicationKind.NEW_BAR,
+            MockApplicationStatus.PENDING, "심사 중인 매장")
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(
+                applications = listOf(pending),
+                registrationDraft = MockRegistrationDraft(resumePageKey = "METHOD"),
+            ))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme { OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}) }
+        }
+
+        rule.onNodeWithText("심사 중인 매장").assertExists()
+        rule.onNodeWithText("1/4 사업자 정보").assertDoesNotExist()
+        // The dashboard's new-bar action picks the draft up where it was left.
+        rule.onNodeWithTag("registration-dashboard-add").performScrollTo().performClick()
+        rule.onNodeWithText("1/4 사업자 정보").assertExists()
+    }
+
+    @Test fun resumingFromTheDashboardNeverShowsAGuessedCheckResult() {
+        // Saved on the result page (say after the daily limit) with its fields' key kept.
+        val draft = resumedAtStorePhone { ownerBusinessVerificationKey(it) }
+            .copy(resumePageKey = "VERIFIED")
+        val pending = MockOwnerApplication("pending-1", MockApplicationKind.NEW_BAR,
+            MockApplicationStatus.PENDING, "심사 중인 매장")
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(
+                applications = listOf(pending), registrationDraft = draft,
+            ))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme { OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}) }
+        }
+
+        rule.onNodeWithTag("registration-dashboard-add").performScrollTo().performClick()
+        rule.onNodeWithText("이 정보로\n확인할게요").assertExists()
     }
 
     @Test fun welcomeButtonsReportEachChoice() {

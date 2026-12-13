@@ -118,7 +118,6 @@ fun OwnerOnboardingScreen(
     var initialDraftHandled by rememberSaveable { mutableStateOf(false) }
     var inputMethod by rememberSaveable { mutableStateOf("manual") }
     var verify by rememberSaveable { mutableStateOf(VerifyFixture.MATCHED) }
-    var verifiedBusinessKey by rememberSaveable { mutableStateOf<String?>(null) }
     var showCertificateSheet by remember { mutableStateOf(false) }
     var showPhoneConsent by rememberSaveable { mutableStateOf(false) }
     var certificateCapturePath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -147,16 +146,36 @@ fun OwnerOnboardingScreen(
         is MockOwnerLoadState.Empty -> now.snapshot.registrationDraft
         else -> null
     }
+    // The passed check lives in the draft, not in this screen's state: a draft resumed
+    // later (back from the dashboard, a new entry) must not be sent back to the business
+    // check from review when its business fields have not changed.
+    fun verifiedBusinessKey(): String? = (latestDraft() ?: draft).verifiedBusinessKey
+    fun rememberVerifiedBusinessKey(key: String?) {
+        val current = latestDraft() ?: draft
+        if (current.verifiedBusinessKey != key)
+            viewModel.saveRegistrationDraft(current.copy(verifiedBusinessKey = key))
+    }
     fun save(value:MockRegistrationDraft){
-        if(ownerBusinessVerificationKey(value) !=
-            ownerBusinessVerificationKey(latestDraft() ?: draft)) {
+        val latest = latestDraft() ?: draft
+        val businessChanged =
+            ownerBusinessVerificationKey(value) != ownerBusinessVerificationKey(latest)
+        if(businessChanged) {
             // Any edited BN/name/opening date invalidates the previous check.
-            verifiedBusinessKey = null
             verify = VerifyFixture.UNAVAILABLE
         }
-        viewModel.saveRegistrationDraft(value)
+        // A copy of an older composed draft must not drop or revive a check.
+        viewModel.saveRegistrationDraft(value.copy(
+            verifiedBusinessKey = if (businessChanged) null else latest.verifiedBusinessKey))
         error=null
     }
+    // Every resume of a saved draft goes through here. The draft keeps which business
+    // fields passed, not the result screen's outcome (match, mismatch, daily limit), so a
+    // server-backed draft saved on VERIFIED resumes at the check, never on a guessed result.
+    fun resumePageFor(saved: MockRegistrationDraft): String =
+        registrationResumePage(saved).let {
+            if (viewModel.usesProductionOwnerApi() && it == RegPage.VERIFIED.name)
+                RegPage.BIZCHECK.name else it
+        }
     fun checkpoint(target:RegPage){
         if(!registrationCheckpointable(target.name))return
         val current=latestDraft() ?: if(target==RegPage.METHOD) MockRegistrationDraft() else return
@@ -341,9 +360,11 @@ fun OwnerOnboardingScreen(
         val loaded = snapshot ?: return@LaunchedEffect
         initialDraftHandled = true
         val saved = loaded.registrationDraft ?: return@LaunchedEffect
-        if ((loaded.bars.isEmpty() || startRegistration) &&
+        // Only an empty dashboard gives way to the draft. An owner with a pending
+        // application must see it; its "new bar" action resumes the draft from there.
+        if ((startRegistration || loaded.registrationDashboardEntries().isEmpty) &&
             (screen == RegPage.HOME || (startRegistration && screen == RegPage.INTRO))) {
-            val target = registrationResumePage(saved)
+            val target = resumePageFor(saved)
             screen = RegPage.valueOf(target)
             history = historyFor(target, saved.kind)
         }
@@ -399,7 +420,7 @@ fun OwnerOnboardingScreen(
     // validity, never a captured stale Compose copy from before correction.
     val verificationCurrent = !viewModel.usesProductionOwnerApi() ||
         ownerBusinessVerificationIsCurrent(
-            verifiedBusinessKey, latestDraft() ?: draft)
+            verifiedBusinessKey(), latestDraft() ?: draft)
     val displayedVerification = if(verificationCurrent) verify else VerifyFixture.UNAVAILABLE
     // A stale matched result must never become another result screen when
     // going Back or restoring saved navigation state.
@@ -469,7 +490,7 @@ fun OwnerOnboardingScreen(
                     busy=true
                     val requested = latestDraft() ?: draft
                     val requestKey = ownerBusinessVerificationKey(requested)
-                    verifiedBusinessKey = null
+                    rememberVerifiedBusinessKey(null)
                     businessVerificationJob = submitScope.launch {
                         try {
                             val observed = viewModel.verifyBusinessBeforeApplicationLive(
@@ -481,7 +502,7 @@ fun OwnerOnboardingScreen(
                                 go(RegPage.BIZCHECK)
                                 return@launch
                             }
-                            verifiedBusinessKey = requestKey
+                            rememberVerifiedBusinessKey(requestKey)
                             verify=when(observed) {
                                 "matched" -> VerifyFixture.MATCHED
                                 "not_matched" -> VerifyFixture.FAILED
@@ -492,17 +513,17 @@ fun OwnerOnboardingScreen(
                             when {
                                 e.httpStatus==404 && e.code=="HTTP_404" -> {
                                     // The existing POST still performs NTS verification.
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.UNAVAILABLE
                                     go(RegPage.VERIFIED)
                                 }
                                 e.code=="RATE_LIMITED" -> {
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.LIMITED
                                     go(RegPage.VERIFIED)
                                 }
                                 e.code=="BUSINESS_VERIFICATION_UNAVAILABLE" -> {
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.UNAVAILABLE
                                     go(RegPage.VERIFIED)
                                 }
@@ -518,7 +539,7 @@ fun OwnerOnboardingScreen(
             } else go(RegPage.VERIFYING)
             RegPage.VERIFIED->if(viewModel.usesProductionOwnerApi() &&
                 !ownerBusinessVerificationIsCurrent(
-                    verifiedBusinessKey, latestDraft() ?: draft)) {
+                    verifiedBusinessKey(), latestDraft() ?: draft)) {
                 // Fail closed only for genuinely edited business fields, not
                 // a stale recomposition or old saved navigation history.
                 go(RegPage.BIZCHECK)
@@ -581,8 +602,8 @@ fun OwnerOnboardingScreen(
                                     // The server rejected exactly the three submitted
                                     // fields: show the pre-existing mismatch result
                                     // (not a new error screen or an inline workaround).
-                                    verifiedBusinessKey =
-                                        ownerBusinessVerificationKey(latestDraft() ?: draft)
+                                    rememberVerifiedBusinessKey(
+                                        ownerBusinessVerificationKey(latestDraft() ?: draft))
                                     verify = VerifyFixture.FAILED
                                     go(RegPage.VERIFIED)
                                 }
@@ -792,7 +813,7 @@ fun OwnerOnboardingScreen(
                             onRegister={
                                 val saved=snapshot?.registrationDraft
                                 if(saved!=null) {
-                                    val target=RegPage.valueOf(registrationResumePage(saved))
+                                    val target=RegPage.valueOf(resumePageFor(saved))
                                     history=historyFor(target.name,saved.kind)
                                     screen=target
                                     error=null
@@ -1252,25 +1273,79 @@ private fun persistSelectedUri(context:Context,uri:Uri){
         context.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }catch(_:SecurityException){/* The picker may grant temporary URI only. */}
 }
-/** Downsample before decode; never decode a full-resolution camera image on main thread. */
+/**
+ * A cropped preview sized to its box, off the main thread. A fixed 1/8 decode was soft in the
+ * full-width cover box and still large for very high-resolution photos, so the photo is
+ * decoded just large enough to fill the box, scaled to it, and turned upright from its EXIF.
+ */
 @Composable private fun OwnerV4Thumbnail(uri:String,modifier:Modifier){
     val ctx=LocalContext.current
-    val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,uri){
-        value=withContext(Dispatchers.IO){
-            try{
-                ctx.contentResolver.openInputStream(Uri.parse(uri))?.use{
-                    BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply{
-                        inSampleSize=8
-                    })?.asImageBitmap()
-                }
-            }catch(_:Exception){null}
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val boxEdge=with(androidx.compose.ui.platform.LocalDensity.current) {
+            val edge=maxOf(maxWidth,maxHeight)
+            if(edge.value.isFinite()) edge.roundToPx() else OWNER_PREVIEW_FALLBACK_EDGE
+        }
+        val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,uri,boxEdge){
+            value=withContext(Dispatchers.IO){
+                try{ decodeOwnerPreview(ctx,Uri.parse(uri),boxEdge)?.asImageBitmap() }
+                catch(_:Exception){null}
+            }
+        }
+        if(image!=null)Image(bitmap=image!!,contentDescription="선택한 사진",
+            modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+        else Box(Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface,RoundedCornerShape(12.dp)),
+            contentAlignment=Alignment.Center){
+            Text("사진 미리보기 불가",style=MaterialTheme.typography.labelSmall)
         }
     }
-    if(image!=null)Image(bitmap=image!!,contentDescription="선택한 사진",
-        modifier=modifier,contentScale=ContentScale.Crop)
-    else Box(modifier.background(MaterialTheme.colorScheme.surface,RoundedCornerShape(12.dp)),
-        contentAlignment=Alignment.Center){
-        Text("사진 미리보기 불가",style=MaterialTheme.typography.labelSmall)
+}
+
+private const val OWNER_PREVIEW_FALLBACK_EDGE = 1080
+
+/**
+ * The largest power-of-two sample that keeps the photo's short edge at least [minShortEdge],
+ * so a cropped preview of a box whose longer side is [minShortEdge] is never upscaled.
+ */
+internal fun ownerPreviewSampleSize(width:Int,height:Int,minShortEdge:Int):Int {
+    val shortEdge=minOf(width,height)
+    if(shortEdge<=0 || minShortEdge<=0) return 1
+    var sample=1
+    while(shortEdge/(sample*2)>=minShortEdge) sample*=2
+    return sample
+}
+
+/** The scale that brings the short edge down to [minShortEdge]; never above 1. */
+internal fun ownerPreviewScale(width:Int,height:Int,minShortEdge:Int):Float {
+    val shortEdge=minOf(width,height)
+    if(shortEdge<=0 || minShortEdge<=0) return 1f
+    return minOf(1f,minShortEdge.toFloat()/shortEdge)
+}
+
+private fun decodeOwnerPreview(context:Context,uri:Uri,boxEdge:Int):android.graphics.Bitmap? {
+    val resolver=context.contentResolver
+    val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it,null,bounds) }
+    if(bounds.outWidth<=0 || bounds.outHeight<=0) return null
+    val orientation=resolver.openInputStream(uri)?.use { stream ->
+        runCatching {
+            androidx.exifinterface.media.ExifInterface(stream).getAttributeInt(
+                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
+                androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL)
+        }.getOrDefault(androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL)
+    } ?: androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
+    val options=BitmapFactory.Options().apply {
+        inSampleSize=ownerPreviewSampleSize(bounds.outWidth,bounds.outHeight,boxEdge)
     }
+    val decoded=resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it,null,options) }
+        ?: return null
+    val scale=ownerPreviewScale(decoded.width,decoded.height,boxEdge)
+    val sized=if(scale<1f) {
+        android.graphics.Bitmap.createScaledBitmap(decoded,
+            (decoded.width*scale).toInt().coerceAtLeast(1),
+            (decoded.height*scale).toInt().coerceAtLeast(1),true)
+            .also { if(it!==decoded) decoded.recycle() }
+    } else decoded
+    return orientOwnerStoredBitmap(sized,orientation)
 }
 
