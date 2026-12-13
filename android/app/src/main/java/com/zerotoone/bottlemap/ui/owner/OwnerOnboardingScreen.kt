@@ -118,7 +118,6 @@ fun OwnerOnboardingScreen(
     var initialDraftHandled by rememberSaveable { mutableStateOf(false) }
     var inputMethod by rememberSaveable { mutableStateOf("manual") }
     var verify by rememberSaveable { mutableStateOf(VerifyFixture.MATCHED) }
-    var verifiedBusinessKey by rememberSaveable { mutableStateOf<String?>(null) }
     var showCertificateSheet by remember { mutableStateOf(false) }
     var showPhoneConsent by rememberSaveable { mutableStateOf(false) }
     var certificateCapturePath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -147,14 +146,26 @@ fun OwnerOnboardingScreen(
         is MockOwnerLoadState.Empty -> now.snapshot.registrationDraft
         else -> null
     }
+    // The passed check lives in the draft, not in this screen's state: a draft resumed
+    // later (back from the dashboard, a new entry) must not be sent back to the business
+    // check from review when its business fields have not changed.
+    fun verifiedBusinessKey(): String? = (latestDraft() ?: draft).verifiedBusinessKey
+    fun rememberVerifiedBusinessKey(key: String?) {
+        val current = latestDraft() ?: draft
+        if (current.verifiedBusinessKey != key)
+            viewModel.saveRegistrationDraft(current.copy(verifiedBusinessKey = key))
+    }
     fun save(value:MockRegistrationDraft){
-        if(ownerBusinessVerificationKey(value) !=
-            ownerBusinessVerificationKey(latestDraft() ?: draft)) {
+        val latest = latestDraft() ?: draft
+        val businessChanged =
+            ownerBusinessVerificationKey(value) != ownerBusinessVerificationKey(latest)
+        if(businessChanged) {
             // Any edited BN/name/opening date invalidates the previous check.
-            verifiedBusinessKey = null
             verify = VerifyFixture.UNAVAILABLE
         }
-        viewModel.saveRegistrationDraft(value)
+        // A copy of an older composed draft must not drop or revive a check.
+        viewModel.saveRegistrationDraft(value.copy(
+            verifiedBusinessKey = if (businessChanged) null else latest.verifiedBusinessKey))
         error=null
     }
     fun checkpoint(target:RegPage){
@@ -343,7 +354,12 @@ fun OwnerOnboardingScreen(
         val saved = loaded.registrationDraft ?: return@LaunchedEffect
         if ((loaded.bars.isEmpty() || startRegistration) &&
             (screen == RegPage.HOME || (startRegistration && screen == RegPage.INTRO))) {
-            val target = registrationResumePage(saved)
+            // The draft keeps which fields passed, not the result screen's outcome, so a
+            // server-backed draft resumes at the check rather than on a guessed result.
+            val target = registrationResumePage(saved).let {
+                if (viewModel.usesProductionOwnerApi() && it == RegPage.VERIFIED.name)
+                    RegPage.BIZCHECK.name else it
+            }
             screen = RegPage.valueOf(target)
             history = historyFor(target, saved.kind)
         }
@@ -399,7 +415,7 @@ fun OwnerOnboardingScreen(
     // validity, never a captured stale Compose copy from before correction.
     val verificationCurrent = !viewModel.usesProductionOwnerApi() ||
         ownerBusinessVerificationIsCurrent(
-            verifiedBusinessKey, latestDraft() ?: draft)
+            verifiedBusinessKey(), latestDraft() ?: draft)
     val displayedVerification = if(verificationCurrent) verify else VerifyFixture.UNAVAILABLE
     // A stale matched result must never become another result screen when
     // going Back or restoring saved navigation state.
@@ -469,7 +485,7 @@ fun OwnerOnboardingScreen(
                     busy=true
                     val requested = latestDraft() ?: draft
                     val requestKey = ownerBusinessVerificationKey(requested)
-                    verifiedBusinessKey = null
+                    rememberVerifiedBusinessKey(null)
                     businessVerificationJob = submitScope.launch {
                         try {
                             val observed = viewModel.verifyBusinessBeforeApplicationLive(
@@ -481,7 +497,7 @@ fun OwnerOnboardingScreen(
                                 go(RegPage.BIZCHECK)
                                 return@launch
                             }
-                            verifiedBusinessKey = requestKey
+                            rememberVerifiedBusinessKey(requestKey)
                             verify=when(observed) {
                                 "matched" -> VerifyFixture.MATCHED
                                 "not_matched" -> VerifyFixture.FAILED
@@ -492,17 +508,17 @@ fun OwnerOnboardingScreen(
                             when {
                                 e.httpStatus==404 && e.code=="HTTP_404" -> {
                                     // The existing POST still performs NTS verification.
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.UNAVAILABLE
                                     go(RegPage.VERIFIED)
                                 }
                                 e.code=="RATE_LIMITED" -> {
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.LIMITED
                                     go(RegPage.VERIFIED)
                                 }
                                 e.code=="BUSINESS_VERIFICATION_UNAVAILABLE" -> {
-                                    verifiedBusinessKey = requestKey
+                                    rememberVerifiedBusinessKey(requestKey)
                                     verify=VerifyFixture.UNAVAILABLE
                                     go(RegPage.VERIFIED)
                                 }
@@ -518,7 +534,7 @@ fun OwnerOnboardingScreen(
             } else go(RegPage.VERIFYING)
             RegPage.VERIFIED->if(viewModel.usesProductionOwnerApi() &&
                 !ownerBusinessVerificationIsCurrent(
-                    verifiedBusinessKey, latestDraft() ?: draft)) {
+                    verifiedBusinessKey(), latestDraft() ?: draft)) {
                 // Fail closed only for genuinely edited business fields, not
                 // a stale recomposition or old saved navigation history.
                 go(RegPage.BIZCHECK)
@@ -581,8 +597,8 @@ fun OwnerOnboardingScreen(
                                     // The server rejected exactly the three submitted
                                     // fields: show the pre-existing mismatch result
                                     // (not a new error screen or an inline workaround).
-                                    verifiedBusinessKey =
-                                        ownerBusinessVerificationKey(latestDraft() ?: draft)
+                                    rememberVerifiedBusinessKey(
+                                        ownerBusinessVerificationKey(latestDraft() ?: draft))
                                     verify = VerifyFixture.FAILED
                                     go(RegPage.VERIFIED)
                                 }

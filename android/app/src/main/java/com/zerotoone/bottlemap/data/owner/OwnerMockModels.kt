@@ -75,6 +75,9 @@ data class MockRegistrationDraft(
     val applicantGallery: List<MockPhoto> = emptyList(),
     val initialMenuPhotos: List<MockPhoto> = emptyList(),
     val resumePageKey: String? = null, // Local UI checkpoint; no Backend field
+    // Local only, never sent: the business fields that passed the pre-application check,
+    // so a resumed draft reaches review without checking unchanged fields again.
+    val verifiedBusinessKey: String? = null,
 )
 
 enum class MockApplicationStatus { PENDING, APPROVED, REJECTED, CANCELED }
