@@ -246,6 +246,26 @@ class UxV18ComposeTest {
         rule.onNodeWithText("1/4 사업자 정보").assertExists()
     }
 
+    @Test fun resumingFromTheDashboardNeverShowsAGuessedCheckResult() {
+        // Saved on the result page (say after the daily limit) with its fields' key kept.
+        val draft = resumedAtStorePhone { ownerBusinessVerificationKey(it) }
+            .copy(resumePageKey = "VERIFIED")
+        val pending = MockOwnerApplication("pending-1", MockApplicationKind.NEW_BAR,
+            MockApplicationStatus.PENDING, "심사 중인 매장")
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(
+                applications = listOf(pending), registrationDraft = draft,
+            ))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme { OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}) }
+        }
+
+        rule.onNodeWithTag("registration-dashboard-add").performScrollTo().performClick()
+        rule.onNodeWithText("이 정보로\n확인할게요").assertExists()
+    }
+
     @Test fun welcomeButtonsReportEachChoice() {
         val calls = mutableListOf<String>()
         val confirmed = mutableStateOf(false)

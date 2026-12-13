@@ -168,6 +168,14 @@ fun OwnerOnboardingScreen(
             verifiedBusinessKey = if (businessChanged) null else latest.verifiedBusinessKey))
         error=null
     }
+    // Every resume of a saved draft goes through here. The draft keeps which business
+    // fields passed, not the result screen's outcome (match, mismatch, daily limit), so a
+    // server-backed draft saved on VERIFIED resumes at the check, never on a guessed result.
+    fun resumePageFor(saved: MockRegistrationDraft): String =
+        registrationResumePage(saved).let {
+            if (viewModel.usesProductionOwnerApi() && it == RegPage.VERIFIED.name)
+                RegPage.BIZCHECK.name else it
+        }
     fun checkpoint(target:RegPage){
         if(!registrationCheckpointable(target.name))return
         val current=latestDraft() ?: if(target==RegPage.METHOD) MockRegistrationDraft() else return
@@ -356,12 +364,7 @@ fun OwnerOnboardingScreen(
         // application must see it; its "new bar" action resumes the draft from there.
         if ((startRegistration || loaded.registrationDashboardEntries().isEmpty) &&
             (screen == RegPage.HOME || (startRegistration && screen == RegPage.INTRO))) {
-            // The draft keeps which fields passed, not the result screen's outcome, so a
-            // server-backed draft resumes at the check rather than on a guessed result.
-            val target = registrationResumePage(saved).let {
-                if (viewModel.usesProductionOwnerApi() && it == RegPage.VERIFIED.name)
-                    RegPage.BIZCHECK.name else it
-            }
+            val target = resumePageFor(saved)
             screen = RegPage.valueOf(target)
             history = historyFor(target, saved.kind)
         }
@@ -810,7 +813,7 @@ fun OwnerOnboardingScreen(
                             onRegister={
                                 val saved=snapshot?.registrationDraft
                                 if(saved!=null) {
-                                    val target=RegPage.valueOf(registrationResumePage(saved))
+                                    val target=RegPage.valueOf(resumePageFor(saved))
                                     history=historyFor(target.name,saved.kind)
                                     screen=target
                                     error=null
