@@ -720,14 +720,15 @@ private fun p18CardMarkerStyle(
     return LabelStyle.from(bitmap).setAnchorPoint(.5f,1f)
 }
 
-// Wide views show dots. At the opening zoom show pins without competing with
-// the map's place names. Nearby names become useful at a street-level zoom.
+// Regional views hide unselected markers. Closer views show dots, then pins,
+// then name badges at a street-level zoom.
+private const val P18_DOT_ZOOM = 12
 internal const val P18_PIN_ZOOM = 16
 internal const val P18_NAME_ZOOM = 18
 private const val P18_PIN_LAYER = "bottlemap-p18-pins"
 private const val P18_NAME_LAYER = "bottlemap-p18-names"
 
-/** Pins never compete: every bar stays visible and tappable, even two in one building. */
+/** Visible pins never compete. Name badges are handled in their own layer. */
 private fun p18PinLayer(manager: com.kakao.vectormap.label.LabelManager): LabelLayer? =
     manager.getLayer(P18_PIN_LAYER) ?: manager.addLayer(LabelLayerOptions.from(P18_PIN_LAYER)
         .setCompetitionType(CompetitionType.None).setZOrder(1000))
@@ -761,14 +762,23 @@ internal fun p18MarkerScale(zoom: Int): Float {
     }
 }
 
+// Kakao hides the label below its first style's zoom. Selection stays visible at any zoom.
+internal fun p18FirstPinZoom(selected: Boolean): Int = if (selected) 0 else P18_DOT_ZOOM
+
+internal fun p18DotOpacity(zoom: Int): Float = when (zoom) {
+    P18_DOT_ZOOM -> .45f
+    P18_DOT_ZOOM + 1 -> .72f
+    else -> 1f
+}
+
 /** Kakao applies the styles in ascending zoom order and keeps the labels anchored while zooming. */
 private fun p18PinStyles(selected: Boolean, density: Float): LabelStyles =
-    LabelStyles.from((0..P18_MAX_MARKER_ZOOM).map { level ->
+    LabelStyles.from((p18FirstPinZoom(selected)..P18_MAX_MARKER_ZOOM).map { level ->
         val scale = p18MarkerScale(level)
         val style = if (selected || level >= P18_PIN_ZOOM) {
             p18PinStyle(selected, density, scale)
         } else {
-            p18DotStyle(density, scale)
+            p18DotStyle(density, scale, p18DotOpacity(level))
         }
         style.setZoomLevel(level)
     })
@@ -782,15 +792,22 @@ private fun p18NameStyles(selected: Boolean, name: String, density: Float): Labe
 }
 
 /** Zoomed-out bar: an amber dot with a dark edge, centred on the bar. */
-private fun p18DotStyle(density: Float, scale: Float): LabelStyle {
+private fun p18DotStyle(density: Float, scale: Float, opacity: Float): LabelStyle {
     val d = density.coerceAtLeast(.5f) * scale
     val size = (10f * d).toInt().coerceAtLeast(1)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val c = size / 2f
-    canvas.drawCircle(c, c, 4f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(201,157,107) })
+    val dotAlpha = (opacity * 255).toInt()
     canvas.drawCircle(c, c, 4f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(16,14,13); style = Paint.Style.STROKE; strokeWidth = 1.5f * d
+        color = Color.rgb(201,157,107)
+        alpha = dotAlpha
+    })
+    canvas.drawCircle(c, c, 4f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(16,14,13)
+        alpha = dotAlpha
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * d
     })
     return LabelStyle.from(bitmap).setAnchorPoint(.5f, .5f)
 }

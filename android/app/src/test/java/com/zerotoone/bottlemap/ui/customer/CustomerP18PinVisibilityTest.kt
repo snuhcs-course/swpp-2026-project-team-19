@@ -56,6 +56,16 @@ class CustomerP18PinVisibilityTest {
         assertEquals(18, P18_NAME_ZOOM)
     }
 
+    @Test fun regionalZoomKeepsSelectionAndFadesOtherBarsBeforeHidingThem() {
+        assertEquals(0, p18FirstPinZoom(selected = true))
+        val firstDot = p18FirstPinZoom(selected = false)
+        assertEquals(12, firstDot)
+        assertTrue(firstDot < P18_PIN_ZOOM)
+        assertTrue(p18DotOpacity(firstDot) < p18DotOpacity(firstDot + 1))
+        assertTrue(p18DotOpacity(firstDot + 1) < p18DotOpacity(firstDot + 2))
+        assertEquals(1f, p18DotOpacity(P18_PIN_ZOOM - 1))
+    }
+
     @Test fun constructingTheModelDoesNotLoad() = runTest(dispatcher) {
         var calls=0
         val vm=P18ExploreViewModel({ calls++; listOf(gwanak) })
