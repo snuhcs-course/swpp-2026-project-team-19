@@ -32,6 +32,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import com.zerotoone.bottlemap.data.CustomerDiscoverySource
+import com.zerotoone.bottlemap.data.MapBounds
+import com.zerotoone.bottlemap.data.MapPlace
+import com.zerotoone.bottlemap.data.MapPlaceSearchSource
 import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
 import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
 import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
@@ -51,8 +54,14 @@ import com.zerotoone.bottlemap.ui.customer.CustomerP18Home
 import com.zerotoone.bottlemap.ui.customer.BarDetailUiModel
 import com.zerotoone.bottlemap.ui.customer.BarMenuItemUiModel
 import com.zerotoone.bottlemap.ui.customer.CustomerP18BarDetail
+import com.zerotoone.bottlemap.ui.customer.CustomerP18Explore
+import com.zerotoone.bottlemap.ui.customer.MapPlaceSearchViewModel
+import com.zerotoone.bottlemap.ui.customer.MapViewport
+import com.zerotoone.bottlemap.ui.customer.P18DefaultMapCenter
+import com.zerotoone.bottlemap.ui.customer.P18ExploreViewModel
 import com.zerotoone.bottlemap.ui.customer.P18_WHISKY_SHELF_SIZE
 import com.zerotoone.bottlemap.ui.customer.P18PopularViewModel
+import com.zerotoone.bottlemap.ui.customer.p18FirstPinZoom
 import com.zerotoone.bottlemap.ui.customer.rememberP18Search
 import com.zerotoone.bottlemap.ui.owner.OwnerMockViewModel
 import com.zerotoone.bottlemap.ui.owner.OwnerOnboardingScreen
@@ -89,6 +98,35 @@ class UxV18ComposeTest {
     private fun PhotoReviewViewModel.group(id: String): ReviewGroup {
         val s = (load.value as PhotoReviewLoad.Ready).review
         return PhotoReviewRules.displayGroup(s, s.items.first { it.id == id })
+    }
+
+    @Test fun mapExplainsHiddenPinsOnlyBelowTheDotThreshold() {
+        val explore = P18ExploreViewModel({ UxBaseline.mapBars })
+        val search = MapPlaceSearchViewModel(object : MapPlaceSearchSource {
+            override suspend fun search(query: String): List<MapPlace> = emptyList()
+        })
+        val firstDot = p18FirstPinZoom(selected = false)
+        rule.setContent {
+            BottleMapTheme {
+                CustomerP18Explore(onBack = {}, onOpenBar = {}, viewModel = explore, searchViewModel = search)
+            }
+        }
+
+        val hint = rule.onNodeWithText("지도를 확대하면 매장이 보여요")
+        hint.assertDoesNotExist()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot - 1) }
+        hint.assertIsDisplayed()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot) }
+        hint.assertDoesNotExist()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot - 1) }
+        hint.assertIsDisplayed()
+        rule.onNodeWithText("역 · 매장 이름 · 주소").performClick()
+        hint.assertDoesNotExist()
+        rule.onNodeWithTag("customer-back").performClick()
+        hint.assertIsDisplayed()
+        rule.runOnIdle { explore.onViewport(MapViewport(MapBounds(35.0, 129.0, 35.2, 129.2))) }
+        rule.onNodeWithText("이 지역에는 아직 등록된 매장이 없어요").assertIsDisplayed()
+        hint.assertDoesNotExist()
     }
 
     @Test fun emptyOwnerDashboardStartsAndExitsRegistrationWithOneTapPerScreen() {

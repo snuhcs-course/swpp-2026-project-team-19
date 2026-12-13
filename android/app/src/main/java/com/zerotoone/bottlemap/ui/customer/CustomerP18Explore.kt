@@ -154,10 +154,10 @@ internal class P18ExploreViewModel(
             }
         }
     }
-    var camera:DiscoveryCamera? = null
-        private set
+    private val _camera=MutableStateFlow<DiscoveryCamera?>(null)
+    val camera=_camera.asStateFlow()
     fun rememberCamera(center:NearbyCoordinate,zoom:Int) {
-        if(center.isValid()&&zoom in 1..21)camera=DiscoveryCamera(center,zoom)
+        if(center.isValid()&&zoom in 0..21)_camera.value=DiscoveryCamera(center,zoom)
     }
 }
 
@@ -190,6 +190,7 @@ internal fun CustomerP18Explore(
     val lifecycleOwner=LocalLifecycleOwner.current
     val keyboard=LocalSoftwareKeyboardController.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val camera by viewModel.camera.collectAsStateWithLifecycle()
     val placeState by searchViewModel.state.collectAsStateWithLifecycle()
     val selectedPlace by searchViewModel.selected.collectAsStateWithLifecycle()
     val focusPlace by searchViewModel.focus.collectAsStateWithLifecycle()
@@ -364,7 +365,7 @@ internal fun CustomerP18Explore(
         NearbyKakaoMap(origin=if(goToGwanak)P18DefaultMapCenter else
             location?:P18DefaultMapCenter,
             bars=allBars,selectedBarId=selectedId,
-            focusTarget=chosen,focusBarId=zoomTarget,initialCamera=viewModel.camera,
+            focusTarget=chosen,focusBarId=zoomTarget,initialCamera=camera,
             listCovered=listVisible,
             searchedPlace=selectedPlace,focusSearchedPlace=focusPlace,
             onSearchedPlaceFocusApplied=searchViewModel::consumeFocus,
@@ -429,12 +430,24 @@ internal fun CustomerP18Explore(
                         "다시 시도",viewModel::retry,
                         Modifier.align(Alignment.BottomCenter).padding(16.dp))
                 }
-                is P18ExploreState.Ready -> if(bars.isEmpty()) {
-                    P18MapErrorCard("이 지역에는 아직 등록된 매장이 없어요",
+                is P18ExploreState.Ready -> when {
+                    bars.isEmpty() -> P18MapErrorCard("이 지역에는 아직 등록된 매장이 없어요",
                         "지금은 관악구 매장부터 모으고 있어요.",
                         "관악구로 이동",{goToGwanak=true;recenterToken++},
                         Modifier.align(Alignment.BottomCenter).padding(16.dp),
                         error=false)
+                    camera?.zoomLevel?.let { it < p18FirstPinZoom(selected = false) } == true -> {
+                        Row(Modifier.align(Alignment.TopCenter).padding(horizontal=12.dp).padding(top=84.dp)
+                            .background(P18Bg,RoundedCornerShape(24.dp))
+                            .padding(horizontal=16.dp,vertical=10.dp),
+                            verticalAlignment=Alignment.CenterVertically,
+                            horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            BmIcon(BmIconId.SEARCH,null,Modifier.size(18.dp),tint=P18Gold)
+                            Text("지도를 확대하면 매장이 보여요",color=P18Text,
+                                fontSize=BottleMapTextSize.legacyBody14)
+                        }
+                    }
+                    else -> Unit
                 }
                 else -> Unit
             }

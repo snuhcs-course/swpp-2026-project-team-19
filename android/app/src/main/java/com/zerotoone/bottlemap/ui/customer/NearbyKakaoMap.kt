@@ -437,6 +437,11 @@ fun NearbyKakaoMap(
                             } else {
                                 post {
                                     if (generation == viewportGeneration) {
+                                        // A wide map can have no valid projected bounds.
+                                        // Keep its camera available for zoom-dependent UI.
+                                        if (position != null && center?.isValid() == true) {
+                                            currentCameraChanged.value(center, position.zoomLevel)
+                                        }
                                         currentUnavailable.value()
                                     }
                                 }
