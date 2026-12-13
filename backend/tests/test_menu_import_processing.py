@@ -933,3 +933,31 @@ def test_no_tool_call_when_every_line_is_confirmed(
 
     assert llm.histories == []
     assert {i.initial_resolution_status for i in items_of(menu_import)} == {ResolutionStatus.EXACT_MATCH}
+
+
+def test_extractor_gets_the_photo_without_gps(client, db_session, image_storage, operator, use_extractor):
+    from tests.test_photo_metadata import has_gps, jpeg_bytes
+
+    received = []
+
+    class RecordingExtractor(MockMenuExtractor):
+        def extract(self, image, content_type, filename):
+            received.append((image, content_type))
+            return super().extract(image, content_type, filename)
+
+    use_extractor(RecordingExtractor())
+    photo = jpeg_bytes(size=(8, 4), gps=True)
+    response = client.post(
+        f"/api/bars/{make_bar(db_session).id}/menu-imports",
+        headers={**operator, "Idempotency-Key": "gps-1"},
+        data={"mode": "full_replace"},
+        files=[("images", ("sample.jpg", photo, "image/jpeg"))],
+    )
+    assert response.status_code == 202, response.text
+
+    [(image, content_type)] = received
+    assert content_type == "image/jpeg"
+    assert not has_gps(image)
+    # The stored original is not changed.
+    menu_import = load_import(db_session, response.json()["menuImportId"])
+    assert image_storage.read(menu_import.images[0].storage_key) == photo

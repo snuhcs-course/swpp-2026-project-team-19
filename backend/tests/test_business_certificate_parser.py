@@ -318,3 +318,33 @@ def test_lines_without_boxes():
     words = [OcrWord(text, (0, 0, 0, 0)) for text in ("상호", ":")]
     lines = [OcrLine(tuple(words)), OcrLine((OcrWord("몰트바", (0, 0, 0, 0)),))]
     assert parse_certificate(lines, today=TODAY).business_name == "몰트바"
+
+
+# ---- metadata removal (no GPS reaches CLOVA) ----
+
+
+def test_certificate_photo_with_gps_reaches_clova_without_metadata(monkeypatch):
+    import io
+
+    from PIL import Image
+
+    from tests.test_photo_metadata import has_gps, jpeg_bytes
+
+    sent = {}
+
+    def fake_call_ocr(settings, image, mime_type):
+        sent["image"] = image
+        return {"response": {"images": [{"fields": []}]}, "attempts": 1}
+
+    monkeypatch.setattr(clova_certificate_ocr, "call_ocr", fake_call_ocr)
+    reader = ClovaCertificateOcr(SETTINGS)
+    photo = jpeg_bytes(size=(4, 2), orientation=6, gps=True)
+    assert has_gps(photo)
+
+    prepared = reader.prepare(photo, "image/jpeg")
+    reader.read_lines(prepared)
+
+    assert prepared.content_type == "image/jpeg"
+    assert not has_gps(prepared.data) and not has_gps(sent["image"])
+    with Image.open(io.BytesIO(prepared.data)) as im:
+        assert im.size == (2, 4)  # rotated before the EXIF orientation was dropped

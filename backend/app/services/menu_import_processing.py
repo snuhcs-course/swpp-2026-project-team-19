@@ -64,6 +64,7 @@ from app.models import (
 from app.services.menu_draft import product_items, replace_draft
 from app.services.menu_type import MenuType, menu_type
 from app.services.menu_import_upload import detect_image_type
+from app.services.photo_metadata import strip_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -233,7 +234,10 @@ def _extract_all(session: Session, storage: ImageStorage, extractor: MenuExtract
         try:
             data = storage.read(storage_key)
             detected = detect_image_type(data)
-            result = extractor.extract(data, detected[1] if detected else "application/octet-stream", filename)
+            mime_type = detected[1] if detected else "application/octet-stream"
+            # No GPS or other metadata goes to the model or CLOVA; the stored original is unchanged.
+            data, mime_type = strip_metadata(data, mime_type)
+            result = extractor.extract(data, mime_type, filename)
         except (ExtractionError, OSError) as error:
             # The cancel has already ended the run; the error is not stored.
             if not _still_processing(session, import_id):
