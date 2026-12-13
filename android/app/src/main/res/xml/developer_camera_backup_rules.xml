@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
+    <!-- Supabase stores its session in the Android default preferences. -->
     <!-- Temporary captured menu pages are local-only; do not put them in cloud backups. -->
     <exclude domain="file" path="owner-menu-captures/" />
     <!-- Mock registration drafts may hold contact data and must never be backed up. -->
     <exclude domain="sharedpref" path="owner_mock_state_v1.xml" />
+    <exclude domain="sharedpref" path="com.zerotoone.bottlemap_preferences.xml" />
 </full-backup-content>

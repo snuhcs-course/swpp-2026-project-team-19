@@ -257,8 +257,9 @@ class UxV18ScreenshotTest {
         // Live 주변 매장 route (CustomerP18Explore) in list mode. The Kakao map cannot render
         // here (no app key in unit tests), and the list fully covers it. Tags normally come
         // from Repositories.customer (network, no injection point): seed them instead.
-        val explore = P18ExploreViewModel(BaselineMapBarsSource())
-        explore.load(MapViewport(UxBaseline.gwanakBounds))
+        val explore = P18ExploreViewModel(listBars = { UxBaseline.mapBars })
+        explore.updateViewport(MapViewport(UxBaseline.gwanakBounds))
+        explore.load()
         settle()
         @Suppress("UNCHECKED_CAST")
         fun <T> field(name: String): T = P18ExploreViewModel::class.java.getDeclaredField(name)

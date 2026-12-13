@@ -49,6 +49,7 @@ import com.kakao.vectormap.label.Label
 import com.kakao.vectormap.label.LabelLayer
 import com.kakao.vectormap.label.LabelOptions
 import com.kakao.vectormap.label.LabelStyle
+import com.kakao.vectormap.label.LabelStyles
 import com.kakao.vectormap.label.LabelTextBuilder
 import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.data.BarPin
@@ -129,6 +130,7 @@ fun NearbyKakaoMap(
         var status by remember { mutableStateOf<NearbyMapStatus>(NearbyMapStatus.Loading) }
         var nativeMap by remember { mutableStateOf<KakaoMap?>(null) }
         val markers = remember { linkedMapOf<String, Pair<NearbyCoordinate, Label>>() }
+        val markerAppearances = remember(markers) { mutableMapOf<String, Triple<Boolean, String, String?>>() }
         var placeLabel by remember { mutableStateOf<Label?>(null) }
         var userLabel by remember { mutableStateOf<Label?>(null) }
         var requestViewportSnapshot by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -144,7 +146,7 @@ fun NearbyKakaoMap(
         val markerDensity = ctx.resources.displayMetrics.density
         val owner = LocalLifecycleOwner.current
         val view = remember {
-            try { MapView(ctx) } catch (_: Exception) { null }
+            try { MapView(ctx).apply { disableMapScrollBars() } } catch (_: Exception) { null }
         }
 
         LaunchedEffect(status) {
@@ -155,7 +157,7 @@ fun NearbyKakaoMap(
         }
 
         // In-place, idempotent diff; no duplicate labels across map pans or API replies.
-        LaunchedEffect(nativeMap, bars,markerDataRevision) {
+        LaunchedEffect(nativeMap, bars, selectedBarId, markerDataRevision) {
             val map = nativeMap ?: return@LaunchedEffect
             val layer = map.labelManager?.layer ?: return@LaunchedEffect
             val current = bars.filter { it.barId.isNotBlank() && it.location.isValid() &&
@@ -165,43 +167,42 @@ fun NearbyKakaoMap(
                 if (current[id]?.location != stored.first) {
                     stored.second.remove()
                     markers.remove(id)
+                    markerAppearances.remove(id)
                 }
             }
             current.forEach { (id, bar) ->
-                if (!markers.containsKey(id)) {
+                val selected = id == selectedBarId
+                val subtitle = if (p18Markers && !p18SimplePins && !p18InlinePins)
+                    p18MarkerSubtitle(id) else null
+                val appearance = Triple(selected, bar.name, subtitle)
+                val existing = markers[id]?.second
+                if (existing != null && markerAppearances[id] == appearance) return@forEach
+                val styles = when {
+                    p18SimplePins -> p18DiscoveryMarkerStyles(selected, bar.name, markerDensity)
+                    p18InlinePins -> LabelStyles.from(p18InlineMarkerStyle(selected, bar.name, markerDensity))
+                    p18Markers -> LabelStyles.from(p18CardMarkerStyle(selected, bar.name, subtitle, markerDensity))
+                    else -> LabelStyles.from(nearbyMarkerStyle(selected, markerDensity))
+                }
+                if (existing != null) {
+                    existing.setStyles(styles)
+                    if (!p18Markers && !p18SimplePins && !p18InlinePins) {
+                        existing.setTexts(LabelTextBuilder().setTexts(bar.name))
+                    }
+                    existing.invalidate()
+                } else {
                     val label = layer.addLabel(
-                        LabelOptions.from(id,
-                            LatLng.from(bar.location.latitude, bar.location.longitude))
-                            .setStyles(when {
-                                p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                                    bar.name,markerDensity)
-                                p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
-                                    bar.name,markerDensity)
-                                p18Markers -> p18CardMarkerStyle(id == selectedBarId,bar.name,
-                                    p18MarkerSubtitle(id),markerDensity)
-                                else -> nearbyMarkerStyle(id == selectedBarId,markerDensity)
-                            })
+                        LabelOptions.from(id, LatLng.from(bar.location.latitude, bar.location.longitude))
+                            .setStyles(styles)
                             .setClickable(true)
                             .setTag(id)
                             .apply {
-                                if(!p18Markers && !p18SimplePins && !p18InlinePins)
+                                if (!p18Markers && !p18SimplePins && !p18InlinePins)
                                     setTexts(LabelTextBuilder().setTexts(bar.name))
                             },
-                    )
-                    if (label != null) markers[id] = bar.location to label
+                    ) ?: return@forEach
+                    markers[id] = bar.location to label
                 }
-            }
-            markers.forEach { (id, stored) ->
-                stored.second.setStyles(when {
-                    p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                        current[id]?.name ?: id,markerDensity)
-                    p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
-                        current[id]?.name ?: id,markerDensity)
-                    p18Markers -> p18CardMarkerStyle(id == selectedBarId,
-                        current[id]?.name ?: id,p18MarkerSubtitle(id),markerDensity)
-                    else -> nearbyMarkerStyle(id == selectedBarId,markerDensity)
-                })
-                stored.second.invalidate()
+                markerAppearances[id] = appearance
             }
         }
 
@@ -251,26 +252,6 @@ fun NearbyKakaoMap(
             onSearchedPlaceFocusApplied()
         }
 
-        // Selection styling updates without restarting the map or requiring a
-        // new nearby HTTP result.
-        LaunchedEffect(nativeMap, selectedBarId) {
-            if (nativeMap != null) markers.forEach { (id, pair) ->
-                pair.second.setStyles(when {
-                    p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                        bars.firstOrNull{it.barId==id}?.name ?: id,markerDensity)
-                    p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
-                        bars.firstOrNull{it.barId==id}?.name ?: id,markerDensity)
-                    p18Markers -> p18CardMarkerStyle(id == selectedBarId,
-                        bars.firstOrNull{it.barId==id}?.name ?: id,
-                        p18MarkerSubtitle(id),markerDensity)
-                    else -> nearbyMarkerStyle(id == selectedBarId,markerDensity)
-                })
-                pair.second.invalidate()
-            }
-        }
-
-        // Only deliberate selection requests can focus a bar. Returning from
-        // Bar Detail must NOT re-focus the selected pin over the saved viewport.
         LaunchedEffect(focusBarId, focusTarget, nativeMap) {
             val map = nativeMap ?: return@LaunchedEffect
             val target = focusTarget?.takeIf { it.barId == focusBarId }
@@ -508,6 +489,7 @@ fun NearbyKakaoMap(
                         runCatching { view.pause() }
                         runCatching { view.finish() }
                         markers.clear()
+                        markerAppearances.clear()
                         placeLabel = null
                     }
                 }
@@ -661,6 +643,29 @@ private fun p18CardMarkerStyle(
  * unselected = small dark pin/amber drop, selected = large amber pin/dark drop.
  * Other surfaces use the regular Owner-preview location glyph.
  */
+internal const val P18_BAR_NAME_MIN_ZOOM = 16
+
+private fun p18DiscoveryMarkerStyles(selected: Boolean, name: String, density: Float): LabelStyles {
+    val size = ((if (selected) 24 else 18) * density).toInt().coerceAtLeast(2)
+    val dot = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val center = size / 2f
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(33, 26, 18) }
+    val canvas = Canvas(dot)
+    canvas.drawCircle(center, center, center * (if (selected) .50f else .40f), paint)
+    paint.color = Color.rgb(201, 157, 107)
+    canvas.drawCircle(center, center, center * (if (selected) .38f else .27f), paint)
+    return LabelStyles.from(
+        LabelStyle.from(dot).setAnchorPoint(.5f, .5f).setZoomLevel(0),
+        p18SimpleMarkerStyle(selected, name, density).setZoomLevel(P18_BAR_NAME_MIN_ZOOM),
+    )
+}
+
+internal fun android.view.View.disableMapScrollBars() {
+    isVerticalScrollBarEnabled = false
+    isHorizontalScrollBarEnabled = false
+    overScrollMode = android.view.View.OVER_SCROLL_NEVER
+}
+
 private fun p18SimpleMarkerStyle(selected:Boolean,name:String,density:Float):LabelStyle {
     val d=density.coerceAtLeast(.5f)
     val textPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {

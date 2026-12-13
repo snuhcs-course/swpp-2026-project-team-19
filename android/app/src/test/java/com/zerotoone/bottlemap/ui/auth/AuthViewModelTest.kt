@@ -282,6 +282,32 @@ class AuthViewModelTest {
         assertTrue(vm.state.value is AuthUiState.SignedIn)
     }
 
+    @Test
+    fun cancellingRegistrationWaitsForLateTokenExchangeBeforeClearingCredentials() = runTest(dispatcher) {
+        val exchange = CompletableDeferred<Unit>()
+        val fake = FakeAuthGateway().apply {
+            events.value = AuthSessionEvent.Guest
+            pendingExchange = exchange
+        }
+        val vm = AuthViewModel(fake)
+        advanceUntilIdle()
+
+        assertTrue(vm.beginGoogleSignIn())
+        vm.acceptGoogleCredential("test-token", "test-nonce")
+        advanceUntilIdle()
+        vm.continueAsGuest()
+        advanceUntilIdle()
+        assertEquals(AuthUiState.SigningOut, vm.state.value)
+        assertEquals(0, fake.logouts)
+
+        exchange.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1, fake.logouts)
+        assertEquals(AuthSessionEvent.Guest, fake.events.value)
+        assertEquals(AuthUiState.Guest, vm.state.value)
+        assertEquals(0, fake.meRequests)
+    }
+
     private class FakeAuthGateway : AuthGateway {
         override val events = MutableStateFlow<AuthSessionEvent>(AuthSessionEvent.Initializing)
         val signIns = mutableListOf<Pair<String, String>>()
@@ -290,6 +316,7 @@ class AuthViewModelTest {
         var meError: BottleMapApiException? = null
         var pendingProfile: CompletableDeferred<CurrentUserDto>? = null
         var pendingLogout: CompletableDeferred<Unit>? = null
+        var pendingExchange: CompletableDeferred<Unit>? = null
         val user = CurrentUserDto(
             userId = "user-1",
             email = "user@example.com",
@@ -300,7 +327,10 @@ class AuthViewModelTest {
 
         override suspend fun signInWithGoogleIdToken(idToken: String, rawNonce: String) {
             signIns += idToken to rawNonce
-            events.value = AuthSessionEvent.Authenticated
+            withContext(NonCancellable) {
+                pendingExchange?.await()
+                events.value = AuthSessionEvent.Authenticated
+            }
         }
 
         override suspend fun fetchCurrentUser(): CurrentUserDto {

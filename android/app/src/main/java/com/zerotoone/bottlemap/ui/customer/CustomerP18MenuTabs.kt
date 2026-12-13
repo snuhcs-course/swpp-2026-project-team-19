@@ -211,7 +211,10 @@ internal fun P18BackBar(
                 .testTag("customer-shelf-position"),
                 horizontalArrangement=Arrangement.Center,
                 verticalAlignment=Alignment.CenterVertically) {
-                shelves.indices.forEach { index ->
+                if (shelves.size > 7) {
+                    Text("${pager.currentPage + 1} / ${shelves.size}", color = P18Gold,
+                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                } else shelves.indices.forEach { index ->
                     val on=index==pager.currentPage
                     Box(Modifier.padding(horizontal=3.dp)
                         .size(width=if(on)14.dp else 5.dp,height=5.dp)

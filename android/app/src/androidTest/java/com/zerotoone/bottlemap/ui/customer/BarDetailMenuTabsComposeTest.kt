@@ -9,12 +9,16 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -50,6 +54,36 @@ class BarDetailMenuTabsComposeTest {
         compose.onNodeWithContentDescription("선반 1 / 2").assertIsDisplayed()
         compose.onNodeWithTag("customer-back-bar").performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("선반 2 / 2").assertIsDisplayed()
+    }
+
+    @Test fun aLongShelfShowsItsLastPageAndFilteringResetsThePosition() {
+        val bar = sampleBar()
+        val item = bar.items.first()
+        val entries = (1..97).map { index ->
+            item.copy(menuBoardEntryId = "long-$index", productId = "long-$index",
+                menuDisplayName = "테스트 위스키 $index")
+        }
+        show(highlightProductId = "long-97", bar = bar.copy(items = entries))
+        compose.onNodeWithContentDescription("선반 9 / 9").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("9 / 9").assertIsDisplayed()
+        compose.onNodeWithTag("customer-search-field").performScrollTo().performTextReplacement("테스트 위스키 97")
+        compose.onNodeWithContentDescription("테스트 위스키 97, 찾은 메뉴").assertExists()
+        compose.onNodeWithTag("customer-shelf-position").assertDoesNotExist()
+    }
+
+    @Test fun shelfSearchIsSharedWithListAndClearRestoresBottles() {
+        show()
+        val search = compose.onNodeWithTag("customer-search-field")
+        search.performTextReplacement("글렌피딕 15")
+        compose.onNodeWithContentDescription("글렌피딕 15, 품절").assertExists()
+        compose.onNodeWithContentDescription("글렌드로낙 12").assertDoesNotExist()
+        compose.onNodeWithTag("customer-menu-mode-list").performClick()
+        val inMenuList = hasAnyAncestor(hasTestTag("customer-menu-list"))
+        compose.onNode(hasText("글렌피딕 15") and inMenuList).assertExists()
+        compose.onNode(hasText("글렌드로낙 12") and inMenuList).assertDoesNotExist()
+        compose.onNodeWithTag("customer-menu-mode-shelf").performClick()
+        search.performTextReplacement("")
+        compose.onNodeWithContentDescription("글렌드로낙 12").assertExists()
     }
 
     @Test fun aBottleOpensItsPricesAndTheListShowsThemInPlace() {

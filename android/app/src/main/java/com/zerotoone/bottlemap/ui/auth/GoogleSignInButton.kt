@@ -152,8 +152,10 @@ internal fun rememberGoogleSignInFlow(viewModel: AuthViewModel, entry: SignInEnt
 internal fun GoogleSignInButton(
     viewModel: AuthViewModel,
     enabled: Boolean,
+    entry: SignInEntry = SignInEntry.ACCOUNT,
+    onStarted: () -> Unit = {},
 ) {
-    val launch = rememberGoogleSignInLauncher(viewModel)
+    val launch = rememberGoogleSignInLauncher(viewModel, entry)
     Button(
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min=56.dp)
@@ -163,7 +165,7 @@ internal fun GoogleSignInButton(
             containerColor = BottleMapColors.primary,
             contentColor = BottleMapColors.onPrimary,
         ),
-        onClick = { launch() },
+        onClick = { if (launch()) onStarted() },
     ) {
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),
             verticalAlignment=Alignment.CenterVertically) {

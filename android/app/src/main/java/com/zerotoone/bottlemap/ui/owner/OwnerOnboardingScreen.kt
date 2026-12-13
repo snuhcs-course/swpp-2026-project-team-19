@@ -97,6 +97,7 @@ fun OwnerOnboardingScreen(
     onBack: () -> Unit,
     onManagerPreview: () -> Unit,
     startRegistration: Boolean = false,
+    onSubmitted: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val snapshot = when(val s=state) {
@@ -537,6 +538,7 @@ fun OwnerOnboardingScreen(
                             submittedNewBar=submittedDraft.kind==MockApplicationKind.NEW_BAR
                             history=emptyList()
                             screen=RegPage.DONE
+                            onSubmitted()
                             error=null
                         } catch(cancelled: CancellationException) {
                             throw cancelled

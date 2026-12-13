@@ -282,8 +282,9 @@ internal fun CustomerP18BarDetail(
     val tabItems=bar.items.filter { p18MenuTab(it)==menuTab }
     val listShown=!p18TabHasShelves(menuTab) || !shelfMode
     // The search field belongs to the list of a bottle tab; elsewhere no query applies.
-    val bottleListShown=p18TabHasShelves(menuTab) && !shelfMode
-    val activeQuery=if(bottleListShown) menuQuery else ""
+    val hasBottleSearch = p18TabHasShelves(menuTab) && tabItems.isNotEmpty()
+    val bottleListShown = hasBottleSearch && !shelfMode
+    val activeQuery = if (!infoTab && hasBottleSearch) menuQuery else ""
     // A local miss may be an alias. Keep the existing public catalog API,
     // but distinguish a failed request from a genuine empty search result.
     LaunchedEffect(bar.barId, activeQuery, menuTab, aliasRetryNonce) {
@@ -351,13 +352,13 @@ internal fun CustomerP18BarDetail(
                 if(p18TabHasShelves(menuTab) && tabItems.isNotEmpty())
                     P18MenuModeToggle(shelfMode) { shelfMode=it }
             }
-            if(bottleListShown) P18SearchField(menuQuery,{menuQuery=it},{},
+            if(hasBottleSearch) P18SearchField(menuQuery,{menuQuery=it},{},
                 placeholder="메뉴 검색",modifier=Modifier.fillMaxWidth().height(48.dp),
                 focused=false)
             // Only the results scroll in list mode. The shelf retains its original scrolling.
             Column(
                 (if(listShown) Modifier.weight(1f).verticalScroll(listScroll) else Modifier)
-                    .fillMaxWidth().padding(bottom=84.dp).testTag("customer-menu-results"),
+                    .fillMaxWidth().padding(bottom=16.dp).testTag("customer-menu-results"),
                 verticalArrangement=Arrangement.spacedBy(10.dp),
             ) {
                 // Only render outcomes for the current query. Local invalid text

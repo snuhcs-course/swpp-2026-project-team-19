@@ -40,6 +40,7 @@ object TabRoutes {
     /** The search tab's root screen; the one destination never popped by a tab switch. */
     const val SEARCH_HOME = "customer/search"
     const val WELCOME = "welcome"
+    const val WELCOME_OWNER = "welcome/owner"
     const val LOGIN_ERROR = "auth/login-error/{origin}"
     fun loginError(origin: LoginOrigin) = "auth/login-error/" + origin.name.lowercase()
 }
@@ -53,6 +54,7 @@ enum class LoginOrigin { WELCOME, OWNER, ACCOUNT }
  */
 internal val routesWithoutTabs: Set<String> = setOf(
     TabRoutes.WELCOME,
+    TabRoutes.WELCOME_OWNER,
     TabRoutes.LOGIN_ERROR,
     "customer/login",
     OwnerPage.MGR_PHOTO.route,
