@@ -15,6 +15,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.zerotoone.bottlemap.data.owner.MockBarMenuItem
+import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -26,7 +29,25 @@ import com.zerotoone.bottlemap.data.owner.MockBar
 import com.zerotoone.bottlemap.data.owner.MockCatalogProduct
 import com.zerotoone.bottlemap.data.owner.MockBrand
 import com.zerotoone.bottlemap.data.owner.MockPreview
+import com.zerotoone.bottlemap.network.BarMenuDiscountDto
+import com.zerotoone.bottlemap.ui.customer.BarMenuItemUiModel
+import com.zerotoone.bottlemap.ui.customer.BarMenuOptionUiModel
+import com.zerotoone.bottlemap.ui.customer.P18BackBar
+import com.zerotoone.bottlemap.ui.customer.P18CocktailBlocks
 import com.zerotoone.bottlemap.ui.customer.P18DetailCategoryChevron
+import com.zerotoone.bottlemap.ui.customer.P18FoodBoard
+import com.zerotoone.bottlemap.ui.customer.P18MenuItemSheet
+import com.zerotoone.bottlemap.ui.customer.P18MenuModeToggle
+import com.zerotoone.bottlemap.ui.customer.P18MenuTab
+import com.zerotoone.bottlemap.ui.customer.P18MenuTypeChips
+import com.zerotoone.bottlemap.ui.customer.formatBarMenuOption
+import com.zerotoone.bottlemap.ui.customer.p18InitialMenuTab
+import com.zerotoone.bottlemap.ui.customer.p18MenuTab
+import com.zerotoone.bottlemap.ui.customer.p18Shelves
+import com.zerotoone.bottlemap.ui.customer.p18TabCounts
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import com.zerotoone.bottlemap.ui.theme.BottleMapSizes
 import com.zerotoone.bottlemap.ui.theme.BottleMapTextSize
 
@@ -53,6 +74,49 @@ internal fun ownerV4Category(product: MockCatalogProduct?): String {
     return ownerV4Category(product?.category ?: "기타")
 }
 
+/** The menu category the customer screens use (API 2.3), from the published row or its product. */
+internal fun ownerPreviewMenuCategory(item: MockBarMenuItem, product: MockCatalogProduct?): String =
+    item.menuCategory?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        ?: when (product?.category?.trim()?.lowercase()) {
+            "whisky", "whiskey" -> "whisky"
+            "cocktail" -> "cocktail"
+            "snack", "food" -> "food"
+            "beer" -> "beer"
+            "wine" -> "wine"
+            "brandy", "gin", "rum" -> "spirit"
+            else -> "unknown"
+        }
+
+/** The preview's menu as the customer bar screen models it, for its shelves (CustomerP18MenuTabs.kt). */
+internal fun ownerPreviewMenuItems(
+    preview: MockPreview?, brandCatalog: List<MockBrand>,
+): List<BarMenuItemUiModel> = preview?.visibleMenu.orEmpty().map { item ->
+    val product = preview?.products?.firstOrNull { it.productId == item.productId }
+    val category = ownerPreviewMenuCategory(item, product)
+    BarMenuItemUiModel(
+        menuBoardEntryId = item.barMenuItemId,
+        productId = item.productId,
+        menuDisplayName = item.displayNameOverride ?: product?.displayName.orEmpty(),
+        options = item.options.map { option ->
+            BarMenuOptionUiModel(
+                text = formatBarMenuOption(option.label, option.pourMl, option.priceKrw),
+                pourMl = option.pourMl, label = option.label, priceKrw = option.priceKrw,
+                discount = option.discount?.let {
+                    BarMenuDiscountDto(it.discountedPriceKrw,
+                        Instant.ofEpochMilli(it.startAtEpochMs).toString(),
+                        Instant.ofEpochMilli(it.endAtEpochMs).toString())
+                },
+            )
+        },
+        brandName = brandCatalog.firstOrNull { it.brandId == product?.brandId }?.name,
+        category = product?.category ?: "whisky",
+        soldOut = item.soldOut,
+        brandId = product?.brandId,
+        menuCategory = category,
+        menuSubtype = product?.category?.lowercase()?.takeIf { category == "spirit" },
+    )
+}
+
 /** Customer and Owner use identical menu rows; customer never displays sold-out products. */
 @Composable
 internal fun OwnerPreviewV4Menu(
@@ -60,6 +124,8 @@ internal fun OwnerPreviewV4Menu(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var openCategories by rememberSaveable { mutableStateOf(listOf("위스키")) }
+    // The customer bar screen's back-bar shelves; the list stays the default view here.
+    var shelfMode by rememberSaveable { mutableStateOf(false) }
     val details = preview?.visibleMenu.orEmpty().map { item ->
         val product = preview?.products?.firstOrNull { it.productId == item.productId }
         item to product
@@ -74,10 +140,21 @@ internal fun OwnerPreviewV4Menu(
             verticalAlignment = Alignment.CenterVertically) {
             Text("메뉴", color = V4Color.text, fontSize = BottleMapTextSize.legacySectionTitle16,
                 fontWeight = FontWeight.Bold)
-            Text("최근 갱신 " + ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
-                color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("최근 갱신 " + ownerDisplayDate(bar.lastMenuPublishedAtEpochMs),
+                    color = V4Color.sub, fontSize = BottleMapTextSize.legacyMeta11)
+                P18MenuModeToggle(shelfMode) { shelfMode = it }
+            }
         }
         V4SearchField(query, { query = it }, "owner-preview-menu-search", "메뉴 검색")
+        if (shelfMode) {
+            val shown = found.map { it.first.barMenuItemId }.toSet()
+            OwnerPreviewShelves(
+                ownerPreviewMenuItems(preview, brandCatalog).filter { it.menuBoardEntryId in shown },
+                nowEpochMs,
+            )
+            return@Column
+        }
         if (found.isEmpty()) {
             Text(if (query.isBlank()) "등록된 메뉴가 없어요." else "검색 결과가 없어요.",
                 color = V4Color.sub, fontSize = BottleMapTextSize.caption)
@@ -132,6 +209,30 @@ internal fun OwnerPreviewV4Menu(
                 }
             }
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** The customer screen's menu by type: back-bar shelves for bottles, boards for cocktails and food. */
+@Composable
+private fun OwnerPreviewShelves(items: List<BarMenuItemUiModel>, nowEpochMs: Long) {
+    val at = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowEpochMs), ZoneId.of("Asia/Seoul"))
+    var tab by rememberSaveable { mutableStateOf(p18InitialMenuTab(items, null).name) }
+    var opened by remember { mutableStateOf<BarMenuItemUiModel?>(null) }
+    opened?.let { item -> P18MenuItemSheet(item, at) { opened = null } }
+    val selected = P18MenuTab.valueOf(tab)
+    val tabItems = items.filter { p18MenuTab(it) == selected }
+    Column(Modifier.fillMaxWidth().testTag("owner-preview-shelves"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        P18MenuTypeChips(p18TabCounts(items), selected, tagPrefix = "owner-preview-menu-type") {
+            tab = it.name
+        }
+        when {
+            tabItems.isEmpty() -> Text("${selected.title} 메뉴가 없어요",
+                color = V4Color.sub, fontSize = BottleMapTextSize.caption)
+            selected == P18MenuTab.COCKTAIL -> P18CocktailBlocks(tabItems, at)
+            selected == P18MenuTab.FOOD -> P18FoodBoard(tabItems, at)
+            else -> P18BackBar(p18Shelves(selected, tabItems)) { opened = it }
         }
     }
 }
