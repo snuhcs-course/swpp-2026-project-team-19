@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <!-- Supabase stores its session in the Android default preferences. -->
+    <!-- bottlemap-search-history: recent search words stay on this device only. -->
     <cloud-backup>
         <exclude domain="file" path="owner-menu-captures/" />
         <exclude domain="sharedpref" path="owner_mock_state_v1.xml" />
         <exclude domain="sharedpref" path="com.zerotoone.bottlemap_preferences.xml" />
+        <exclude domain="sharedpref" path="bottlemap-search-history.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="owner-menu-captures/" />
         <exclude domain="sharedpref" path="owner_mock_state_v1.xml" />
         <exclude domain="sharedpref" path="com.zerotoone.bottlemap_preferences.xml" />
+        <exclude domain="sharedpref" path="bottlemap-search-history.xml" />
     </device-transfer>
 </data-extraction-rules>
