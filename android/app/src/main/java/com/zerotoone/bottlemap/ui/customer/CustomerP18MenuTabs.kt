@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -206,17 +205,17 @@ internal fun P18BackBar(
                 pageSpacing=8.dp,verticalAlignment=Alignment.Top) { page ->
                 P18ShelfPage(shelves[page],highlightProductId,onOpen)
             }
-            if(shelves.size>1) Row(Modifier.fillMaxWidth()
-                .semantics { contentDescription=p18ShelfPosition(pager.currentPage,shelves.size) }
-                .testTag("customer-shelf-position"),
-                horizontalArrangement=Arrangement.Center,
-                verticalAlignment=Alignment.CenterVertically) {
-                shelves.indices.forEach { index ->
-                    val on=index==pager.currentPage
-                    Box(Modifier.padding(horizontal=3.dp)
-                        .size(width=if(on)14.dp else 5.dp,height=5.dp)
-                        .background(if(on)P18Gold else P18Muted.copy(alpha=.6f),CircleShape))
-                }
+            if (shelves.size > 1) {
+                Text(
+                    text = "${pager.currentPage + 1} / ${shelves.size}",
+                    modifier = Modifier.fillMaxWidth()
+                        .semantics { contentDescription = p18ShelfPosition(pager.currentPage, shelves.size) }
+                        .testTag("customer-shelf-position"),
+                    color = P18Gold,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

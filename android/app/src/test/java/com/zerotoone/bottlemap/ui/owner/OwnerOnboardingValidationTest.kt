@@ -29,6 +29,22 @@ class OwnerOnboardingValidationTest {
         assertFalse(validOpeningDate("20190514"))
     }
 
+    @Test fun photoBusinessReviewReturnsToTheInputMethodAfterReadingOrEditing() {
+        val method = listOf("INTRO", "METHOD")
+        assertEquals(method, registrationBackStack("BIZCHECK", method + "READING", photoInput = true))
+        assertEquals(method, registrationBackStack(
+            "BIZCHECK", method + listOf("READING", "BIZCHECK", "DATE"), photoInput = true,
+        ))
+        assertEquals(method, registrationBackStack("BIZCHECK", emptyList(), photoInput = true))
+    }
+
+    @Test fun manualBusinessReviewKeepsItsEditPathAndVerificationSkipsLoading() {
+        val manual = listOf("INTRO", "METHOD", "BN", "REP", "DATE")
+        assertEquals(manual, registrationBackStack("BIZCHECK", manual, photoInput = false))
+        val review = manual + "BIZCHECK"
+        assertEquals(review, registrationBackStack("VERIFIED", review + "VERIFYING", photoInput = false))
+    }
+
     @Test fun v4PhoneNumbersMustBeginWithZero() {
         assertFalse(validOwnerPhone("123456789"))
         assertTrue(validOwnerPhone("0507-1234-5678"))

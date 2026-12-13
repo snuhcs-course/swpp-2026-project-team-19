@@ -1,6 +1,10 @@
 package com.zerotoone.bottlemap.ux
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertContentDescriptionContains
@@ -15,19 +19,29 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import com.zerotoone.bottlemap.data.CustomerDiscoverySource
+import com.zerotoone.bottlemap.data.MapBounds
+import com.zerotoone.bottlemap.data.MapPlace
+import com.zerotoone.bottlemap.data.MapPlaceSearchSource
+import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
+import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
+import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewRepository
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewScenario
+import com.zerotoone.bottlemap.navigation.BottleMapNavHost
 import com.zerotoone.bottlemap.navigation.BottomTabs
 import com.zerotoone.bottlemap.navigation.MainTab
 import com.zerotoone.bottlemap.network.PopularProductDto
@@ -35,9 +49,23 @@ import com.zerotoone.bottlemap.network.PopularProductsResponseDto
 import com.zerotoone.bottlemap.network.SearchBarsResponseDto
 import com.zerotoone.bottlemap.ui.auth.LoginErrorScreen
 import com.zerotoone.bottlemap.ui.auth.FirstLaunchConsentDialog
+import com.zerotoone.bottlemap.ui.auth.SharedPrefsFirstLaunchStore
 import com.zerotoone.bottlemap.ui.auth.WelcomeScreen
 import com.zerotoone.bottlemap.ui.customer.CustomerP18Home
+import com.zerotoone.bottlemap.ui.customer.BarDetailUiModel
+import com.zerotoone.bottlemap.ui.customer.BarMenuItemUiModel
+import com.zerotoone.bottlemap.ui.customer.CustomerP18BarDetail
+import com.zerotoone.bottlemap.ui.customer.CustomerP18Explore
+import com.zerotoone.bottlemap.ui.customer.MapPlaceSearchViewModel
+import com.zerotoone.bottlemap.ui.customer.MapViewport
+import com.zerotoone.bottlemap.ui.customer.P18DefaultMapCenter
+import com.zerotoone.bottlemap.ui.customer.P18ExploreViewModel
+import com.zerotoone.bottlemap.ui.customer.P18_WHISKY_SHELF_SIZE
 import com.zerotoone.bottlemap.ui.customer.P18PopularViewModel
+import com.zerotoone.bottlemap.ui.customer.p18FirstPinZoom
+import com.zerotoone.bottlemap.ui.customer.rememberP18Search
+import com.zerotoone.bottlemap.ui.owner.OwnerMockViewModel
+import com.zerotoone.bottlemap.ui.owner.OwnerOnboardingScreen
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewLoad
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewScreen
@@ -51,6 +79,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** Compose behaviour of the v18 screens (Robolectric, so it runs with the unit tests). */
@@ -70,6 +99,84 @@ class UxV18ComposeTest {
     private fun PhotoReviewViewModel.group(id: String): ReviewGroup {
         val s = (load.value as PhotoReviewLoad.Ready).review
         return PhotoReviewRules.displayGroup(s, s.items.first { it.id == id })
+    }
+
+    @Test fun mapExplainsHiddenPinsOnlyBelowTheDotThreshold() {
+        val explore = P18ExploreViewModel({ UxBaseline.mapBars })
+        val search = MapPlaceSearchViewModel(object : MapPlaceSearchSource {
+            override suspend fun search(query: String): List<MapPlace> = emptyList()
+        })
+        val firstDot = p18FirstPinZoom(selected = false)
+        rule.setContent {
+            BottleMapTheme {
+                CustomerP18Explore(onBack = {}, onOpenBar = {}, viewModel = explore, searchViewModel = search)
+            }
+        }
+
+        val hint = rule.onNodeWithText("지도를 확대하면 매장이 보여요")
+        hint.assertDoesNotExist()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot - 1) }
+        hint.assertIsDisplayed()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot) }
+        hint.assertDoesNotExist()
+        rule.runOnIdle { explore.rememberCamera(P18DefaultMapCenter, firstDot - 1) }
+        hint.assertIsDisplayed()
+        rule.onNodeWithText("역 · 매장 이름 · 주소").performClick()
+        hint.assertDoesNotExist()
+        rule.onNodeWithTag("customer-back").performClick()
+        hint.assertIsDisplayed()
+        rule.runOnIdle { explore.onViewport(MapViewport(MapBounds(35.0, 129.0, 35.2, 129.2))) }
+        rule.onNodeWithText("이 지역에는 아직 등록된 매장이 없어요").assertIsDisplayed()
+        hint.assertDoesNotExist()
+    }
+
+    @Test fun emptyOwnerDashboardStartsAndExitsRegistrationWithOneTapPerScreen() {
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot()))
+        // Exercise the server-backed entry policy while keeping the data local.
+        val owner = OwnerMockViewModel(repo, businessVerificationFixture = { _, _, _ -> "matched" })
+        var exits = 0
+        rule.setContent {
+            BottleMapTheme {
+                Box(Modifier.size(width = 390.dp, height = 500.dp)) {
+                    OwnerOnboardingScreen(owner, onBack = { exits++ }, onManagerPreview = {})
+                }
+            }
+        }
+
+        val start = rule.onNodeWithText("시작하기")
+        val pinnedPosition = start.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithText("미리 준비해 주세요").performScrollTo().assertIsDisplayed()
+        assertEquals(pinnedPosition, start.fetchSemanticsNode().boundsInRoot)
+
+        start.performClick()
+        rule.onNodeWithText("사진으로 채우기").assertIsDisplayed()
+        rule.onNodeWithText("직접 입력하기").assertIsDisplayed()
+        start.assertDoesNotExist()
+
+        rule.onNodeWithTag("registration-back").performClick()
+        start.assertIsDisplayed()
+        rule.onNodeWithTag("customer-back").performClick()
+        rule.runOnIdle { assertEquals(1, exits) }
+    }
+
+    @Test fun registrationNextAdvancesPastEachManualBusinessStep() {
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot())),
+        )
+        rule.setContent {
+            BottleMapTheme {
+                OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}, startRegistration = true)
+            }
+        }
+
+        rule.onNodeWithText("시작하기").performClick()
+        rule.onNodeWithText("직접 입력하기").performClick()
+        rule.onNodeWithTag("registration-business-number").performTextInput("1234567891")
+        rule.onNodeWithText("다음").performClick()
+        rule.onNodeWithTag("registration-representative").performTextInput("김민준")
+        // The same bottom button must act for the step now on screen, not the first one.
+        rule.onNodeWithText("다음").performClick()
+        rule.onNodeWithTag("registration-opening-date").assertExists()
     }
 
     @Test fun welcomeButtonsReportEachChoice() {
@@ -140,6 +247,74 @@ class UxV18ComposeTest {
         assertEquals(1, layout.lineCount)
         assertEquals(1, layout.layoutInput.maxLines)
         assertEquals(TextOverflow.Ellipsis, layout.layoutInput.overflow)
+    }
+
+    @Test fun clearingRecentSearchesHidesExamplesUntilHomeIsReentered() {
+        val context = RuntimeEnvironment.getApplication()
+        SharedPrefsFirstLaunchStore(context).apply { confirmAge(); markDone() }
+        rememberP18Search(context, "저장된 검색어")
+        rule.setContent { BottleMapTheme { BottleMapNavHost() } }
+
+        val recents = rule.onNodeWithText("최근 검색")
+        val examples = rule.onNodeWithText("이렇게 찾아보세요")
+        recents.assertIsDisplayed()
+        rule.onNodeWithText("모두 지우기").performClick()
+        recents.assertDoesNotExist()
+        examples.assertDoesNotExist()
+
+        rule.onNodeWithTag("customer-search-field").performTextReplacement("목록을 갱신")
+        examples.assertDoesNotExist()
+        rule.onNodeWithTag("bottom-tab-account").performClick()
+        rule.onNodeWithTag("bottom-tab-search").performClick()
+        recents.assertDoesNotExist()
+        examples.assertIsDisplayed()
+    }
+
+    @Test fun openingWelcomeRegistrationDoesNotStartGoogleAndCancelReturnsToWelcome() {
+        val context = RuntimeEnvironment.getApplication()
+        SharedPrefsFirstLaunchStore(context).confirmAge()
+        rule.setContent { BottleMapTheme { BottleMapNavHost() } }
+
+        rule.onNodeWithTag("welcome-owner").performClick()
+        rule.onNodeWithText("매장을 등록하려면 Google로 로그인해 주세요.").assertIsDisplayed()
+        rule.onNodeWithTag("customer-google-button").assertIsEnabled()
+        rule.onNodeWithText("취소").performClick()
+        rule.onNodeWithTag("welcome-screen").assertIsDisplayed()
+        rule.onNodeWithTag("welcome-guest").assertIsEnabled()
+    }
+
+    @Test fun longShelfUsesACompactPositionAndSharesItsQueryWithTheList() {
+        val pageCount = 9
+        val last = P18_WHISKY_SHELF_SIZE * (pageCount - 1) + 1
+        val items = (1..last).map { index ->
+            val name = if (index <= P18_WHISKY_SHELF_SIZE + 1) "묶음 위스키 $index" else "테스트 위스키 $index"
+            BarMenuItemUiModel(menuBoardEntryId = "entry-$index", productId = "product-$index",
+                menuDisplayName = name, options = emptyList(),
+                menuCategory = "whisky", soldOut = index == last)
+        }
+        val bar = BarDetailUiModel(barId = "test-bar", name = "테스트 바", address = "서울",
+            phone = null, latitude = null, longitude = null, publishedAtText = null, items = items)
+        rule.setContent { BottleMapTheme {
+            CustomerP18BarDetail(bar = bar, empty = null, onBack = {}, highlightProductId = "product-$last")
+        } }
+
+        rule.onNodeWithContentDescription("선반 $pageCount / $pageCount").assertIsDisplayed()
+        rule.onNodeWithText("$pageCount / $pageCount").assertIsDisplayed()
+        val search = rule.onNodeWithTag("customer-search-field")
+        search.performTextReplacement("묶음")
+        rule.onNodeWithContentDescription("선반 1 / 2").assertIsDisplayed()
+        rule.onNodeWithText("1 / 2").assertIsDisplayed()
+        search.performTextReplacement("테스트 위스키 $last")
+        rule.onNodeWithContentDescription("테스트 위스키 $last, 품절, 찾은 메뉴").assertIsDisplayed()
+        rule.onNodeWithTag("customer-shelf-position").assertDoesNotExist()
+
+        rule.onNodeWithTag("customer-menu-mode-list").performClick()
+        val inMenuList = hasAnyAncestor(hasTestTag("customer-menu-list"))
+        rule.onNode(hasText("테스트 위스키 $last") and inMenuList).assertIsDisplayed()
+        rule.onNode(hasText("묶음 위스키 1") and inMenuList).assertDoesNotExist()
+        rule.onNodeWithTag("customer-menu-mode-shelf").performClick()
+        search.performTextReplacement("")
+        rule.onNodeWithContentDescription("선반 $pageCount / $pageCount").assertIsDisplayed()
     }
 
     @Test fun loginErrorOffersRetryAndGuest() {

@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
                 // All customer and owner interactions are quiet: no flash, highlight or ripple.
                 CompositionLocalProvider(
                     LocalIndication provides QuietIndication,
+                    LocalOverscrollFactory provides null,
                     LocalRippleConfiguration provides null,
                 ) {
                 Surface(

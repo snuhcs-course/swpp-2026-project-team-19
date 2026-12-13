@@ -1,5 +1,6 @@
 package com.zerotoone.bottlemap.navigation
 
+import androidx.activity.compose.BackHandler
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +32,7 @@ import com.zerotoone.bottlemap.ui.common.UxToast
 import com.zerotoone.bottlemap.ui.common.ActionErrorNotices
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -113,6 +117,14 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    var hideSearchExamples by rememberSaveable { mutableStateOf(false) }
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, next, _ ->
+            if (next.route != Routes.CUSTOMER_SEARCH) hideSearchExamples = false
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
     LaunchedEffect(destination?.route) {
         com.zerotoone.bottlemap.telemetry.AppTelemetry.current.setScreen(
             com.zerotoone.bottlemap.telemetry.ScreenRoute.fromTemplate(destination?.route))
@@ -155,9 +167,8 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
                     startDestination = startDestination,
                 ) {
                     composable(TabRoutes.WELCOME) {
-                        var ownerIntent by remember { mutableStateOf(false) }
                         val signIn = rememberGoogleSignInFlow(authViewModel, com.zerotoone.bottlemap.telemetry.SignInEntry.WELCOME) { outcome ->
-                            val origin = if (ownerIntent) LoginOrigin.OWNER else LoginOrigin.WELCOME
+                            val origin = LoginOrigin.WELCOME
                             when (outcome) {
                                 SignInOutcome.SUCCESS -> {
                                     showToast("로그인했어요.")
@@ -186,20 +197,49 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
                                 authViewModel.continueAsGuest()
                                 enterTabs(MainTab.SEARCH)
                             },
-                            onGoogle = {
-                                ownerIntent = false
-                                signIn()
-                            },
+                            onGoogle = signIn,
                             onOwner = {
-                                if (state is AuthUiState.SignedIn) continueAfterSignIn(LoginOrigin.OWNER)
-                                else {
-                                    ownerIntent = true
-                                    signIn()
-                                }
+                                navController.navigate(TabRoutes.WELCOME_OWNER) { launchSingleTop = true }
                             },
-                            busy = state is AuthUiState.SigningIn,
+                            busy = state == AuthUiState.SigningIn || state == AuthUiState.SigningOut,
                             onNotice = showToast,
                         )
+                    }
+                    composable(TabRoutes.WELCOME_OWNER) {
+                        val state by authViewModel.state.collectAsStateWithLifecycle()
+                        var startedHere by rememberSaveable { mutableStateOf(false) }
+                        var submitted by rememberSaveable { mutableStateOf(false) }
+                        fun finishRegistration() {
+                            if (navController.currentDestination?.route != TabRoutes.WELCOME_OWNER) return
+                            if (submitted) continueAfterSignIn(LoginOrigin.OWNER)
+                            else {
+                                if (startedHere) {
+                                    OwnerRuntime.invalidateForAccountChange()
+                                    authViewModel.continueAsGuest()
+                                }
+                                navController.popBackStack()
+                            }
+                        }
+                        // Both Back actions use this path, including during the Google token exchange.
+                        BackHandler { finishRegistration() }
+                        val ownerId = (state as? AuthUiState.SignedIn)?.user?.userId
+                        if (ownerId != null) {
+                            WelcomeOwnerRegistration(
+                                ownerId = ownerId,
+                                onBack = ::finishRegistration,
+                                onSubmitted = { submitted = true },
+                                onManager = { continueAfterSignIn(LoginOrigin.OWNER) },
+                            )
+                        } else {
+                            GoogleLoginScreen(
+                                state = state,
+                                authViewModel = authViewModel,
+                                onBack = ::finishRegistration,
+                                onContinueGuest = ::finishRegistration,
+                                forRegistration = true,
+                                onGoogleStarted = { startedHere = true },
+                            )
+                        }
                     }
                     composable(
                         TabRoutes.LOGIN_ERROR,
@@ -241,6 +281,8 @@ fun BottleMapNavHost(resetWelcome: Boolean = false) {
                     }
                     customerGraph(
                         navController = navController,
+                        showSearchExamples = { !hideSearchExamples },
+                        onClearRecents = { hideSearchExamples = true },
                         onOpenNearby = {
                             if (navController.currentDestination?.route == Routes.CUSTOMER_SEARCH)
                                 navController.navigate(Routes.CUSTOMER_NEARBY) { launchSingleTop = true }
@@ -368,6 +410,8 @@ private fun NavGraphBuilder.accountGraph(
 
 private fun NavGraphBuilder.customerGraph(
     navController: NavHostController,
+    showSearchExamples: () -> Boolean,
+    onClearRecents: () -> Unit,
     onOpenNearby: () -> Unit,
     onOpenResults: (String, String) -> Unit,
     onOpenProduct: (String) -> Unit,
@@ -386,6 +430,8 @@ private fun NavGraphBuilder.customerGraph(
                 .getStateFlow(REFRESH_AFTER_MISSING_PRODUCT_KEY,false)
                 .collectAsStateWithLifecycle().value
             CustomerP18Home(
+                showSearchExamples = showSearchExamples(),
+                onClearRecents = onClearRecents,
                 refreshAfterMissingProduct=refreshPopular,
                 onMissingProductRefreshConsumed={
                     backStackEntry.savedStateHandle[REFRESH_AFTER_MISSING_PRODUCT_KEY]=false

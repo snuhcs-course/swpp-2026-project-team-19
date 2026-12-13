@@ -142,6 +142,8 @@ internal fun CustomerP18Home(
     refreshAfterMissingProduct:Boolean=false,
     onMissingProductRefreshConsumed:()->Unit={},
     popularViewModel: P18PopularViewModel = viewModel(),
+    showSearchExamples: Boolean = true,
+    onClearRecents: () -> Unit = {},
     // Warms the active-bar list so 지도로 보기 shows its pins at once. No-op in tests.
     onPrefetchMap: () -> Unit = {},
 ) {
@@ -228,14 +230,18 @@ internal fun CustomerP18Home(
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth(),
+            if (recent.isNotEmpty() || showSearchExamples) Column(Modifier.fillMaxWidth(),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 if (recent.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(start=20.dp,end=8.dp).heightIn(min=40.dp),
                         verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.SpaceBetween) {
                         Text("최근 검색",fontSize=BottleMapTextSize.legacySectionLabel14,color=P18Muted)
-                        TextButton(onClick={ clearP18Recents(context); recent=emptyList() }) {
+                        TextButton(onClick = {
+                            clearP18Recents(context)
+                            recent = emptyList()
+                            onClearRecents()
+                        }) {
                             Text("모두 지우기",fontSize=BottleMapTextSize.legacyButton13,color=P18Muted)
                         }
                     }

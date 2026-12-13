@@ -82,6 +82,31 @@ private fun OwnerAuthGuard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun WelcomeOwnerRegistration(
+    ownerId: String,
+    onBack: () -> Unit,
+    onSubmitted: () -> Unit,
+    onManager: () -> Unit,
+) {
+    val data: OwnerMockViewModel = viewModel(
+        key = "welcome-owner-$ownerId",
+        factory = OwnerMockViewModel.Factory(OwnerRuntime.repository(LocalContext.current, ownerId)),
+    )
+    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+        if (abortUnavailableOwnerEntry(data, retryOnEntry = true) { onBack() })
+            return@CompositionLocalProvider
+        OwnerOnboardingScreen(
+            viewModel = data,
+            onBack = onBack,
+            onManagerPreview = onManager,
+            startRegistration = true,
+            onSubmitted = onSubmitted,
+        )
+    }
+}
+
 internal fun NavGraphBuilder.registerVariantRoutes(
     navController: NavHostController,
     onNotice: (String) -> Unit = {},

@@ -54,6 +54,19 @@ internal fun registrationHistoryFor(page: String, kind: MockApplicationKind): Li
     return if (index <= 0) emptyList() else path.take(index)
 }
 
+/** Return from an OCR review to the input choices, and skip loading pages on Back. */
+internal fun registrationBackStack(
+    page: String,
+    history: List<String>,
+    photoInput: Boolean,
+): List<String> {
+    if (page == "BIZCHECK" && photoInput) {
+        val methodIndex = history.indexOfLast { it == "METHOD" }
+        return if (methodIndex >= 0) history.take(methodIndex + 1) else listOf("INTRO", "METHOD")
+    }
+    return history.dropLastWhile { it == "READING" || it == "VERIFYING" }
+}
+
 /**
  * Name edits after selecting an existing candidate must not preserve a stale bar ID.
  * This is a local UI draft transition, not a backend request mapping.

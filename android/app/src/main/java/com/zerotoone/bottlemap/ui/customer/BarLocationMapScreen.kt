@@ -379,7 +379,7 @@ private fun KakaoMapView(
     }
 
     AndroidView(
-        factory = { view },
+        factory = { view.apply { disableMapScrollBars() } },
         modifier = modifier.border(
             1.dp,
             MaterialTheme.colorScheme.outlineVariant,

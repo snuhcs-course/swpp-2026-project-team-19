@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -49,10 +50,20 @@ class CustomerP18PinVisibilityTest {
         assertEquals(older,p18NameRank(selected=false,rank=older))
     }
 
-    @Test fun namesNeverShowOnDotsAndTheDefaultCameraShowsNames() {
-        assert(P18_PIN_ZOOM<=P18_NAME_ZOOM)
-        // The map opens at zoom 16 (NearbyKakaoMap's default camera).
-        assert(P18_NAME_ZOOM<=16)
+    @Test fun discoveryShowsDotsThenPinsThenUnselectedNamesAsTheMapZoomsIn() {
+        assertEquals(16, P18_PIN_ZOOM)
+        // The map opens at zoom 16 with pins. Street-level zoom adds names.
+        assertEquals(18, P18_NAME_ZOOM)
+    }
+
+    @Test fun regionalZoomKeepsSelectionAndFadesOtherBarsBeforeHidingThem() {
+        assertEquals(0, p18FirstPinZoom(selected = true))
+        val firstDot = p18FirstPinZoom(selected = false)
+        assertEquals(12, firstDot)
+        assertTrue(firstDot < P18_PIN_ZOOM)
+        assertTrue(p18DotOpacity(firstDot) < p18DotOpacity(firstDot + 1))
+        assertTrue(p18DotOpacity(firstDot + 1) < p18DotOpacity(firstDot + 2))
+        assertEquals(1f, p18DotOpacity(P18_PIN_ZOOM - 1))
     }
 
     @Test fun constructingTheModelDoesNotLoad() = runTest(dispatcher) {
@@ -61,6 +72,17 @@ class CustomerP18PinVisibilityTest {
         advanceUntilIdle()
         assertEquals(0,calls)
         assertEquals(P18ExploreState.Initial,vm.state.value)
+    }
+
+    @Test fun markerScaleIncreasesAcrossDotAndPinZooms() {
+        val scales = (0..21).map(::p18MarkerScale)
+        assertTrue(scales.zipWithNext().all { (smaller, larger) -> smaller < larger })
+        assertEquals(1f, scales[16])
+        assertTrue(scales[15] < .85f)
+        assertTrue(scales[14] < .77f)
+        assertTrue(scales[2] < .4f)
+        assertEquals(scales.first(), p18MarkerScale(-1))
+        assertEquals(scales.last(), p18MarkerScale(22))
     }
 
     @Test fun startLoadsEveryBarOnceAndCameraMovesNeitherHideNorReload() = runTest(dispatcher) {

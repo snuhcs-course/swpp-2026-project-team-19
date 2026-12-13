@@ -193,13 +193,15 @@ class AuthViewModel(
         suppressAuthenticatedEventsUntilSignIn = true
         signingIn = false
         awaitingGoogleCredential = false
-        signInJob?.cancel()
+        val pendingSignIn = signInJob
+        pendingSignIn?.cancel()
         // The account row must not allow a fresh Google picker while ANY
         // logout, including ordinary Guest/logout, is still in flight.
         _state.value = AuthUiState.SigningOut
 
         viewModelScope.launch {
             try {
+                pendingSignIn?.join()
                 gateway.logout()
             } catch (cancelled: CancellationException) {
                 throw cancelled

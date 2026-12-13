@@ -1,6 +1,7 @@
 
 package com.zerotoone.bottlemap.ui.auth
 
+import com.zerotoone.bottlemap.telemetry.SignInEntry
 import com.zerotoone.bottlemap.ui.common.userMessage
 import com.zerotoone.bottlemap.ui.common.notifyNetworkError
 import androidx.activity.compose.BackHandler
@@ -273,6 +274,8 @@ fun GoogleLoginScreen(
     authViewModel: AuthViewModel,
     onBack: () -> Unit,
     onContinueGuest: () -> Unit,
+    forRegistration: Boolean = false,
+    onGoogleStarted: () -> Unit = {},
 ) {
     val isSigningOut = state is AuthUiState.SigningOut
     // Avoid returning to a clickable Account login row before old credentials
@@ -280,9 +283,10 @@ fun GoogleLoginScreen(
     BackHandler(enabled = isSigningOut) { }
     Column(Modifier.fillMaxSize().background(P18Bg).testTag("customer-google-login")) {
         AccountHeader("로그인", onBack, backEnabled = !isSigningOut)
-        Column(Modifier.fillMaxSize().padding(horizontal=20.dp,vertical=12.dp),
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(20.dp)) {
-            Text("Google 계정으로 선택적으로 로그인해요.",
+            Text(if (forRegistration) "매장을 등록하려면 Google로 로그인해 주세요."
+                else "Google 계정으로 선택적으로 로그인해요.",
                 style=MaterialTheme.typography.headlineSmall,fontSize=BottleMapTextSize.screenTitle,
                 lineHeight=34.sp,color=P18Text)
             if(state is AuthUiState.SignInError) {
@@ -302,13 +306,15 @@ fun GoogleLoginScreen(
             }
             Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 GoogleSignInButton(viewModel=authViewModel,
+                    entry = if (forRegistration) SignInEntry.WELCOME else SignInEntry.ACCOUNT,
+                    onStarted = onGoogleStarted,
                     enabled=state is AuthUiState.Guest || state is AuthUiState.SignInError)
                 Box(Modifier.fillMaxWidth().height(52.dp)
                     .border(1.dp,com.zerotoone.bottlemap.ui.theme.BottleMapColors.outline,
                         RoundedCornerShape(12.dp))
                     .clickable(enabled = !isSigningOut, onClick=onContinueGuest),
                     contentAlignment=Alignment.Center) {
-                    Text("취소하고 Guest로 계속",
+                    Text(if (forRegistration) "취소" else "취소하고 Guest로 계속",
                         color=if(isSigningOut) P18Muted else P18Text,fontSize=BottleMapTextSize.legacyButton15,
                         fontWeight=FontWeight.SemiBold)
                 }

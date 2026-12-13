@@ -7,7 +7,14 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +74,56 @@ class OwnerRegistrationV4ComposeTest {
         compose.onNodeWithText("사업자등록증으로\n한 번에 채울까요?").assertExists()
         compose.onNodeWithText("사진으로 채우기").assertExists()
         compose.onNodeWithText("직접 입력하기").assertExists()
+    }
+
+    @Test fun photoReviewBackReturnsToTheInputChoiceFromHeaderAndSystem() {
+        val viewModel = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot())),
+        )
+        val registry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?,
+            ) {
+                dispatchResult(requestCode, Uri.parse("content://fixture/business-certificate"))
+            }
+        }
+        val pickerOwner = object : ActivityResultRegistryOwner {
+            override val activityResultRegistry = registry
+        }
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalActivityResultRegistryOwner provides pickerOwner) {
+                    OwnerOnboardingScreen(viewModel, onBack = {}, onManagerPreview = {},
+                        startRegistration = true)
+                }
+            }
+        }
+        compose.onNodeWithText("시작하기").performClick()
+
+        fun openPhotoReview() {
+            compose.onNodeWithText("사진으로 채우기").performClick()
+            compose.onNodeWithText("앨범에서 고르기").performClick()
+            compose.waitUntil(5000) {
+                compose.onAllNodesWithText("읽은 내용이\n맞는지 확인해 주세요")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+
+        openPhotoReview()
+        compose.onNodeWithTag("registration-back").performClick()
+        compose.onNodeWithText("사진으로 채우기").assertExists()
+        compose.onNodeWithText("직접 입력하기").assertExists()
+        openPhotoReview()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("사진으로 채우기").assertExists()
+        compose.onNodeWithText("직접 입력하기").assertExists()
+        compose.runOnIdle {
+            val draft = (viewModel.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft
+            assertEquals("METHOD", draft?.resumePageKey)
+        }
     }
 
     @Test fun manualBusinessFormKeepsDigitsAndTransitionsToNextStages() {
