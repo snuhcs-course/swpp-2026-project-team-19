@@ -1,5 +1,12 @@
 package com.zerotoone.bottlemap.ux
 
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +45,7 @@ import com.zerotoone.bottlemap.data.MapPlace
 import com.zerotoone.bottlemap.data.MapPlaceSearchSource
 import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
 import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
+import com.zerotoone.bottlemap.data.owner.MockOwnerLoadState
 import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
 import com.zerotoone.bottlemap.data.owner.MockApplicationStatus
 import com.zerotoone.bottlemap.data.owner.MockApplicationKind
@@ -217,6 +225,46 @@ class UxV18ComposeTest {
     @Test fun aResumedDraftWithItsCheckedBusinessFieldsReachesReview() {
         answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it) })
         rule.onNodeWithText("이렇게\n신청할게요").assertExists()
+    }
+
+    @Test fun readingACertificateWhosePhotoIsGoneAsksForItAgainInsteadOfExampleValues() {
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot())),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        // The picker returns a photo, then the draft loses it, as when the app was closed
+        // while reading and the in-memory draft came back without it.
+        val registry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int, contract: ActivityResultContract<I, O>, input: I,
+                options: ActivityOptionsCompat?,
+            ) {
+                dispatchResult(requestCode, Uri.parse("content://fixture/business-certificate"))
+                val draft = (owner.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
+                owner.saveRegistrationDraft(draft.copy(certificatePhoto = null))
+            }
+        }
+        val picker = object : ActivityResultRegistryOwner { override val activityResultRegistry = registry }
+        rule.setContent {
+            BottleMapTheme {
+                CompositionLocalProvider(LocalActivityResultRegistryOwner provides picker) {
+                    OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}, startRegistration = true)
+                }
+            }
+        }
+        rule.onNodeWithText("시작하기").performClick()
+        rule.onNodeWithText("사진으로 채우기").performClick()
+        rule.onNodeWithText("앨범에서 고르기").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithText("사업자등록증 사진을 다시 골라 주세요", substring = true).assertExists()
+        rule.onNodeWithText("직접 입력하기").assertExists()
+        rule.runOnIdle {
+            val draft = (owner.state.value as MockOwnerLoadState.Ready).snapshot.registrationDraft!!
+            assertEquals("", draft.businessNumberDigits)
+            assertEquals("", draft.representativeName)
+            assertEquals("", draft.proposedBarName)
+        }
     }
 
     @Test fun reviewTellsThatAPhoneKeptPrivateIsNotShownToCustomers() {
