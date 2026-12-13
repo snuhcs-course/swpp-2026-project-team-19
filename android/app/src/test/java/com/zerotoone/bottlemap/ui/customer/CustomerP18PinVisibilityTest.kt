@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -61,6 +62,14 @@ class CustomerP18PinVisibilityTest {
         advanceUntilIdle()
         assertEquals(0,calls)
         assertEquals(P18ExploreState.Initial,vm.state.value)
+    }
+
+    @Test fun markerScaleIncreasesAcrossDotAndPinZooms() {
+        val scales = (0..21).map(::p18MarkerScale)
+        assertTrue(scales.zipWithNext().all { (smaller, larger) -> smaller < larger })
+        assertEquals(1f, scales[16])
+        assertEquals(scales.first(), p18MarkerScale(-1))
+        assertEquals(scales.last(), p18MarkerScale(22))
     }
 
     @Test fun startLoadsEveryBarOnceAndCameraMovesNeitherHideNorReload() = runTest(dispatcher) {

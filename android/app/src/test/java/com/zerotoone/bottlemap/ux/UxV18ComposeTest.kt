@@ -189,8 +189,9 @@ class UxV18ComposeTest {
         val pageCount = 9
         val last = P18_WHISKY_SHELF_SIZE * (pageCount - 1) + 1
         val items = (1..last).map { index ->
+            val name = if (index <= P18_WHISKY_SHELF_SIZE + 1) "묶음 위스키 $index" else "테스트 위스키 $index"
             BarMenuItemUiModel(menuBoardEntryId = "entry-$index", productId = "product-$index",
-                menuDisplayName = "테스트 위스키 $index", options = emptyList(),
+                menuDisplayName = name, options = emptyList(),
                 menuCategory = "whisky", soldOut = index == last)
         }
         val bar = BarDetailUiModel(barId = "test-bar", name = "테스트 바", address = "서울",
@@ -202,6 +203,9 @@ class UxV18ComposeTest {
         rule.onNodeWithContentDescription("선반 $pageCount / $pageCount").assertIsDisplayed()
         rule.onNodeWithText("$pageCount / $pageCount").assertIsDisplayed()
         val search = rule.onNodeWithTag("customer-search-field")
+        search.performTextReplacement("묶음")
+        rule.onNodeWithContentDescription("선반 1 / 2").assertIsDisplayed()
+        rule.onNodeWithText("1 / 2").assertIsDisplayed()
         search.performTextReplacement("테스트 위스키 $last")
         rule.onNodeWithContentDescription("테스트 위스키 $last, 품절, 찾은 메뉴").assertIsDisplayed()
         rule.onNodeWithTag("customer-shelf-position").assertDoesNotExist()
@@ -209,7 +213,7 @@ class UxV18ComposeTest {
         rule.onNodeWithTag("customer-menu-mode-list").performClick()
         val inMenuList = hasAnyAncestor(hasTestTag("customer-menu-list"))
         rule.onNode(hasText("테스트 위스키 $last") and inMenuList).assertIsDisplayed()
-        rule.onNode(hasText("테스트 위스키 1") and inMenuList).assertDoesNotExist()
+        rule.onNode(hasText("묶음 위스키 1") and inMenuList).assertDoesNotExist()
         rule.onNodeWithTag("customer-menu-mode-shelf").performClick()
         search.performTextReplacement("")
         rule.onNodeWithContentDescription("선반 $pageCount / $pageCount").assertIsDisplayed()

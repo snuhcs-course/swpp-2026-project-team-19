@@ -52,8 +52,10 @@ class BarDetailMenuTabsComposeTest {
         compose.onNodeWithTag("customer-back-bar").assertIsDisplayed()
         // Fourteen whiskies are two shelves; the second is a swipe away.
         compose.onNodeWithContentDescription("선반 1 / 2").assertIsDisplayed()
+        compose.onNodeWithText("1 / 2").assertIsDisplayed()
         compose.onNodeWithTag("customer-back-bar").performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("선반 2 / 2").assertIsDisplayed()
+        compose.onNodeWithText("2 / 2").assertIsDisplayed()
     }
 
     @Test fun aLongShelfShowsItsLastPageAndFilteringResetsThePosition() {
