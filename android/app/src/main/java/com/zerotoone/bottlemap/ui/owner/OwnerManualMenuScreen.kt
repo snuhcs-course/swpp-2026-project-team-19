@@ -106,7 +106,10 @@ private data class DraftOption(
         originalStartMs, originalEndMs)
         .joinToString("\u001f")
 }
-private fun freshOption() = DraftOption(manualId("local-serving-"))
+private const val NEW_SERVING_PREFIX = "local-serving-"
+/** A new option starts with the bar's default glass size (spec 3.14.2); a bottle never uses it. */
+private fun freshOption(defaultPourMl: Int) =
+    DraftOption(manualId(NEW_SERVING_PREFIX), ml = defaultPourMl.toString())
 private fun decodedOptions(value: String): List<DraftOption> =
     if (value.isBlank()) emptyList() else value.split("\u001e").mapNotNull { row ->
         val p = row.split("\u001f")
@@ -286,8 +289,10 @@ internal fun OwnerManualMenuScreen(
     }
     var alcoholKind by rememberSaveable(bar?.barId) { mutableStateOf("") }
     var categoryMenuExpanded by rememberSaveable(bar?.barId) { mutableStateOf(false) }
+    // Same rule as the photo review: the bar's default glass size, else 30ml.
+    val defaultPourMl = bar?.defaultPourMl?.takeIf { it in 1..999 } ?: DEFAULT_OWNER_POUR_ML
     var optionText by rememberSaveable(bar?.barId) {
-        mutableStateOf(encodedOptions(listOf(freshOption())))
+        mutableStateOf(encodedOptions(listOf(freshOption(defaultPourMl))))
     }
     var saleOption by rememberSaveable(bar?.barId) { mutableStateOf(0) }
     var beforePromoOptions by rememberSaveable(bar?.barId) { mutableStateOf<String?>(null) }
@@ -357,7 +362,7 @@ internal fun OwnerManualMenuScreen(
         // the first three without silently dropping any additional persisted ones.
         val editableLimit = if (category == "위스키") MANUAL_MENU_MAX_OPTIONS else 1
         setOptions(item?.options?.take(editableLimit)?.map(::fromSaved)
-            ?: listOf(freshOption()))
+            ?: listOf(freshOption(defaultPourMl)))
         beforePromoOptions = null
         error = null
         screen = "item"
@@ -972,6 +977,11 @@ internal fun OwnerManualMenuScreen(
                                             keyboardType = KeyboardType.Number,
                                             testTag = "manual-menu-price-" + i)
                                     }
+                                    if (!d.bottle && d.id.startsWith(NEW_SERVING_PREFIX) &&
+                                        d.ml == defaultPourMl.toString())
+                                        Text("매장 기본 잔 용량을 채워 뒀어요. 다르면 고쳐 주세요.",
+                                            color = V4Color.sub, fontSize = BottleMapTextSize.caption,
+                                            modifier = Modifier.testTag("manual-menu-ml-default-" + i))
                                 } else {
                                     V4FormField("판매 가격 (원)", d.price, { v ->
                                         changeOption(i) { it.copy(price = ownerPriceInput(it.price, v)) }
@@ -996,7 +1006,7 @@ internal fun OwnerManualMenuScreen(
                             Box(Modifier.fillMaxWidth().height(BottleMapSizes.minTouchTarget)
                                 .background(V4Color.elevated, RoundedCornerShape(8.dp))
                                 .border(1.dp, V4Color.line, RoundedCornerShape(8.dp))
-                                .manualTap { setOptions(draftOptions + freshOption()) }
+                                .manualTap { setOptions(draftOptions + freshOption(defaultPourMl)) }
                                 .testTag("manual-menu-option-add"),
                                 contentAlignment = Alignment.Center) {
                                 Text("+ 용량 옵션 추가", color = V4Color.text, fontSize = BottleMapTextSize.legacyButton12)
