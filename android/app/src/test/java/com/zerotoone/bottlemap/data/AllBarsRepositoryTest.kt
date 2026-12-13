@@ -30,6 +30,24 @@ class AllBarsRepositoryTest {
         assertEquals(1, calls)
     }
 
+    @Test fun prefetchWarmsTheCacheAndIgnoresFailures() = runTest {
+        var calls = 0
+        var fail = true
+        val all = AllBarsRepository(fetch = {
+            calls++
+            if (fail) error("offline") else MapBarsResponseDto(listOf(bar("a")))
+        }, prefetchScope = this)
+        all.prefetch()
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, calls)
+        fail = false
+        all.prefetch()
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, calls)
+        assertEquals("a", all.listBars().single().barId)
+        assertEquals(2, calls)
+    }
+
     @Test fun simultaneousScreensCoalesceTheRequest() = runTest {
         var calls = 0
         val entered = CompletableDeferred<Unit>()

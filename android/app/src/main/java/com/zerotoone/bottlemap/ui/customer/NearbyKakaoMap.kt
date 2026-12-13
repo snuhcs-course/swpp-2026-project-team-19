@@ -45,10 +45,15 @@ import com.kakao.vectormap.MapLifeCycleCallback
 import com.kakao.vectormap.MapView
 import com.kakao.vectormap.camera.CameraPosition
 import com.kakao.vectormap.camera.CameraUpdateFactory
+import com.kakao.vectormap.label.CompetitionType
+import com.kakao.vectormap.label.CompetitionUnit
 import com.kakao.vectormap.label.Label
 import com.kakao.vectormap.label.LabelLayer
+import com.kakao.vectormap.label.LabelLayerOptions
 import com.kakao.vectormap.label.LabelOptions
 import com.kakao.vectormap.label.LabelStyle
+import com.kakao.vectormap.label.LabelStyles
+import com.kakao.vectormap.label.OrderingType
 import com.kakao.vectormap.label.LabelTextBuilder
 import com.zerotoone.bottlemap.BuildConfig
 import com.zerotoone.bottlemap.data.BarPin
@@ -110,8 +115,13 @@ fun NearbyKakaoMap(
     p18MarkerSubtitle: (String) -> String? = { null },
     /** Data-only marker refresh: discount boundary updates without moving camera. */
     markerDataRevision:Long=0L,
-    /** Browse-only: title immediately above map pin, no information bubble. */
+    /**
+     * Browse-only: every bar keeps a pin (a small dot when zoomed out), and its name badge
+     * shows only when zoomed in, the lower-ranked name hiding where two overlap.
+     */
     p18SimplePins: Boolean = false,
+    /** Which name wins an overlap under [p18SimplePins]; higher wins. Selection always wins. */
+    p18PinRank: (String) -> Long = { 0L },
     /** Exact prior Customer/Owner inline pin; unlike 05 Explore pins. */
     p18InlinePins: Boolean = false,
     /** Explicit user's GPS coordinate, independent of the initial map camera. */
@@ -129,6 +139,8 @@ fun NearbyKakaoMap(
         var status by remember { mutableStateOf<NearbyMapStatus>(NearbyMapStatus.Loading) }
         var nativeMap by remember { mutableStateOf<KakaoMap?>(null) }
         val markers = remember { linkedMapOf<String, Pair<NearbyCoordinate, Label>>() }
+        // p18SimplePins only: each bar's name badge, a separate label in a competing layer.
+        val names = remember { linkedMapOf<String, Label>() }
         var placeLabel by remember { mutableStateOf<Label?>(null) }
         var userLabel by remember { mutableStateOf<Label?>(null) }
         var requestViewportSnapshot by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -154,10 +166,27 @@ fun NearbyKakaoMap(
             }
         }
 
+        // p18SimplePins: pin and name follow the selection; the selected name outranks all.
+        fun p18RestyleBar(id: String, name: String) {
+            val selected = id == selectedBarId
+            markers[id]?.second?.let {
+                it.setStyles(p18PinStyles(selected, markerDensity))
+                it.invalidate()
+            }
+            names[id]?.let {
+                it.setStyles(p18NameStyles(selected, name, markerDensity))
+                it.changeRank(p18NameRank(selected, p18PinRank(id)))
+                it.invalidate()
+            }
+        }
+
         // In-place, idempotent diff; no duplicate labels across map pans or API replies.
         LaunchedEffect(nativeMap, bars,markerDataRevision) {
             val map = nativeMap ?: return@LaunchedEffect
-            val layer = map.labelManager?.layer ?: return@LaunchedEffect
+            val manager = map.labelManager ?: return@LaunchedEffect
+            val layer = (if (p18SimplePins) p18PinLayer(manager) else manager.layer)
+                ?: return@LaunchedEffect
+            val nameLayer = if (p18SimplePins) p18NameLayer(manager) else null
             val current = bars.filter { it.barId.isNotBlank() && it.location.isValid() &&
                 !(it.location.latitude == 0.0 && it.location.longitude == 0.0) }
                 .distinctBy { it.barId }.associateBy { it.barId }
@@ -165,16 +194,33 @@ fun NearbyKakaoMap(
                 if (current[id]?.location != stored.first) {
                     stored.second.remove()
                     markers.remove(id)
+                    names.remove(id)?.remove()
                 }
             }
             current.forEach { (id, bar) ->
+                if (p18SimplePins) {
+                    if (!markers.containsKey(id)) {
+                        val position = LatLng.from(bar.location.latitude, bar.location.longitude)
+                        val selected = id == selectedBarId
+                        val pin = layer.addLabel(LabelOptions.from(id, position)
+                            .setStyles(p18PinStyles(selected, markerDensity))
+                            .setClickable(true).setTag(id))
+                        if (pin != null) {
+                            markers[id] = bar.location to pin
+                            nameLayer?.addLabel(LabelOptions.from(id, position)
+                                .setStyles(p18NameStyles(selected, bar.name, markerDensity))
+                                .setRank(p18NameRank(selected, p18PinRank(id)))
+                                .setClickable(true).setTag(id))
+                                ?.let { names[id] = it }
+                        }
+                    }
+                    return@forEach
+                }
                 if (!markers.containsKey(id)) {
                     val label = layer.addLabel(
                         LabelOptions.from(id,
                             LatLng.from(bar.location.latitude, bar.location.longitude))
                             .setStyles(when {
-                                p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                                    bar.name,markerDensity)
                                 p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
                                     bar.name,markerDensity)
                                 p18Markers -> p18CardMarkerStyle(id == selectedBarId,bar.name,
@@ -184,17 +230,21 @@ fun NearbyKakaoMap(
                             .setClickable(true)
                             .setTag(id)
                             .apply {
-                                if(!p18Markers && !p18SimplePins && !p18InlinePins)
+                                if(!p18Markers && !p18InlinePins)
                                     setTexts(LabelTextBuilder().setTexts(bar.name))
                             },
                     )
                     if (label != null) markers[id] = bar.location to label
                 }
             }
+            if (p18SimplePins) {
+                markers.keys.forEach { id ->
+                    p18RestyleBar(id, current[id]?.name ?: id)
+                }
+                return@LaunchedEffect
+            }
             markers.forEach { (id, stored) ->
                 stored.second.setStyles(when {
-                    p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                        current[id]?.name ?: id,markerDensity)
                     p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
                         current[id]?.name ?: id,markerDensity)
                     p18Markers -> p18CardMarkerStyle(id == selectedBarId,
@@ -254,10 +304,14 @@ fun NearbyKakaoMap(
         // Selection styling updates without restarting the map or requiring a
         // new nearby HTTP result.
         LaunchedEffect(nativeMap, selectedBarId) {
+            if (nativeMap != null && p18SimplePins) {
+                markers.keys.forEach { id ->
+                    p18RestyleBar(id, bars.firstOrNull { it.barId == id }?.name ?: id)
+                }
+                return@LaunchedEffect
+            }
             if (nativeMap != null) markers.forEach { (id, pair) ->
                 pair.second.setStyles(when {
-                    p18SimplePins -> p18SimpleMarkerStyle(id == selectedBarId,
-                        bars.firstOrNull{it.barId==id}?.name ?: id,markerDensity)
                     p18InlinePins -> p18InlineMarkerStyle(id == selectedBarId,
                         bars.firstOrNull{it.barId==id}?.name ?: id,markerDensity)
                     p18Markers -> p18CardMarkerStyle(id == selectedBarId,
@@ -508,6 +562,7 @@ fun NearbyKakaoMap(
                         runCatching { view.pause() }
                         runCatching { view.finish() }
                         markers.clear()
+                        names.clear()
                         placeLabel = null
                     }
                 }
@@ -657,64 +712,142 @@ private fun p18CardMarkerStyle(
     return LabelStyle.from(bitmap).setAnchorPoint(.5f,1f)
 }
 
-/** Browse-only marker inspired by the approved two-state pin reference:
- * unselected = small dark pin/amber drop, selected = large amber pin/dark drop.
- * Other surfaces use the regular Owner-preview location glyph.
+/*
+ * Thresholds from the 14 active bars of 2026-12-13 (2.1 x 3.8 km in Gwanak), assuming Kakao
+ * levels follow the web-mercator scale per dp (the SDK docs give no scale table):
+ * - at 14 (about 2.7 km across) the whole area fits one screen, but 7 pairs of pins overlap
+ *   against 3 pairs of dots: dots up to 14;
+ * - from 15 (about 1.4 km) only 3 pairs of pins overlap and 8 names fit (10 of 14 at the
+ *   default 16), the rest giving way by rank: pins and names from 15.
+ * Recheck when the bars spread beyond Gwanak.
  */
-private fun p18SimpleMarkerStyle(selected:Boolean,name:String,density:Float):LabelStyle {
-    val d=density.coerceAtLeast(.5f)
-    val textPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color=Color.rgb(33,26,18)
-        textAlign=Paint.Align.CENTER
-        textSize=BottleMapTextSize.legacyMapMarkerLabel10.value*d
-        isFakeBoldText=true
-    }
-    val displayName=name.take(20)+(if(name.length>20)"…" else "")
-    val width=(maxOf(38f,textPaint.measureText(displayName)/d+14f)*d)
-        .toInt().coerceAtLeast(1)
-    val pinWidth=if(selected)15f*d else 10.5f*d
-    val pinTop=22f*d
-    val pinBottom=if(selected)46f*d else 40f*d
-    val height=(pinBottom+1f*d).toInt().coerceAtLeast(1)
-    val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
-    val canvas=Canvas(bitmap)
-    val cx=width/2f
-    val gold=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=Color.rgb(201,157,107)}
-    val edge=Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color=Color.rgb(16,14,13)
-        strokeWidth=1.8f*d
-        style=Paint.Style.STROKE
-        strokeJoin=Paint.Join.ROUND
-    }
-    canvas.drawRoundRect(android.graphics.RectF(d,d,width-d,20f*d),
-        6f*d,6f*d,gold)
-    canvas.drawText(displayName,cx,14f*d,textPaint)
-    val w=pinWidth/2f
-    val pin=Path().apply {
-        moveTo(cx,pinBottom)
-        cubicTo(cx-w*.25f,pinBottom-4f*d,cx-w,pinTop+10f*d,cx-w,pinTop+8f*d)
-        cubicTo(cx-w,pinTop-2f*d,cx+w,pinTop-2f*d,cx+w,pinTop+8f*d)
-        cubicTo(cx+w,pinTop+10f*d,cx+w*.25f,pinBottom-4f*d,cx,pinBottom)
-        close()
-    }
-    val pinFill=Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color=if(selected)Color.rgb(201,157,107) else Color.rgb(48,42,37)
-    }
-    canvas.drawPath(pin,pinFill)
-    canvas.drawPath(pin,edge)
-    val drop=Path().apply {
-        val cy=pinTop+(if(selected)7f else 6.5f)*d
-        val r=if(selected)3.1f*d else 2.2f*d
-        moveTo(cx,cy-r*1.2f)
-        cubicTo(cx-r*.2f,cy-r*.7f,cx-r,cy, cx-r,cy+r*.3f)
-        cubicTo(cx-r,cy+r*1.5f,cx+r,cy+r*1.5f,cx+r,cy+r*.3f)
-        cubicTo(cx+r,cy,cx+r*.2f,cy-r*.7f,cx,cy-r*1.2f)
-        close()
-    }
-    canvas.drawPath(drop,Paint(Paint.ANTI_ALIAS_FLAG).apply{
-        color=if(selected)Color.rgb(21,19,17) else Color.rgb(201,157,107)
+/** Below this zoom an unselected bar is a small dot; from it, a pin. */
+internal const val P18_PIN_ZOOM = 15
+/** From this zoom unselected bars show their name badge (the selected one always does). */
+internal const val P18_NAME_ZOOM = 15
+private const val P18_PIN_LAYER = "bottlemap-p18-pins"
+private const val P18_NAME_LAYER = "bottlemap-p18-names"
+
+/** Pins never compete: every bar stays visible and tappable, even two in one building. */
+private fun p18PinLayer(manager: com.kakao.vectormap.label.LabelManager): LabelLayer? =
+    manager.getLayer(P18_PIN_LAYER) ?: manager.addLayer(LabelLayerOptions.from(P18_PIN_LAYER)
+        .setCompetitionType(CompetitionType.None).setZOrder(1000))
+
+/** Names compete among themselves: where two overlap, only the higher rank is drawn. */
+private fun p18NameLayer(manager: com.kakao.vectormap.label.LabelManager): LabelLayer? =
+    manager.getLayer(P18_NAME_LAYER) ?: manager.addLayer(LabelLayerOptions.from(P18_NAME_LAYER)
+        .setCompetitionType(CompetitionType.Same)
+        .setCompetitionUnit(CompetitionUnit.IconAndText)
+        .setOrderingType(OrderingType.Rank).setZOrder(1001))
+
+/** Recently updated menus keep their names first; a bar without a menu ranks last. */
+internal fun p18PinRank(menuUpdatedAt: String?): Long =
+    menuUpdatedAt?.let { runCatching { java.time.Instant.parse(it).epochSecond }.getOrNull() }
+        ?.coerceAtLeast(0L) ?: 0L
+
+internal fun p18NameRank(selected: Boolean, rank: Long): Long =
+    if (selected) Long.MAX_VALUE else rank
+
+/** Styles apply from their zoom level up (Kakao requires ascending order). */
+private fun p18PinStyles(selected: Boolean, density: Float): LabelStyles =
+    if (selected) LabelStyles.from(p18PinStyle(true, density).setZoomLevel(0))
+    else LabelStyles.from(p18DotStyle(density).setZoomLevel(0),
+        p18PinStyle(false, density).setZoomLevel(P18_PIN_ZOOM))
+
+/** No style below [P18_NAME_ZOOM] means no name there. */
+private fun p18NameStyles(selected: Boolean, name: String, density: Float): LabelStyles =
+    LabelStyles.from(p18NameBadgeStyle(selected, name, density)
+        .setZoomLevel(if (selected) 0 else P18_NAME_ZOOM))
+
+/** Zoomed-out bar: an 8dp amber dot with a dark edge, centred on the bar. */
+private fun p18DotStyle(density: Float): LabelStyle {
+    val d = density.coerceAtLeast(.5f)
+    val size = (10f * d).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val c = size / 2f
+    canvas.drawCircle(c, c, 4f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(201,157,107) })
+    canvas.drawCircle(c, c, 4f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(16,14,13); style = Paint.Style.STROKE; strokeWidth = 1.5f * d
     })
-    return LabelStyle.from(bitmap).setAnchorPoint(.5f,1f)
+    return LabelStyle.from(bitmap).setAnchorPoint(.5f, .5f)
+}
+
+/**
+ * The browse pin and the name badge above it share one geometry, as one bitmap did before:
+ * badge from 0 to 20dp, pin from [P18_BADGE_BOTTOM] to its tip, both anchored at the tip.
+ * Unselected = small dark pin/amber drop, selected = large amber pin/dark drop.
+ */
+private const val P18_BADGE_BOTTOM = 20f
+private fun p18PinBottom(selected: Boolean) = if (selected) 46f else 40f
+
+private fun p18PinStyle(selected: Boolean, density: Float): LabelStyle {
+    val d = density.coerceAtLeast(.5f)
+    val width = (20f * d).toInt().coerceAtLeast(1)
+    val top = P18_BADGE_BOTTOM * d
+    val pinBottom = p18PinBottom(selected) * d
+    val height = (pinBottom + 1f * d - top).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.translate(0f, -top)
+    val cx = width / 2f
+    val pinWidth = if (selected) 15f * d else 10.5f * d
+    val pinTop = 22f * d
+    val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(16,14,13)
+        strokeWidth = 1.8f * d
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+    }
+    val w = pinWidth / 2f
+    val pin = Path().apply {
+        moveTo(cx, pinBottom)
+        cubicTo(cx - w * .25f, pinBottom - 4f * d, cx - w, pinTop + 10f * d, cx - w, pinTop + 8f * d)
+        cubicTo(cx - w, pinTop - 2f * d, cx + w, pinTop - 2f * d, cx + w, pinTop + 8f * d)
+        cubicTo(cx + w, pinTop + 10f * d, cx + w * .25f, pinBottom - 4f * d, cx, pinBottom)
+        close()
+    }
+    canvas.drawPath(pin, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (selected) Color.rgb(201,157,107) else Color.rgb(48,42,37)
+    })
+    canvas.drawPath(pin, edge)
+    val drop = Path().apply {
+        val cy = pinTop + (if (selected) 7f else 6.5f) * d
+        val r = if (selected) 3.1f * d else 2.2f * d
+        moveTo(cx, cy - r * 1.2f)
+        cubicTo(cx - r * .2f, cy - r * .7f, cx - r, cy, cx - r, cy + r * .3f)
+        cubicTo(cx - r, cy + r * 1.5f, cx + r, cy + r * 1.5f, cx + r, cy + r * .3f)
+        cubicTo(cx + r, cy, cx + r * .2f, cy - r * .7f, cx, cy - r * 1.2f)
+        close()
+    }
+    canvas.drawPath(drop, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (selected) Color.rgb(21,19,17) else Color.rgb(201,157,107)
+    })
+    return LabelStyle.from(bitmap).setAnchorPoint(.5f, 1f)
+}
+
+/**
+ * The amber name badge. Its bitmap keeps the pin's height as transparent space below the
+ * badge, so anchored at the bar's tip it sits right above the pin, as before.
+ */
+private fun p18NameBadgeStyle(selected: Boolean, name: String, density: Float): LabelStyle {
+    val d = density.coerceAtLeast(.5f)
+    val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(33,26,18)
+        textAlign = Paint.Align.CENTER
+        textSize = BottleMapTextSize.legacyMapMarkerLabel10.value * d
+        isFakeBoldText = true
+    }
+    val displayName = name.take(20) + (if (name.length > 20) "…" else "")
+    val width = (maxOf(38f, textPaint.measureText(displayName) / d + 14f) * d)
+        .toInt().coerceAtLeast(1)
+    val height = ((p18PinBottom(selected) + 1f) * d).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.drawRoundRect(android.graphics.RectF(d, d, width - d, P18_BADGE_BOTTOM * d),
+        6f * d, 6f * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(201,157,107) })
+    canvas.drawText(displayName, width / 2f, 14f * d, textPaint)
+    return LabelStyle.from(bitmap).setAnchorPoint(.5f, 1f)
 }
 
 /** Previous inline detail and Owner preview marker, restored independently of Explore. */
