@@ -763,7 +763,8 @@ private const val P18_DEFAULT_MARKER_ZOOM = 16
 internal fun p18MarkerScale(zoom: Int): Float {
     val level = zoom.coerceIn(0, P18_MAX_MARKER_ZOOM)
     return if (level <= P18_DEFAULT_MARKER_ZOOM) {
-        .5f + .5f * level / P18_DEFAULT_MARKER_ZOOM
+        val zoomOut = (P18_DEFAULT_MARKER_ZOOM - level).toFloat() / P18_DEFAULT_MARKER_ZOOM
+        1f - .7f * kotlin.math.sqrt(zoomOut)
     } else {
         1f + .1f * (level - P18_DEFAULT_MARKER_ZOOM)
     }

@@ -43,6 +43,7 @@ import com.zerotoone.bottlemap.data.owner.*
 import com.zerotoone.bottlemap.network.BottleMapApiException
 import com.zerotoone.bottlemap.ui.common.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,6 +112,7 @@ fun OwnerOnboardingScreen(
     val candidates=snapshot?.existingBarCandidates.orEmpty()
     val ctx=LocalContext.current
     val submitScope=rememberCoroutineScope()
+    var businessVerificationJob by remember { mutableStateOf<Job?>(null) }
     var screen by rememberSaveable { mutableStateOf(if(startRegistration)RegPage.INTRO else RegPage.HOME) }
     var history by rememberSaveable { mutableStateOf(listOf<String>()) }
     var inputMethod by rememberSaveable { mutableStateOf("manual") }
@@ -175,8 +177,10 @@ fun OwnerOnboardingScreen(
     }
     fun back() {
         if (screen == RegPage.REVIEW && busy) return
-        val stack=if(history.isEmpty() && registrationCheckpointable(screen.name))
-            historyFor(screen.name,draft.kind) else history
+        if (screen == RegPage.BIZCHECK) businessVerificationJob?.cancel()
+        val previous = if (history.isEmpty() && registrationCheckpointable(screen.name))
+            historyFor(screen.name, draft.kind) else history
+        val stack = registrationBackStack(screen.name, previous, photoInput = inputMethod == "photo")
         if(stack.isEmpty()) {
             if(bars.isNotEmpty())showDashboard() else onBack()
         } else {
@@ -454,7 +458,7 @@ fun OwnerOnboardingScreen(
                     val requested = latestDraft() ?: draft
                     val requestKey = ownerBusinessVerificationKey(requested)
                     verifiedBusinessKey = null
-                    submitScope.launch {
+                    businessVerificationJob = submitScope.launch {
                         try {
                             val observed = viewModel.verifyBusinessBeforeApplicationLive(
                                 requested.businessNumberDigits,requested.representativeName,

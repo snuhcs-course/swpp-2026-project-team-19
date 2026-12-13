@@ -68,6 +68,9 @@ class CustomerP18PinVisibilityTest {
         val scales = (0..21).map(::p18MarkerScale)
         assertTrue(scales.zipWithNext().all { (smaller, larger) -> smaller < larger })
         assertEquals(1f, scales[16])
+        assertTrue(scales[15] < .85f)
+        assertTrue(scales[14] < .77f)
+        assertTrue(scales[2] < .4f)
         assertEquals(scales.first(), p18MarkerScale(-1))
         assertEquals(scales.last(), p18MarkerScale(22))
     }
