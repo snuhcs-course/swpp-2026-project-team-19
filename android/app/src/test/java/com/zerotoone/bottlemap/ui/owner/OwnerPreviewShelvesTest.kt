@@ -12,7 +12,12 @@ import com.zerotoone.bottlemap.data.owner.MockBrand
 import com.zerotoone.bottlemap.data.owner.MockCatalogProduct
 import com.zerotoone.bottlemap.data.owner.MockMenuOption
 import com.zerotoone.bottlemap.data.owner.MockPreview
+import com.zerotoone.bottlemap.data.owner.ownerMenuRows
+import com.zerotoone.bottlemap.network.BarMenuItemDto
+import com.zerotoone.bottlemap.network.BarMenuOptionDto
+import com.zerotoone.bottlemap.network.BarMenuResponseDto
 import com.zerotoone.bottlemap.ui.customer.P18MenuTab
+import com.zerotoone.bottlemap.ui.customer.p18OtherShelfKey
 import com.zerotoone.bottlemap.ui.customer.p18MenuTab
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -68,5 +73,20 @@ class OwnerPreviewShelvesTest {
 
         rule.onNodeWithContentDescription("목록으로 보기").performClick()
         rule.onNodeWithText("아드벡 10년").assertExists()
+    }
+
+    @Test fun anUnlinkedPublishedGinStandsOnTheGinShelf() {
+        val menu = BarMenuResponseDto("bar-1", bar.name, bar.address, 37.5, 127.0, null, "board-1",
+            null, listOf(BarMenuItemDto("entry-1", "row-gin", null, "헨드릭스", 0,
+                listOf(BarMenuOptionDto("o1", null, 30, 15000, 0)),
+                kind = "otherAlcohol", menuCategory = "spirit", menuSubtype = "gin")))
+        val row = ownerMenuRows("bar-1", menu).single()
+        assertEquals("gin", row.menuSubtype)
+        // A live unlinked row's product says only otherAlcohol (LiveOwnerScreenRepository).
+        val gin = ownerPreviewMenuItems(MockPreview(bar = bar, visibleMenu = listOf(row),
+            products = listOf(MockCatalogProduct(row.productId, "", "헨드릭스",
+                category = "otherAlcohol")), generatedAtEpochMs = 0L), emptyList()).single()
+        assertEquals("gin", gin.menuSubtype)
+        assertEquals("gin", p18OtherShelfKey(gin))
     }
 }

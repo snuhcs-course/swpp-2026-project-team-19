@@ -160,6 +160,8 @@ data class MockBarMenuItem(
     val displayNameOverride: String? = null,
     // Published per-menu classification (API §3.9), independent of the catalog product.
     val menuCategory: String? = null,
+    // Published spirit type (API §3.9 menuSubtype, e.g. gin); null for other categories.
+    val menuSubtype: String? = null,
 )
 
 data class MockWeeklyHours(

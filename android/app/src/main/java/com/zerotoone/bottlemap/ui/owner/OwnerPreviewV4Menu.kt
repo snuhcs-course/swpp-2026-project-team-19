@@ -87,6 +87,16 @@ internal fun ownerPreviewMenuCategory(item: MockBarMenuItem, product: MockCatalo
             else -> "unknown"
         }
 
+/**
+ * The spirit shelf a customer sees: the published subtype, else (a local row) the catalogue
+ * category. An unlinked live row's product is only "otherAlcohol", so it never decides the shelf.
+ */
+internal fun ownerPreviewMenuSubtype(
+    item: MockBarMenuItem, product: MockCatalogProduct?, category: String,
+): String? = if (category != "spirit") null
+    else item.menuSubtype?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        ?: product?.category?.trim()?.lowercase()?.takeIf { it in setOf("brandy", "gin", "rum") }
+
 /** The preview's menu as the customer bar screen models it, for its shelves (CustomerP18MenuTabs.kt). */
 internal fun ownerPreviewMenuItems(
     preview: MockPreview?, brandCatalog: List<MockBrand>,
@@ -113,7 +123,7 @@ internal fun ownerPreviewMenuItems(
         soldOut = item.soldOut,
         brandId = product?.brandId,
         menuCategory = category,
-        menuSubtype = product?.category?.lowercase()?.takeIf { category == "spirit" },
+        menuSubtype = ownerPreviewMenuSubtype(item, product, category),
     )
 }
 
