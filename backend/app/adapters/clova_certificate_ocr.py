@@ -22,6 +22,7 @@ from app.adapters.certificate_ocr import (
     PreparedImage,
 )
 from app.extraction.clova import ClovaOCRError, ClovaSettings, Line, build_lines, call_ocr, ocr_image
+from app.services.photo_metadata import strip_metadata
 
 # The app waits 60 s for a response (OkHttp read timeout). The whole OCR call, retries included,
 # stops at 35 s of wall-clock time; a socket operation already under way can add at most its
@@ -51,7 +52,8 @@ class ClovaCertificateOcr:
 
     def prepare(self, image: bytes, content_type: str) -> PreparedImage:
         """Check the size in the header, then decode every pixel, so a bomb is never decoded and a
-        truncated file is not sent (and not counted, 3.11.14). Also downscales for CLOVA if needed."""
+        truncated file is not sent (and not counted, 3.11.14). Then rotates it and drops its metadata
+        (GPS etc., app/services/photo_metadata.py), and downscales it for CLOVA if needed."""
         with DECODE_SLOTS:
             try:
                 with Image.open(io.BytesIO(image), formats=["JPEG", "PNG"]) as im:
@@ -59,7 +61,7 @@ class ClovaCertificateOcr:
                     if width * height > MAX_IMAGE_PIXELS:
                         raise CertificateImageTooLarge(f"{width}x{height}")
                     im.load()
-                data, fmt, _ = ocr_image(image, content_type)
+                data, fmt, _ = ocr_image(*strip_metadata(image, content_type))
             except Image.DecompressionBombError as error:
                 raise CertificateImageTooLarge(type(error).__name__) from error
             # SyntaxError is how Pillow reports some broken PNG files.
