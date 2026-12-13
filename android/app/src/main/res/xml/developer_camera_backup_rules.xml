@@ -6,4 +6,6 @@
     <!-- Mock registration drafts may hold contact data and must never be backed up. -->
     <exclude domain="sharedpref" path="owner_mock_state_v1.xml" />
     <exclude domain="sharedpref" path="com.zerotoone.bottlemap_preferences.xml" />
+    <!-- Recent search words stay on this device only. -->
+    <exclude domain="sharedpref" path="bottlemap-search-history.xml" />
 </full-backup-content>
