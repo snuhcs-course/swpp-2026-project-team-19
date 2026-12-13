@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -156,6 +157,26 @@ class UxV18ComposeTest {
         start.assertIsDisplayed()
         rule.onNodeWithTag("customer-back").performClick()
         rule.runOnIdle { assertEquals(1, exits) }
+    }
+
+    @Test fun registrationNextAdvancesPastEachManualBusinessStep() {
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot())),
+        )
+        rule.setContent {
+            BottleMapTheme {
+                OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}, startRegistration = true)
+            }
+        }
+
+        rule.onNodeWithText("시작하기").performClick()
+        rule.onNodeWithText("직접 입력하기").performClick()
+        rule.onNodeWithTag("registration-business-number").performTextInput("1234567891")
+        rule.onNodeWithText("다음").performClick()
+        rule.onNodeWithTag("registration-representative").performTextInput("김민준")
+        // The same bottom button must act for the step now on screen, not the first one.
+        rule.onNodeWithText("다음").performClick()
+        rule.onNodeWithTag("registration-opening-date").assertExists()
     }
 
     @Test fun welcomeButtonsReportEachChoice() {

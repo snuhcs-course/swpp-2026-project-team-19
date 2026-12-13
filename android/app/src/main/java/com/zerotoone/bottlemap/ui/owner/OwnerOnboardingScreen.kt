@@ -1216,7 +1216,9 @@ fun OwnerOnboardingScreen(
                             modifier=Modifier.testTag("registration-submit-error"))
                     }
                 }
-                RegistrationButton(cta,enabled=enabled,onClick=::primaryAction)
+                // A lambda, not ::primaryAction: Compose treats references to the same local
+                // function as equal, so the button would keep the first step's visibleScreen.
+                RegistrationButton(cta,enabled=enabled,onClick={ primaryAction() })
             }
         }
     }
