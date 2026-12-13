@@ -5,3 +5,11 @@
 eval/labels_i3_v1.json text eol=lf -merge
 eval/match_gold_i3_v1.json text eol=lf -merge
 ai/eval/i3_photo_sha256.json text eol=lf -merge
+# The matching files of the freeze that ai/eval/p30_extract.py FROZEN_MATCHING still pins by raw
+# bytes (the ones not in RELEASED_MATCHING): LF too, so a Windows checkout passes that check.
+backend/app/matching/vocab_ko_en.json text eol=lf
+backend/app/matching/prompts/translate_prompt_v3.md text eol=lf
+backend/app/matching/prompts/pick_prompt_v1.md text eol=lf
+backend/app/adapters/matching_llm.py text eol=lf
+backend/app/adapters/gemini_matching_llm.py text eol=lf
+ai/eval/match_eval.py text eol=lf
