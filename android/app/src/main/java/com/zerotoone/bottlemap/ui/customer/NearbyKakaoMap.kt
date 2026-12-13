@@ -712,8 +712,17 @@ private fun p18CardMarkerStyle(
     return LabelStyle.from(bitmap).setAnchorPoint(.5f,1f)
 }
 
+/*
+ * Thresholds from the 14 active bars of 2026-12-13 (2.1 x 3.8 km in Gwanak), assuming Kakao
+ * levels follow the web-mercator scale per dp (the SDK docs give no scale table):
+ * - at 14 (about 2.7 km across) the whole area fits one screen, but 7 pairs of pins overlap
+ *   against 3 pairs of dots: dots up to 14;
+ * - from 15 (about 1.4 km) only 3 pairs of pins overlap and 8 names fit (10 of 14 at the
+ *   default 16), the rest giving way by rank: pins and names from 15.
+ * Recheck when the bars spread beyond Gwanak.
+ */
 /** Below this zoom an unselected bar is a small dot; from it, a pin. */
-internal const val P18_PIN_ZOOM = 14
+internal const val P18_PIN_ZOOM = 15
 /** From this zoom unselected bars show their name badge (the selected one always does). */
 internal const val P18_NAME_ZOOM = 15
 private const val P18_PIN_LAYER = "bottlemap-p18-pins"
