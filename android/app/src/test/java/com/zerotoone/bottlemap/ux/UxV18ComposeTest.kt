@@ -219,6 +219,38 @@ class UxV18ComposeTest {
         rule.onNodeWithText("이렇게\n신청할게요").assertExists()
     }
 
+    @Test fun reviewTellsThatAPhoneKeptPrivateIsNotShownToCustomers() {
+        // The store phone is the applicant's own number, so both rows are affected.
+        answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it) }
+            .copy(storePhone = "01012345678", storePhoneMatchesContact = true))
+        rule.onNodeWithText("이렇게\n신청할게요").assertExists()
+        rule.onNodeWithText("손님에게 보이지 않아요").assertExists()
+        rule.onNodeWithText("손님에게 보여요").assertDoesNotExist()
+        rule.onNodeWithText("운영팀 연락용").assertExists()
+        rule.onNodeWithText("손님에게도 공개", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun reviewTellsThatAnAgreedPhoneIsShownToCustomers() {
+        val owner = OwnerMockViewModel(
+            LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot(
+                registrationDraft = resumedAtStorePhone { ownerBusinessVerificationKey(it) }
+                    .copy(storePhone = "01012345678", storePhoneMatchesContact = true),
+            ))),
+            businessVerificationFixture = { _, _, _ -> "matched" },
+        )
+        rule.setContent {
+            BottleMapTheme {
+                OwnerOnboardingScreen(owner, onBack = {}, onManagerPreview = {}, startRegistration = true)
+            }
+        }
+        rule.onNodeWithTag("registration-primary").performClick()
+        rule.onNodeWithTag("registration-phone-agree").performClick()
+
+        rule.onNodeWithText("이렇게\n신청할게요").assertExists()
+        rule.onNodeWithText("손님에게 보여요").assertExists()
+        rule.onNodeWithText("운영팀 연락 · 손님에게도 공개").assertExists()
+    }
+
     @Test fun aResumedDraftWhoseBusinessFieldsChangedAfterTheCheckIsCheckedAgain() {
         answerPhoneLaterOn(resumedAtStorePhone { ownerBusinessVerificationKey(it.copy(representativeName = "이전 이름")) })
         rule.onNodeWithText("이 정보로\n확인할게요").assertExists()

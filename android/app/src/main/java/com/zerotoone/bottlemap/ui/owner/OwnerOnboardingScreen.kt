@@ -1159,7 +1159,9 @@ fun OwnerOnboardingScreen(
                                         .filter {it.isNotBlank()}.joinToString(" ") else null,
                                 phone=formatOwnerPhone(draft.storePhone),
                                 menuPhotoCount=draft.initialMenuPhotos.size,
-                                contact=formatOwnerPhone(draft.contactPhone)
+                                contact=formatOwnerPhone(draft.contactPhone),
+                                // "나중에" on the phone consent sends phonePublic=false (3.11.2).
+                                phonePublic=draft.phonePublic==true,
                             ),
                             readOnly=false,onEdit={ key ->
                                 if(!submitting) edit(when(key) {
@@ -1211,6 +1213,7 @@ fun OwnerOnboardingScreen(
                                     contactFallbackPublic=application.kind==MockApplicationKind.NEW_BAR &&
                                         application.storePhone.isNullOrBlank() &&
                                         !application.contactPhone.isNullOrBlank() && application.contactPhonePublic,
+                                    phonePublic=application.phonePublic,
                                 ),
                                 readOnly=true,onEdit={}
                             )
