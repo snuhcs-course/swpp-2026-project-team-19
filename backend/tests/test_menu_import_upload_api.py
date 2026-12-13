@@ -331,6 +331,30 @@ def test_cleanup_failure_keeps_the_original_error(client, db_session, image_stor
     assert import_count(db_session) == 0
 
 
+def test_concurrent_retry_that_waited_for_the_bar_lock_replays_the_unfinished_winner(
+    client, db_session, image_storage, operator, bar, monkeypatch
+):
+    """Code audit 2026-12-13 item 6: the winner's import is still unfinished, which used to make the
+    retry fail with 409 ACTIVE_IMPORT_EXISTS instead of replaying it with 202."""
+    winner = upload(client, bar.id, operator)
+    assert winner.status_code == 202
+    real_find = menu_import_upload._find_by_key
+    calls = []
+
+    def find_missing_first_time(session, key):
+        calls.append(key)
+        return None if len(calls) == 1 else real_find(session, key)
+
+    monkeypatch.setattr(menu_import_upload, "_find_by_key", find_missing_first_time)
+
+    response = upload(client, bar.id, operator)
+
+    assert response.status_code == 202, response.text
+    assert response.json()["menuImportId"] == winner.json()["menuImportId"]
+    assert len(calls) == 2
+    assert import_count(db_session) == 1
+
+
 def test_concurrent_retry_that_loses_the_insert_race_returns_the_winner(
     client, db_session, image_storage, operator, bar, monkeypatch
 ):
@@ -352,7 +376,7 @@ def test_concurrent_retry_that_loses_the_insert_race_returns_the_winner(
 
     assert response.status_code == 202
     assert response.json()["menuImportId"] == winner.json()["menuImportId"]
-    assert len(calls) == 2  # the pre-check missed it; the lookup after the unique violation found it
+    assert len(calls) == 2  # the pre-check missed it; the lookup under the bar lock found it
     assert import_count(db_session) == 1
     # The loser's images were removed; only the winner's remain.
     assert sorted(p for p in image_storage.root.rglob("*") if p.is_file()) == stored

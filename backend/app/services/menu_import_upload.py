@@ -243,6 +243,12 @@ def create_menu_import(
         raise bar_not_found(str(bar.id))
     if not can_manage_bar(session, principal, bar.id):
         raise forbidden()
+    # Look again under the lock: a request with the same key may have committed while this one
+    # waited for it, and its import is unfinished, so the check below would answer 409 instead of
+    # replaying it (Idempotency-Key rules in the API spec).
+    existing = _find_by_key(session, idempotency_key)
+    if existing is not None:
+        return _replay_or_reject(existing, fingerprint), False
     check_no_unfinished_import(session, bar.id)
     counted_day = None
     if limiter is not None and clock is not None:

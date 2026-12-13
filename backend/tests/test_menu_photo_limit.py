@@ -194,8 +194,8 @@ def test_the_limit_in_the_refusal_is_the_setting(monkeypatch):
 
 class FakeSession:
     """Answers `scalar` from a list, in the order create_menu_import asks: the import with this
-    idempotency key, the bar's status, the bar's unfinished import (and the key again after a lost
-    insert race)."""
+    idempotency key, the bar's status, the key again under the bar lock, the bar's unfinished
+    import (and the key again after a lost insert race)."""
 
     def __init__(self, *scalars, commit_error=None):
         self.scalars, self.commit_error = list(scalars), commit_error
@@ -243,7 +243,7 @@ def new_bar():
 
 
 def upload(limiter, photos, *, session=None, storage=None, key="key-1", subject=OWNER, now=NOON, bar=None):
-    session = session or FakeSession(None, BarStatus.ACTIVE, None)
+    session = session or FakeSession(None, BarStatus.ACTIVE, None, None)
     storage = storage or FakeStorage()
     result = create_menu_import(
         session, storage, MockMenuExtractor(),
@@ -302,7 +302,7 @@ def test_an_upload_over_what_is_left_stores_nothing():
     limiter = InMemoryDailyLimiter(daily_limit=30)
     upload(limiter, 15, key="key-1")
     upload(limiter, 10, key="key-2")
-    session, storage = FakeSession(None, BarStatus.ACTIVE, None), FakeStorage()
+    session, storage = FakeSession(None, BarStatus.ACTIVE, None, None), FakeStorage()
 
     with pytest.raises(ApiError) as refused:
         upload(limiter, 8, key="key-3", session=session, storage=storage)  # 5 left, within the 15 of one upload
@@ -341,7 +341,7 @@ def test_an_upload_refused_by_an_earlier_check_is_not_counted():
     with pytest.raises(ApiError) as too_many:
         upload(limiter, MAX_IMAGES + 1)
     with pytest.raises(ApiError) as active:
-        upload(limiter, 5, session=FakeSession(None, BarStatus.ACTIVE, unfinished))
+        upload(limiter, 5, session=FakeSession(None, BarStatus.ACTIVE, None, unfinished))
 
     assert (too_many.value.code, active.value.code) == ("UPLOAD_TOO_LARGE", "ACTIVE_IMPORT_EXISTS")
     assert used(limiter) == 0
@@ -359,7 +359,7 @@ def test_photos_are_given_back_when_storing_fails():
 def test_the_loser_of_an_insert_race_is_not_counted():
     limiter, bar = InMemoryDailyLimiter(daily_limit=30), new_bar()
     (winner, _), _, _ = upload(limiter, 6, bar=bar)
-    lost = FakeSession(None, BarStatus.ACTIVE, None, winner, commit_error=IntegrityError("insert", {}, Exception("duplicate key")))
+    lost = FakeSession(None, BarStatus.ACTIVE, None, None, winner, commit_error=IntegrityError("insert", {}, Exception("duplicate key")))
 
     (menu_import, created), _, storage = upload(limiter, 6, bar=bar, session=lost)
 
@@ -368,7 +368,7 @@ def test_the_loser_of_an_insert_race_is_not_counted():
 
 
 def test_without_a_limiter_nothing_is_counted_or_refused():
-    session = FakeSession(None, BarStatus.ACTIVE, None)
+    session = FakeSession(None, BarStatus.ACTIVE, None, None)
 
     menu_import, created = create_menu_import(
         session, FakeStorage(), MockMenuExtractor(), principal=Principal(kind="supabase", subject=OWNER, claims={}),
@@ -383,7 +383,7 @@ def test_without_a_limiter_a_failed_upload_has_nothing_to_give_back():
 
     with pytest.raises(OSError, match="disk full"):
         create_menu_import(
-            FakeSession(None, BarStatus.ACTIVE, None), storage, MockMenuExtractor(),
+            FakeSession(None, BarStatus.ACTIVE, None, None), storage, MockMenuExtractor(),
             principal=Principal(kind="supabase", subject=OWNER, claims={}), bar=new_bar(), idempotency_key="key-1",
             mode=ImportMode.FULL_REPLACE, owner_note=None, uploads=[ImageUpload("menu.jpg", "image/jpeg", io.BytesIO(JPEG))])
 
@@ -408,7 +408,7 @@ def api(monkeypatch):
     """The upload route without a database: a fake session, a fixed caller and bar, no processing."""
     limiter, storage, bar = InMemoryDailyLimiter(daily_limit=5), FakeStorage(), new_bar()
     overrides = {
-        get_session: lambda: FakeSession(None, BarStatus.ACTIVE, None),
+        get_session: lambda: FakeSession(None, BarStatus.ACTIVE, None, None),
         get_session_factory: lambda: None,
         get_current_user: lambda: Principal(kind="supabase", subject=OWNER, claims={}),
         require_active_bar_manager: lambda: bar,
