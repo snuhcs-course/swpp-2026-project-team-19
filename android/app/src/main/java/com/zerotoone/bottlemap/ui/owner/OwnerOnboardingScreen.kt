@@ -115,6 +115,7 @@ fun OwnerOnboardingScreen(
     var businessVerificationJob by remember { mutableStateOf<Job?>(null) }
     var screen by rememberSaveable { mutableStateOf(if(startRegistration)RegPage.INTRO else RegPage.HOME) }
     var history by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var initialDraftHandled by rememberSaveable { mutableStateOf(false) }
     var inputMethod by rememberSaveable { mutableStateOf("manual") }
     var verify by rememberSaveable { mutableStateOf(VerifyFixture.MATCHED) }
     var verifiedBusinessKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -163,10 +164,13 @@ fun OwnerOnboardingScreen(
             viewModel.saveRegistrationDraft(current.copy(resumePageKey=target.name))
     }
     fun go(target:RegPage){
-        checkpoint(target)
-        history=history+screen.name
-        screen=target
-        error=null
+        initialDraftHandled = true
+        if (target != screen) {
+            checkpoint(target)
+            history = history + screen.name
+            screen = target
+        }
+        error = null
     }
     fun showDashboard() {
         // Keep the registration draft/checkpoint intact while managing an owned bar.
@@ -330,15 +334,18 @@ fun OwnerOnboardingScreen(
             go(RegPage.VERIFIED)
         }
     }
-    LaunchedEffect(snapshot?.registrationDraft!=null,startRegistration) {
-        // Explicit local checkpoint outranks field-derived migration heuristics.
-        // A newly launched process has an empty rememberSaveable history; rebuild it
-        // so system Back and the header Back stay inside registration.
-        if(snapshot?.registrationDraft!=null && (bars.isEmpty() || startRegistration) &&
-            (screen==RegPage.HOME || (startRegistration && screen==RegPage.INTRO))){
-            val target=registrationResumePage(draft)
-            screen=RegPage.valueOf(target)
-            history=historyFor(target,draft.kind)
+    LaunchedEffect(snapshot, startRegistration) {
+        // Restore a saved draft at entry. Saving a checkpoint or returning to the
+        // dashboard during this visit must not start another restoration.
+        if (initialDraftHandled) return@LaunchedEffect
+        val loaded = snapshot ?: return@LaunchedEffect
+        initialDraftHandled = true
+        val saved = loaded.registrationDraft ?: return@LaunchedEffect
+        if ((loaded.bars.isEmpty() || startRegistration) &&
+            (screen == RegPage.HOME || (startRegistration && screen == RegPage.INTRO))) {
+            val target = registrationResumePage(saved)
+            screen = RegPage.valueOf(target)
+            history = historyFor(target, saved.kind)
         }
     }
 
@@ -411,8 +418,13 @@ fun OwnerOnboardingScreen(
     val validContact=draft.contactPhone.isNotBlank()&&validOwnerPhone(draft.contactPhone)
     val businessPrecheck=ownerRegistrationPrecheckError(
         draft.businessNumberDigits, draft.representativeName, draft.openingDateIso)
-    val stage=regStage(screen)
-    val cta=when(screen){
+    val dashboardEntries = remember(snapshot) { snapshot?.registrationDashboardEntries() }
+    // An empty dashboard already shows the intro. It uses the same fixed CTA
+    // and advances to METHOD without pushing another copy of the intro.
+    val visibleScreen = if (screen == RegPage.HOME && dashboardEntries?.isEmpty == true)
+        RegPage.INTRO else screen
+    val stage=regStage(visibleScreen)
+    val cta=when(visibleScreen){
         RegPage.INTRO->"시작하기"
         RegPage.BN,RegPage.REP,RegPage.DATE,
         RegPage.BARNAME,RegPage.BARPHOTO,RegPage.ADDRESS,RegPage.BARPHONE,
@@ -447,7 +459,7 @@ fun OwnerOnboardingScreen(
         else->true
     }
     fun primaryAction(){
-        when(screen){
+        when(visibleScreen){
             RegPage.INTRO->go(RegPage.METHOD)
             RegPage.BN->forward(if(inputMethod=="photo")RegPage.BIZCHECK else RegPage.REP)
             RegPage.REP->forward(if(inputMethod=="photo")RegPage.BIZCHECK else RegPage.DATE)
@@ -753,7 +765,7 @@ fun OwnerOnboardingScreen(
         val scrollModifier = when {
             centered -> Modifier
             screen==RegPage.REVIEW -> Modifier.verticalScroll(reviewScrollState)
-            else -> Modifier.verticalScroll(rememberScrollState())
+            else -> Modifier.verticalScroll(key(visibleScreen) { rememberScrollState() })
         }
         Column(Modifier.fillMaxWidth().weight(1f)
             .then(scrollModifier)
@@ -772,10 +784,11 @@ fun OwnerOnboardingScreen(
                     Text(s.message,color=MaterialTheme.colorScheme.error)
                     OwnerActionButton("다시 시도",viewModel::retry)
                 }
-                else -> when(screen){
+                else -> when(visibleScreen){
                     RegPage.HOME -> {
                         OwnerRegistrationDashboard(
                             snapshot=requireNotNull(snapshot),
+                            entries=requireNotNull(dashboardEntries),
                             onRegister={
                                 val saved=snapshot?.registrationDraft
                                 if(saved!=null) {
@@ -1190,7 +1203,7 @@ fun OwnerOnboardingScreen(
                 error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
             }
         }
-        if(cta!=null&&state !is MockOwnerLoadState.Error&&state!=MockOwnerLoadState.NetworkUnavailable) {
+        if (cta != null && snapshot != null) {
             Column(Modifier.fillMaxWidth()
                 .then(if(screen==RegPage.BN||screen==RegPage.DATE)Modifier
                     else Modifier.navigationBarsPadding())

@@ -19,6 +19,27 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+internal data class OwnerRegistrationDashboardEntries(
+    val bars: List<MockBar>,
+    val closedBars: List<OwnerClosedBar>,
+    val applications: List<MockOwnerApplication>,
+) {
+    val isEmpty: Boolean get() = bars.isEmpty() && closedBars.isEmpty() && applications.isEmpty()
+}
+
+internal fun MockOwnerSnapshot.registrationDashboardEntries() = OwnerRegistrationDashboardEntries(
+    bars = bars.filter { it.closedAtEpochMs == null },
+    closedBars = closedBars + bars.mapNotNull { bar ->
+        bar.closedAtEpochMs?.takeUnless { bar.barId in dismissedClosedBarIds }?.let {
+            OwnerClosedBar(bar.barId, bar.name, it)
+        }
+    },
+    applications = applications.filterNot {
+        it.applicationId in dismissedApplicationIds ||
+            (it.status == MockApplicationStatus.APPROVED && it.barId != null)
+    },
+)
+
 /** Approved ACTION_FIRST v4 HTML/PDF pp.21,22,28,29. Pure Mock snapshot display. */
 @Composable
 internal fun OwnerRegistrationDashboard(
@@ -31,24 +52,9 @@ internal fun OwnerRegistrationDashboard(
     onReapply: (MockOwnerApplication) -> Unit,
     onDismissCanceled: (String) -> Unit = {},
     onDismissClosed: (String) -> Unit = {},
+    entries: OwnerRegistrationDashboardEntries = snapshot.registrationDashboardEntries(),
 ) {
-    val visibleBars = snapshot.bars.filter { it.closedAtEpochMs == null }
-    val closedBars = snapshot.closedBars + snapshot.bars.mapNotNull { bar ->
-        bar.closedAtEpochMs?.takeUnless { bar.barId in snapshot.dismissedClosedBarIds }?.let {
-            OwnerClosedBar(bar.barId, bar.name, it)
-        }
-    }
-    val visible=snapshot.applications.filterNot {
-        it.applicationId in snapshot.dismissedApplicationIds
-    }.filterNot {
-        it.status==MockApplicationStatus.APPROVED && it.barId != null
-    }
-    if(visibleBars.isEmpty() && closedBars.isEmpty() && visible.isEmpty()){
-        RegistrationIntro()
-        Spacer(Modifier.height(16.dp))
-        RegistrationButton("시작하기",onClick=onRegister)
-        return
-    }
+    val (visibleBars, closedBars, visible) = entries
     if(visibleBars.isNotEmpty()){
         visibleBars.forEach { bar ->
             Column(Modifier.fillMaxWidth()

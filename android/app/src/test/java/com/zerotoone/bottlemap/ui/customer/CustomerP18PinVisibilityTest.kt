@@ -50,10 +50,10 @@ class CustomerP18PinVisibilityTest {
         assertEquals(older,p18NameRank(selected=false,rank=older))
     }
 
-    @Test fun namesNeverShowOnDotsAndTheDefaultCameraShowsNames() {
-        assert(P18_PIN_ZOOM<=P18_NAME_ZOOM)
-        // The map opens at zoom 16 (NearbyKakaoMap's default camera).
-        assert(P18_NAME_ZOOM<=16)
+    @Test fun discoveryShowsDotsThenPinsThenUnselectedNamesAsTheMapZoomsIn() {
+        assertEquals(16, P18_PIN_ZOOM)
+        // The map opens at zoom 16 with pins. Street-level zoom adds names.
+        assertEquals(18, P18_NAME_ZOOM)
     }
 
     @Test fun constructingTheModelDoesNotLoad() = runTest(dispatcher) {

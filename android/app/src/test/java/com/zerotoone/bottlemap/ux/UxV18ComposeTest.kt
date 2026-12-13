@@ -1,6 +1,10 @@
 package com.zerotoone.bottlemap.ux
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertContentDescriptionContains
@@ -19,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
@@ -27,6 +32,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import com.zerotoone.bottlemap.data.CustomerDiscoverySource
+import com.zerotoone.bottlemap.data.owner.InMemoryMockOwnerStateStore
+import com.zerotoone.bottlemap.data.owner.LocalOwnerMockRepository
+import com.zerotoone.bottlemap.data.owner.MockOwnerSnapshot
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewRepository
 import com.zerotoone.bottlemap.data.owner.review.MockPhotoReviewScenario
 import com.zerotoone.bottlemap.navigation.BottleMapNavHost
@@ -46,6 +54,8 @@ import com.zerotoone.bottlemap.ui.customer.CustomerP18BarDetail
 import com.zerotoone.bottlemap.ui.customer.P18_WHISKY_SHELF_SIZE
 import com.zerotoone.bottlemap.ui.customer.P18PopularViewModel
 import com.zerotoone.bottlemap.ui.customer.rememberP18Search
+import com.zerotoone.bottlemap.ui.owner.OwnerMockViewModel
+import com.zerotoone.bottlemap.ui.owner.OwnerOnboardingScreen
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewLoad
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewRules
 import com.zerotoone.bottlemap.ui.owner.review.PhotoReviewScreen
@@ -79,6 +89,35 @@ class UxV18ComposeTest {
     private fun PhotoReviewViewModel.group(id: String): ReviewGroup {
         val s = (load.value as PhotoReviewLoad.Ready).review
         return PhotoReviewRules.displayGroup(s, s.items.first { it.id == id })
+    }
+
+    @Test fun emptyOwnerDashboardStartsAndExitsRegistrationWithOneTapPerScreen() {
+        val repo = LocalOwnerMockRepository(InMemoryMockOwnerStateStore(MockOwnerSnapshot()))
+        // Exercise the server-backed entry policy while keeping the data local.
+        val owner = OwnerMockViewModel(repo, businessVerificationFixture = { _, _, _ -> "matched" })
+        var exits = 0
+        rule.setContent {
+            BottleMapTheme {
+                Box(Modifier.size(width = 390.dp, height = 500.dp)) {
+                    OwnerOnboardingScreen(owner, onBack = { exits++ }, onManagerPreview = {})
+                }
+            }
+        }
+
+        val start = rule.onNodeWithText("시작하기")
+        val pinnedPosition = start.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithText("미리 준비해 주세요").performScrollTo().assertIsDisplayed()
+        assertEquals(pinnedPosition, start.fetchSemanticsNode().boundsInRoot)
+
+        start.performClick()
+        rule.onNodeWithText("사진으로 채우기").assertIsDisplayed()
+        rule.onNodeWithText("직접 입력하기").assertIsDisplayed()
+        start.assertDoesNotExist()
+
+        rule.onNodeWithTag("registration-back").performClick()
+        start.assertIsDisplayed()
+        rule.onNodeWithTag("customer-back").performClick()
+        rule.runOnIdle { assertEquals(1, exits) }
     }
 
     @Test fun welcomeButtonsReportEachChoice() {
