@@ -2,7 +2,7 @@
 3.14.3, 3.14.4, 5.4, 8.10).
 
 The mock extractor's "mixed" photo: a header, 글렌피딕 12년 (whisky), 글렌피딕 하이볼 (cocktail, highball
-glass) and 치즈 플래터 (food).
+glass) and 하우스 와인 (wine); its food line, 치즈 플래터, is not stored (flow doc 5).
 """
 
 import pytest
@@ -79,7 +79,7 @@ def test_what_the_ai_said_a_non_whisky_line_is_is_stored_with_the_line(imported)
         (None, None, None),  # a whisky has no stored type
         (None, None, None),
         ("cocktail", None, "highball"),  # the fixture's subtype "cocktail" is not a spirit's subtype
-        ("food", None, None),
+        ("wine", None, None),
     ]
 
 
@@ -98,7 +98,7 @@ def test_the_review_data_returns_each_lines_menu_type(client, operator, imported
         ("whisky", None, None),
         (None, None, None),
         ("cocktail", None, "highball"),
-        ("food", None, None),
+        ("wine", None, None),
     ]
 
 
@@ -113,7 +113,7 @@ def test_a_line_published_without_the_fields_takes_what_the_ai_said(
     assert [(i["displayName"], i["kind"], *menu_type(i)) for i in menu] == [
         ("글렌피딕 12년", "whisky", "whisky", None, None),
         ("글렌피딕 하이볼", "other", "cocktail", None, "highball"),
-        ("치즈 플래터", "other", "food", None, None),
+        ("하우스 와인", "other", "wine", None, None),
     ]
 
 
@@ -125,7 +125,7 @@ def test_the_reviewers_menu_type_wins_and_is_made_consistent(
         items,
         glenfiddich,
         # a spirit without a subtype is `other`; a glass is kept only for a cocktail
-        **{"글렌피딕": {"menuCategory": "spirit", "glass": "rock"}, "치즈 플": {"menuCategory": "unknown"}},
+        **{"글렌피딕": {"menuCategory": "spirit", "glass": "rock"}, "하우스 ": {"menuCategory": "unknown"}},
     )
 
     publish(client, operator, menu_import, decisions)
@@ -163,8 +163,8 @@ def test_a_menu_type_the_reviewer_changed_makes_the_line_corrected(
     decisions = decisions_for(
         items,
         glenfiddich,
-        # the AI read a cocktail in a highball glass and a food; only the first is changed
-        **{"글렌피딕": {"menuCategory": "spirit", "menuSubtype": "gin"}, "치즈 플": {"menuCategory": "food"}},
+        # the AI read a cocktail in a highball glass and a wine; only the first is changed
+        **{"글렌피딕": {"menuCategory": "spirit", "menuSubtype": "gin"}, "하우스 ": {"menuCategory": "wine"}},
     )
 
     publish(client, operator, menu_import, decisions)
@@ -172,7 +172,7 @@ def test_a_menu_type_the_reviewer_changed_makes_the_line_corrected(
     db_session.expire_all()
     assert [(i.extracted_menu_category, i.review_status) for i in items if i.extracted_kind == MenuItemKind.OTHER] == [
         ("cocktail", ReviewStatus.CORRECTED),
-        ("food", ReviewStatus.CONFIRMED),
+        ("wine", ReviewStatus.CONFIRMED),
     ]
 
 

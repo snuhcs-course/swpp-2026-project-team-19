@@ -639,6 +639,13 @@ OCR LLM과 Vision LLM은 메뉴에서 인식한 모든 상품 또는 비상품 �
 
 백엔드는 4.3 응답의 `items`를 각각 하나의 `extracted_items` 행으로 저장한다. `extracted_line_type`에는 AI의 1차 분류를 넣고 `corrected_line_type = null`, `review_status = pending`으로 저장한다. `section_header`, `description`, `unknown`도 원문과 함께 보존하지만 `extracted_line_type = product`이고 `extracted_kind = whisky`인 항목만 최초 상품 매칭 단계로 보낸다. AI가 위스키가 아닌 메뉴로 판단한 줄(`extracted_kind = other`)은 매칭하지 않고 `initial_resolution_status = null`로 두며, 검수에서 상품 없는 메뉴 항목으로 게시된다(API 명세 8.10). 검수자가 다른 종류로 게시하면 `corrected_kind`에 남겨, AI의 종류 분류를 `corrected_line_type`처럼 평가할 수 있게 한다.
 
+다만 위스키가 아닌 줄 중 다음 줄은 저장하지 않는다. 모델 원본 출력(`extraction_runs.raw_output`)에는 그대로 남는다.
+
+- 안주(`menuCategory = food`)인 줄
+- 옵션 중 하나라도 `optionLabel`과 `pourMl`이 모두 없는 줄 (단위를 읽지 못한 술 등)
+
+제출한 Android 앱은 사진 검수를 게시하기 직전에, 앱이 보관한 추출 옵션과 검수한 옵션의 용량을 비교한다. 앱은 보관할 때 병이 아닌 옵션의 빈 용량을 매장 기본 잔 용량으로 채우지만, 검수 화면은 위스키가 아닌 줄에서는 라벨이 잔일 때만 채운다. 그래서 라벨과 용량이 모두 없는 옵션이 한 줄이라도 있으면 "용량을 지웠다"고 판단해 검수 전체를 게시하지 못한다. 앱을 다시 낼 수 없어 서버가 이런 줄을 저장하지 않는다. 안주는 단위와 용량을 항상 비워 두므로(4.3, 프롬프트 v2.2) 사진으로 등록되지 않고, 업주는 메뉴 관리에서 직접 추가한다(API 명세 3.14.3).
+
 섹션 제목은 옵션 없이 항목만 저장한다.
 
 ```text

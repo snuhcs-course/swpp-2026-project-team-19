@@ -255,13 +255,36 @@ def _extract_all(session: Session, storage: ImageStorage, extractor: MenuExtract
         if not _still_processing(session, import_id):
             session.rollback()
             return False
-        for item in result.items:
+        kept = [item for item in result.items if not _left_out(item)]
+        for item in kept:
             _store_item(session, run, item)
+        if len(kept) < len(result.items):
+            logger.info(
+                "Menu import %s: left out %d non-whisky lines without a serving (food, or an option with no label "
+                "and no pour)", import_id, len(result.items) - len(kept),
+            )
         run.status = PipelineStatus.SUCCEEDED
         run.raw_output = result.raw_output
         run.completed_at = _now()
         session.commit()
     return True
+
+
+def _left_out(data: ExtractedItemData) -> bool:
+    """A non-whisky line the submitted Android app cannot publish, so it is not stored (flow doc 5).
+
+    The app fills the bar's default pour into every option without a pour that is not a bottle when it keeps
+    the import (`LiveOwnerScreenRepository.pollPhotoImportLive`), but the review screen fills it into a
+    non-whisky option only when its label is a glass (`LivePhotoReviewMapping.kt`). For an option with no
+    label and no pour the check before publishing (`validateReviewOptionClearing`) then sees a pour the
+    reviewer removed and refuses the whole review. Food always reads that way (prompt v2.2: no unit, no pour).
+    The raw model output keeps these lines (`extraction_runs.raw_output`).
+    """
+    if data.line_type != LineType.PRODUCT or data.kind != MenuItemKind.OTHER:
+        return False
+    if data.menu_category == "food":
+        return True
+    return any(option.option_label is None and option.pour_ml is None for option in data.options)
 
 
 def _store_item(session: Session, run: ExtractionRun, data: ExtractedItemData) -> None:

@@ -1,5 +1,5 @@
 {
-  "mock": "A short menu with a whisky and two non-whisky menus the AI marks kind other (flow doc 4.3), for the non-whisky path.",
+  "mock": "A short menu with a whisky and three non-whisky menus the AI marks kind other (flow doc 4.3), for the non-whisky path. The food line is left out when the import stores the lines (flow doc 5).",
   "items": [
     {
       "itemOrder": 1,
@@ -70,6 +70,28 @@
     },
     {
       "itemOrder": 5,
+      "rawText": "하우스 와인 잔 15,000",
+      "lineType": "product",
+      "productName": "하우스 와인",
+      "brandText": null,
+      "ageYears": null,
+      "editionName": null,
+      "abv": null,
+      "options": [
+        {
+          "optionLabel": "잔",
+          "pourMl": null,
+          "priceKrw": 15000
+        }
+      ],
+      "confidence": 0.91,
+      "kind": "other",
+      "menuCategory": "wine",
+      "menuSubtype": "wine",
+      "glass": null
+    },
+    {
+      "itemOrder": 6,
       "rawText": "치즈 플래터 25,000",
       "lineType": "product",
       "productName": "치즈 플래터",
